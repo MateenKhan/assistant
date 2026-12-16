@@ -47,5 +47,6 @@ export { actionToolSet } from '../actions/tool-set';
 export { renderActionsPrompt } from '../actions/prompt-section';
 export { checkActionRows } from '../actions/action-rows';
 export { readToolCalls } from '../actions/tool-calls';
+export * from './compare/index';
 
 export const SERVER_ENTRY = '@airtajal/assistant/server' as const;
