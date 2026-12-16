@@ -91,9 +91,14 @@ describe('chat handler with actions', () => {
       };
       return model as never;
     } };
-    const handler = createChatHandler({ chain: [{ provider: 'a' }], providers: [spy], chatAccess: 'everyone', log: () => undefined, actions: { rows: TEST_ROWS } });
-    await (await handler(post())).text();
+    const base = { chain: [{ provider: 'a' }], providers: [spy], chatAccess: 'everyone', log: () => undefined } as const;
+    await (await createChatHandler({ ...base, actions: { rows: TEST_ROWS } })(post())).text();
+    await (await createChatHandler(base)(post())).text();
+    expect(seen).toHaveLength(2);
     expect(seen[0]).toContain('set_width');
     expect(seen[0]).toContain('## Actions');
+    expect(seen[1]).not.toBe('""');
+    expect(seen[1]).not.toContain('set_width');
+    expect(seen[1]).not.toContain('## Actions');
   });
 });
