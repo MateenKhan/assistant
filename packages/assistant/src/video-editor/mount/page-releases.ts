@@ -6,6 +6,7 @@ import { stopProjectSync } from '../cutting-room/projects/use-projects';
 import { closeSharedAudio } from '../packages/composer/audio-unlock';
 import { releaseComposerEngine } from '../packages/composer/composer-engine';
 import { clearTextHost } from '../packages/text/host-port';
+import { freeMediaLinks } from './free-media-links';
 import type { PageRelease } from './page-lifetime';
 
 export const PAGE_RELEASES: readonly PageRelease[] = [
@@ -17,4 +18,5 @@ export const PAGE_RELEASES: readonly PageRelease[] = [
   releaseGestureWait,
   stopProjectSync,
   clearTextHost,
+  freeMediaLinks,
 ];

@@ -6,6 +6,7 @@ import { isSpeed } from '../../cutting-room/model/timeline';
 import { readPlacement } from '../../cutting-room/placement/saved-placement';
 import { restoredShape } from '../../cutting-room/plain/film-shapes';
 import { FIT_MODES, type FitMode } from '../../cutting-room/plain/framing';
+import { freeMediaLink, makeMediaLink } from '../../cutting-room/storage/media-links';
 import type { Take } from '../../cutting-room/storage/takes';
 import { type CropShares, useVideoClips, type VideoClip } from '../video-clips';
 import { loadCloudClips, stopCloudClips } from './cloud-clips';
@@ -111,7 +112,7 @@ function slotNumber(raw: Record<string, unknown>): number | undefined {
 
 function takeLinks(take: Take | null, entry: MediaEntry, mediaId: string | undefined, slot: number | undefined): Partial<VideoClip> {
   if (slot !== undefined) return { url: '', missing: 'slot', slot };
-  if (take) return { url: URL.createObjectURL(take.blob), takeId: take.id };
+  if (take) return { url: makeMediaLink(take.blob), takeId: take.id };
   return {
     url: '',
     ...(entry.takeId ? { takeId: entry.takeId } : {}),
@@ -158,7 +159,7 @@ async function restoreClips(saved: readonly unknown[]): Promise<void> {
   const takes = await keptTakes();
   if (film !== openedFilm) return;
   const restored = restoredClips(saved, takes);
-  for (const clip of useVideoClips.getState().clips) if (clip.url) URL.revokeObjectURL(clip.url);
+  for (const clip of useVideoClips.getState().clips) if (clip.url) freeMediaLink(clip.url);
   useVideoClips.setState({
     clips: restored,
     selectedId: null,

@@ -8,6 +8,7 @@ import { noteSharedEdit, sharedFilmOpen } from '../../cutting-room/share/shared-
 import { dropUnsaved, holdUnsaved, newestKept, pageNotes, unsavedState } from '../../cutting-room/storage/unsaved-state';
 import type { FilmCodec } from '../../packages/video-editor';
 import { useAnimate } from '../animate-store';
+import { keepsSettled } from '../../cutting-room/storage/media-keeps';
 import { animateSurface } from '../animate-surface';
 import { changeTarget, linkSharedFilm, openPageSharedFilm } from './animate-shared-save';
 
@@ -20,6 +21,7 @@ let film: FilmCodec | null = null;
 let starting: Promise<void> | null = null;
 let opening: unknown;
 let keeper: FilmKeeper | null = null;
+let lastSave: Promise<void> = Promise.resolve();
 
 export function projectsReady(): boolean {
   return currentProjectId() !== null;
@@ -156,11 +158,18 @@ function follow(): () => void {
   return () => {
     for (const stop of stops) stop();
     window.removeEventListener('beforeunload', warnWhileSaving);
-    flushAnimateSave().catch(() => undefined);
+    const id = currentProjectId();
+    lastSave = keepsSettled()
+      .then((kept) => {
+        if (kept && id !== null) pendingId = id;
+        return flushAnimateSave();
+      })
+      .catch(() => undefined);
   };
 }
 
 async function start(): Promise<void> {
+  await lastSave;
   const surface = animateSurface();
   film = await surface.film();
   keeper ??= keepFilm(film, changed);
@@ -178,6 +187,13 @@ function ready(): Promise<void> {
     throw error;
   });
   return starting;
+}
+
+export function forgetOpenedFilm(): void {
+  keeper?.stop();
+  keeper = null;
+  starting = null;
+  opening = undefined;
 }
 
 export function prepareAnimateProjects(): void {

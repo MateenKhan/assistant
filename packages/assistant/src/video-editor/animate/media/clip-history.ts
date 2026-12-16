@@ -1,3 +1,4 @@
+import { makeMediaLink } from '../../cutting-room/storage/media-links';
 import { useTakes } from '../../cutting-room/storage/takes';
 import { isPlayable, type VideoClip } from '../video-clips';
 
@@ -11,9 +12,13 @@ function takeAddress(takeId: string | undefined): string | undefined {
   if (made) return made;
   const take = useTakes.getState().takes.find((each) => each.id === takeId);
   if (!take) return undefined;
-  const address = URL.createObjectURL(take.blob);
+  const address = makeMediaLink(take.blob);
   madeAddresses.set(takeId, address);
   return address;
+}
+
+export function forgetTakeAddresses(): void {
+  madeAddresses.clear();
 }
 
 export function storedClips(value: unknown): readonly StoredClip[] {

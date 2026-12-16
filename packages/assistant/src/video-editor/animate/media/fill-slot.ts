@@ -1,5 +1,6 @@
 import { type PickedMedia, slotFill } from '../../cutting-room/presets/film-template';
 import { mediaKindOf } from '../../cutting-room/storage/import-media';
+import { makeMediaLink } from '../../cutting-room/storage/media-links';
 import { elementFacts } from '../../cutting-room/storage/probe-take';
 import { useVideoClips, type VideoClip } from '../video-clips';
 import { setMediaProblem } from './media-store';
@@ -39,7 +40,7 @@ async function fillFrom(clipId: string, file: File): Promise<void> {
     const picked: PickedClip = {
       kind,
       durationMs,
-      url: URL.createObjectURL(file),
+      url: makeMediaLink(file),
       name: plainName(file.name),
       ...(takeId ? { takeId } : {}),
     };

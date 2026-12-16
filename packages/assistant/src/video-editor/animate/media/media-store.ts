@@ -63,6 +63,10 @@ export function setMediaProblem(problem: string | null): void {
   useAnimateMedia.setState({ problem });
 }
 
+export function emptyBin(): void {
+  useAnimateMedia.setState({ bin: [] });
+}
+
 export function addToBin(item: BinItem): void {
   useAnimateMedia.setState((state) => ({ bin: [...state.bin, item] }));
 }

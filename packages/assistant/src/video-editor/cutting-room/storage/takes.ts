@@ -4,6 +4,7 @@ import type { DownloadExtras } from '../host/takes';
 import { FILM_NAME_PREFIX } from '../export/film-job';
 import { forgetAwaited } from '../model/awaited-takes';
 import { loadMediaKit, MediaKitMissing } from '../export/load-media-kit';
+import { freeMediaLink, makeMediaLink } from './media-links';
 import { probePhoto, videoFacts } from './probe-take';
 import { keptStore, type TakeKind, type TakeRecord } from './take-store';
 
@@ -28,7 +29,7 @@ export function takeKindOf(blob: Blob, name: string): TakeKind | null {
 }
 
 function withUrl(record: TakeRecord): Take {
-  return { ...record, thumbUrl: record.thumb ? URL.createObjectURL(record.thumb) : null };
+  return { ...record, thumbUrl: record.thumb ? makeMediaLink(record.thumb) : null };
 }
 
 function newId(): string {
@@ -122,8 +123,12 @@ export async function deleteTake(id: string): Promise<void> {
   await store.deleteTake(id);
   forgetAwaited(id);
   const gone = useTakes.getState().takes.find((take) => take.id === id);
-  if (gone?.thumbUrl) URL.revokeObjectURL(gone.thumbUrl);
+  if (gone?.thumbUrl) freeMediaLink(gone.thumbUrl);
   useTakes.setState((state) => ({ takes: state.takes.filter((take) => take.id !== id) }));
+}
+
+export function forgetTakes(): void {
+  useTakes.setState({ takes: [], loaded: false });
 }
 
 let listening = false;

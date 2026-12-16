@@ -1,5 +1,6 @@
 import { STILL_DEFAULT_MS } from '../../cutting-room/model/timeline';
 import { mediaKindOf } from '../../cutting-room/storage/import-media';
+import { makeMediaLink } from '../../cutting-room/storage/media-links';
 import { elementFacts } from '../../cutting-room/storage/probe-take';
 import { appendClip, type VideoClipKind } from '../video-clips';
 import { addToBin, type BinItem, setMediaProblem } from './media-store';
@@ -34,7 +35,7 @@ export async function addMediaBlob(blob: Blob, fileName: string, atS?: number): 
     const item: BinItem = {
       id: `bin-${nextBinId}`,
       name: plainName(fileName),
-      url: URL.createObjectURL(blob),
+      url: makeMediaLink(blob),
       kind,
       durationMs,
       ...(takeId ? { takeId } : {}),
