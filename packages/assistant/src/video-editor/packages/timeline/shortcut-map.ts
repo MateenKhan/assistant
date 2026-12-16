@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { keyOf } from '../../cutting-room/storage/storage-keys';
 
 /** Keyboard shortcuts of the timeline editor: Adobe Premiere Pro's defaults, changeable in the Keyboard shortcuts box. */
 
@@ -116,7 +117,7 @@ function defaultKeys(): ShortcutKeys {
 function savedKeys(): ShortcutKeys {
   const keys: Record<string, readonly string[]> = { ...defaultKeys() };
   try {
-    const raw = window.localStorage.getItem(SAVE_KEY);
+    const raw = window.localStorage.getItem(keyOf(SAVE_KEY));
     const saved: unknown = raw ? JSON.parse(raw) : null;
     if (saved && typeof saved === 'object')
       for (const action of SHORTCUT_ACTIONS) {
@@ -141,8 +142,8 @@ function changedOnly(keys: ShortcutKeys): Record<string, readonly string[]> {
 function store(keys: ShortcutKeys): void {
   try {
     const changed = changedOnly(keys);
-    if (Object.keys(changed).length === 0) window.localStorage.removeItem(SAVE_KEY);
-    else window.localStorage.setItem(SAVE_KEY, JSON.stringify(changed));
+    if (Object.keys(changed).length === 0) window.localStorage.removeItem(keyOf(SAVE_KEY));
+    else window.localStorage.setItem(keyOf(SAVE_KEY), JSON.stringify(changed));
   } catch {
     // Not saved this time; the keys still work until the page reloads.
   }

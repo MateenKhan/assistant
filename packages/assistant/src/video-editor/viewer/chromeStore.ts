@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { DEFAULT_DRIVE_MULTIPLIER } from '../components/drive-multiplier';
 import type { GestureRegion } from './gestureChrome';
+import { keyOf } from '../cutting-room/storage/storage-keys';
 
 export const CHROME_KEYS = [
   'showCube',
@@ -66,11 +67,11 @@ export function isScrubFading(state: Pick<ChromeStore, 'scrubFadeCount'>): boole
   return state.scrubFadeCount > 0;
 }
 
-const MULTIPLIER_KEY = 'interior-studio.driveMultiplier';
+const MULTIPLIER_KEY = 'drive-multiplier';
 
 function readDriveMultiplier(): number {
   try {
-    const raw = globalThis.localStorage?.getItem(MULTIPLIER_KEY);
+    const raw = globalThis.localStorage?.getItem(keyOf(MULTIPLIER_KEY));
     if (raw === null || raw === undefined) return DEFAULT_DRIVE_MULTIPLIER;
     const value = Number(raw);
     return Number.isFinite(value) ? value : DEFAULT_DRIVE_MULTIPLIER;
@@ -81,17 +82,17 @@ function readDriveMultiplier(): number {
 
 function writeDriveMultiplier(value: number): void {
   try {
-    globalThis.localStorage?.setItem(MULTIPLIER_KEY, String(value));
+    globalThis.localStorage?.setItem(keyOf(MULTIPLIER_KEY), String(value));
   } catch {
     /* does nothing: A refused write costs the preference, not the session. */
   }
 }
 
-const JOYSTICK_FIELDS_KEY = 'interior-studio.joystickFieldsOpen';
+const JOYSTICK_FIELDS_KEY = 'joystick-fields-open';
 
 function readJoystickFieldsOpen(): boolean {
   try {
-    return globalThis.localStorage?.getItem(JOYSTICK_FIELDS_KEY) === 'true';
+    return globalThis.localStorage?.getItem(keyOf(JOYSTICK_FIELDS_KEY)) === 'true';
   } catch {
     return false;
   }
@@ -99,7 +100,7 @@ function readJoystickFieldsOpen(): boolean {
 
 function writeJoystickFieldsOpen(value: boolean): void {
   try {
-    globalThis.localStorage?.setItem(JOYSTICK_FIELDS_KEY, String(value));
+    globalThis.localStorage?.setItem(keyOf(JOYSTICK_FIELDS_KEY), String(value));
   } catch {
     /* does nothing: A refused write costs the preference, not the session. */
   }

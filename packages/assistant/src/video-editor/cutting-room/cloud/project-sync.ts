@@ -13,6 +13,7 @@ import { PLAN_REFUSALS, planPromptOf, replacedWords, useCloud } from './cloud-st
 import { type MediaEntry, mediaOf, readMedia } from './media-manifest';
 import { projectFile, projectIdOf, readProjectFile } from './project-file';
 import { cloudAllowed, contentMark, type Link, NEW_LINK, planSync } from './sync-rules';
+import { keyOf } from '../storage/storage-keys';
 
 export type ProjectLink = Link & { readonly media: readonly MediaEntry[] };
 
@@ -57,14 +58,14 @@ function readLinks(saved: unknown): Links {
 
 async function links(): Promise<Links> {
   if (kept) return kept;
-  const loaded = readLinks(await (await keptStore()).state(CLOUD_PROJECTS_KEY).catch(() => null));
+  const loaded = readLinks(await (await keptStore()).state(keyOf(CLOUD_PROJECTS_KEY)).catch(() => null));
   kept ??= loaded;
   return kept;
 }
 
 async function keep(next: Links): Promise<void> {
   kept = next;
-  await (await keptStore()).putState(CLOUD_PROJECTS_KEY, next).catch(() => undefined);
+  await (await keptStore()).putState(keyOf(CLOUD_PROJECTS_KEY), next).catch(() => undefined);
 }
 
 export function onSyncApplied(listener: (change: SyncApplied) => Promise<void>): void {

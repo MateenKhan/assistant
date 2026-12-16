@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { IconRename } from '../../components/panel-icons';
 import { useAnimate } from '../animate-store';
+import { hasSoundLibrary } from '../../cutting-room/host/hosted';
 import { keepLibrarySound, loadSoundKind } from '../legacy/cutting-room/sounds/sound-library';
 import type { SoundItem } from '../legacy/cutting-room/sounds/sound-list';
 import { importMedia } from '../legacy/cutting-room/storage/import-media';
@@ -47,6 +48,10 @@ function useMusicLibrary(): Library {
     loading: true,
   });
   useEffect(() => {
+    if (!hasSoundLibrary()) {
+      setLibrary({ items: [], failed: false, loading: false });
+      return undefined;
+    }
     let live = true;
     Promise.all(MUSIC_KINDS.map((kind) => loadSoundKind(kind)))
       .then((lists) => live && setLibrary({ items: lists.flat(), failed: false, loading: false }))
@@ -234,15 +239,17 @@ export default function AudioOptions(): JSX.Element {
           />
         </>
       )}
-      <span className={styles.heading}>Music library</span>
-      {library.loading && <span className={styles.note}>Loading music…</span>}
-      {library.failed && <span className={styles.note}>The music library could not be reached. Add music from a file instead.</span>}
-      <SoundList
-        sounds={libraryList}
-        testId="animate-audio-library"
-        busyId={busyId}
-        onPlace={(sound, startMs) => void fromLibrary(sound, startMs)}
-      />
+      {hasSoundLibrary() && <span className={styles.heading}>Music library</span>}
+      {hasSoundLibrary() && library.loading && <span className={styles.note}>Loading music…</span>}
+      {hasSoundLibrary() && library.failed && <span className={styles.note}>The music library could not be reached. Add music from a file instead.</span>}
+      {hasSoundLibrary() && (
+        <SoundList
+          sounds={libraryList}
+          testId="animate-audio-library"
+          busyId={busyId}
+          onPlace={(sound, startMs) => void fromLibrary(sound, startMs)}
+        />
+      )}
     </div>
   );
 }

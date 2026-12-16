@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { ExpectedNote, FeedbackKind, Result } from './tutorial-score';
+import { keyOf } from '../../cutting-room/storage/storage-keys';
 
 const BEST_SCORES_KEY = 'composer-tutorial-best';
 
@@ -65,7 +66,7 @@ function withStorage<T>(use: (storage: Storage) => T, fallback: T): T {
 
 function readBest(): BestScores {
   return withStorage((storage) => {
-    const parsed: unknown = JSON.parse(storage.getItem(BEST_SCORES_KEY) ?? '{}');
+    const parsed: unknown = JSON.parse(storage.getItem(keyOf(BEST_SCORES_KEY)) ?? '{}');
     if (!parsed || typeof parsed !== 'object') return {};
     return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, number] => typeof entry[1] === 'number'));
   }, {});
@@ -84,7 +85,7 @@ export function saveBest(lesson: LessonRef, percent: number): boolean {
   if (before !== undefined && percent <= before) return false;
   const next = { ...best, [key]: percent };
   useTutorial.setState({ best: next });
-  withStorage((storage) => storage.setItem(BEST_SCORES_KEY, JSON.stringify(next)), undefined);
+  withStorage((storage) => storage.setItem(keyOf(BEST_SCORES_KEY), JSON.stringify(next)), undefined);
   return before !== undefined;
 }
 

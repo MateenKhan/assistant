@@ -1,9 +1,10 @@
+import { keyOf } from './storage-keys';
 export type NoteStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-const NOTE_PREFIX = 'interior-cutting-room-unsaved-';
+const NOTE_PREFIX = 'unsaved-';
 
 function noteKey(key: string): string {
-  return `${NOTE_PREFIX}${key}`;
+  return keyOf(`${NOTE_PREFIX}${key}`);
 }
 
 export function pageNotes(): NoteStorage | null {

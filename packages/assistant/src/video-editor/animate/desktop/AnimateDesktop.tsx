@@ -16,6 +16,7 @@ import { COMPOSER_TOOL_ID, useComposing } from '../use-composing';
 import { AnimateToolGrid } from './AnimateToolGrid';
 import { AnimateToolOptions } from './AnimateToolOptions';
 import { SplitHandle } from './SplitHandle';
+import { keyOf } from '../../cutting-room/storage/storage-keys';
 
 const TOOL_KEY = 'animate-desk-tool';
 const FOLDED_KEY = 'animate-desk-folded';
@@ -54,7 +55,7 @@ function contentHeightOf(bottom: HTMLElement | null): number | null {
 
 function storedTool(): string {
   try {
-    return localStorage.getItem(TOOL_KEY) ?? '';
+    return localStorage.getItem(keyOf(TOOL_KEY)) ?? '';
   } catch {
     return '';
   }
@@ -71,7 +72,7 @@ function openingTool(): string {
 
 function rememberTool(id: string): void {
   try {
-    localStorage.setItem(TOOL_KEY, id);
+    localStorage.setItem(keyOf(TOOL_KEY), id);
   } catch {
     return;
   }
@@ -79,7 +80,7 @@ function rememberTool(id: string): void {
 
 function storedFold(): boolean {
   try {
-    return localStorage.getItem(FOLDED_KEY) === FOLDED_MARK;
+    return localStorage.getItem(keyOf(FOLDED_KEY)) === FOLDED_MARK;
   } catch {
     return false;
   }
@@ -87,8 +88,8 @@ function storedFold(): boolean {
 
 function rememberFold(folded: boolean): void {
   try {
-    if (folded) localStorage.setItem(FOLDED_KEY, FOLDED_MARK);
-    else localStorage.removeItem(FOLDED_KEY);
+    if (folded) localStorage.setItem(keyOf(FOLDED_KEY), FOLDED_MARK);
+    else localStorage.removeItem(keyOf(FOLDED_KEY));
   } catch {
     return;
   }

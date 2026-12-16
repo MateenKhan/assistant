@@ -1,3 +1,4 @@
+import { databaseName } from './storage-keys';
 export type TakeKind = 'video' | 'photo';
 
 export type TakeRecord = {
@@ -23,7 +24,6 @@ type StoredFile = Omit<FileRecord, 'blob'> & { readonly media: StoredBytes };
 type LegacyTake = TakeRecord & { readonly media?: undefined };
 type LegacyFile = FileRecord & { readonly media?: undefined };
 
-const DB_NAME = 'interior-cutting-room';
 const DB_VERSION = 1;
 const TAKES = 'takes';
 const FILES = 'files';
@@ -73,7 +73,7 @@ function asPromise<T>(request: IDBRequest<T>): Promise<T> {
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(databaseName(), DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(TAKES)) db.createObjectStore(TAKES, { keyPath: 'id' });

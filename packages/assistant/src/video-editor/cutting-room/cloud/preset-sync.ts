@@ -6,6 +6,7 @@ import { keptStore } from '../storage/take-store';
 import { PLAN_REFUSALS, planPromptOf, useCloud } from './cloud-state';
 import type { CloudDocuments } from './cloud-documents';
 import { cloudAllowed } from './sync-rules';
+import { keyOf } from '../storage/storage-keys';
 
 type PresetLink = { readonly docId: string; readonly version: number; readonly dirty: boolean };
 
@@ -36,14 +37,14 @@ function readLinks(saved: unknown): Links {
 
 async function links(): Promise<Links> {
   if (kept) return kept;
-  const loaded = readLinks(await (await keptStore()).state(CLOUD_PRESETS_KEY).catch(() => null));
+  const loaded = readLinks(await (await keptStore()).state(keyOf(CLOUD_PRESETS_KEY)).catch(() => null));
   kept ??= loaded;
   return kept;
 }
 
 async function keep(next: Links): Promise<void> {
   kept = next;
-  await (await keptStore()).putState(CLOUD_PRESETS_KEY, next).catch(() => undefined);
+  await (await keptStore()).putState(keyOf(CLOUD_PRESETS_KEY), next).catch(() => undefined);
 }
 
 export function presetJson(preset: Preset): Record<string, unknown> {

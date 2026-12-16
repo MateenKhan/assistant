@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, type RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { keyOf } from '../../cutting-room/storage/storage-keys';
 
 export type PaneAxis = 'x' | 'y';
 
@@ -33,7 +34,7 @@ const KEY_GROWS: Readonly<Record<string, 1 | -1>> = {
 
 function hasStored(key: string): boolean {
   try {
-    return localStorage.getItem(key) !== null;
+    return localStorage.getItem(keyOf(key)) !== null;
   } catch {
     return false;
   }
@@ -41,7 +42,7 @@ function hasStored(key: string): boolean {
 
 function readStored(key: string, fallback: number): number {
   try {
-    const stored = Number(localStorage.getItem(key));
+    const stored = Number(localStorage.getItem(keyOf(key)));
     return Number.isFinite(stored) && stored > 0 ? stored : fallback;
   } catch {
     return fallback;
@@ -50,7 +51,7 @@ function readStored(key: string, fallback: number): number {
 
 function store(key: string, px: number): void {
   try {
-    localStorage.setItem(key, String(Math.round(px)));
+    localStorage.setItem(keyOf(key), String(Math.round(px)));
   } catch {
     return;
   }

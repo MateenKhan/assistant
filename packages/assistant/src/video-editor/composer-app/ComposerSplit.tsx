@@ -2,6 +2,7 @@ import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useS
 import { ComposerStageSlot } from '../packages/composer';
 import styles from './StandaloneComposer.module.css';
 import { StandaloneTimeline } from './StandaloneTimeline';
+import { keyOf } from '../cutting-room/storage/storage-keys';
 
 const SHARE_KEY = 'composer-page-pads-share';
 const DEFAULT_SHARE = 0.6;
@@ -22,7 +23,7 @@ function fitted(share: number): number {
 }
 
 function storedShare(): number {
-  const raw = localStorage.getItem(SHARE_KEY);
+  const raw = localStorage.getItem(keyOf(SHARE_KEY));
   const value = raw === null ? Number.NaN : Number(raw);
   return Number.isFinite(value) ? fitted(value) : DEFAULT_SHARE;
 }
@@ -38,7 +39,7 @@ export function ComposerSplit(): JSX.Element {
   const keep = (next: number): void => {
     const kept = fitted(next);
     setShare(kept);
-    localStorage.setItem(SHARE_KEY, String(kept));
+    localStorage.setItem(keyOf(SHARE_KEY), String(kept));
   };
   const shareAt = (event: PointerEvent<HTMLDivElement>): number => {
     const rect = box.current?.getBoundingClientRect();
