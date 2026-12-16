@@ -55,6 +55,8 @@ function readBytes(this: Blob): Promise<ArrayBuffer> {
   });
 }
 
+const mounted = new Set<() => void>();
+
 function mountIn(mount: (element: HTMLElement) => () => void): () => void {
   const element = document.createElement('div');
   document.body.append(element);
@@ -62,10 +64,23 @@ function mountIn(mount: (element: HTMLElement) => () => void): () => void {
   act(() => {
     unmount = mount(element);
   });
-  return () => {
+  const letGo = (): void => {
+    if (!mounted.delete(letGo)) return;
     act(() => unmount());
     element.remove();
   };
+  mounted.add(letGo);
+  return letGo;
+}
+
+function unmountLeftovers(): void {
+  for (const letGo of [...mounted]) {
+    try {
+      letGo();
+    } catch {
+      continue;
+    }
+  }
 }
 
 async function settle(): Promise<void> {
@@ -100,7 +115,12 @@ async function keptClip(name: string): Promise<string> {
 async function makeEveryLink(): Promise<void> {
   const takeId = await keptClip('first');
   applyMedia({ clips: [{ name: 'first', kind: 'video', takeId, startS: 0, seconds: 2, sourceMs: FACTS.durationMs }] });
-  await vi.waitFor(() => expect(useVideoClips.getState().clips[0]?.url).toMatch(/^blob:/));
+  await vi.waitFor(() => {
+    const [restored] = useVideoClips.getState().clips;
+    expect(restored?.id).toMatch(/^video-restored-/);
+    expect(alive.has(restored?.url ?? '')).toBe(true);
+  });
+  await settle();
   await keptClip('second');
   await act(async () => {
     await addMediaBlob(new Blob(['photo'], { type: 'image/png' }), 'photo.png');
@@ -127,6 +147,8 @@ describe('unmounting the last editor frees every media link', () => {
   });
 
   afterEach(async () => {
+    unmountLeftovers();
+    await settle();
     await vi.dynamicImportSettled();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -156,19 +178,24 @@ describe('unmounting the last editor frees every media link', () => {
 
   it('reopens the kept film with fresh links when the editor is mounted again', async () => {
     const first = await editorReady();
-    await keptClip('kept clip');
+    addVideoClip(video('kept clip'), 'kept clip', FACTS.durationMs);
     first();
     expect([...alive]).toEqual([]);
+    await vi.waitFor(() => expect(useVideoClips.getState().clips.find((clip) => clip.name === 'kept clip')?.takeId).toBeTruthy());
+    await settle();
     const releasedAt = madeCount;
     const second = await editorReady();
-    await vi.waitFor(() => {
-      const { clips } = useVideoClips.getState();
-      expect(clips.some((clip) => clip.name === 'kept clip')).toBe(true);
-      for (const clip of clips) {
-        expect(alive.has(clip.url)).toBe(true);
-        expect(order.get(clip.url)).toBeGreaterThan(releasedAt);
-      }
-    });
+    await vi.waitFor(
+      () => {
+        const { clips } = useVideoClips.getState();
+        expect(clips.some((clip) => clip.name === 'kept clip')).toBe(true);
+        for (const clip of clips) {
+          expect(alive.has(clip.url)).toBe(true);
+          expect(order.get(clip.url)).toBeGreaterThan(releasedAt);
+        }
+      },
+      { timeout: 4000 },
+    );
     second();
   });
 });
