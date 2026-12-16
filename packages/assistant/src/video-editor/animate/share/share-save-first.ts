@@ -1,6 +1,7 @@
 import type { EditorUser } from '../../cutting-room/host/contract';
 import { installedHost } from '../../cutting-room/host/current';
 import { SHARE_EMPTY_WORDS, useProjectSharing } from '../../cutting-room/share/share-project';
+import { keyOf } from '../../cutting-room/storage/storage-keys';
 import { useNotify } from '../../notify/store';
 import { pressCloud, uploadQueue } from '../../packages/saving';
 import { useCloud } from '../legacy/cutting-room/cloud/cloud-state';
@@ -46,7 +47,7 @@ async function saveThenShare(user: EditorUser, localId: string, name: string): P
   if (!(await savedOutcome(localId))) return;
   const after = await stepNow(user, localId, true);
   if (after.step === 'open' && openBox(after.documentId, name)) return;
-  if (after.step === 'empty') useNotify.getState().notify(NOTICE_KEY, 'info', SHARE_EMPTY_WORDS);
+  if (after.step === 'empty') useNotify.getState().notify(keyOf(NOTICE_KEY), 'info', SHARE_EMPTY_WORDS);
 }
 
 export async function shareAfterSaving(localId: string, name: string): Promise<void> {

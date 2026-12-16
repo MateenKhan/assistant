@@ -125,7 +125,9 @@ export type EditorAnalytics = { readonly fileShared: (kind: string) => void };
 
 export type ColourPickerProps = { readonly value: string; readonly onChange: (value: string) => void };
 
-export type EditorHelp = { readonly Glossary: ComponentType };
+export type GlossaryProps = { readonly term: string };
+
+export type EditorHelp = { readonly Glossary: ComponentType<GlossaryProps> };
 
 export type AppShot = { readonly id: string; readonly name: string; readonly seconds: number };
 

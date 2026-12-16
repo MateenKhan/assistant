@@ -1,9 +1,13 @@
 import type { EditorHost, EditorPlan, LockedLink, VideoEditorHost } from './contract';
-import { lockedLinkOf, lockedPlan, planOfAccount } from './plan';
+import { DEFAULT_LOCKED_LINK, lockedLinkOf, lockedPlan, planOfAccount, planWithLink } from './plan';
 import { STANDALONE_HOST } from './standalone';
 
+function setsOwnLink(host: VideoEditorHost): boolean {
+  return host.lockedLink !== undefined && host.lockedLink !== DEFAULT_LOCKED_LINK;
+}
+
 function planOf(host: VideoEditorHost, link: LockedLink): EditorPlan {
-  if (host.plan) return host.plan;
+  if (host.plan) return setsOwnLink(host) ? planWithLink(host.plan, link) : host.plan;
   if (host.account) return planOfAccount(host.account, link);
   return lockedPlan(link);
 }
