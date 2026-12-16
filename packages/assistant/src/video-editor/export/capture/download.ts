@@ -1,4 +1,4 @@
-import { trackFileShared } from '../../analytics/track';
+import { installedHost } from '../../cutting-room/host/current';
 import { linkDownload } from './link-download';
 import { hasNoticeHost, useSaveNotice } from './save-notice-store';
 import { routeFor, shareMimeType } from './save-route';
@@ -23,6 +23,17 @@ const downloadListeners = new Set<DownloadListener>();
 export function listenToDownloads(listener: DownloadListener): () => void {
   downloadListeners.add(listener);
   return () => downloadListeners.delete(listener);
+}
+
+const NO_EXTENSION = 'file';
+
+export function sharedKindOf(filename: string): string {
+  const dot = filename.lastIndexOf('.');
+  return dot < 0 ? NO_EXTENSION : filename.slice(dot + 1).toLowerCase();
+}
+
+function reportShared(filename: string): void {
+  installedHost()?.analytics?.fileShared(sharedKindOf(filename));
 }
 
 const SHARED_KIND = /^(video|image)\//;
@@ -61,7 +72,7 @@ export function keepWithoutSaving(take: FinishedTake): void {
 
 function deliver(blob: Blob, filename: string, extras: DownloadExtras): void {
   keepWithoutSaving({ blob, filename, extras });
-  trackFileShared(filename);
+  reportShared(filename);
   if (wantsShareSheet(blob, filename)) {
     useSaveNotice.getState().offer({ blob, name: filename });
     return;

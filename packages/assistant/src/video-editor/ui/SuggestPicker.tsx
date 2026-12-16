@@ -1,4 +1,5 @@
 import {
+  type ComponentType,
   Fragment,
   type KeyboardEvent,
   type ReactNode,
@@ -13,7 +14,7 @@ import {
 } from 'react';
 import { IconButton } from '../components/IconButton';
 import { IconClose } from '../components/icons';
-import { GlossaryButton } from '../glossary/GlossaryButton';
+import { installedHost } from '../cutting-room/host/current';
 import { HighlightWhenLoaded, rankSearchWhenLoaded, useRankSearchLoaded } from '../search/deferred-rank';
 import type { Ranked } from '../search/rank';
 import { placePopover, placeSheet, showOnTopLayer, wantsSheet } from './place-popover';
@@ -22,6 +23,13 @@ import { PICKER_CSS } from './suggestStyles';
 import { focusCameFromTab } from './tab-focus';
 import { followTouchTap, isFingerPress } from './touch-tap';
 import { useSheetDismiss } from './use-sheet-dismiss';
+
+type GlossaryProps = { readonly term: string };
+
+function HostGlossary({ term }: Readonly<GlossaryProps>): JSX.Element | null {
+  const Glossary = installedHost()?.help?.Glossary as ComponentType<GlossaryProps> | undefined;
+  return Glossary ? <Glossary term={term} /> : null;
+}
 
 export type Thumbnail =
   | { kind: 'color'; value: string }
@@ -513,7 +521,7 @@ export function SuggestPicker({
         <label id={`${baseId}-label`} className={labelClass(hideLabel)} htmlFor={`${baseId}-input`}>
           {label}
         </label>
-        {glossary && <GlossaryButton term={glossary} />}
+        {glossary && <HostGlossary term={glossary} />}
         {info && (
           <button
             type="button"

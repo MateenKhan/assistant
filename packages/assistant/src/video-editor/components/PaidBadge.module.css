@@ -29,3 +29,30 @@
 .host {
   position: relative;
 }
+
+.card {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  z-index: var(--lock-card-z, 1000);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-raised);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+.cardText {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-body-touch, 16px);
+  line-height: var(--text-leading, 1.5);
+}
+
+.cardLink {
+  color: var(--accent);
+  text-decoration: underline;
+}
