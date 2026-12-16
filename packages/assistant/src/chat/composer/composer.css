@@ -105,3 +105,27 @@
     flex-basis: 100%;
   }
 }
+
+.assistant-composer-field[hidden],
+.assistant-composer-actions[hidden] {
+  display: none;
+}
+
+.assistant-composer-mic {
+  display: inline-flex;
+}
+
+.assistant-composer-mic .assistant-icon-button {
+  border-color: var(--assistant-accent);
+  color: var(--assistant-accent);
+}
+
+@container (max-width: 30rem) {
+  .assistant-composer-mic .assistant-icon-button {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--assistant-accent);
+    color: var(--assistant-page);
+  }
+}
