@@ -1,0 +1,21 @@
+@media (pointer: coarse), (max-width: 767px) {
+  .touchTarget {
+    position: relative;
+  }
+
+  .touchTarget::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
+.hitPad {
+  position: relative;
+}
+
+.hitPad::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}

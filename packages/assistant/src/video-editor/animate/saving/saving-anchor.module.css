@@ -1,0 +1,13 @@
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.layer {
+  position: fixed;
+  pointer-events: none;
+}
+
+.layer > * {
+  pointer-events: auto;
+}

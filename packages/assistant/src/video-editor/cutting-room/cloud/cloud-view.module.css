@@ -1,0 +1,34 @@
+.notice {
+  --cloud-gap: 8px;
+  --cloud-target: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--cloud-gap);
+  margin: var(--cloud-gap);
+  padding: 0 0 0 var(--cloud-gap);
+  border-radius: var(--cloud-gap);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 0.85em;
+}
+
+.notice p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.notice button {
+  min-width: var(--cloud-target);
+  min-height: var(--cloud-target);
+}
+
+.line {
+  margin: var(--cloud-gap, 8px) 0 0;
+  color: var(--text-dim);
+  font-size: 0.85em;
+}
+
+.line a {
+  color: var(--accent, var(--text));
+}

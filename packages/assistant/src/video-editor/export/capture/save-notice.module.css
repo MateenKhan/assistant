@@ -1,0 +1,23 @@
+.saveNotice {
+  --save-notice-gap: 10px;
+  position: absolute;
+  top: calc(100% + var(--cs-gap, var(--save-notice-gap)));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 2px 12px;
+  border-radius: 999px;
+  background: rgb(17 19 22 / 88%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.saveNotice button {
+  min-width: 44px;
+  min-height: 44px;
+}

@@ -1,0 +1,80 @@
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+
+.badge[data-mark="crown"] {
+  color: var(--paid-gold);
+}
+
+.badge[data-mark="lock"] {
+  color: var(--text-dim);
+}
+
+.inline {
+  position: static;
+  display: inline-grid;
+  flex: none;
+}
+
+.host {
+  position: relative;
+}
+
+.card {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  z-index: var(--lock-card-z, 1000);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-raised);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+.cardText {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-body-touch, 16px);
+  line-height: var(--text-leading, 1.5);
+}
+
+.cardLink {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.tip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: var(--lock-card-z, 1000);
+  width: max-content;
+  max-width: 240px;
+  padding-top: 4px;
+  transform: translateX(-50%);
+}
+
+.tipCard {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: var(--text-small, 13px);
+  line-height: var(--text-leading, 1.5);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 35%);
+}

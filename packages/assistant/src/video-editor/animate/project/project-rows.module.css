@@ -1,0 +1,29 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  color: var(--text, #e8e8ea);
+  font-size: 12px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.head {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+}
+.projects {
+  position: relative;
+  min-height: 360px;
+  height: 100%;
+}
+.limit {
+  color: var(--danger, #e5484d);
+  font-size: 12px;
+  line-height: 1.4;
+}

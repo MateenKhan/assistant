@@ -1,0 +1,106 @@
+.menu {
+  container-type: inline-size;
+  container-name: media-menu;
+}
+
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.crumbPast {
+  color: var(--text-dim);
+}
+
+.crumbSeparator {
+  margin: 0 6px;
+}
+
+.crumbHere {
+  font-weight: 600;
+}
+
+.menu .pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menu .pills > button {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: 22px;
+  white-space: nowrap;
+}
+
+.menu .pills > button > span {
+  margin-left: 0;
+}
+
+@container media-menu (max-width: 240px) {
+  .menu .pills > button {
+    flex-basis: 100%;
+  }
+}
+
+.empty {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 40px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.menu .search > button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+@media (pointer: coarse) {
+  .searchInput {
+    min-height: 44px;
+    padding-right: 48px;
+  }
+
+  .menu .search > button,
+  .menu .menuHead > button {
+    width: 44px;
+    height: 44px;
+  }
+}

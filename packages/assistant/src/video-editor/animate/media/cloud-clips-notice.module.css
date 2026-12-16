@@ -1,0 +1,36 @@
+.desktop,
+.phone {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.desktop {
+  top: calc(var(--an-header) + var(--an-gap));
+}
+
+.phone {
+  top: var(--an-gap);
+}
+
+.line {
+  margin: 0;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--an-walnut);
+  color: var(--an-walnut-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 320px) {
+  .line {
+    font-size: 11px;
+  }
+}

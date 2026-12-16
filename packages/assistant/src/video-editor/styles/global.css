@@ -1,0 +1,100 @@
+.airtajal-video-editor {
+  --bg: #14161a;
+  --bg-panel: #1c1f25;
+  --bg-raised: #23272f;
+  --line: #333944;
+  --line-soft: #2a2f38;
+  --text: #e8eaee;
+  --text-dim: #9aa3b1;
+  --accent: #59c2a0;
+  --accent-ink: #0d1a16;
+  --danger: #ff8b7a;
+  --focus: #7fd8ff;
+  --kind-picture: #6aa8ff;
+  --kind-sound: #5bd68a;
+  --kind-text: #ffd166;
+  --kind-speed: #c792ff;
+  --kind-effects: #ff7ad9;
+  --kind-placement: #4fd8e0;
+  --kind-cutting: #ffa65c;
+  --kind-removal: var(--danger);
+  --kind-adding: #a3e635;
+  --tool-camera: #4d94ff;
+  --tool-media: #1fb8ab;
+  --tool-text: #f0a020;
+  --tool-audio: #3cc070;
+  --tool-composer: #9d78f5;
+  --tool-effects: #ee62b6;
+  --tool-events: #f57f3d;
+  --tool-edit: var(--text);
+  --tool-danger: #f25a4e;
+  --paid-gold: #f0b429;
+  --family-drums: #ff5fa8;
+  --family-bass: #ff5c5c;
+  --family-piano: #5c9dff;
+  --family-strings: #ffb43c;
+  --radius: 8px;
+  --text-body: 14px;
+  --text-body-touch: 16px;
+  --text-lead: 16px;
+  --text-lead-touch: 18px;
+  --text-leading: 1.5;
+  --dim-cell: 88px;
+  --axis-x: #e0554a;
+  --axis-y: #4a8fe0;
+  --axis-z: #5cc46a;
+  --motion-door: #dba43c;
+  --motion-drawer: #6f93d9;
+  --error-ink: #ffd7cf;
+  --error-bg: #3a1f1c;
+  --error-line: #6b342c;
+  --error-size: 13px;
+  color-scheme: dark;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overscroll-behavior: none;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    var(--text-body) / 1.45 "Inter",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.airtajal-video-editor,
+:where(.airtajal-video-editor) *,
+:where(.airtajal-video-editor) *::before,
+:where(.airtajal-video-editor) *::after {
+  box-sizing: border-box;
+}
+
+:where(.airtajal-video-editor) :where(h1, h2, h3, p) {
+  margin: 0;
+}
+
+:where(.airtajal-video-editor) button {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.airtajal-video-editor) :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .airtajal-video-editor {
+    --dim-cell: 119px;
+  }
+}
+
+:root[data-take-recording] .airtajal-video-editor [data-editor-overlay],
+:root[data-camera-view] .airtajal-video-editor [data-editor-overlay] {
+  visibility: hidden !important;
+}

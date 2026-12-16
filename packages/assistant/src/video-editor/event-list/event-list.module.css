@@ -1,0 +1,165 @@
+.panel {
+  --el-target: 44px;
+  --el-gap: 8px;
+  --el-time: 7em;
+  --el-label: 12px;
+  container-type: inline-size;
+  container-name: event-list;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--el-gap);
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--el-gap);
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--el-gap);
+  min-height: var(--el-target);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.adds,
+.headActions,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-gap);
+  min-width: 0;
+}
+
+.rows,
+.templateList {
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  gap: var(--el-gap);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-gap);
+  min-width: 0;
+  padding-block: calc(var(--el-gap) / 2);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--el-target);
+  height: var(--el-target);
+  flex: none;
+}
+
+.time {
+  width: var(--el-time);
+  min-width: 0;
+  flex: none;
+}
+
+.frame,
+.words,
+.templateName {
+  min-width: 0;
+  color: var(--text-muted, var(--text));
+  font-size: max(var(--el-label), 0.85em);
+  overflow-wrap: anywhere;
+}
+
+.repeat,
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-gap);
+  min-width: 0;
+  flex-basis: 100%;
+}
+
+.repeat > :not(.words) {
+  width: var(--el-time);
+  flex: none;
+}
+
+.templates {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-gap);
+  min-width: 0;
+  min-height: var(--el-target);
+  overflow: hidden;
+  border-top: 1px solid var(--line-soft);
+  padding-top: var(--el-gap);
+}
+
+.saveRow,
+.template {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--el-gap);
+  min-width: 0;
+}
+
+.name {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--el-target);
+  padding-inline: var(--el-gap);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.templateName {
+  flex: 1 1 auto;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .panel button {
+    min-width: var(--el-target);
+    min-height: var(--el-target);
+  }
+
+  .templates {
+    min-height: calc(var(--el-target) * 2 + var(--el-gap) * 2);
+  }
+
+  .panel input:not([type='range']):not([type='checkbox']):not([type='color']) {
+    box-sizing: border-box;
+    min-height: var(--el-target);
+  }
+}
+
+@container event-list (min-width: 640px) {
+  .repeat,
+  .settings {
+    flex-basis: auto;
+  }
+}

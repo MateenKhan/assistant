@@ -1,0 +1,3 @@
+FAIL provider keys only from the environment: 1 problem(s) in 862 files
+     setup failure: packages/assistant/src/server/env.ts is missing, so the check has nothing to anchor on
+     Read a key only as process.env.<NAME> inside packages/assistant/src/server/env.ts, and hand out only whether it is set.

@@ -1,0 +1,45 @@
+.desktop,
+.phone {
+  --shared-row-gap: 8px;
+  --shared-row-side: 12px;
+  position: relative;
+  z-index: 6;
+  min-width: 0;
+  padding: var(--shared-row-gap) var(--shared-row-side) 0;
+}
+
+.desktop {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.phone {
+  flex: 0 0 auto;
+  padding-bottom: var(--shared-row-gap);
+}
+
+.desktop :global([data-testid="editor-shared"]),
+.phone :global([data-testid="editor-shared"]) {
+  position: static;
+}
+
+:global([data-testid="animate-screen"]):has(> .desktop) {
+  grid-template-rows: var(--an-header) auto minmax(0, 1fr);
+}
+
+:global([data-testid="animate-screen"]):has(> .phone) {
+  display: flex;
+  flex-direction: column;
+}
+
+:global([data-testid="animate-screen"]):has(> .phone) > :global([data-testid="animate-phone"]) {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.desktop:empty,
+.phone:empty {
+  display: none;
+}

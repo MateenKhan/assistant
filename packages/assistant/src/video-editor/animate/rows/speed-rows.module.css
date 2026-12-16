@@ -1,0 +1,118 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  color: var(--text, #e8e8ea);
+  font-size: 12px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lengths {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.graph {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  touch-action: none;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+}
+.normal {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-dasharray: 4 4;
+}
+.curve {
+  fill: none;
+  stroke: var(--kind-speed);
+  stroke-width: 2;
+}
+.handle {
+  fill: var(--kind-speed);
+  stroke: #fff;
+  stroke-width: 2;
+  cursor: grab;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.hint {
+  opacity: 0.7;
+}
+.rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.diamond {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 3;
+  will-change: transform;
+}
+.diamond::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--kind-speed);
+  border: 1.5px solid #fff;
+  rotate: 45deg;
+}
+.diamond::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+.eventMark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--kind-effects);
+  pointer-events: none;
+  z-index: 2;
+}
+.keyLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.keyLayer > .diamond {
+  pointer-events: auto;
+}

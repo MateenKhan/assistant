@@ -1,0 +1,440 @@
+.cues {
+  --tutorial-perfect: var(--accent);
+  --tutorial-early: var(--kind-picture);
+  --tutorial-late: var(--kind-cutting);
+  --tutorial-missed: var(--text-dim);
+  --tutorial-wrong: var(--danger);
+  --tutorial-ring: var(--text);
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.cue,
+.flash,
+.hold,
+.judgeFlash {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-key="white"] .cues {
+  --tutorial-ring: color-mix(in srgb, var(--accent) 50%, var(--bg));
+}
+
+[data-key="white"] .cue {
+  background: color-mix(in srgb, var(--tutorial-ring) 85%, transparent);
+}
+
+.cue {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tutorial-ring) 60%, transparent);
+  background: color-mix(in srgb, var(--tutorial-ring) 55%, transparent);
+  will-change: transform, opacity;
+}
+
+.flash {
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--tutorial-ring) 40%, transparent);
+}
+
+.hold {
+  right: 10%;
+  bottom: 8px;
+  left: 10%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tutorial-ring);
+  transform-origin: left center;
+}
+
+.judgeFlash {
+  inset: 0;
+  border: 3px solid currentcolor;
+  border-radius: inherit;
+  background: color-mix(in srgb, currentcolor 35%, transparent);
+  animation: fade-out 450ms ease-out both;
+}
+
+.judgeFlash[data-kind="perfect"],
+.word[data-kind="perfect"],
+.notice[data-kind="perfect"] {
+  color: var(--tutorial-perfect);
+}
+
+.judgeFlash[data-kind="early"],
+.word[data-kind="early"],
+.notice[data-kind="early"] {
+  color: var(--tutorial-early);
+}
+
+.judgeFlash[data-kind="late"],
+.word[data-kind="late"],
+.notice[data-kind="late"] {
+  color: var(--tutorial-late);
+}
+
+.judgeFlash[data-kind="missed"],
+.word[data-kind="missed"],
+.notice[data-kind="missed"] {
+  color: var(--tutorial-missed);
+}
+
+.judgeFlash[data-kind="wrong"],
+.word[data-kind="wrong"],
+.notice[data-kind="wrong"] {
+  color: var(--tutorial-wrong);
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--tutorial-ring) 30%, transparent);
+    box-shadow: none;
+  }
+
+  .word {
+    animation-name: fade;
+  }
+
+  .notice {
+    animation: none;
+  }
+}
+
+div:has(> .strip) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.strip {
+  --tutorial-perfect: var(--accent);
+  --tutorial-early: var(--kind-picture);
+  --tutorial-late: var(--kind-cutting);
+  --tutorial-missed: var(--text-dim);
+  --tutorial-wrong: var(--danger);
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  order: -1;
+  min-width: 0;
+  color: var(--text);
+}
+
+.stripRow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  padding: 0 0 6px;
+}
+
+.lessonName {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stripPhase {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stripPercent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stripStreak,
+.lessonCount {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stripActions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+@container (max-width: 520px) {
+  .lessonName {
+    flex-basis: 100%;
+  }
+
+  .stripActions {
+    margin-left: auto;
+  }
+}
+
+.notices {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  pointer-events: none;
+}
+
+.notice {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  animation: notice-in 150ms ease-out both;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 150ms linear;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 12px;
+  overflow: auto;
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  color: var(--text);
+  overscroll-behavior: contain;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.headActions {
+  display: flex;
+  gap: 8px;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.songs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@container (min-width: 640px) {
+  .songs {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+.song {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-raised);
+}
+
+.songHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+}
+
+.songName {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tempo {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 60px;
+}
+
+.best {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: auto;
+  text-align: center;
+}
+
+.rankIcon {
+  width: clamp(48px, 18cqmin, 96px);
+  height: clamp(48px, 18cqmin, 96px);
+}
+
+.rankIcon[data-rank="king"],
+.bestIcon[data-rank="king"] {
+  color: var(--kind-text);
+}
+
+.rankIcon[data-rank="good"],
+.bestIcon[data-rank="good"] {
+  color: var(--accent);
+}
+
+.rankIcon[data-rank="poor"],
+.bestIcon[data-rank="poor"] {
+  color: var(--text-dim);
+}
+
+.rankIcon[data-rank="bad"],
+.bestIcon[data-rank="bad"] {
+  color: var(--danger);
+}
+
+.percentRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.percent {
+  font-size: clamp(48px, 20cqmin, 120px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.newBest {
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rankWord {
+  font-size: clamp(18px, 6cqmin, 28px);
+  font-weight: 600;
+}
+
+.counts {
+  max-width: 36em;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.panel button,
+.strip button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.part > button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 60px;
+  height: 56px;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 8px;
+  background: transparent;
+}

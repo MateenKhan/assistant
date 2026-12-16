@@ -1,0 +1,6 @@
+type errors: 804 in 156 files
+no-comments files: 39 (565 comments)
+naming problems: 73
+files over 2000 lines: 1 (styles/app.module.css 3868)
+test files copied: 0
+env-keys: 1 is a setup artifact of staged-only mode

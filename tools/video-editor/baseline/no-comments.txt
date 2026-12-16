@@ -1,0 +1,567 @@
+FAIL no comments in source: 565 problem(s) in 910 files
+     packages/assistant/src/video-editor/animate/adjust/AdjustmentControls.tsx:11 has a comment: /** The picked adjustment layer's settings, in the Effects tool. */
+     packages/assistant/src/video-editor/animate/adjust/adjustment-store.ts:7 has a comment: /**
+     packages/assistant/src/video-editor/animate/adjust/adjustment-store.ts:53 has a comment: /** Moving a whole layer, or trimming its start or end, by a number of seconds (
+     packages/assistant/src/video-editor/animate/adjust/adjustment-store.ts:75 has a comment: /** What every adjustment layer at this moment does together: looks add up, effe
+     packages/assistant/src/video-editor/animate/adjust/adjustment-store.ts:86 has a comment: /** For saving: the layers, or nothing when there are none. */
+     packages/assistant/src/video-editor/animate/animate-history.ts:240 has a comment: // Ctrl+Z and Ctrl+Shift+Z run through the timeline's keyboard shortcuts (undo, 
+     packages/assistant/src/video-editor/animate/export/AnimateExportPanel.tsx:28 has a comment: /** The export starts on the film's own frame rate (Format), when it is one the 
+     packages/assistant/src/video-editor/animate/media/ImportPresetsButton.tsx:10 has a comment: /** Opens preset files from other apps (Premiere Pro first) and shows what came 
+     packages/assistant/src/video-editor/animate/media/KeyframeStrip.tsx:7 has a comment: /** The clip's own little timeline, as on the right of Premiere's Effect Control
+     packages/assistant/src/video-editor/animate/media/MediaPicture.tsx:63 has a comment: /** The clip's effects with any adjustment layer on at this moment stacked on th
+     packages/assistant/src/video-editor/animate/media/MediaPicture.tsx:75 has a comment: // Fades are the clip's own, not the adjustment layer's.
+     packages/assistant/src/video-editor/animate/media/MediaPicture.tsx:235 has a comment: // The film's frame, as in Premiere's Program Monitor: its edge drawn, everythin
+     packages/assistant/src/video-editor/animate/media/MotionControls.tsx:15 has a comment: /** Premiere's Effect Controls for a clip: Motion (position, scale, rotation) an
+     packages/assistant/src/video-editor/animate/media/ScrubNumber.tsx:4 has a comment: /** Premiere's blue number: drag sideways to change it (Shift: 10x, Alt: fine), 
+     packages/assistant/src/video-editor/animate/media/ScrubNumber.tsx:41 has a comment: // biome-ignore lint/a11y/noAutofocus: the field opens because the person clicke
+     packages/assistant/src/video-editor/animate/media/effect-presets.ts:40 has a comment: // A preset from another app keeps the clip's own effects; one kept here replace
+     packages/assistant/src/video-editor/animate/media/effect-presets.ts:44 has a comment: // Colour in this editor is the whole film's.
+     packages/assistant/src/video-editor/animate/media/effect-presets.ts:48 has a comment: /** What applying the preset does, for its button. */
+     packages/assistant/src/video-editor/animate/media/film-frame.ts:6 has a comment: /** The film's frame in pixels when it keeps its original shape. */
+     packages/assistant/src/video-editor/animate/media/film-frame.ts:11 has a comment: /** The frame the film is cut to, when one is set (Custom or a platform shape); 
+     packages/assistant/src/video-editor/animate/media/film-frame.ts:16 has a comment: /** The film's frame in pixels: the chosen frame, else the original 16:9 frame. 
+     packages/assistant/src/video-editor/animate/media/import-presets.ts:8 has a comment: /** Brings presets from other apps into the editor: effect presets become this e
+     packages/assistant/src/video-editor/animate/media/media-format-options.tsx:12 has a comment: /** Common frame sizes, as in Premiere's sequence presets. */
+     packages/assistant/src/video-editor/animate/media/media-store.ts:17 has a comment: /** A frame size of your own (Custom), in pixels; it replaces the platform shape
+     packages/assistant/src/video-editor/animate/media/media-store.ts:19 has a comment: /** The film's frame rate; the export starts on it. */
+     packages/assistant/src/video-editor/animate/media/media-store.ts:45 has a comment: // Video encoders want even sides.
+     packages/assistant/src/video-editor/animate/media/media-store.ts:49 has a comment: /** A frame of your own size, like Premiere's Sequence Settings. */
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:14 has a comment: /** Edits behind the Transform tab (Premiere's Effect Controls, Motion and Opaci
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:18 has a comment: /** Two keyframes closer than this are the same one (the editor's keyframe reach
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:33 has a comment: // Animated: a change at the play line sets (or adds) a keyframe there, as with 
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:38 has a comment: /** Sets the clip's position, scale, rotation and opacity at the play line. */
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:43 has a comment: /** The stopwatch: on puts a first keyframe at the play line; off keeps the look
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:57 has a comment: /** Keyframe times inside the clip, in the clip's own seconds, earliest first. *
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:64 has a comment: /** Moves the keyframe at `fromS` to `toS`, keeping its values and ease. Nothing
+     packages/assistant/src/video-editor/animate/media/motion-edits.ts:79 has a comment: /** The nearest keyframe before or after `localS`, in clip seconds, or null. */
+     packages/assistant/src/video-editor/animate/media/preset-motion.ts:21 has a comment: /** The clip with the preset's motion as its keyframes, replacing any it had. Ti
+     packages/assistant/src/video-editor/animate/media/use-element-size.ts:7 has a comment: /**
+     packages/assistant/src/video-editor/animate/rows/colour-store.ts:29 has a comment: /** An adjustment layer's colour (a CSS filter), drawn after the film's own colo
+     packages/assistant/src/video-editor/animate/rows/colour-store.ts:39 has a comment: /** Sets (or clears) the adjustment layers' colour on the 3D view and the video 
+     packages/assistant/src/video-editor/animate/video-clips.ts:32 has a comment: /** 0 to 1 when the clip is not animated; keyframes carry their own. */
+     packages/assistant/src/video-editor/components/NumberField.tsx:275 has a comment: // measured and rejected: No-op guard before the snap: a blur re-emits the on-sc
+     packages/assistant/src/video-editor/components/NumberField.tsx:347 has a comment: // measured and rejected: onCommit is excluded from the comparison: callers pass
+     packages/assistant/src/video-editor/components/scrubReseed.ts:13 has a comment: // measured and rejected: Reseeds on frames rather than in onScrubEnd: the engin
+     packages/assistant/src/video-editor/components/scrubReseed.ts:57 has a comment: // does nothing: Counted on the one owned frame loop; a settle before the count 
+     packages/assistant/src/video-editor/cutting-room/export/adjustment-spans.ts:4 has a comment: /** An adjustment layer as the export sees it: while it lasts, its look adds to 
+     packages/assistant/src/video-editor/cutting-room/export/adjustment-spans.ts:20 has a comment: /** The pictures with every adjustment layer on at this time applied to them. */
+     packages/assistant/src/video-editor/cutting-room/model/timeline.ts:96 has a comment: /** A frame of the film's own size (Custom); it wins over the shape. */
+     packages/assistant/src/video-editor/cutting-room/model/timeline.ts:101 has a comment: /** Adjustment layers: colour and effects over everything on screen while each l
+     packages/assistant/src/video-editor/cutting-room/presets/preset-record.ts:44 has a comment: /** Clip motion brought in from another app's preset (Premiere Pro Transform, Mo
+     packages/assistant/src/video-editor/cutting-room/presets/preset-record.ts:46 has a comment: /** The app the preset came from, e.g. "Adobe Premiere Pro". */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:1 has a comment: /** What a preset file from another app becomes, before the editor applies it. A
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:5 has a comment: /** One moment of a clip's motion. Missing fields keep the clip's own value. */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:8 has a comment: /** 100 = fitted. */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:10 has a comment: /** Offset of the centre as a share of the frame's width and height, x right, y 
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:14 has a comment: /** 0 to 1. */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:19 has a comment: /** How the keys sit on a clip: from its start, back from its end, or stretched 
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:24 has a comment: /** Length the keys were made for; the end anchor and stretching count from it. 
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:29 has a comment: /** Colour of the whole film, sliders -100 to 100, 0 = unchanged. */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:42 has a comment: /** Parts of the preset this editor cannot do, by their name in the other app. *
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:46 has a comment: /** A keyboard shortcut: the editor action's id and the keys, written as the edi
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:53 has a comment: /** Editor actions the file names but leaves without a key. */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:56 has a comment: /** Whole items left out, with the reason, for the report. */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:64 has a comment: /** File endings this reader takes, with the dot, lower case. */
+     packages/assistant/src/video-editor/packages/preset-import/import-model.ts:66 has a comment: /** True when the text is this reader's kind of file. */
+     packages/assistant/src/video-editor/packages/preset-import/motion-body.ts:3 has a comment: /** Reads imported motion back from a saved preset, keeping only well-formed par
+     packages/assistant/src/video-editor/packages/preset-import/motion-body.ts:7 has a comment: /** A preset is a handful of keys; a shake can have a few hundred. */
+     packages/assistant/src/video-editor/packages/preset-import/motion-body.ts:45 has a comment: /** Where a key lands on a clip of this length, in the clip's own milliseconds. 
+     packages/assistant/src/video-editor/packages/preset-import/premiere-kys.ts:4 has a comment: /**
+     packages/assistant/src/video-editor/packages/preset-import/premiere-kys.ts:9 has a comment: /** Premiere command → this editor's shortcut action. */
+     packages/assistant/src/video-editor/packages/preset-import/premiere-kys.ts:43 has a comment: /** Contexts whose keys work in a timeline. Other panels (project, titler, effec
+     packages/assistant/src/video-editor/packages/preset-import/premiere-kys.ts:49 has a comment: /** Layout version 5 and up: Adobe's own codes for keys that are not characters.
+     packages/assistant/src/video-editor/packages/preset-import/premiere-kys.ts:69 has a comment: /** Layout version 4 and below: Windows virtual-key codes. */
+     packages/assistant/src/video-editor/packages/preset-import/premiere-kys.ts:117 has a comment: // Unsigned compare: the flag is the top bit.
+     packages/assistant/src/video-editor/packages/preset-import/premiere-kys.ts:162 has a comment: // A key that could not be read leaves its command as it was, rather than empty.
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:4 has a comment: /**
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:9 has a comment: /** Premiere counts time in ticks: 254,016,000,000 a second. */
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:18 has a comment: /** Premiere preset Type: 0 scales over the clip, 1 counts from its In point, 2 
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:25 has a comment: /** One stop of Lumetri exposure as brightness steps. */
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:55 has a comment: // Not animated: the value lives in StartKeyframe. CurrentValue is often a dummy
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:109 has a comment: /** The picture's own point that sits at Position, and that it scales about. */
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:181 has a comment: /**
+     packages/assistant/src/video-editor/packages/preset-import/premiere-prfpset.ts:202 has a comment: // Keys before the anchor are kept: they set where the motion comes from.
+     packages/assistant/src/video-editor/packages/preset-import/readers.ts:5 has a comment: /**
+     packages/assistant/src/video-editor/packages/preset-import/readers.ts:11 has a comment: /** For a file picker's accept list. */
+     packages/assistant/src/video-editor/packages/preset-import/readers.ts:27 has a comment: /** Picks the reader by the file's ending, or by its contents when the ending is
+     packages/assistant/src/video-editor/packages/preset-import/xml.ts:1 has a comment: /** A small XML reader for preset files: elements, attributes and text. Works in
+     packages/assistant/src/video-editor/packages/preset-import/xml.ts:30 has a comment: /** Reads a whole document. Throws on text that is not XML. */
+     packages/assistant/src/video-editor/packages/timeline/Timeline.tsx:30 has a comment: /** A press on empty track space that moves further than this draws a selection 
+     packages/assistant/src/video-editor/packages/timeline/Timeline.tsx:217 has a comment: // A plain click on empty track space: the selection ends and the play line move
+     packages/assistant/src/video-editor/packages/timeline/host-port.ts:130 has a comment: /** Editor actions the keyboard shortcuts can reach beyond the timeline itself. 
+     packages/assistant/src/video-editor/packages/timeline/host-port.ts:139 has a comment: /** Every cut and clip edge, for Up and Down (go to the previous or next edit po
+     packages/assistant/src/video-editor/packages/timeline/host-port.ts:165 has a comment: /** Selecting several clips at once (box and Shift-click). Without it the timeli
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:5 has a comment: /** Selecting several clips: a box dragged over empty track space, and Shift-cli
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:11 has a comment: /** Replaces the selection. */
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:38 has a comment: /** The selection a box makes: what it touches, plus what was picked before it w
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:47 has a comment: /** Every clip whose block the box touches. Boxes are in screen pixels. */
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:76 has a comment: /**
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:100 has a comment: // mousedown and mouseup of the same press are held back too; the click ends it.
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:112 has a comment: // Shift-click adds or takes away; it neither drags nor opens the clip.
+     packages/assistant/src/video-editor/packages/timeline/marquee.ts:115 has a comment: // The click that follows would select this clip alone; it is swallowed too.
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:3 has a comment: /** Keyboard shortcuts of the timeline editor: Adobe Premiere Pro's defaults, ch
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:11 has a comment: /** Premiere Pro's default keys, then this editor's own extras. Empty: no key un
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:13 has a comment: /** Set by the browser (copy, cut, paste): shown, not changeable. */
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:98 has a comment: /** The pressed keys as one name, e.g. "Ctrl+Shift+Z". Command on a Mac counts a
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:127 has a comment: // Storage blocked or damaged: Premiere's defaults stand.
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:147 has a comment: // Not saved this time; the keys still work until the page reloads.
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:168 has a comment: /** The action a combo runs, or null. */
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:180 has a comment: /** Puts a combo on an action. Returns the label of the action it was taken from
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:217 has a comment: /**
+     packages/assistant/src/video-editor/packages/timeline/shortcut-map.ts:257 has a comment: /** How a combo reads on this computer: Cmd instead of Ctrl on a Mac. */
+     packages/assistant/src/video-editor/styles/app.module.css:1 has a comment: /* ---------------------------------------------------------------- shell */
+     packages/assistant/src/video-editor/styles/app.module.css:3 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:83 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:120 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:141 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:159 has a comment: /* Shrinks before the dock does, but never below a legible wordmark — under
+     packages/assistant/src/video-editor/styles/app.module.css:166 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:186 has a comment: /* Doubles as the controls toggle — the shelves in the mark read as the pane
+     packages/assistant/src/video-editor/styles/app.module.css:189 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:205 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:241 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:266 has a comment: /* PRESSED, not merely bright. The pane is in front of you, so the control that
+     packages/assistant/src/video-editor/styles/app.module.css:289 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:306 has a comment: /* Inherit rather than take the link colour: this is a masthead that happens to
+     packages/assistant/src/video-editor/styles/app.module.css:315 has a comment: /* Only the link state gets an affordance — on the configurator this element is 
+     packages/assistant/src/video-editor/styles/app.module.css:322 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:370 has a comment: /* The underline travels with the ink. Left behind it would read as a stray
+     packages/assistant/src/video-editor/styles/app.module.css:384 has a comment: /* Named so the hover above can reach it through the transition rather than
+     packages/assistant/src/video-editor/styles/app.module.css:402 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:422 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:433 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:441 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:493 has a comment: /* `.stage`/`.pane` (below) fill via position:absolute rather than percentage
+     packages/assistant/src/video-editor/styles/app.module.css:507 has a comment: /* -------------------------------------------------------------- controls */
+     packages/assistant/src/video-editor/styles/app.module.css:509 has a comment: /* Width is driven by --controls-width, set inline on .main by the resizer.
+     packages/assistant/src/video-editor/styles/app.module.css:512 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:537 has a comment: /* Collapse is a desktop affordance only — on mobile the drawer already has
+     packages/assistant/src/video-editor/styles/app.module.css:545 has a comment: /* Drag handle between the controls and the viewer. Wider hit area than it
+     packages/assistant/src/video-editor/styles/app.module.css:576 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:677 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:695 has a comment: /* ---------------------------------------------------------------- fields */
+     packages/assistant/src/video-editor/styles/app.module.css:710 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:723 has a comment: /* The package's own tokens, so its hover, focus and validity states keep
+     packages/assistant/src/video-editor/styles/app.module.css:732 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:755 has a comment: /* Room for the unit, which is painted over the right of the field. */
+     packages/assistant/src/video-editor/styles/app.module.css:827 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:842 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:860 has a comment: /* Transient "we clamped that for you" feedback. Deliberately NOT an error —
+     packages/assistant/src/video-editor/styles/app.module.css:870 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:884 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:907 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:919 has a comment: /* SYMMETRIC. The caret is a flex sibling, not an overlay — padding the
+     packages/assistant/src/video-editor/styles/app.module.css:924 has a comment: /* The symbol is a label, not prose: no ellipsis, no silent truncation. If
+     packages/assistant/src/video-editor/styles/app.module.css:933 has a comment: /* The open list matches the field. It is not held at 10.5px "because the list
+     packages/assistant/src/video-editor/styles/app.module.css:970 has a comment: /* The one caption allowed beside an icon. See `IconButton`'s `caption` prop for
+     packages/assistant/src/video-editor/styles/app.module.css:972 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1023 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1034 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1053 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1068 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1081 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1133 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1164 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1171 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1181 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1201 has a comment: /* The count reads as a badge so the eye gets "how many" before "what" — and on
+     packages/assistant/src/video-editor/styles/app.module.css:1251 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1261 has a comment: /* It wraps, so the sentence above can take a line of its own instead of
+     packages/assistant/src/video-editor/styles/app.module.css:1273 has a comment: /* `font: inherit` resets the size too, so the floor has to be restated here
+     packages/assistant/src/video-editor/styles/app.module.css:1293 has a comment: /* Transform only — layout properties are not animatable on the compositor,
+     packages/assistant/src/video-editor/styles/app.module.css:1301 has a comment: /* The count reads as a badge so the eye gets "how many" before "what". */
+     packages/assistant/src/video-editor/styles/app.module.css:1302 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1329 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1363 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1376 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1415 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1432 has a comment: /* Icon buttons, together, at the end. `margin-left: auto` keeps them at the end
+     packages/assistant/src/video-editor/styles/app.module.css:1446 has a comment: /* `1 1 12rem`: takes the rest of the line, and drops to its own line rather
+     packages/assistant/src/video-editor/styles/app.module.css:1456 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1486 has a comment: /* Nudged down so it sits on the text's midline rather than its baseline. */
+     packages/assistant/src/video-editor/styles/app.module.css:1495 has a comment: /* "Why?" is a word and not an icon on purpose — it is the only affordance
+     packages/assistant/src/video-editor/styles/app.module.css:1505 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1525 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1537 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1567 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1587 has a comment: /* --------------------------------------------------------------- buttons */
+     packages/assistant/src/video-editor/styles/app.module.css:1597 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1657 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1670 has a comment: /* ---------------------------------------------------------------- viewer */
+     packages/assistant/src/video-editor/styles/app.module.css:1680 has a comment: /* An orbit drag that travels past the canvas edge would otherwise start a
+     packages/assistant/src/video-editor/styles/app.module.css:1691 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1725 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1776 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1807 has a comment: /* No wider than `.toolbar`, for the reason written on `.toolbar`: this is
+     packages/assistant/src/video-editor/styles/app.module.css:1841 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1872 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1907 has a comment: /* The one view. Used to hold both the 2D elevation and the 3D canvas,
+     packages/assistant/src/video-editor/styles/app.module.css:1920 has a comment: /* -------------------------------------------------------------- 3d + xr */
+     packages/assistant/src/video-editor/styles/app.module.css:1925 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1958 has a comment: /* AC-19 — canvas gestures must never scroll or rubber-band the page.
+     packages/assistant/src/video-editor/styles/app.module.css:1968 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:1981 has a comment: /* Hidden to the eye, present for a screen reader. Used where the picker's own
+     packages/assistant/src/video-editor/styles/app.module.css:1994 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2012 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2059 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2080 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2098 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2157 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2203 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2232 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2266 has a comment: /* The stack itself must not swallow a drag meant for the canvas underneath;
+     packages/assistant/src/video-editor/styles/app.module.css:2275 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2313 has a comment: /* Near-black rather than a token: this plate exists to be independent of the
+     packages/assistant/src/video-editor/styles/app.module.css:2320 has a comment: /* Lifts the plate off a bright model so the square itself has an edge. */
+     packages/assistant/src/video-editor/styles/app.module.css:2340 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2357 has a comment: /* One cell. `place-items` centres both children in it. */
+     packages/assistant/src/video-editor/styles/app.module.css:2360 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2382 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2392 has a comment: /* Each hides on the side it points at, so it leaves the way it was aiming. */
+     packages/assistant/src/video-editor/styles/app.module.css:2411 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2424 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2432 has a comment: /* Its own column, top row — one plate and one gap LEFT of the extreme corner,
+     packages/assistant/src/video-editor/styles/app.module.css:2438 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2454 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2480 has a comment: /* Its own width plus the corner's gap — under the plate, then past the edge.
+     packages/assistant/src/video-editor/styles/app.module.css:2509 has a comment: /* Positioned by `.cornerStack` above — this is a static child of it now. */
+     packages/assistant/src/video-editor/styles/app.module.css:2512 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2521 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2586 has a comment: /* The list must sit over the canvas, and the canvas is a sibling. */
+     packages/assistant/src/video-editor/styles/app.module.css:2590 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2599 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2615 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2622 has a comment: /* The containing block for the invisible hit area below. */
+     packages/assistant/src/video-editor/styles/app.module.css:2654 has a comment: /* ONE number, and the whole column follows it — the row and the cube
+     packages/assistant/src/video-editor/styles/app.module.css:2658 has a comment: /* The gizmo shrinks on a phone too (`CUBE_HALF_NARROW`, 0.46 scale), so the
+     packages/assistant/src/video-editor/styles/app.module.css:2665 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2710 has a comment: /* 20 → 18, still pinned so the hit area below stays arithmetic. */
+     packages/assistant/src/video-editor/styles/app.module.css:2723 has a comment: /* The open list matches the field, for the reason the desktop rule gives:
+     packages/assistant/src/video-editor/styles/app.module.css:2735 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2792 has a comment: /* Read at arm's length over a moving camera picture, and it carries AR's
+     packages/assistant/src/video-editor/styles/app.module.css:2799 has a comment: /* ---------------------------------------------------------------- a11y */
+     packages/assistant/src/video-editor/styles/app.module.css:2844 has a comment: /* Bottom-right of the viewer; the orientation cube holds the top-right, so the
+     packages/assistant/src/video-editor/styles/app.module.css:2849 has a comment: /* Aligned with the chevron's own inset, not 18px — the plate and the dock
+     packages/assistant/src/video-editor/styles/app.module.css:2853 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2866 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2916 has a comment: /* pad x → X, length */
+     packages/assistant/src/video-editor/styles/app.module.css:2918 has a comment: /* pad y → Y, depth  */
+     packages/assistant/src/video-editor/styles/app.module.css:2920 has a comment: /* pad z → Z, height */
+     packages/assistant/src/video-editor/styles/app.module.css:2922 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2954 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:2986 has a comment: /* The positioning context for the title and, through the dock, the chevron. */
+     packages/assistant/src/video-editor/styles/app.module.css:2988 has a comment: /* The buttons rise to the top of their column instead of being centred
+     packages/assistant/src/video-editor/styles/app.module.css:2991 has a comment: /* The band along the bottom that the title and the chevron now share. */
+     packages/assistant/src/video-editor/styles/app.module.css:3001 has a comment: /* Aligned to the wheel and as wide as it, so the name centres under the
+     packages/assistant/src/video-editor/styles/app.module.css:3007 has a comment: /* A long object name must not widen the dock or wrap into two lines under
+     packages/assistant/src/video-editor/styles/app.module.css:3014 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3028 has a comment: /* `touch-action: none` is what makes this work on a phone at all. Without it a
+     packages/assistant/src/video-editor/styles/app.module.css:3038 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3077 has a comment: /* Vertical: the package's y is our Y (depth, the resting plane), and its z —
+     packages/assistant/src/video-editor/styles/app.module.css:3079 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3110 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3139 has a comment: /* Horizontal is x either way, but it still needs a ::before — the letter
+     packages/assistant/src/video-editor/styles/app.module.css:3148 has a comment: /* A single-axis selection (a shelf) puts its only axis vertical, and that axis
+     packages/assistant/src/video-editor/styles/app.module.css:3158 has a comment: /* Same inversion on the horizontal pairing — see the block above. A selection
+     packages/assistant/src/video-editor/styles/app.module.css:3168 has a comment: /* No verb split on the horizontal pairing either — see the 2026-09-15 block
+     packages/assistant/src/video-editor/styles/app.module.css:3175 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3226 has a comment: /* Replaced the note under the stick. A chevron says "put this away" in one
+     packages/assistant/src/video-editor/styles/app.module.css:3232 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3252 has a comment: /* 14 = the dock's own 6px inset plus the chevron's 8px inset inside it, so
+     packages/assistant/src/video-editor/styles/app.module.css:3264 has a comment: /* Its own width plus its 6px inset — clear of the edge, under the chevron. */
+     packages/assistant/src/video-editor/styles/app.module.css:3293 has a comment: /* Same arithmetic as the desktop case: the dock's inset plus the chevron's
+     packages/assistant/src/video-editor/styles/app.module.css:3301 has a comment: /* Bounded so a scene with many parts scrolls inside the section rather than
+     packages/assistant/src/video-editor/styles/app.module.css:3303 has a comment: /* The container the tree rows measure themselves against. Rows cannot ask the
+     packages/assistant/src/video-editor/styles/app.module.css:3307 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3353 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3385 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3414 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3435 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3472 has a comment: /* ---------------------------------------------------------------- dialog */
+     packages/assistant/src/video-editor/styles/app.module.css:3515 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3600 has a comment: /* ------------------------------------------------------- confirm dialog */
+     packages/assistant/src/video-editor/styles/app.module.css:3602 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3618 has a comment: /* Darker than the settings backdrop: this one interrupts, and the contrast
+     packages/assistant/src/video-editor/styles/app.module.css:3638 has a comment: /* Transform and opacity only — CLAUDE.md, ergonomic animation rule 5. Anything
+     packages/assistant/src/video-editor/styles/app.module.css:3652 has a comment: /* Rule 6: motion off, but the dialog still appears — it carries the
+     packages/assistant/src/video-editor/styles/app.module.css:3661 has a comment: /* A hairline of the destructive colour, not a red card. The question still
+     packages/assistant/src/video-editor/styles/app.module.css:3686 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3707 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3740 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3761 has a comment: /* --------------------------------------------------- icon buttons + tips */
+     packages/assistant/src/video-editor/styles/app.module.css:3768 has a comment: /* 36px is the smallest comfortable touch target that still reads as compact
+     packages/assistant/src/video-editor/styles/app.module.css:3819 has a comment: /* The dim goes through `--tip-host-dim`, NEVER as `opacity` on the button —
+     packages/assistant/src/video-editor/styles/app.module.css:3834 has a comment: /* ===========================================================================
+     packages/assistant/src/video-editor/styles/app.module.css:3854 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3868 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3890 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3937 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:3963 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4000 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4015 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4026 has a comment: /* The tree's controls sit in rows with their own tracking and casing; a tip is
+     packages/assistant/src/video-editor/styles/app.module.css:4031 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4072 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4131 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4145 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4202 has a comment: /* Delay in, none out — a tip that lingers while the pointer moves along a
+     packages/assistant/src/video-editor/styles/app.module.css:4217 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4269 has a comment: /* Not a courtesy — CLAUDE.md §"`prefers-reduced-motion` turns all of it off".
+     packages/assistant/src/video-editor/styles/app.module.css:4277 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4287 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4302 has a comment: /* ------------------------------------------------------ folding sections */
+     packages/assistant/src/video-editor/styles/app.module.css:4304 has a comment: /* One hue per section, so the folded list is scannable by colour before it is
+     packages/assistant/src/video-editor/styles/app.module.css:4376 has a comment: /* An open section gets a tinted rule down its side, so it is obvious which
+     packages/assistant/src/video-editor/styles/app.module.css:4401 has a comment: /* The summary is the whole reason a folded section is still useful, so it gets
+     packages/assistant/src/video-editor/styles/app.module.css:4414 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4443 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4453 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4490 has a comment: /* --------------------------------------------------------------- mobile */
+     packages/assistant/src/video-editor/styles/app.module.css:4492 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4504 has a comment: /* The drawer is positioned against this, not the page, so it stays under
+     packages/assistant/src/video-editor/styles/app.module.css:4509 has a comment: /* Resizing is desktop-only; below this breakpoint the brand mark drives the
+     packages/assistant/src/video-editor/styles/app.module.css:4517 has a comment: /* -------- header: no strapline, and a real edge gutter -------- */
+     packages/assistant/src/video-editor/styles/app.module.css:4519 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4541 has a comment: /* row-gap first: 10px between the brand row and the dock row, 8px along a
+     packages/assistant/src/video-editor/styles/app.module.css:4554 has a comment: /* The drawn mark stays 26px, but the tappable area grows to 44px via a
+     packages/assistant/src/video-editor/styles/app.module.css:4560 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4578 has a comment: /* -------- the dock: 44px targets, and one row of its own -------- */
+     packages/assistant/src/video-editor/styles/app.module.css:4580 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4586 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4605 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4614 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4688 has a comment: /* Padding stays 0 (see `.toolbar` above — it is what keeps the handle from
+     packages/assistant/src/video-editor/styles/app.module.css:4703 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4728 has a comment: /* -------- the header no longer folds -------- */
+     packages/assistant/src/video-editor/styles/app.module.css:4730 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4756 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4776 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4791 has a comment: /* -------- viewer: everything it can get -------- */
+     packages/assistant/src/video-editor/styles/app.module.css:4793 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4829 has a comment: /* -------- controls: an overlay, not a second pane -------- */
+     packages/assistant/src/video-editor/styles/app.module.css:4844 has a comment: /* Off-canvas rather than display:none so it slides instead of appearing,
+     packages/assistant/src/video-editor/styles/app.module.css:4873 has a comment: /* The desktop collapse must not also hide the drawer here — on mobile
+     packages/assistant/src/video-editor/styles/app.module.css:4883 has a comment: /* ------------------------------------------------------------------ */
+     packages/assistant/src/video-editor/styles/app.module.css:4884 has a comment: /* THE SIDE MENU IS OVER THE MODEL — the two chevron plates go too.    */
+     packages/assistant/src/video-editor/styles/app.module.css:4885 has a comment: /* His report: "when i open side menu in mobile hide/show the actions  */
+     packages/assistant/src/video-editor/styles/app.module.css:4886 has a comment: /* which ever were open". `setChromeSuppressed` in `chromeStore.ts`    */
+     packages/assistant/src/video-editor/styles/app.module.css:4887 has a comment: /* does the work — it clears the four flags and remembers them — and   */
+     packages/assistant/src/video-editor/styles/app.module.css:4888 has a comment: /* that folds every PANEL: the stick, its number strip, the unit       */
+     packages/assistant/src/video-editor/styles/app.module.css:4889 has a comment: /* picker, the orientation cube (a three.js object, which is why the   */
+     packages/assistant/src/video-editor/styles/app.module.css:4890 has a comment: /* store and not CSS is the mechanism).                               */
+     packages/assistant/src/video-editor/styles/app.module.css:4891 has a comment: /* What it does not fold is the two handles, and deliberately: a       */
+     packages/assistant/src/video-editor/styles/app.module.css:4892 has a comment: /* chevron that rode the state it controls would leave no way back, so */
+     packages/assistant/src/video-editor/styles/app.module.css:4893 has a comment: /* each one stays mounted and only turns its glyph over. Right in      */
+     packages/assistant/src/video-editor/styles/app.module.css:4894 has a comment: /* every other case; wrong here, because the drawer covers the whole   */
+     packages/assistant/src/video-editor/styles/app.module.css:4895 has a comment: /* viewport and there is nothing behind it for them to bring back.     */
+     packages/assistant/src/video-editor/styles/app.module.css:4896 has a comment: /* So this is the ONE place they are hidden, and it is one rule.       */
+     packages/assistant/src/video-editor/styles/app.module.css:4897 has a comment: /* Targeted by `data-testid` rather than by class on purpose: the      */
+     packages/assistant/src/video-editor/styles/app.module.css:4898 has a comment: /* testids are the contract the specs already read.                    */
+     packages/assistant/src/video-editor/styles/app.module.css:4899 has a comment: /* TRANSFORM AND OPACITY ONLY — CLAUDE.md, "Everything animates        */
+     packages/assistant/src/video-editor/styles/app.module.css:4900 has a comment: /* transform and opacity only". `visibility` is not animated; it is    */
+     packages/assistant/src/video-editor/styles/app.module.css:4901 has a comment: /* stepped at the END of the fade (`220ms` delay) so hidden genuinely  */
+     packages/assistant/src/video-editor/styles/app.module.css:4902 has a comment: /* means hidden — no clicks, no tab stop — without cutting the exit.   */
+     packages/assistant/src/video-editor/styles/app.module.css:4903 has a comment: /* The travel is outward on X, the direction each corner would leave   */
+     packages/assistant/src/video-editor/styles/app.module.css:4904 has a comment: /* in, so where they went is legible rather than a blink.              */
+     packages/assistant/src/video-editor/styles/app.module.css:4927 has a comment: /* The way BACK. Without an explicit `false` rule the return has no
+     packages/assistant/src/video-editor/styles/app.module.css:4947 has a comment: /* "Not a courtesy" — CLAUDE.md. The suppression still HAPPENS (it carries
+     packages/assistant/src/video-editor/styles/app.module.css:4958 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:4959 has a comment: /* Object tree rows — SPEC-TREE                                              */
+     packages/assistant/src/video-editor/styles/app.module.css:4960 has a comment: /* Appended, and only appended: everything below is new, so a rule the rest   */
+     packages/assistant/src/video-editor/styles/app.module.css:4961 has a comment: /* of the pane depends on is never rewritten to suit the tree.               */
+     packages/assistant/src/video-editor/styles/app.module.css:4962 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:4964 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:4980 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5023 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5044 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5060 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5072 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5094 has a comment: /* The group's rail. `--tree-hue` is set per row from its depth. */
+     packages/assistant/src/video-editor/styles/app.module.css:5098 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5120 has a comment: /* Tree rows cascade rather than snapping in as a block. */
+     packages/assistant/src/video-editor/styles/app.module.css:5128 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5161 has a comment: /* The hint stops whispering — on the row you are working on, the size and the
+     packages/assistant/src/video-editor/styles/app.module.css:5171 has a comment: /* A hidden object still cuts and costs — dimmed, never struck through. */
+     packages/assistant/src/video-editor/styles/app.module.css:5176 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5203 has a comment: /* Selection still wins the rail. A locked row you have clicked has to read as
+     packages/assistant/src/video-editor/styles/app.module.css:5210 has a comment: /* A locked FIELD, so the refusal is visible on the control and not only on the
+     packages/assistant/src/video-editor/styles/app.module.css:5232 has a comment: /* No borders of their own — the field component draws its own box, and a
+     packages/assistant/src/video-editor/styles/app.module.css:5239 has a comment: /* The "mm" suffix is not rendered in the tree, so the room reserved for it is
+     packages/assistant/src/video-editor/styles/app.module.css:5245 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5292 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5305 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5332 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5371 has a comment: /* The empty half of the pair. Inert, unreachable, and exactly as wide. */
+     packages/assistant/src/video-editor/styles/app.module.css:5415 has a comment: /* Same hue as the row's own border, so the chevron reads as belonging to that
+     packages/assistant/src/video-editor/styles/app.module.css:5435 has a comment: /* Heavier stroke — at 1px on a dark pane a 12px chevron all but disappeared. */
+     packages/assistant/src/video-editor/styles/app.module.css:5456 has a comment: /* The row's own body is the select affordance: clicking a part selects it, and
+     packages/assistant/src/video-editor/styles/app.module.css:5458 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5510 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5541 has a comment: /* While the editor is open the slot keeps `.treePick`'s box so nothing on the
+     packages/assistant/src/video-editor/styles/app.module.css:5548 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5565 has a comment: /* Derived figures. Muted, tabular, and the first thing allowed to disappear
+     packages/assistant/src/video-editor/styles/app.module.css:5590 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5601 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5628 has a comment: /* --------------------------------------------------- dense icon buttons */
+     packages/assistant/src/video-editor/styles/app.module.css:5630 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5705 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5719 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5746 has a comment: /* 11/1.3 was set when this was one short line. It wraps to three now, and a
+     packages/assistant/src/video-editor/styles/app.module.css:5751 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5805 has a comment: /* ----------------------------------------------------- inline mm fields */
+     packages/assistant/src/video-editor/styles/app.module.css:5807 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5817 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5849 has a comment: /* Never wider than a whole line: on a very narrow pane one field per row is
+     packages/assistant/src/video-editor/styles/app.module.css:5854 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5867 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5888 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5904 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:5934 has a comment: /* Same contract as `.treeBtn:disabled` — the pin's tip explains why it cannot
+     packages/assistant/src/video-editor/styles/app.module.css:5947 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6014 has a comment: /* A toggle in this slot brightens on hover like any other; the axis hue is
+     packages/assistant/src/video-editor/styles/app.module.css:6020 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6040 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6059 has a comment: /* ------------------------------------------------------- the add pickers */
+     packages/assistant/src/video-editor/styles/app.module.css:6061 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6103 has a comment: /* ------------------------------------------------- suspense fallbacks */
+     packages/assistant/src/video-editor/styles/app.module.css:6105 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6153 has a comment: /* ----------------------------------------------------- tree dimension rows */
+     packages/assistant/src/video-editor/styles/app.module.css:6155 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6167 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6198 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6211 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6238 has a comment: /* Each group's rail colour, echoed on its hover state so the whole row
+     packages/assistant/src/video-editor/styles/app.module.css:6244 has a comment: /* ============================================================ motion */
+     packages/assistant/src/video-editor/styles/app.module.css:6246 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6256 has a comment: /* ---------------------------------------------- toolbar reveal */
+     packages/assistant/src/video-editor/styles/app.module.css:6258 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6377 has a comment: /* ---------------------------------------------- scroll reveal */
+     packages/assistant/src/video-editor/styles/app.module.css:6379 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6401 has a comment: /* ---------------------------------------------- accordion body */
+     packages/assistant/src/video-editor/styles/app.module.css:6438 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6460 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:6461 has a comment: /* Appended by the configurator-screen tester. Defects found by using the     */
+     packages/assistant/src/video-editor/styles/app.module.css:6462 has a comment: /* built app at localhost:4173 and looking at what came back.                */
+     packages/assistant/src/video-editor/styles/app.module.css:6463 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:6465 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6483 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6505 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6531 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6567 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6590 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6601 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6626 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6658 has a comment: /* Drives the focus border and the caret. The app has one accent; a field
+     packages/assistant/src/video-editor/styles/app.module.css:6665 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6672 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6689 has a comment: /* Real breathing room between the field and its roller. It was 0.15em, so
+     packages/assistant/src/video-editor/styles/app.module.css:6696 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6712 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6738 has a comment: /* -------------------------------------------------- tree row icon buttons */
+     packages/assistant/src/video-editor/styles/app.module.css:6740 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6759 has a comment: /* On approach it becomes a target again, so it still reads as pressable. */
+     packages/assistant/src/video-editor/styles/app.module.css:6767 has a comment: /* ------------------------------------------- feedback inside a tree row */
+     packages/assistant/src/video-editor/styles/app.module.css:6769 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6900 has a comment: /* Tinted, so it is visibly feedback about the row rather than more row. */
+     packages/assistant/src/video-editor/styles/app.module.css:6905 has a comment: /* ------------------------------------------------ joystick axis labels */
+     packages/assistant/src/video-editor/styles/app.module.css:6907 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:6924 has a comment: /* ------------------------------------------------------ settings groups */
+     packages/assistant/src/video-editor/styles/app.module.css:6931 has a comment: /* Sticky, because the point of the search is to survive scrolling — a filter
+     packages/assistant/src/video-editor/styles/app.module.css:7007 has a comment: /* The summary carries the current value, so a collapsed group still answers
+     packages/assistant/src/video-editor/styles/app.module.css:7171 has a comment: /* ---------------------------------------------------------- icon menus */
+     packages/assistant/src/video-editor/styles/app.module.css:7211 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7226 has a comment: /* The current view mode, parked beside the collapse handle so the dock always
+     packages/assistant/src/video-editor/styles/app.module.css:7250 has a comment: /* ------------------------------------------- tooltips inside a menu panel */
+     packages/assistant/src/video-editor/styles/app.module.css:7252 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7280 has a comment: /* --------------------------------------------------- recording indicator */
+     packages/assistant/src/video-editor/styles/app.module.css:7282 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7300 has a comment: /* Matches `.dockActive` and `.iconBtn` so the dock row stays one height. */
+     packages/assistant/src/video-editor/styles/app.module.css:7312 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7328 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7353 has a comment: /* Not a courtesy — a blinking dot is genuinely unpleasant for some people, and
+     packages/assistant/src/video-editor/styles/app.module.css:7362 has a comment: /* The failure line, when a recording could not start or produced nothing. */
+     packages/assistant/src/video-editor/styles/app.module.css:7379 has a comment: /* ===========================================================================
+     packages/assistant/src/video-editor/styles/app.module.css:7458 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7489 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7527 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7543 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7638 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7678 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7718 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7730 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7769 has a comment: /* The placeholder IS the derived label, so it has to read as "this is what you
+     packages/assistant/src/video-editor/styles/app.module.css:7777 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7801 has a comment: /* Three equal columns, so the fields line up under each other and none of
+     packages/assistant/src/video-editor/styles/app.module.css:7804 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7830 has a comment: /* clears the twisty, so the block sits under the name */
+     packages/assistant/src/video-editor/styles/app.module.css:7839 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7852 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7866 has a comment: /* Room for the painted "°" (the tree's global rule drops this to 0.2em, which
+     packages/assistant/src/video-editor/styles/app.module.css:7872 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7889 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7919 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7944 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:7945 has a comment: /* Settings → Dimensions: the ink row                                        */
+     packages/assistant/src/video-editor/styles/app.module.css:7946 has a comment: /* Appended, and only appended — several people work in this file at once.    */
+     packages/assistant/src/video-editor/styles/app.module.css:7947 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:7949 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:7975 has a comment: /* A dark ink on a dark dialog needs an edge, or the swatch reads as a hole. */
+     packages/assistant/src/video-editor/styles/app.module.css:7987 has a comment: /* The action sits at one end of the row, and keeps that end after a wrap. */
+     packages/assistant/src/video-editor/styles/app.module.css:7993 has a comment: /* ===========================================================================
+     packages/assistant/src/video-editor/styles/app.module.css:8012 has a comment: /* The dot is drawn larger than the control on purpose; this is what keeps it
+     packages/assistant/src/video-editor/styles/app.module.css:8024 has a comment: /* It must never eat a click meant for the control it decorates. */
+     packages/assistant/src/video-editor/styles/app.module.css:8031 has a comment: /* `currentColor` so one dot serves every tone — the same reason the icons
+     packages/assistant/src/video-editor/styles/app.module.css:8035 has a comment: /* Centred on the press: the inline `left`/`top` are the pointer, and this
+     packages/assistant/src/video-editor/styles/app.module.css:8049 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8070 has a comment: /* ===========================================================================
+     packages/assistant/src/video-editor/styles/app.module.css:8074 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8104 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8133 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8147 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:8148 has a comment: /* THE TREE'S NARROW-PANE BLOCK LIVES AT THE END OF THIS FILE ON PURPOSE.    */
+     packages/assistant/src/video-editor/styles/app.module.css:8149 has a comment: /* It used to sit HERE, right after the six-character cap it lifts, and it   */
+     packages/assistant/src/video-editor/styles/app.module.css:8150 has a comment: /* read correctly in the file while being INERT on the shipped build.        */
+     packages/assistant/src/video-editor/styles/app.module.css:8151 has a comment: /* A container query adds NOTHING to specificity. So `.treePick` inside one  */
+     packages/assistant/src/video-editor/styles/app.module.css:8152 has a comment: /* does not out-rank a bare `.treePick` written later — it merely comes      */
+     packages/assistant/src/video-editor/styles/app.module.css:8153 has a comment: /* earlier, and later wins. Two of them did:                                 */
+     packages/assistant/src/video-editor/styles/app.module.css:8154 has a comment: /*     .treePick  { flex: 1 1 0 }        859 lines below this point          */
+     packages/assistant/src/video-editor/styles/app.module.css:8155 has a comment: /*     .nameCell  { flex: 1 1 120px }   1624 lines below this point          */
+     packages/assistant/src/video-editor/styles/app.module.css:8156 has a comment: /* Both of those are RIGHT above the breakpoint and wrong below it — see the */
+     packages/assistant/src/video-editor/styles/app.module.css:8157 has a comment: /* "THE LABEL GIVES WAY BEFORE THE ROW BREAKS" note on the first of them.    */
+     packages/assistant/src/video-editor/styles/app.module.css:8158 has a comment: /* At a comfortable width a truncated label is recoverable and a row that    */
+     packages/assistant/src/video-editor/styles/app.module.css:8159 has a comment: /* doubles in height is not; on a phone that trade reverses, because         */
+     packages/assistant/src/video-editor/styles/app.module.css:8160 has a comment: /* vertical space is the cheap axis and a name he cannot read is not         */
+     packages/assistant/src/video-editor/styles/app.module.css:8161 has a comment: /* recoverable by any action he knows to take. Both policies are kept, and   */
+     packages/assistant/src/video-editor/styles/app.module.css:8162 has a comment: /* the narrow one now wins where it applies BECAUSE IT IS LAST.              */
+     packages/assistant/src/video-editor/styles/app.module.css:8163 has a comment: /* Source order is the honest mechanism and this file already relies on it.  */
+     packages/assistant/src/video-editor/styles/app.module.css:8164 has a comment: /* Raising specificity or reaching for !important would have hidden the      */
+     packages/assistant/src/video-editor/styles/app.module.css:8165 has a comment: /* ordering rather than fixed it. `check:tree-names` §6 resolves the real    */
+     packages/assistant/src/video-editor/styles/app.module.css:8166 has a comment: /* cascade for these classes and fails if a later rule ever beats this block */
+     packages/assistant/src/video-editor/styles/app.module.css:8167 has a comment: /* again — it is what caught both of the two above.                          */
+     packages/assistant/src/video-editor/styles/app.module.css:8168 has a comment: /* ========================================================================= */
+     packages/assistant/src/video-editor/styles/app.module.css:8170 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8207 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8260 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8303 has a comment: /* tick box 13 + gap 4 + chevron 20 + gap 4, on a row that shows its box. */
+     packages/assistant/src/video-editor/styles/app.module.css:8307 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8320 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8347 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8392 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8476 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8514 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8559 has a comment: /*
+     packages/assistant/src/video-editor/styles/app.module.css:8570 has a comment: /*
+     packages/assistant/src/video-editor/styles/global.css:42 has a comment: /*
+     packages/assistant/src/video-editor/styles/global.css:68 has a comment: /*
+     packages/assistant/src/video-editor/styles/global.css:104 has a comment: /*
+     packages/assistant/src/video-editor/styles/global.css:120 has a comment: /*
+     packages/assistant/src/video-editor/styles/global.css:156 has a comment: /*
+     packages/assistant/src/video-editor/styles/global.css:183 has a comment: /* AC-19 — never rubber-band or scroll the document itself. */
+     packages/assistant/src/video-editor/ui/ConfirmHost.tsx:1 has a comment: /* Not a portal on purpose (one full-viewport root, no clipping stacking context
+     packages/assistant/src/video-editor/ui/ConfirmHost.tsx:20 has a comment: /* Focus goes into the dialog as it opens; on a destructive question it goes to 
+     packages/assistant/src/video-editor/ui/ConfirmHost.tsx:47 has a comment: /* No tabIndex on purpose: the backdrop press is a shortcut, not the control — C
+     packages/assistant/src/video-editor/ui/ConfirmHost.tsx:48 has a comment: /* Only a press that both starts and ends on the backdrop dismisses: a plain cli
+     packages/assistant/src/video-editor/ui/confirm.ts:1 has a comment: /* No window.confirm anywhere in the app — his ruling. A leaf module on purpose:
+     packages/assistant/src/video-editor/ui/confirm.ts:36 has a comment: /* A second question while one is open answers the first with NO: nobody agreed 
+     packages/assistant/src/video-editor/ui/suggestStyles.ts:1 has a comment: /* The --sp-* variables must not be redeclared on .sp: doing so shadows the host
+     Delete the comment. Allowed only when it starts with one of: /// <reference  | // @ts-expect-error  | /* @vite-ignore */ | // keep:  | /* keep: 
