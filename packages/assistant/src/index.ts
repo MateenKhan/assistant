@@ -97,5 +97,12 @@ export type { VoiceSettings, ReadAloudMode } from './voice/voice-settings';
 export { VOICE_DEFAULTS, VOICE_PRIVACY_NOTE } from './voice/voice-settings';
 export type { VoiceDevices } from './voice/voice-devices';
 export { browserVoiceDevices } from './voice/voice-devices';
+export type { ChangeCardsProps } from './chat/changes/ChangeCards';
+export { ChangeCards } from './chat/changes/ChangeCards';
+export type { ChangesMessageProps } from './chat/changes/ChangesMessage';
+export { ChangesMessage } from './chat/changes/ChangesMessage';
+export type { ChangeCardsLabels, ChangeCardsSettings, ChangeCardsSettingsInput, ChangeLayout } from './chat/changes/change-cards-settings';
+export { CHANGE_CARDS_DEFAULTS, CHANGE_CARDS_LABELS, resolveChangeCardsSettings } from './chat/changes/change-cards-settings';
+export type { ChangeFocus, ChangesData, DisplayStatus, FailureNote } from './chat/changes/change-types';
 
 export const ASSISTANT_ENTRY = '@airtajal/assistant' as const;
