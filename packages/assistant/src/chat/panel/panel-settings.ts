@@ -1,0 +1,33 @@
+export type PanelLabels = {
+  readonly openSettings: string;
+  readonly closeSettings: string;
+  readonly settingsTitle: string;
+  readonly readOnlyNote: string;
+  readonly changeList: string;
+};
+
+export type PanelSettings = {
+  readonly showSettings: boolean;
+  readonly labels: PanelLabels;
+};
+
+export type PanelSettingsInput = Partial<Omit<PanelSettings, 'labels'>> & {
+  readonly labels?: Partial<PanelLabels>;
+};
+
+export const PANEL_LABELS: Readonly<PanelLabels> = {
+  openSettings: 'AI settings',
+  closeSettings: 'Close AI settings',
+  settingsTitle: 'AI settings',
+  readOnlyNote: 'These changes can be read here but not applied.',
+  changeList: 'Proposed changes',
+};
+
+export const PANEL_DEFAULTS: Readonly<PanelSettings> = {
+  showSettings: true,
+  labels: PANEL_LABELS,
+};
+
+export function resolvePanelSettings(input: PanelSettingsInput = {}): PanelSettings {
+  return { ...PANEL_DEFAULTS, ...input, labels: { ...PANEL_LABELS, ...input.labels } };
+}

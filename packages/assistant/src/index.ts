@@ -108,5 +108,10 @@ export type { AiSettingsProps } from './chat/settings/AiSettings';
 export { AiSettings } from './chat/settings/AiSettings';
 export type { PayWith, CreditMeter, CreditModel, CreditInfo, AiSettingsValue, AiSettingsInput } from './chat/settings/ai-settings-config';
 export { PAY_CHOICES, PAY_ALLOWED, READ_ALOUD_WORDS, AI_SETTINGS_DEFAULTS, resolveAiSettings, meterText } from './chat/settings/ai-settings-config';
+export type { ReadOnlyChangesProps } from './chat/changes/ReadOnlyChanges';
+export { ReadOnlyChanges } from './chat/changes/ReadOnlyChanges';
+export type { PanelLabels, PanelSettings, PanelSettingsInput } from './chat/panel/panel-settings';
+export { PANEL_DEFAULTS, PANEL_LABELS, resolvePanelSettings } from './chat/panel/panel-settings';
+export type { PanelChangesInput, RenderChanges } from './chat/panel/PanelChanges';
 
 export const ASSISTANT_ENTRY = '@airtajal/assistant' as const;

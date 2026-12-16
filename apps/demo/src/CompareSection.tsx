@@ -48,7 +48,7 @@ export function CompareSection() {
   const transport = useMemo(demoTransport, []);
   const [used, setUsed] = useState<UsedAnswer | null>(null);
   return (
-    <main className="demo-page">
+    <main className="demo-page" style={{ maxWidth: '60rem' }}>
       <CompareView transport={transport} onUseAnswer={setUsed} />
       <output data-testid="compare-used" data-model={used?.model ?? ''}>
         {used?.text ?? ''}
