@@ -1,12 +1,6 @@
 import type { ImportedAnchor, ImportedEase, ImportedEffect, ImportedKey, ImportedLook, ImportResult, PresetReader } from './import-model';
 import { child, readXml, textOf, type XmlNode } from './xml';
 
-/**
- * Adobe Premiere Pro effect presets (.prfpset): "Effect Presets and Custom Items.prfpset" in
- * Documents\Adobe\Premiere Pro\<version>\Profile-<name>, or a file exported with Export Preset.
- */
-
-/** Premiere counts time in ticks: 254,016,000,000 a second. */
 export const TICKS_PER_SECOND = 254_016_000_000;
 const MS_PER_SECOND = 1000;
 const TICKS_PER_MS = TICKS_PER_SECOND / MS_PER_SECOND;
@@ -15,14 +9,12 @@ const PERCENT = 100;
 const BEZIER = '5';
 const SAME = 1e-6;
 
-/** Premiere preset Type: 0 scales over the clip, 1 counts from its In point, 2 counts back from its Out point. */
 const ANCHOR_BY_TYPE: Readonly<Record<string, ImportedAnchor>> = { '0': 'stretch', '1': 'in', '2': 'out' };
 
 const TRANSFORMS: ReadonlySet<string> = new Set(['AE.ADBE Geometry2', 'AE.ADBE Geometry', 'AE.ADBE Motion']);
 const OPACITY = 'AE.ADBE Opacity';
 const BRIGHTNESS_CONTRAST = new Set(['AE.ADBE Brightness & Contrast 2', 'AE.ADBE Brightness & Contrast']);
 const LUMETRI = 'AE.ADBE Lumetri';
-/** One stop of Lumetri exposure as brightness steps. */
 const EXPOSURE_STEP = 25;
 
 type Key = { readonly atTicks: number; readonly value: readonly number[]; readonly ease: ImportedEase };
@@ -52,7 +44,6 @@ function trackOf(param: XmlNode): Track | null {
     .map(keyOf)
     .filter((each): each is Key => each !== null);
   if (keys.length > 0) return { keys: keys.sort((a, b) => a.atTicks - b.atTicks) };
-  // Not animated: the value lives in StartKeyframe. CurrentValue is often a dummy 0, so it is never read.
   const start = keyOf(textOf(param, 'StartKeyframe') ?? '');
   return start ? { keys: [{ ...start, atTicks: Number.NaN }] } : null;
 }
@@ -106,7 +97,6 @@ function trackNamed(params: readonly Param[], ...names: string[]): Track | null 
 type MotionTracks = {
   scale: Track | null;
   position: Track | null;
-  /** The picture's own point that sits at Position, and that it scales about. */
   anchor: Track | null;
   rotation: Track | null;
   opacity: Track | null;
@@ -178,10 +168,6 @@ function lookFrom(pieces: readonly Piece[]): ImportedLook | null {
   return kept.length > 0 ? (Object.fromEntries(kept) as ImportedLook) : null;
 }
 
-/**
- * Where the picture's centre lands, as a share of the frame from its centre. Premiere puts the anchor point at Position
- * and scales about it, so the centre sits at position + (centre - anchor) x scale.
- */
 function centreShares(tracks: MotionTracks, atTicks: number): { xShare: number; yShare: number } | null {
   if (!tracks.position && !tracks.anchor) return null;
   const scale = (tracks.scale ? valueAt(tracks.scale, atTicks) : PERCENT) / PERCENT;
@@ -199,7 +185,6 @@ function motionKeys(tracks: MotionTracks, startTicks: number): ImportedKey[] {
   const times = [...new Set(all.filter(animated).flatMap((track) => track.keys.map((key) => key.atTicks)))].sort((a, b) => a - b);
   const moments = times.length > 0 ? times : [startTicks];
   return moments.map((atTicks) => ({
-    // Keys before the anchor are kept: they set where the motion comes from.
     atMs: (atTicks - startTicks) / TICKS_PER_MS,
     ...(tracks.scale ? { scalePercent: valueAt(tracks.scale, atTicks) } : {}),
     ...(centreShares(tracks, atTicks) ?? {}),

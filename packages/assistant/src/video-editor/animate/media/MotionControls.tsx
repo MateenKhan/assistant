@@ -12,8 +12,6 @@ import { KeyframeStrip } from './KeyframeStrip';
 import { animated, neighbourKey, setAnimating, setClipMotion } from './motion-edits';
 import { ScrubNumber } from './ScrubNumber';
 
-/** Premiere's Effect Controls for a clip: Motion (position, scale, rotation) and Opacity, with keyframes. */
-
 const MS_PER_SECOND = 1000;
 const PERCENT = 100;
 

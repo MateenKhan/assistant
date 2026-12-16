@@ -14,9 +14,7 @@ export type BinItem = {
 type MediaState = {
   readonly bin: readonly BinItem[];
   readonly shape: ShapeId | undefined;
-  /** A frame size of your own (Custom), in pixels; it replaces the platform shape. */
   readonly custom: { readonly width: number; readonly height: number } | undefined;
-  /** The film's frame rate; the export starts on it. */
   readonly fps: number | undefined;
   readonly handles: boolean;
   readonly cropping: boolean;
@@ -42,11 +40,9 @@ const MOST_SIDE_PX = 8192;
 
 function side(value: number): number {
   const whole = Math.round(Number.isFinite(value) ? value : 0);
-  // Video encoders want even sides.
   return Math.min(MOST_SIDE_PX, Math.max(LEAST_SIDE_PX, whole + (whole % 2)));
 }
 
-/** A frame of your own size, like Premiere's Sequence Settings. */
 export function setCustomFrame(width: number, height: number): void {
   useAnimateMedia.setState({ shape: undefined, custom: { width: side(width), height: side(height) } });
 }

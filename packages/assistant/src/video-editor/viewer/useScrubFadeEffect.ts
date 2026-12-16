@@ -98,7 +98,7 @@ export function useScrubFade(): ScrubFadeHandlers {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') interrupt();
     };
-    /* does nothing: Inert while the vendor behaves. Measured 2026-09-06: its onScrubEnd never fires when its settle loop fails to converge under slow frames, and the fade stayed at 5% forever. */
+    /* keep: does nothing: Inert while the vendor behaves. Measured 2026-09-06: its onScrubEnd never fires when its settle loop fails to converge under slow frames, and the fade stayed at 5% forever. */
     const onPointerUp = (): void => interrupt();
     const onPointerCancel = (): void => interrupt();
     const onLostPointerCapture = (): void => interrupt();

@@ -93,12 +93,10 @@ export type Edit = {
   readonly switchedOff?: readonly string[];
   readonly transitions?: readonly Transition[];
   readonly shape?: ShapeId;
-  /** A frame of the film's own size (Custom); it wins over the shape. */
   readonly frame?: { readonly width: number; readonly height: number };
   readonly evenLoudness?: boolean;
   readonly eventList?: readonly ListedEvent[];
   readonly eventLooks?: EventLooks;
-  /** Adjustment layers: colour and effects over everything on screen while each lasts. */
   readonly adjustments?: readonly AdjustmentSpan[];
   readonly film?: unknown;
 };

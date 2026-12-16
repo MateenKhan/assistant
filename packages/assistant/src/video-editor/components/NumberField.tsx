@@ -272,7 +272,7 @@ function NumberFieldImpl({
             setRejected(resolveError(text, libUnit, strictRange) ?? `“${text}” is not a number.`);
           }}
           onChangeMm={(mm) => {
-            // measured and rejected: No-op guard before the snap: a blur re-emits the on-screen value, and snapping first turned focus-then-blur on 914.4 into an edit to 914 (measured).
+            // keep: measured and rejected: No-op guard before the snap: a blur re-emits the on-screen value, and snapping first turned focus-then-blur on 914.4 into an edit to 914 (measured).
             if (settledCommitMm(mm, value, min, max, unit, decimals) === null) return;
             const snapped = snapping && !typing.current && step > 0 ? Math.round(mm / spec.mmPer / step) * step * spec.mmPer : mm;
             const settled = settledCommitMm(snapped, value, min, max, unit, decimals);
@@ -344,7 +344,7 @@ function NumberFieldImpl({
   );
 }
 
-// measured and rejected: onCommit is excluded from the comparison: callers pass a fresh arrow each render over a stable zustand setter; without the memo a keystroke cost ~600 ms.
+// keep: measured and rejected: onCommit is excluded from the comparison: callers pass a fresh arrow each render over a stable zustand setter; without the memo a keystroke cost ~600 ms.
 export const NumberField = memo(NumberFieldImpl, (prev, next) => {
   return (
     prev.value === next.value &&

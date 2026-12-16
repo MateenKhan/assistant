@@ -37,15 +37,12 @@ export function applyEffectPreset(clipId: string, preset: EffectPreset): void {
   const { body } = preset;
   const effects = (body.effects ?? []).map((each) => ({ ...each }));
   updateVideoClip(clipId, (clip) => {
-    // A preset from another app keeps the clip's own effects; one kept here replaces them, as before.
     const dressed = body.from ? clip : { ...clip, effects: effects.length > 0 ? effects : undefined };
     return body.motion ? withPresetMotion(dressed, body.motion) : dressed;
   });
-  // Colour in this editor is the whole film's.
   if (body.from && body.look) setLook(body.look);
 }
 
-/** What applying the preset does, for its button. */
 export function presetSummary(preset: EffectPreset): string {
   const parts = [
     preset.body.motion ? 'motion keyframes' : '',

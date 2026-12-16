@@ -29,7 +29,6 @@ export type VideoClip = {
   readonly effects?: PieceEffects;
   readonly placement?: Placement;
   readonly keyframes?: readonly PieceKeyframe[];
-  /** 0 to 1 when the clip is not animated; keyframes carry their own. */
   readonly opacity?: number;
   readonly fit?: FitMode;
   readonly recorded?: boolean;

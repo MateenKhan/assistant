@@ -7,7 +7,6 @@ import styles from './preset-list.module.css';
 
 const MOST_LINES_SHOWN = 6;
 
-/** Opens preset files from other apps (Premiere Pro first) and shows what came in and what was left out. */
 export function ImportPresetsButton(): JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   const [report, setReport] = useState<ImportReport | null>(null);

@@ -4,11 +4,6 @@ import { makePieceEffect, type PieceEffect } from '../legacy/cutting-room/effect
 import { clampLook, LOOK_KEYS, type Look, NEUTRAL_LOOK } from '../legacy/cutting-room/look/look';
 import { readPieceEffects } from '../legacy/cutting-room/model/piece-effects';
 
-/**
- * Adjustment layers, as in Premiere: a clip with no picture of its own whose colour and effects change everything on
- * screen while it lasts (the video clips and the 3D view). Several can overlap; their settings add up.
- */
-
 export type AdjustmentLayer = {
   readonly key: number;
   readonly startS: number;
@@ -50,7 +45,6 @@ function patch(key: number, change: (layer: AdjustmentLayer) => AdjustmentLayer)
   useAdjustments.setState((state) => ({ layers: state.layers.map((layer) => (layer.key === key ? change(layer) : layer)) }));
 }
 
-/** Moving a whole layer, or trimming its start or end, by a number of seconds (the timeline block's drag). */
 export function shiftAdjustment(key: number, mode: 'move' | 'start' | 'end', bySeconds: number): void {
   patch(key, (layer) => {
     if (mode === 'move') return { ...layer, startS: Math.max(0, layer.startS + bySeconds) };
@@ -72,7 +66,6 @@ export function setAdjustmentEffect(key: number, effectId: string, strength: num
   });
 }
 
-/** What every adjustment layer at this moment does together: looks add up, effects stack. Null when none is on. */
 export function adjustmentAt(
   layers: readonly AdjustmentLayer[],
   seconds: number,
@@ -83,7 +76,6 @@ export function adjustmentAt(
   return { look, effects: on.flatMap((layer) => layer.effects) };
 }
 
-/** For saving: the layers, or nothing when there are none. */
 export function savedAdjustments(): readonly AdjustmentLayer[] | undefined {
   const { layers } = useAdjustments.getState();
   return layers.length > 0 ? layers : undefined;

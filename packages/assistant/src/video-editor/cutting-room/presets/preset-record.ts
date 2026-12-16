@@ -41,9 +41,7 @@ export type EffectBody = {
   readonly effects?: PieceEffects;
   readonly equaliser?: Equaliser;
   readonly speed?: Speed;
-  /** Clip motion brought in from another app's preset (Premiere Pro Transform, Motion, Opacity). */
   readonly motion?: ImportedMotion;
-  /** The app the preset came from, e.g. "Adobe Premiere Pro". */
   readonly from?: string;
 };
 

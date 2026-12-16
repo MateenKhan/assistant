@@ -1,10 +1,7 @@
 import type { ImportedAnchor, ImportedEase, ImportedKey, ImportedLook, ImportedMotion } from './import-model';
 
-/** Reads imported motion back from a saved preset, keeping only well-formed parts. */
-
 const ANCHORS: readonly ImportedAnchor[] = ['in', 'out', 'stretch'];
 const EASES: readonly ImportedEase[] = ['smooth', 'linear', 'hold'];
-/** A preset is a handful of keys; a shake can have a few hundred. */
 export const MOST_KEYS = 600;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -42,7 +39,6 @@ export function readImportedLook(saved: unknown): ImportedLook | undefined {
   return Object.keys(look).length > 0 ? (look as ImportedLook) : undefined;
 }
 
-/** Where a key lands on a clip of this length, in the clip's own milliseconds. */
 export function localMsOf(motion: ImportedMotion, key: ImportedKey, clipMs: number): number {
   if (motion.anchor === 'out') return clipMs - (motion.spanMs - key.atMs);
   if (motion.anchor === 'stretch') return motion.spanMs > 0 ? (key.atMs / motion.spanMs) * clipMs : key.atMs;

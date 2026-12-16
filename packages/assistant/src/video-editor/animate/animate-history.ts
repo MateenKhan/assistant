@@ -238,7 +238,6 @@ function follow(): () => void {
 
 export function useAnimateHistory(): void {
   useEffect(() => {
-    // Ctrl+Z and Ctrl+Shift+Z run through the timeline's keyboard shortcuts (undo, redo).
     return follow();
   }, []);
 }

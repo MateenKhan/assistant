@@ -2,13 +2,10 @@ import { type RefObject, useEffect } from 'react';
 import { afterFrames } from '../../components/frameLoop';
 import { type TimelineHost, timelineHost } from './host-port';
 
-/** Selecting several clips: a box dragged over empty track space, and Shift-click on a clip, as in Premiere. */
-
 export type MarqueeItem = { readonly kind: string; readonly clipId: string; readonly key: number | null };
 
 export type MarqueeHost = {
   readonly items: () => readonly MarqueeItem[];
-  /** Replaces the selection. */
   readonly set: (items: readonly MarqueeItem[]) => void;
   readonly toggle: (item: MarqueeItem) => void;
   readonly clear: () => void;
@@ -35,7 +32,6 @@ export function sameItem(a: MarqueeItem, b: MarqueeItem): boolean {
   return a.kind === b.kind && a.clipId === b.clipId;
 }
 
-/** The selection a box makes: what it touches, plus what was picked before it when Shift was held. */
 export function boxSelection(before: readonly MarqueeItem[], touched: readonly MarqueeItem[]): MarqueeItem[] {
   return [...before, ...touched.filter((item) => !before.some((each) => sameItem(each, item)))];
 }
@@ -44,7 +40,6 @@ function overlaps(a: Box, b: DOMRect): boolean {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-/** Every clip whose block the box touches. Boxes are in screen pixels. */
 export function itemsInBox(root: HTMLElement, box: Box): MarqueeItem[] {
   const host = timelineHost();
   const items: MarqueeItem[] = [];
@@ -73,10 +68,6 @@ function ensureStyle(): void {
   document.head.appendChild(style);
 }
 
-/**
- * Keeps the picked clips outlined while the timeline redraws, and handles Shift-click (add or take away a clip) and a
- * plain click on a clip outside the selection (the selection ends, and that clip is selected as before).
- */
 export function useMarqueePicks(root: RefObject<HTMLElement>): void {
   useEffect(() => {
     const marquee = timelineHost().marquee;
@@ -97,7 +88,6 @@ export function useMarqueePicks(root: RefObject<HTMLElement>): void {
     let swallowClick = false;
     const swallow = (event: MouseEvent): void => {
       if (!swallowClick) return;
-      // mousedown and mouseup of the same press are held back too; the click ends it.
       if (event.type === 'click') swallowClick = false;
       event.preventDefault();
       event.stopPropagation();
@@ -109,10 +99,8 @@ export function useMarqueePicks(root: RefObject<HTMLElement>): void {
       const item = itemOf(block);
       if (!item) return;
       if (event.shiftKey) {
-        // Shift-click adds or takes away; it neither drags nor opens the clip.
         event.preventDefault();
         event.stopPropagation();
-        // The click that follows would select this clip alone; it is swallowed too.
         swallowClick = true;
         marquee.toggle(item);
         return;

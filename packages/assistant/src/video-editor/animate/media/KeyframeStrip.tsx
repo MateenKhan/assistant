@@ -4,8 +4,6 @@ import type { VideoClip } from '../video-clips';
 import styles from './effect-controls.module.css';
 import { keyTimesOf, moveKeyframe } from './motion-edits';
 
-/** The clip's own little timeline, as on the right of Premiere's Effect Controls: its keyframes, and the play line. */
-
 const MS_PER_SECOND = 1000;
 const CLICK_PX = 3;
 

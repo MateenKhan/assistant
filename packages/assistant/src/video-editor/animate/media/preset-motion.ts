@@ -18,7 +18,6 @@ function placementOf(key: ImportedKey, base: Placement, frame: { readonly width:
   };
 }
 
-/** The clip with the preset's motion as its keyframes, replacing any it had. Times follow the preset's anchor. */
 export function withPresetMotion(clip: VideoClip, motion: ImportedMotion): VideoClip {
   const clipMs = clip.seconds * MS_PER_SECOND;
   const base = clip.placement ?? NEUTRAL_PLACEMENT;

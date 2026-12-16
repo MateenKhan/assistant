@@ -84,7 +84,7 @@ function writeDriveMultiplier(value: number): void {
   try {
     globalThis.localStorage?.setItem(keyOf(MULTIPLIER_KEY), String(value));
   } catch {
-    /* does nothing: A refused write costs the preference, not the session. */
+    /* keep: does nothing: A refused write costs the preference, not the session. */
   }
 }
 
@@ -102,7 +102,7 @@ function writeJoystickFieldsOpen(value: boolean): void {
   try {
     globalThis.localStorage?.setItem(keyOf(JOYSTICK_FIELDS_KEY), String(value));
   } catch {
-    /* does nothing: A refused write costs the preference, not the session. */
+    /* keep: does nothing: A refused write costs the preference, not the session. */
   }
 }
 

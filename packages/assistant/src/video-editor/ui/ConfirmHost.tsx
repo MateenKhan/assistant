@@ -1,5 +1,3 @@
-/* Not a portal on purpose (one full-viewport root, no clipping stacking context), mounted once and never lazily; z-index 200 sits above the settings dialog 80 because the import confirmation is raised from inside it. Text labels on its buttons, not icons — an exemption from the icon-only rule: here the label is the safety feature and "Delete" must be readable without hovering. */
-
 import { useEffect, useRef } from 'react';
 import { useConfirmStore } from './confirm';
 import styles from '../styles/kit.module.css';
@@ -17,7 +15,6 @@ export function ConfirmHost(): JSX.Element | null {
   const id = pending?.id;
   const danger = pending?.tone === 'danger';
 
-  /* Focus goes into the dialog as it opens; on a destructive question it goes to Cancel, so a Return still held from the keystroke that opened it cannot delete anything. */
   useEffect(() => {
     if (id === undefined) return;
     const target = danger ? cancelRef.current : acceptRef.current;
@@ -44,8 +41,6 @@ export function ConfirmHost(): JSX.Element | null {
     <div
       className={styles.confirmBackdrop}
       data-testid="confirm-backdrop"
-      /* No tabIndex on purpose: the backdrop press is a shortcut, not the control — Cancel and Escape are the real paths, and a nameless tab stop ahead of an unread question is the worst place for one. */
-      /* Only a press that both starts and ends on the backdrop dismisses: a plain click was rejected because selecting text in the message and releasing outside the card cancelled it. */
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) settle(pending.id, false);
       }}

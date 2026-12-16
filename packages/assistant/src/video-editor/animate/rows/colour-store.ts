@@ -26,7 +26,6 @@ function placed(id: string, tag: 'style' | 'div'): HTMLElement {
   return made;
 }
 
-/** An adjustment layer's colour (a CSS filter), drawn after the film's own colour. */
 let adjustment: string | null = null;
 
 function showLook(look: Look): void {
@@ -36,7 +35,6 @@ function showLook(look: Look): void {
   placed(STYLE_ID, 'style').textContent = parts.length === 0 ? '' : `${PICTURE_SELECTOR} { filter: ${parts.join(' ')}; }`;
 }
 
-/** Sets (or clears) the adjustment layers' colour on the 3D view and the video in the preview. */
 export function setPictureAdjustment(filter: string | null): void {
   if (filter === adjustment || typeof document === 'undefined') return;
   adjustment = filter;

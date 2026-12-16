@@ -60,7 +60,6 @@ function useClipTime(videos: readonly RefObject<HTMLVideoElement>[], clip: Video
   });
 }
 
-/** The clip's effects with any adjustment layer on at this moment stacked on them, as the export does. */
 function useAdjustedLook(clip: VideoClip, localS: number): { readonly look: Look; readonly effects: readonly PieceEffect[] } {
   const layers = useAdjustments((state) => state.layers);
   const adjusted = adjustmentAt(layers, clip.startS + localS);
@@ -72,7 +71,6 @@ function useFilterValues(clip: VideoClip, localS: number): string {
   const buffer = useRef(createMatrixBuffer());
   const { look, effects } = useAdjustedLook(clip, localS);
   const matrix = pieceColorMatrix(look, [...effects]);
-  // Fades are the clip's own, not the adjustment layer's.
   const brightness = fadeBrightness(localS, clip.seconds, fadeLengths(clip.effects ?? []));
   return scaleMatrixInto(buffer.current, matrix, brightness).join(' ');
 }
@@ -232,7 +230,6 @@ export function MediaPicture(): JSX.Element | null {
         style={{
           ...frameStyle(size, box),
           background: clip ? '#000' : 'transparent',
-          // The film's frame, as in Premiere's Program Monitor: its edge drawn, everything outside it dimmed.
           ...(size ? FRAME_GUIDE : {}),
         }}
         data-testid="animate-media-frame"

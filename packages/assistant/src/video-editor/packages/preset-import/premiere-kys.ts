@@ -1,12 +1,6 @@
 import type { ImportedShortcut, ImportResult, PresetReader } from './import-model';
 import { child, readXml, textOf, type XmlNode } from './xml';
 
-/**
- * Adobe Premiere Pro keyboard layouts (.kys): your own ("[Custom].kys" in Documents\Adobe\Premiere Pro\<version>\Profile-<name>\Win)
- * and the layouts Premiere ships (its defaults, Avid Media Composer, Final Cut Pro 7).
- */
-
-/** Premiere command → this editor's shortcut action. */
 export const PREMIERE_COMMANDS: Readonly<Record<string, string>> = {
   'cmd.transport.toggleplay': 'play',
   'cmd.transport.shuttle.left': 'shuttle-left',
@@ -40,13 +34,11 @@ export const PREMIERE_COMMANDS: Readonly<Record<string, string>> = {
   'cmd.edit.keyboardshortcuts': 'shortcuts',
 };
 
-/** Contexts whose keys work in a timeline. Other panels (project, titler, effect controls) have nothing to match here. */
 const CONTEXTS: ReadonlySet<string> = new Set(['context.global', 'context.timeline', 'context.program.monitor']);
 
 const CHARACTER_FLAG = 0x80000000;
 const CHARACTER_MASK = 0xffff;
 
-/** Layout version 5 and up: Adobe's own codes for keys that are not characters. Read from Premiere's own files. */
 const ADOBE_KEYS: ReadonlyMap<number, string> = new Map([
   [0x1, 'Space'],
   [0x2, 'Backspace'],
@@ -66,7 +58,6 @@ const ADOBE_KEYS: ReadonlyMap<number, string> = new Map([
   [0x2d, 'Down'],
 ]);
 
-/** Layout version 4 and below: Windows virtual-key codes. */
 const WINDOWS_KEYS: ReadonlyMap<number, string> = new Map([
   [0x08, 'Backspace'],
   [0x09, 'Tab'],
@@ -114,7 +105,6 @@ function characterKey(code: number): string | null {
 
 export function keyName(code: number, layoutVersion: number): string | null {
   if (layoutVersion <= 4) return windowsKey(code);
-  // Unsigned compare: the flag is the top bit.
   if (code >= CHARACTER_FLAG) return characterKey(code);
   return ADOBE_KEYS.get(code) ?? null;
 }
@@ -159,7 +149,6 @@ function readKys(text: string): ImportResult {
     app: 'Adobe Premiere Pro',
     what: 'keyboard shortcuts',
     shortcuts: found,
-    // A key that could not be read leaves its command as it was, rather than empty.
     unboundActions: [...named].filter((id) => !bound.has(id) && !unreadable.has(id)),
     effects: [],
     notes: unread.map((line) => `Key not recognised, left out: ${line}`),

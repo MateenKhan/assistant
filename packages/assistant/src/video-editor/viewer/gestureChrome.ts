@@ -1,5 +1,5 @@
 import { expectNoCaseLeft } from '../unhandled-case';
-/* measured and rejected: His 2026-09-01 ruling: a tap or a resting thumb never hides chrome. Distance decides, not his literal 300 ms -- a time gate misses a fast flick and hides on a still hold. The tap half is asserted by nothing since dd0fe09. */
+/* keep: measured and rejected: His 2026-09-01 ruling: a tap or a resting thumb never hides chrome. Distance decides, not his literal 300 ms -- a time gate misses a fast flick and hides on a still hold. The tap half is asserted by nothing since dd0fe09. */
 export const GESTURE_SLOP_PX = 8;
 
 export const GESTURE_SUSTAINED_SLOP_PX = 3;
