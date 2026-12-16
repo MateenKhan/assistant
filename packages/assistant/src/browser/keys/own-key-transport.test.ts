@@ -69,7 +69,7 @@ describe('own-key transport', () => {
     await vault.setKey('anthropic', PLANTED);
     const events = await collect(transport, 'anthropic');
     expect(events).toEqual([
-      { type: 'model', provider: 'anthropic', model: 'claude-haiku-4-5' },
+      { type: 'model', provider: 'anthropic', model: 'claude-haiku-5-5' },
       { type: 'error', code: 'auth' },
       { type: 'done' },
     ]);

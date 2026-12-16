@@ -4,7 +4,7 @@ export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 export const DEFAULT_MODELS: Readonly<Record<ProviderId, string>> = {
   google: 'gemini-2.5-flash',
-  anthropic: 'claude-haiku-4-5',
+  anthropic: 'claude-haiku-5-5',
   openai: 'gpt-5-mini',
   deepseek: 'deepseek-chat',
 };

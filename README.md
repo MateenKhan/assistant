@@ -47,6 +47,38 @@ export function Help() {
 }
 ```
 
+#### Let people use their own key
+
+```tsx
+import { useMemo, useState } from 'react';
+import {
+  AssistantPanel,
+  createBrowserModels,
+  createKeyCheck,
+  createKeyVault,
+  createOwnKeyTransport,
+  type AiSettingsInput,
+} from '@jugaaadi/assistant';
+
+export function OwnKeyHelp() {
+  const [settings, setSettings] = useState<AiSettingsInput>({});
+  const parts = useMemo(() => {
+    const vault = createKeyVault({ databaseName: 'my-app-keys' });
+    const models = createBrowserModels(vault);
+    return { vault, transport: createOwnKeyTransport(models), keyCheck: createKeyCheck(vault, models) };
+  }, []);
+  return (
+    <AssistantPanel
+      transport={parts.transport}
+      renderMessages={Messages}
+      aiSettings={{ settings, vault: parts.vault, keyCheck: parts.keyCheck, onChange: setSettings }}
+    />
+  );
+}
+```
+
+The key is sealed in the browser's IndexedDB and the browser calls the provider directly. Nothing goes through your server. The default Claude model is `claude-haiku-5-5`.
+
 ### 3. The video editor and music composer
 
 ```tsx
