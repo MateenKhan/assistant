@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-17)
+
+- Use-your-own-key chat now works from the package: `createBrowserModels` is exported, so an app can build `createOwnKeyTransport` from it. The readme shows the setup.
+- A person's own Claude key uses Claude Haiku 5.5 by default, the current and cheapest Claude model (was Haiku 4.5).
+- The video editor frees the media it loaded when the last editor or composer on the page closes. Opening it again reopens the saved film with fresh media, including a clip added just before it closed.
+
 ## 0.1.0 (2026-12-16)
 
 - Chat panel for React 18 apps: message tools (drop files, copy, paste, format, go to newest, long messages folded), every one a setting.
