@@ -1,19 +1,26 @@
 import { type ComposerHost, composerHost, setComposerHost } from '../packages/composer/host-port';
+import { installedTextHost, installTextHost, type TextHost } from '../packages/text/host-port';
 import { setTimelineHost, type TimelineHost, timelineHost } from '../packages/timeline/host-port';
 import { raiseLayerTarget } from './editor-root';
 
-export type AppHosts = { readonly timeline: TimelineHost; readonly composer: ComposerHost; readonly layer: HTMLElement };
+export type AppHosts = {
+  readonly timeline: TimelineHost;
+  readonly composer: ComposerHost;
+  readonly text: TextHost | null;
+  readonly layer: HTMLElement;
+};
 
 const ACTIVATING_EVENTS = ['pointerdown', 'keydown', 'focusin'] as const;
 const scopes: AppHosts[] = [];
 
 export function captureHosts(layer: HTMLElement): AppHosts {
-  return { timeline: timelineHost(), composer: composerHost(), layer };
+  return { timeline: timelineHost(), composer: composerHost(), text: installedTextHost(), layer };
 }
 
 function install(hosts: AppHosts): void {
   setTimelineHost(hosts.timeline);
   setComposerHost(hosts.composer);
+  if (hosts.text) installTextHost(hosts.text);
   raiseLayerTarget(hosts.layer);
 }
 

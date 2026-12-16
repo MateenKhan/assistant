@@ -317,6 +317,14 @@ export function installTextHost(host: TextHost): void {
   installed = host;
 }
 
+export function installedTextHost(): TextHost | null {
+  return installed;
+}
+
+export function clearTextHost(): void {
+  installed = null;
+}
+
 export function textHost(): TextHost {
   if (!installed) throw new Error('The text tools have no host: call installTextHost first');
   return installed;

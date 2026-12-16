@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import type { Equaliser } from '../../cutting-room/equaliser/equaliser';
-import './kinds';
+import { installSoundPieceKinds } from './kinds';
 import { type SoundPieceFacts, type SoundPieceFeatures, type SoundPieceKind, soundPieceKinds } from './sound-piece-kinds';
+
+installSoundPieceKinds();
 
 export type SoundPiece = { readonly kind: SoundPieceKind; readonly facts: SoundPieceFacts };
 

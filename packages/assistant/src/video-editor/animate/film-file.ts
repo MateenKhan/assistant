@@ -13,9 +13,10 @@ import {
   watchParts,
 } from './film-media';
 import type { SavedSound } from './sound/sound-save';
-import './text-host';
 import { installComposerHost } from './composer-host';
+import { installAnimateTextHost } from './text-host';
 
+installAnimateTextHost();
 installComposerHost();
 
 export { FILM_FILE_EXTENSION, FILM_KIND, FILM_VERSION };
