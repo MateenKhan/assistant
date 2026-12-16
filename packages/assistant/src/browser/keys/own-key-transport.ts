@@ -1,0 +1,96 @@
+import type { LanguageModel } from 'ai';
+import type { BrowserModelFactory } from './browser-models';
+import type { ChatErrorCode, ChatEvent, ChatMessage, ChatTransport, SendOptions } from './chat-transport';
+import { failureKind } from './failure-kind';
+import { assertProviderId, type ProviderId } from './providers';
+
+export type StreamPart =
+  | { type: 'text'; delta: string }
+  | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | { type: 'error'; error: unknown };
+
+export type StreamRequest = {
+  model: LanguageModel;
+  messages: ChatMessage[];
+  system?: string;
+  maxOutputTokens?: number;
+  abortSignal?: AbortSignal;
+};
+
+export type StreamRunner = (request: StreamRequest) => AsyncIterable<StreamPart>;
+
+export type OwnKeyTransportSettings = {
+  system?: string;
+  maxOutputTokens?: number;
+  run?: StreamRunner;
+};
+
+async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPart> {
+  const { streamText } = await import('ai');
+  const result = streamText({
+    model: request.model,
+    messages: request.messages,
+    ...(request.system ? { system: request.system } : {}),
+    ...(request.maxOutputTokens ? { maxOutputTokens: request.maxOutputTokens } : {}),
+    ...(request.abortSignal ? { abortSignal: request.abortSignal } : {}),
+    maxRetries: 0,
+    onError: () => undefined,
+  });
+  for await (const part of result.fullStream) {
+    if (part.type === 'text-delta') yield { type: 'text', delta: part.text };
+    else if (part.type === 'finish') {
+      yield {
+        type: 'usage',
+        inputTokens: part.totalUsage.inputTokens ?? 0,
+        outputTokens: part.totalUsage.outputTokens ?? 0,
+      };
+    } else if (part.type === 'error') yield { type: 'error', error: part.error };
+  }
+}
+
+function codeFor(error: unknown, signal: AbortSignal | undefined): ChatErrorCode {
+  return signal?.aborted ? 'aborted' : failureKind(error);
+}
+
+function chosenProvider(options: SendOptions): ProviderId | undefined {
+  return options.provider === undefined ? undefined : assertProviderId(options.provider);
+}
+
+export function createOwnKeyTransport(models: BrowserModelFactory, settings: OwnKeyTransportSettings = {}): ChatTransport {
+  const run = settings.run ?? streamWithAiSdk;
+
+  async function* answer(messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
+    try {
+      const chosen = await models.fromVault(chosenProvider(options), options.model);
+      if (!chosen) {
+        yield { type: 'error', code: 'no_key' };
+        return;
+      }
+      yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
+      const system = options.system ?? settings.system;
+      const parts = run({
+        model: chosen.model,
+        messages,
+        ...(system ? { system } : {}),
+        ...(settings.maxOutputTokens ? { maxOutputTokens: settings.maxOutputTokens } : {}),
+        ...(options.signal ? { abortSignal: options.signal } : {}),
+      });
+      for await (const part of parts) {
+        if (part.type === 'error') {
+          yield { type: 'error', code: codeFor(part.error, options.signal) };
+          return;
+        }
+        yield part;
+      }
+    } catch (error) {
+      yield { type: 'error', code: codeFor(error, options.signal) };
+    }
+  }
+
+  async function* send(messages: ChatMessage[], options: SendOptions = {}): AsyncIterable<ChatEvent> {
+    yield* answer(messages, options);
+    yield { type: 'done' };
+  }
+
+  return { send };
+}
