@@ -104,5 +104,9 @@ export { ChangesMessage } from './chat/changes/ChangesMessage';
 export type { ChangeCardsLabels, ChangeCardsSettings, ChangeCardsSettingsInput, ChangeLayout } from './chat/changes/change-cards-settings';
 export { CHANGE_CARDS_DEFAULTS, CHANGE_CARDS_LABELS, resolveChangeCardsSettings } from './chat/changes/change-cards-settings';
 export type { ChangeFocus, ChangesData, DisplayStatus, FailureNote } from './chat/changes/change-types';
+export type { AiSettingsProps } from './chat/settings/AiSettings';
+export { AiSettings } from './chat/settings/AiSettings';
+export type { PayWith, CreditMeter, CreditModel, CreditInfo, AiSettingsValue, AiSettingsInput } from './chat/settings/ai-settings-config';
+export { PAY_CHOICES, PAY_ALLOWED, READ_ALOUD_WORDS, AI_SETTINGS_DEFAULTS, resolveAiSettings, meterText } from './chat/settings/ai-settings-config';
 
 export const ASSISTANT_ENTRY = '@airtajal/assistant' as const;
