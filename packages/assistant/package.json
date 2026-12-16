@@ -54,6 +54,7 @@
   },
   "files": [
     "dist",
+    "licenses",
     "README.md",
     "LICENSE"
   ],
@@ -67,6 +68,22 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "@fontsource/allura": "^5.0.0",
+    "@fontsource/bebas-neue": "^5.0.0",
+    "@fontsource/cormorant-garamond": "^5.0.0",
+    "@fontsource/dancing-script": "^5.0.0",
+    "@fontsource/great-vibes": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "@fontsource/kaushan-script": "^5.0.0",
+    "@fontsource/montserrat": "^5.0.0",
+    "@fontsource/pacifico": "^5.0.0",
+    "@fontsource/parisienne": "^5.0.0",
+    "@fontsource/playfair-display": "^5.0.0",
+    "@fontsource/sacramento": "^5.0.0",
+    "@fontsource/satisfy": "^5.0.0",
+    "@jugaaadi/advance-scroll-input": "^0.0.3",
+    "mediabunny": "^1.66.0",
+    "react-colorful": "^5.6.1",
     "zustand": "^4.5.5"
   },
   "peerDependencies": {

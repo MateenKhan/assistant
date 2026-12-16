@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const ENTRIES: Record<string, string> = {
@@ -11,7 +12,36 @@ const ENTRIES: Record<string, string> = {
   'video-editor/index': 'src/video-editor/index.ts',
 };
 
-const EXTERNAL = /^(react|react-dom|zustand)(\/|$)/;
+const EXTERNAL = /^(react|react-dom|zustand|mediabunny|react-colorful|@jugaaadi\/advance-scroll-input)(\/|$)/;
+
+const NO_INLINE_QUERY = 'no-inline';
+const ASSET_URL_IMPORT = /(['"])([^'"\n]+\.(?:woff2?|ttf|otf|js|wasm))\?url\1/g;
+const ASSET_META_URL =
+  /(?<!Worker\(\s*)new URL\(\s*(['"])(\.{1,2}\/[^'"\n]+\.(?:woff2?|ttf|otf|js|wasm))\1(\s*,\s*import\.meta\.url\s*\))/g;
+const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/;
+
+function keepAssetsAsFiles(): Plugin {
+  return {
+    name: 'assistant:keep-assets-as-files',
+    enforce: 'pre',
+    apply: 'build',
+    transform(code, id) {
+      const file = id.split('?')[0] ?? '';
+      if (file.includes('/node_modules/') || !SOURCE_FILE.test(file)) return null;
+      const next = code
+        .replace(ASSET_URL_IMPORT, (_match, quote: string, path: string) => `${quote}${path}?url&${NO_INLINE_QUERY}${quote}`)
+        .replace(
+          ASSET_META_URL,
+          (_match, quote: string, path: string, rest: string) => `new URL(${quote}${path}?${NO_INLINE_QUERY}${quote}${rest}`,
+        );
+      return next === code ? null : { code: next, map: null };
+    },
+  };
+}
+
+function assetFileName(asset: { names: string[] }): string {
+  return asset.names.some((name) => name.endsWith('.css')) ? '[name][extname]' : 'assets/[name]-[hash][extname]';
+}
 
 function fromHere(relative: string): string {
   return fileURLToPath(new URL(relative, import.meta.url));
@@ -22,7 +52,11 @@ function isExternal(id: string): boolean {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), keepAssetsAsFiles()],
+  base: './',
+  worker: {
+    format: 'es',
+  },
   build: {
     emptyOutDir: true,
     sourcemap: true,
@@ -34,6 +68,9 @@ export default defineConfig({
     },
     rollupOptions: {
       external: isExternal,
+      output: {
+        assetFileNames: assetFileName,
+      },
     },
   },
   test: {
