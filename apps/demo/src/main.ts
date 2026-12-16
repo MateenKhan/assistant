@@ -9,12 +9,13 @@ import { DemoPage } from './DemoPage';
 import { MessagesSection } from './MessagesSection';
 import { PanelSection } from './PanelSection';
 import { SearchSection } from './SearchSection';
+import { SettingsSection } from './SettingsSection';
 import { VoiceSection } from './VoiceSection';
 
 const BUILD_PROBE_PATH = '/build-probe';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('The demo page has no #root element.');
-const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection };
+const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection };
 const page = PAGES[window.location.pathname] ?? DemoPage;
 createRoot(container).render(createElement(page));
