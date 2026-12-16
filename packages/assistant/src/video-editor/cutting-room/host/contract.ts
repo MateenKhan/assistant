@@ -8,7 +8,7 @@ import type * as Keys from './keys';
 import type * as Notices from './notices';
 import type { DownloadListener } from './takes';
 
-export type EditorGateId = 'film-hfr-export' | 'film-event-list' | 'film-music-maker';
+export type EditorGateId = 'film-hfr-export' | 'film-event-list' | 'film-music-maker' | 'film-editor' | 'film-export';
 
 export type EditorKit = typeof Button & typeof CurveGraph & typeof Fields & typeof Gestures & typeof Icons & typeof Keys & typeof Notices;
 
@@ -18,6 +18,106 @@ export type EditorAccount = {
   readonly filmSecondsLimit: () => number;
   readonly useFilmSecondsLimit: () => number;
 };
+
+export type GateMark = { readonly locked: boolean; readonly tooltip: string | null; readonly href: string | null };
+
+export type PlanPromptProps = { readonly gate: EditorGateId | null; readonly close: () => void };
+
+export type EditorPlan = EditorAccount & {
+  readonly useMark: (id: EditorGateId) => GateMark;
+  readonly onLocked: (id: EditorGateId) => void;
+  readonly Prompt?: ComponentType<PlanPromptProps>;
+};
+
+export type LockedLink = {
+  readonly url: string;
+  readonly text: string;
+  readonly hiddenText: string;
+  readonly show: boolean;
+  readonly open: (url: string) => void;
+};
+
+export type EditorUser = {
+  readonly useSignedIn: () => boolean;
+  readonly signedIn: () => boolean;
+  readonly signIn: () => void;
+};
+
+export type CloudEntry = { readonly id: string; readonly name: string; readonly updatedMs: number };
+
+export type CloudShelf = {
+  readonly list: () => Promise<readonly CloudEntry[]>;
+  readonly read: (id: string) => Promise<unknown>;
+  readonly write: (id: string, doc: unknown) => Promise<void>;
+  readonly remove: (id: string) => Promise<void>;
+};
+
+export type SharedRef = { readonly token: string } | { readonly username: string; readonly slug: string; readonly code: string };
+
+export type CloudMedia = {
+  readonly upload: (blob: Blob, name: string) => Promise<string>;
+  readonly read: (id: string) => Promise<Blob | null>;
+  readonly sharedRead: (ref: SharedRef, id: string) => Promise<Blob | null>;
+};
+
+export type EditorCloud = { readonly projects?: CloudShelf; readonly presets?: CloudShelf; readonly media?: CloudMedia };
+
+export type EditorStorage = { readonly databaseName: string; readonly keyPrefix: string; readonly cloud?: EditorCloud };
+
+export type ShareLink = { readonly ref: SharedRef; readonly title: string; readonly url: string };
+
+export type SharePopProps = {
+  readonly shared?: { readonly ref: SharedRef; readonly title: string };
+  readonly design?: { readonly id: string; readonly title: string };
+  readonly onClose: () => void;
+  readonly copiedLine?: boolean;
+};
+
+export type EditorShare = {
+  readonly createLink: (filmId: string, title: string) => Promise<ShareLink | null>;
+  readonly readLink: (ref: SharedRef) => Promise<unknown>;
+  readonly revokeLink: (ref: SharedRef) => Promise<boolean>;
+  readonly listLinks: () => Promise<readonly ShareLink[]>;
+  readonly pageFor: (filmRef: SharedRef) => string;
+  readonly refOf?: (search: string) => SharedRef | null;
+  readonly editorPath?: string;
+  readonly Pop?: ComponentType<SharePopProps>;
+};
+
+export type ClipSpan = { readonly startMs: number; readonly endMs: number };
+
+export type EditorTrackKind = {
+  readonly kind: string;
+  readonly label: string;
+  readonly clipIds: () => readonly string[];
+  readonly span: (clipId: string) => ClipSpan | null;
+  readonly place: (clipId: string, startMs: number) => void;
+  readonly addRow: () => void;
+};
+
+export type EditorFilmPart = {
+  readonly id: string;
+  readonly stores: readonly string[];
+  readonly kept: () => boolean;
+  readonly write: () => unknown;
+  readonly read: (raw: unknown) => void;
+  readonly hasContent: (raw: unknown) => boolean;
+};
+
+export type EditorFontEntry = { readonly family: string; readonly file: string };
+
+export type EditorFonts = {
+  readonly list: () => readonly EditorFontEntry[];
+  readonly resolveUrl: (entry: EditorFontEntry) => string;
+};
+
+export type EditorTheme = { readonly className: string; readonly tokens: Readonly<Record<string, string>> };
+
+export type EditorAnalytics = { readonly fileShared: (kind: string) => void };
+
+export type ColourPickerProps = { readonly value: string; readonly onChange: (value: string) => void };
+
+export type EditorHelp = { readonly Glossary: ComponentType };
 
 export type AppShot = { readonly id: string; readonly name: string; readonly seconds: number };
 
@@ -94,12 +194,35 @@ export type EditorSceneBridge = {
 
 export interface EditorHost {
   readonly name: string;
-  readonly account: EditorAccount;
+  readonly account: EditorPlan;
+  readonly plan: EditorPlan;
+  readonly lockedLink: LockedLink;
   readonly closable: boolean;
+  readonly storage: EditorStorage;
+  readonly fileExtension: string;
+  readonly fileKind: string;
+  readonly user?: EditorUser;
+  readonly share?: EditorShare;
+  readonly tracks?: readonly EditorTrackKind[];
+  readonly filmParts?: readonly EditorFilmPart[];
+  readonly soundLibraryUrl?: string;
+  readonly fonts?: EditorFonts;
+  readonly theme?: EditorTheme;
+  readonly analytics?: EditorAnalytics;
+  readonly colourPicker?: ComponentType<ColourPickerProps>;
+  readonly help?: EditorHelp;
   readonly shots?: EditorShots;
   readonly takes?: EditorTakes;
   readonly recording?: EditorRecording;
   readonly soundKindsFirst?: readonly string[];
   readonly camera?: () => Promise<EditorCamera>;
   readonly scene?: EditorSceneBridge;
+}
+
+export interface VideoEditorHost extends Partial<Omit<EditorHost, 'name' | 'account' | 'plan' | 'lockedLink' | 'storage'>> {
+  readonly name: string;
+  readonly plan?: EditorPlan;
+  readonly account?: EditorAccount;
+  readonly lockedLink?: Partial<LockedLink>;
+  readonly storage?: Partial<EditorStorage>;
 }
