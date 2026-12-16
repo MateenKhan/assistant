@@ -1,0 +1,74 @@
+import type { ChatErrorCode } from '../../chat-events';
+import type { IconName } from '../../ui/icon-paths';
+
+export type PanelStateName = 'signedOut' | 'limit' | 'notConfigured' | 'providersDown' | 'offline';
+
+export type PanelNextStep = 'signIn' | 'retry' | 'dismiss';
+
+export type PanelState = {
+  icon: IconName;
+  title: string;
+  body: (resetsAt: string | undefined) => string;
+  steps: readonly PanelNextStep[];
+};
+
+export function localResetTime(resetsAt: string | undefined, locale?: string): string | null {
+  if (!resetsAt) return null;
+  const when = new Date(resetsAt);
+  if (Number.isNaN(when.getTime())) return null;
+  return when.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+}
+
+export const PANEL_STATES: Readonly<Record<PanelStateName, PanelState>> = {
+  signedOut: {
+    icon: 'account',
+    title: 'Sign in to ask the assistant',
+    body: () => 'The assistant answers signed-in people. Sign in, then send your message again.',
+    steps: ['signIn', 'retry'],
+  },
+  limit: {
+    icon: 'coins',
+    title: 'Daily limit reached',
+    body: (resetsAt) => {
+      const time = localResetTime(resetsAt);
+      return time ? `You can ask again at ${time} your time.` : 'You can ask again tomorrow.';
+    },
+    steps: ['dismiss'],
+  },
+  notConfigured: {
+    icon: 'settings',
+    title: 'The assistant is not set up',
+    body: () => 'This site has not connected a model yet. Tell the site owner.',
+    steps: ['dismiss'],
+  },
+  providersDown: {
+    icon: 'info',
+    title: 'Every model is down right now',
+    body: () => 'Wait a few minutes, then try again. Your message is kept.',
+    steps: ['retry', 'dismiss'],
+  },
+  offline: {
+    icon: 'info',
+    title: 'You are offline',
+    body: () => 'Check the connection, then try again. Your message is kept.',
+    steps: ['retry', 'dismiss'],
+  },
+};
+
+const CODE_STATES: Readonly<Partial<Record<ChatErrorCode, PanelStateName>>> = {
+  not_signed_in: 'signedOut',
+  auth: 'signedOut',
+  daily_limit: 'limit',
+  monthly_cap: 'limit',
+  no_credits: 'limit',
+  quota: 'limit',
+  not_configured: 'notConfigured',
+  chat_disabled: 'notConfigured',
+  no_key: 'notConfigured',
+  offline: 'offline',
+  network: 'offline',
+};
+
+export function stateFor(code: ChatErrorCode): PanelStateName {
+  return CODE_STATES[code] ?? 'providersDown';
+}
