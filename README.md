@@ -12,9 +12,9 @@ pnpm add @airtajal/assistant
 | --- | --- |
 | `@airtajal/assistant` | The chat panel and the `AssistantConfig` settings with their defaults |
 | `@airtajal/assistant/server` | The Node part that talks to AI providers |
-| `@airtajal/assistant/files` | File browser and code editor add-on |
+| `@airtajal/assistant/files` | Not built yet: an empty placeholder for the file browser and code editor add-on |
 | `@airtajal/assistant/compare` | Several models on one task, side by side |
-| `@airtajal/assistant/pictures` | Image generation add-on |
+| `@airtajal/assistant/pictures` | Not built yet: an empty placeholder for the image generation add-on |
 | `@airtajal/assistant/video-editor` | Video editor add-on |
 | `@airtajal/assistant/styles.css` | The stylesheet, with light and dark colours |
 

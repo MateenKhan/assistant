@@ -1,5 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-16)
+
+- Chat panel for React 18 apps: message tools (drop files, copy, paste, format, go to newest, long messages folded), every one a setting.
+- Hands-free voice: a clear mic button with a live sound line, using the browser’s own speech support.
+- App search: answers from the app’s own menu with links, also when the AI credits run out.
+- Change cards: each change the assistant proposes can be approved, dismissed or undone.
+- AI settings: pay with the app’s credits or your own key; a key only shows its last four characters.
+- `@airtajal/assistant/server`: talks to AI providers; keys come only from environment variables.
+- `@airtajal/assistant/compare`: one question to several models side by side, with a leader you pick.
+- `@airtajal/assistant/video-editor`: a video editor and music composer with its groove pad. Paid features show a lock with a link to Zelva’s online editor; the open plan unlocks them.
+- `files` and `pictures` are empty placeholders, not built yet.
+
+## Earlier
 
 - Skeleton: six entries (main, server, files, compare, pictures, video-editor) and a stylesheet, `AssistantConfig` with defaults, a demo app with a browser smoke test on desktop and phone, and repo checks.
