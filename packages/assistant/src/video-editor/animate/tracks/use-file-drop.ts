@@ -1,7 +1,7 @@
 import { type RefObject, useEffect } from 'react';
 import { lastRowAbove, showDropTargets, type TrackRowHit, timelineSecondsAt, trackRowAt } from '../../packages/timeline';
 import { dropFiles, FAMILY_TRACKS, familyOf } from './track-sources';
-import { addTrackBelow, TRACK_KINDS, type TrackKind } from './track-store';
+import { addTrackBelow, type TrackKind, trackKinds } from './track-store';
 
 function draggedKinds(transfer: DataTransfer | null): readonly TrackKind[] {
   if (!transfer?.types.includes('Files')) return [];
@@ -11,11 +11,11 @@ function draggedKinds(transfer: DataTransfer | null): readonly TrackKind[] {
     const family = familyOf(item.type, item.getAsFile()?.name ?? '');
     if (family) for (const kind of FAMILY_TRACKS[family]) kinds.add(kind);
   }
-  return TRACK_KINDS.filter((kind) => kinds.has(kind));
+  return trackKinds().filter((kind) => kinds.has(kind));
 }
 
 function isTrackKind(kind: string): kind is TrackKind {
-  return (TRACK_KINDS as readonly string[]).includes(kind);
+  return trackKinds().includes(kind);
 }
 
 type DropPlace = { readonly hit: TrackRowHit; readonly fresh: boolean };

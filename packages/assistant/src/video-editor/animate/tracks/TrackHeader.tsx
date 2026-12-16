@@ -6,11 +6,10 @@ import { laneHue } from '../../packages/video-editor/tool-hues';
 import laneStyles from '../Animate.module.css';
 import { playSeconds } from '../animate-store';
 import { IconMuted, IconSound } from '../legacy/cutting-room/ui/icons';
-import { laneEventActions } from '../zelva-lane';
 import { TrackMenu, type TrackMenuItem } from './TrackMenu';
 import { useTrackScope } from './track-scope';
-import { dropFiles, removeTrackRow, runOwnAction, TRACK_SOURCES } from './track-sources';
-import { addTrackBelow, toggleTrackHidden, toggleTrackLocked, toggleTrackMuted, type TrackKind, useTracks } from './track-store';
+import { dropFiles, removeTrackRow, runOwnAction, trackSource } from './track-sources';
+import { addTrackBelow, rowsOf, toggleTrackHidden, toggleTrackLocked, toggleTrackMuted, type TrackKind, useTracks } from './track-store';
 
 function picked(input: HTMLInputElement): File[] {
   const files = [...(input.files ?? [])];
@@ -19,10 +18,9 @@ function picked(input: HTMLInputElement): File[] {
 }
 
 function menuItems(kind: TrackKind, trackId: string, upload: (() => void) | null, removable: boolean): readonly TrackMenuItem[] {
-  const own = TRACK_SOURCES[kind].own;
+  const own = trackSource(kind).own;
   return [
     ...(own ? [{ id: 'own', label: own.label, run: () => runOwnAction(kind, trackId) }] : []),
-    ...laneEventActions(kind),
     ...(upload ? [{ id: 'upload', label: 'Upload…', run: upload }] : []),
     { id: 'below', label: 'Add a track below', run: () => void addTrackBelow(kind, trackId) },
     ...(removable ? [{ id: 'remove', label: 'Remove this track', run: () => removeTrackRow(kind, trackId) }] : []),
@@ -46,11 +44,11 @@ export function TrackHeader({
   index: number;
   children?: ReactNode;
 }>): JSX.Element {
-  const source = TRACK_SOURCES[kind];
+  const source = trackSource(kind);
   const button = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const removable = useTracks((state) => state.order[kind].length > 1);
+  const removable = useTracks((state) => rowsOf(state.order, kind).length > 1);
   const locked = useTracks((state) => Boolean(state.locked?.[trackId]));
   const muted = useTracks((state) => Boolean(state.muted?.[trackId]));
   const hidden = useTracks((state) => Boolean(state.hidden?.[trackId]));

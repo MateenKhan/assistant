@@ -1,8 +1,11 @@
-import { DEFAULT_SHOT_ID, defaultSettings, shotRowById } from '../../camera-kit/shots/library/shot-table';
+import type { EditorFilmPart } from '../host/contract';
+import { installedHost } from '../host/current';
 import { filmLengthMs } from './film-length';
 import type { Edit } from './timeline';
 
 type Rec = Readonly<Record<string, unknown>>;
+
+type ContentCheck = Pick<EditorFilmPart, 'id' | 'hasContent'>;
 
 function isRecord(value: unknown): value is Rec {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -18,28 +21,27 @@ function hasClips(media: unknown): boolean {
   return isRecord(media) && listed(media.clips).length > 0;
 }
 
-function shotChanged(byId: Rec, shotId: string): boolean {
-  const row = shotRowById(shotId);
-  return row === undefined || JSON.stringify(byId[shotId]) !== JSON.stringify(defaultSettings(row));
+const BUILT_IN_CONTENT: readonly ContentCheck[] = [
+  { id: 'text', hasContent: hasTexts },
+  { id: 'media', hasContent: hasClips },
+  { id: 'music', hasContent: (raw) => raw !== undefined },
+];
+
+const LAYOUT_PARTS: readonly string[] = ['kind', 'version', 'tracks', 'sound'];
+
+function contentChecks(): readonly ContentCheck[] {
+  return [...BUILT_IN_CONTENT, ...(installedHost()?.filmParts ?? [])];
 }
 
-function hasShots(shots: unknown): boolean {
-  if (!isRecord(shots)) return false;
-  if (listed(shots.sequence).length > 0 || shots.shotId !== DEFAULT_SHOT_ID) return true;
-  const byId = isRecord(shots.byId) ? shots.byId : {};
-  return Object.keys(byId).some((id) => id !== DEFAULT_SHOT_ID || shotChanged(byId, id));
+function hasUnknownPart(film: Rec, judged: ReadonlySet<string>): boolean {
+  return Object.keys(film).some((key) => !judged.has(key) && film[key] !== undefined);
 }
 
 export function filmHasContent(film: unknown): boolean {
   if (!isRecord(film)) return false;
-  return (
-    hasTexts(film.text) ||
-    hasClips(film.media) ||
-    film.music !== undefined ||
-    listed(film.events).length > 0 ||
-    listed(film.loops).length > 0 ||
-    hasShots(film.shots)
-  );
+  const checks = contentChecks();
+  if (checks.some((check) => check.hasContent(film[check.id]))) return true;
+  return hasUnknownPart(film, new Set([...LAYOUT_PARTS, ...checks.map((check) => check.id)]));
 }
 
 export function editHasContent(edit: Edit): boolean {

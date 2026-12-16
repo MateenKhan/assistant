@@ -1,3 +1,5 @@
+import type { EditorFilmPart } from '../cutting-room/host/contract';
+import { installedHost } from '../cutting-room/host/current';
 import { applyMusic, type ComposerMusic, currentMusic, useComposer } from '../packages/composer';
 import { loadAnimateText, savedAnimateText, useAnimateText } from '../packages/text';
 import { useAdjustments } from './adjust/adjustment-store';
@@ -12,13 +14,29 @@ import { useVideoClips } from './video-clips';
 
 export const FILM_KIND = 'film';
 export const FILM_VERSION = 1;
-export const FILM_FILE_EXTENSION = '.zelva';
-const FALLBACK_NAME = 'Zelva';
+export const FILM_FILE_EXTENSION = '.avef';
+const FALLBACK_NAME = 'Film';
+const FRAME_KEYS: readonly string[] = ['kind', 'version'];
+const NO_HOST_PARTS: readonly EditorFilmPart[] = [];
+
+let unknownParts: Readonly<Record<string, unknown>> = {};
+
+export function filmKind(): string {
+  return installedHost()?.fileKind ?? FILM_KIND;
+}
+
+export function filmFileExtension(): string {
+  return installedHost()?.fileExtension ?? FILM_FILE_EXTENSION;
+}
+
+export function hostFilmParts(): readonly EditorFilmPart[] {
+  return installedHost()?.filmParts ?? NO_HOST_PARTS;
+}
 const UNTITLED = 'Untitled design';
 const UNSAFE_NAME = /[<>:"/\\|?*\u0000-\u001f]/g;
 
 export type MediaFilm = {
-  readonly kind: typeof FILM_KIND;
+  readonly kind: string;
   readonly version: typeof FILM_VERSION;
   readonly media?: SavedMedia;
   readonly text?: ReturnType<typeof savedAnimateText>;
@@ -40,7 +58,7 @@ export type RawFilm = Raw;
 export function isFilmRecord(data: unknown): data is RawFilm {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return false;
   const { kind, version } = data as { readonly kind?: unknown; readonly version?: unknown };
-  return kind === FILM_KIND && version === FILM_VERSION;
+  return kind === filmKind() && version === FILM_VERSION;
 }
 
 export type FilmStore = { readonly subscribe: (listener: () => void) => () => void };
@@ -120,8 +138,36 @@ export function watchParts(parts: readonly FilmPart[], changed: () => void): (()
   });
 }
 
+function writtenHostParts(): Readonly<Record<string, unknown>> {
+  return Object.fromEntries(hostFilmParts().flatMap((part) => (part.kept() ? [[part.id, part.write()]] : [])));
+}
+
+function knownPartIds(): ReadonlySet<string> {
+  return new Set([...FRAME_KEYS, ...MEDIA_FILM_PARTS.map((part) => part.part), ...hostFilmParts().map((part) => part.id)]);
+}
+
+export function keptUnknownParts(): Readonly<Record<string, unknown>> {
+  return unknownParts;
+}
+
+function keepUnknownParts(data: RawFilm): void {
+  const known = knownPartIds();
+  unknownParts = Object.fromEntries(Object.entries(data).filter(([key]) => !known.has(key)));
+}
+
+function readHostParts(data: RawFilm): void {
+  const raw = data as Readonly<Record<string, unknown>>;
+  for (const part of hostFilmParts()) if (raw[part.id] !== undefined) part.read(raw[part.id]);
+}
+
 export function currentMediaFilm(): MediaFilm {
-  return { kind: FILM_KIND, version: FILM_VERSION, ...writtenParts(MEDIA_FILM_PARTS) } as MediaFilm;
+  return {
+    ...unknownParts,
+    kind: filmKind(),
+    version: FILM_VERSION,
+    ...writtenParts(MEDIA_FILM_PARTS),
+    ...writtenHostParts(),
+  } as MediaFilm;
 }
 
 export function parsedFilmSound(data: RawFilm): SavedSound | null | undefined {
@@ -135,9 +181,12 @@ export function applyMediaFilm(data: RawFilm, sound: SavedSound | undefined): vo
   loadAnimateText(data.text);
   applyMusic(data.music);
   tidySoundRowsOfOlderFilm();
+  readHostParts(data);
+  keepUnknownParts(data);
 }
 
 export function filmNameFrom(title: string): string {
   const safe = title.trim().replace(UNSAFE_NAME, '-');
-  return `${safe === '' || safe === UNTITLED ? FALLBACK_NAME : safe} film${FILM_FILE_EXTENSION}`;
+  const fallback = installedHost()?.name ?? FALLBACK_NAME;
+  return `${safe === '' || safe === UNTITLED ? fallback : safe} film${filmFileExtension()}`;
 }

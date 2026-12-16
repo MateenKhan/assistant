@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { rowDropLook, useDropHighlight } from '../../packages/timeline';
 import { useRowOrder } from './row-order';
 import { useTrackScope } from './track-scope';
-import { useTracks } from './track-store';
+import { rowsOf, useTracks } from './track-store';
 import styles from './tracks.module.css';
 
 export type TrackRowProps = {
@@ -18,7 +18,7 @@ export type TrackRowProps = {
 export function useTrackRow(laneKind: string, enabled: boolean): TrackRowProps {
   const scope = useTrackScope();
   const accepts = useDropHighlight((state) => state.accepts);
-  const lastId = useTracks((state) => (scope ? state.order[scope.kind][state.order[scope.kind].length - 1] : undefined));
+  const lastId = useTracks((state) => (scope ? rowsOf(state.order, scope.kind).at(-1) : undefined));
   const kind = scope?.kind ?? laneKind;
   const trackId = scope?.trackId ?? laneKind;
   const order = useRowOrder(trackId);
