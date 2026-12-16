@@ -54,7 +54,8 @@ describe('the editor stylesheet leaves the host page alone', () => {
     vi.stubGlobal('ResizeObserver', QuietObserver);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await vi.dynamicImportSettled();
     for (const style of styles) style.remove();
     vi.unstubAllGlobals();
   });

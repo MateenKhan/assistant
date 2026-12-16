@@ -44,7 +44,8 @@ describe('an editor and a composer on one page', () => {
     vi.stubGlobal('AudioContext', FakeAudioContext);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await vi.dynamicImportSettled();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
