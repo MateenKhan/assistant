@@ -10,8 +10,15 @@ const ENTRIES: Record<string, string> = {
   'files/index': 'src/files/index.ts',
   'compare/index': 'src/compare/index.ts',
   'pictures/index': 'src/pictures/index.ts',
+};
+
+const VIDEO_EDITOR_MODE = 'video-editor';
+
+const VIDEO_EDITOR_ENTRIES: Record<string, string> = {
   'video-editor/index': 'src/video-editor/index.ts',
 };
+
+const CSS_FILE_NAMES: Record<string, string> = { [VIDEO_EDITOR_MODE]: 'video-editor' };
 
 const EXTERNAL = /^(react|react-dom|zustand|mediabunny|react-colorful|@jugaaadi\/advance-scroll-input|ai|@ai-sdk\/[^/]+)(\/|$)/;
 
@@ -53,32 +60,36 @@ function isExternal(id: string): boolean {
 }
 
 
-export default defineConfig({
-  plugins: [react(), keepAssetsAsFiles()],
-  base: './',
-  worker: {
-    format: 'es',
-  },
-  build: {
-    emptyOutDir: true,
-    sourcemap: true,
-    lib: {
-      entry: Object.fromEntries(Object.entries(ENTRIES).map(([name, file]) => [name, fromHere(file)])),
-      formats: ['es'],
-      fileName: (_format, name) => `${name}.js`,
-      cssFileName: 'styles',
+export default defineConfig(({ mode }) => {
+  const editor = mode === VIDEO_EDITOR_MODE;
+  const entries = editor ? VIDEO_EDITOR_ENTRIES : ENTRIES;
+  return {
+    plugins: [react(), keepAssetsAsFiles()],
+    base: './',
+    worker: {
+      format: 'es',
     },
-    rollupOptions: {
-      external: isExternal,
-      output: {
-        assetFileNames: assetFileName,
+    build: {
+      emptyOutDir: !editor,
+      sourcemap: true,
+      lib: {
+        entry: Object.fromEntries(Object.entries(entries).map(([name, file]) => [name, fromHere(file)])),
+        formats: ['es'],
+        fileName: (_format, name) => `${name}.js`,
+        cssFileName: CSS_FILE_NAMES[mode] ?? 'styles',
+      },
+      rollupOptions: {
+        external: isExternal,
+        output: {
+          assetFileNames: assetFileName,
+        },
       },
     },
-  },
-  test: {
-    projects: [
-      { extends: true, test: { name: 'node', include: ['src/**/*.test.ts'], environment: 'node' } },
-      { extends: true, test: { name: 'dom', include: ['src/**/*.test.tsx'], environment: 'jsdom' } },
-    ],
-  },
+    test: {
+      projects: [
+        { extends: true, test: { name: 'node', include: ['src/**/*.test.ts'], environment: 'node' } },
+        { extends: true, test: { name: 'dom', include: ['src/**/*.test.tsx'], environment: 'jsdom' } },
+      ],
+    },
+  };
 });

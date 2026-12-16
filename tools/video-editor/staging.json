@@ -1,20 +1,4 @@
 {
   "root": "packages/assistant/src/video-editor",
-  "folders": [
-    "animate",
-    "components",
-    "composer-app",
-    "curve-graph",
-    "cutting-room",
-    "event-list",
-    "export",
-    "notify",
-    "packages",
-    "search",
-    "styles",
-    "ui",
-    "units",
-    "video-editor-app",
-    "viewer"
-  ]
+  "folders": []
 }

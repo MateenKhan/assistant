@@ -12,20 +12,6 @@
     "vite.config.ts"
   ],
   "exclude": [
-    "src/video-editor/animate",
-    "src/video-editor/components",
-    "src/video-editor/composer-app",
-    "src/video-editor/curve-graph",
-    "src/video-editor/cutting-room",
-    "src/video-editor/event-list",
-    "src/video-editor/export",
-    "src/video-editor/notify",
-    "src/video-editor/packages",
-    "src/video-editor/search",
-    "src/video-editor/styles",
-    "src/video-editor/ui",
-    "src/video-editor/units",
-    "src/video-editor/viewer",
-    "src/video-editor/video-editor-app"
+    "src/video-editor"
   ]
 }

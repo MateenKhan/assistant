@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './tracks.module.css';
+import { layerTarget } from '../../mount/editor-root';
 
 export type TrackMenuItem = {
   readonly id: string;
@@ -71,6 +72,6 @@ export function TrackMenu({
         </button>
       ))}
     </div>,
-    document.body,
+    layerTarget(),
   );
 }

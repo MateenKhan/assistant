@@ -6,4 +6,5 @@ reportAll([
   require('./secrets.cjs'),
   require('./env-keys.cjs'),
   require('./file-naming.cjs'),
+  require('./editor-boundary.cjs'),
 ]);

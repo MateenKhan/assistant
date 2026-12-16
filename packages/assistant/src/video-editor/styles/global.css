@@ -1,4 +1,4 @@
-:root {
+.airtajal-video-editor {
   --bg: #14161a;
   --bg-panel: #1c1f25;
   --bg-raised: #23272f;
@@ -50,22 +50,11 @@
   --error-line: #6b342c;
   --error-size: 13px;
   color-scheme: dark;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
   margin: 0;
   padding: 0;
   height: 100%;
   overscroll-behavior: none;
   overflow: hidden;
-}
-
-body {
   background: var(--bg);
   color: var(--text);
   font:
@@ -78,34 +67,34 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-#root {
-  height: 100%;
+.airtajal-video-editor,
+:where(.airtajal-video-editor) *,
+:where(.airtajal-video-editor) *::before,
+:where(.airtajal-video-editor) *::after {
+  box-sizing: border-box;
 }
 
-h1,
-h2,
-h3,
-p {
+:where(.airtajal-video-editor) :where(h1, h2, h3, p) {
   margin: 0;
 }
 
-button {
+:where(.airtajal-video-editor) button {
   font: inherit;
   color: inherit;
 }
 
-:focus-visible {
+:where(.airtajal-video-editor) :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 @media (pointer: coarse), (max-width: 767px) {
-  :root {
+  .airtajal-video-editor {
     --dim-cell: 119px;
   }
 }
 
-:root[data-take-recording] [data-editor-overlay],
-:root[data-camera-view] [data-editor-overlay] {
+:root[data-take-recording] .airtajal-video-editor [data-editor-overlay],
+:root[data-camera-view] .airtajal-video-editor [data-editor-overlay] {
   visibility: hidden !important;
 }

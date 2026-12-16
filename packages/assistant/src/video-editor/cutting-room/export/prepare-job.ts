@@ -20,6 +20,7 @@ import { richFonts } from './film-faces';
 import type { FilmJob, JobLogo, JobMusic, JobTake } from './film-job';
 import { type FilmSettings, filmSize } from './film-size';
 import { textImages } from './text-images';
+import { layerTarget } from '../../mount/editor-root';
 
 const DEFAULT_WIDTH_PX = 1920;
 const DEFAULT_HEIGHT_PX = 1080;
@@ -31,7 +32,7 @@ const TITLE_FONT_WEIGHT = 600;
 const CAMERA_NOT_FILMED = 'A camera piece in the strip has not been filmed yet.';
 
 function cssToken(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return getComputedStyle(layerTarget()).getPropertyValue(name).trim();
 }
 
 function blankBackground(): string {
@@ -42,7 +43,7 @@ async function titleImage(text: string, width: number, height: number): Promise<
   const [canvas, context] = blankCanvas(width, height);
   context.fillStyle = blankBackground();
   context.fillRect(0, 0, width, height);
-  const family = getComputedStyle(document.body).fontFamily;
+  const family = getComputedStyle(layerTarget()).fontFamily;
   let size = Math.round(height * TITLE_TEXT_SHARE);
   context.font = `${TITLE_FONT_WEIGHT} ${size}px ${family}`;
   const room = width * TITLE_WIDTH_SHARE;

@@ -9,13 +9,17 @@ import { followFilmLength } from './film-length';
 import { installVideoTimeline } from './TimelineHost';
 import { installVideoSurface } from './video-surface';
 
-export function startVideoEditor(host: VideoEditorHost = STANDALONE_HOST): void {
+export function startVideoEditor(host: VideoEditorHost = STANDALONE_HOST): () => void {
   installEditorHost(host);
   installComposerHost();
   installVideoTimeline();
   installVideoSurface();
   installEditorParts();
   void import('./video-share-host').then((share) => share.installVideoShareHost());
-  followFilmLength();
+  const stopFollowing = followFilmLength();
   patchAnimate({ open: true, ready: true, playing: false, playMs: 0 });
+  return () => {
+    stopFollowing();
+    patchAnimate({ open: false, playing: false });
+  };
 }

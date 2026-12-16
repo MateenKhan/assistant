@@ -6,6 +6,7 @@ import { LOCKED_LINK_REL, LOCKED_LINK_TARGET } from '../cutting-room/host/plan';
 import { IconButton } from './IconButton';
 import { IconClose, type IconProps, Svg } from './EditorIcons';
 import styles from './paid-badge.module.css';
+import { layerTarget } from '../mount/editor-root';
 
 const BADGE_ICON_PX = 12;
 const BADGE_STROKE_WIDTH = 1.4;
@@ -125,7 +126,7 @@ export function LockCard({ mark, place, testId, onClose }: Readonly<LockCardProp
       </p>
       <IconButton icon={IconClose} label={CLOSE_WORDS} testId={`${testId}-close`} tooltip={false} onClick={onClose} />
     </div>,
-    document.body,
+    layerTarget(),
   );
 }
 

@@ -17,6 +17,7 @@ pnpm add @airtajal/assistant
 | `@airtajal/assistant/pictures` | Image generation add-on |
 | `@airtajal/assistant/video-editor` | Video editor add-on |
 | `@airtajal/assistant/styles.css` | The stylesheet, with light and dark colours |
+| `@airtajal/assistant/video-editor.css` | The video editor stylesheet, scoped to the editor root |
 
 ## Keys
 
