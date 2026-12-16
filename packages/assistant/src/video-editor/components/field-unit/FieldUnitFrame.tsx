@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { useUnitAfterNumber } from './useUnitAfterNumber';
-import styles from '../../styles/app.module.css';
+import styles from '../../styles/kit.module.css';
 
 export function FieldUnitFrame({
   unit,

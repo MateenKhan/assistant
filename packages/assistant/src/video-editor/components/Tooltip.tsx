@@ -1,6 +1,6 @@
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
-import styles from '../styles/app.module.css';
+import styles from '../styles/kit.module.css';
 import { onFrame } from './frameLoop';
 import type { LeaseEnd, LeaseHost } from './tooltipLease';
 import {

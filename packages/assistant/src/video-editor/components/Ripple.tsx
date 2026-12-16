@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import styles from '../styles/app.module.css';
+import styles from '../styles/kit.module.css';
 
 const RIPPLE_LIFE_MS = 700;
 
