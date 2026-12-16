@@ -6,11 +6,12 @@ import { BuildProbePage } from './BuildProbePage';
 import { DemoPage } from './DemoPage';
 import { MessagesSection } from './MessagesSection';
 import { PanelSection } from './PanelSection';
+import { VoiceSection } from './VoiceSection';
 
 const BUILD_PROBE_PATH = '/build-probe';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('The demo page has no #root element.');
-const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/messages': MessagesSection, '/panel': PanelSection };
+const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/messages': MessagesSection, '/panel': PanelSection, '/voice': VoiceSection };
 const page = PAGES[window.location.pathname] ?? DemoPage;
 createRoot(container).render(createElement(page));
