@@ -9,6 +9,7 @@ import { useCardDrag } from '../../packages/video-editor';
 import { playSeconds } from '../animate-store';
 import type { AnimateToolRow } from '../tools/animate-tool-row';
 import styles from './animate-phone.module.css';
+import { layerTarget } from '../../mount/editor-root';
 
 const SWIPE_CLOSE_PX = 72;
 const SHEET_FAILED_LINE = 'This tool could not open. Close it and try again.';
@@ -111,7 +112,7 @@ export function PhoneToolSheet({ row, onClose }: Readonly<{ row: AnimateToolRow;
           <div className={styles.ghost} data-testid="animate-phone-drag-ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">
             {ghost.item.name}
           </div>,
-          document.querySelector('[data-testid="animate-phone"]') ?? document.body,
+          document.querySelector('[data-testid="animate-phone"]') ?? layerTarget(),
         )}
     </>
   );

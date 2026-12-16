@@ -53,7 +53,8 @@
       "import": "./dist/video-editor/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./video-editor.css": "./dist/video-editor.css"
   },
   "files": [
     "dist",
@@ -65,9 +66,9 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && vite build --mode video-editor && tsc -p tsconfig.build.json && tsc -p tsconfig.build-video-editor.json",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.video-editor.json",
     "typecheck:video-editor": "tsc -p tsconfig.video-editor.json",
     "prepublishOnly": "pnpm build"
   },

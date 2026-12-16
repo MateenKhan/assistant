@@ -3,6 +3,7 @@ import { CAPTION_YELLOW } from '../text/caption-styles';
 import { FONT_CATALOGUE, type FontRow } from '../text/font-catalogue';
 import { DEFAULT_TEXT_COLOUR, type TextAlignment } from '../text/text-item';
 import { IconAlignCentre, IconAlignLeft, IconAlignRight } from './SheetIcons';
+import { layerTarget } from '../../mount/editor-root';
 
 export const BLACK_COLOUR = '#000000';
 
@@ -26,7 +27,7 @@ export const SWATCHES: readonly Swatch[] = [
 export function swatchColour(swatch: Swatch): string {
   if (!swatch.token) return swatch.fixed;
   if (typeof document === 'undefined') return '';
-  return getComputedStyle(document.documentElement).getPropertyValue(swatch.token).trim();
+  return getComputedStyle(layerTarget()).getPropertyValue(swatch.token).trim();
 }
 
 export function swatchPaint(swatch: Swatch): string {

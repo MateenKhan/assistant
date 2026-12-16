@@ -4,6 +4,7 @@ import { LazySaveChooser, UploadCorner } from '../../packages/saving';
 import { currentProjectId } from '../../cutting-room/projects/use-projects';
 import { installDefaultSaving, onSavingNotice } from './default-saving-host';
 import anchorStyles from './saving-anchor.module.css';
+import { layerTarget } from '../../mount/editor-root';
 
 installDefaultSaving();
 
@@ -65,7 +66,7 @@ export default function SavingLayer({ open, anchor, onClose, onNotice }: Readonl
               />
             </Suspense>
           </div>,
-          document.body,
+          layerTarget(),
         )}
     </>
   );

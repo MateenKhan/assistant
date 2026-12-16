@@ -15,6 +15,7 @@ An in-app AI assistant library for React 18: a chat panel, a Node server part, a
 - One module, one job. Use what a module exports; never reach into another module's internals.
 - Domain logic is pure functions; side effects stay at the edges.
 - Deep-copy with `structuredClone`, never a JSON round-trip.
+- `packages/assistant/tsconfig.json` excludes `src/video-editor` because the editor is type-checked by `tsconfig.video-editor.json` with its own strictness (`noUncheckedIndexedAccess` off); `pnpm -C packages/assistant typecheck` runs both.
 
 ## Features and settings
 

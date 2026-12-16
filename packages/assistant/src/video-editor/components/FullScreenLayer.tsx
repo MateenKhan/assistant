@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './full-screen-layer.module.css';
+import { layerTarget } from '../mount/editor-root';
 
 export function FullScreenLayer({
   testId,
@@ -12,6 +13,6 @@ export function FullScreenLayer({
       <div className={styles.stage}>{children}</div>
       {cluster}
     </div>,
-    document.body,
+    layerTarget(),
   );
 }
