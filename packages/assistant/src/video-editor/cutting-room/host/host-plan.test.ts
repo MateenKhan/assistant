@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { EditorGateId } from './contract';
+import type { EditorGateId, EditorPlan } from './contract';
 import { editorHost, installEditorHost } from './current';
-import { FREE_FILM_SECONDS, OPEN_PLAN, PAID_FILM_SECONDS } from './plan';
+import { FREE_FILM_SECONDS, LOCKED_PLAN, lockedPlan, OPEN_PLAN, PAID_FILM_SECONDS } from './plan';
 import { STANDALONE_HOST } from './standalone';
 
 const PAID_GATES: readonly EditorGateId[] = ['film-hfr-export', 'film-event-list', 'film-music-maker'];
@@ -74,6 +74,44 @@ describe('default host plan', () => {
     expect(host.plan.filmSecondsLimit()).toBe(42);
     expect(host.account).toBe(host.plan);
     expect(host.plan.useMark('film-music-maker').locked).toBe(false);
+  });
+
+  it('takes the host link on the default plan and on a host plan', () => {
+    const own = { url: 'https://mine.example/pro', text: 'Mine has it.' };
+    for (const shape of [{}, STANDALONE_HOST, { plan: LOCKED_PLAN }, { plan: lockedPlan() }]) {
+      const open = vi.fn();
+      const host = installEditorHost({ ...shape, name: 'app', lockedLink: { ...own, open } });
+      for (const id of PAID_GATES) expect(host.plan.useMark(id)).toEqual({ locked: true, tooltip: own.text, href: own.url });
+      for (const id of OPEN_GATES) expect(host.plan.useMark(id)).toEqual({ locked: false, tooltip: null, href: null });
+      expect(host.plan.passGate('film-music-maker')).toBe(false);
+      expect(open).toHaveBeenCalledWith(own.url);
+      expect(open).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('hides the link on a host plan when the host link is hidden', () => {
+    for (const shape of [STANDALONE_HOST, { plan: LOCKED_PLAN }]) {
+      const open = vi.fn();
+      const host = installEditorHost({ ...shape, name: 'app', lockedLink: { show: false, hiddenText: 'Not here.', open } });
+      for (const id of PAID_GATES) expect(host.plan.useMark(id)).toEqual({ locked: true, tooltip: 'Not here.', href: null });
+      expect(host.plan.passGate('film-event-list')).toBe(false);
+      host.plan.onLocked('film-event-list');
+      expect(open).not.toHaveBeenCalled();
+    }
+  });
+
+  it('puts the host link on the locked marks of a plan the host wrote itself', () => {
+    const own: EditorPlan = {
+      ...OPEN_PLAN,
+      useGateLocked: (id) => id === 'film-export',
+      useMark: (id) => (id === 'film-export' ? { locked: true, tooltip: 'Own words', href: 'https://own.example/' } : { locked: false, tooltip: null, href: null }),
+    };
+    expect(installEditorHost({ name: 'app', plan: own }).plan.useMark('film-export').href).toBe('https://own.example/');
+    const linked = installEditorHost({ name: 'app', plan: own, lockedLink: { url: 'https://mine.example/', text: 'Mine.' } }).plan;
+    expect(linked.useMark('film-export')).toEqual({ locked: true, tooltip: 'Mine.', href: 'https://mine.example/' });
+    expect(linked.useMark('film-editor')).toEqual({ locked: false, tooltip: null, href: null });
+    const hidden = installEditorHost({ name: 'app', plan: own, lockedLink: { show: false } }).plan;
+    expect(hidden.useMark('film-export')).toEqual({ locked: true, tooltip: 'Not in the open-source version.', href: null });
   });
 
   it('fills storage and file defaults', () => {

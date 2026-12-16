@@ -1,5 +1,4 @@
 import {
-  type ComponentType,
   Fragment,
   type KeyboardEvent,
   type ReactNode,
@@ -14,6 +13,7 @@ import {
 } from 'react';
 import { IconButton } from '../components/IconButton';
 import { IconClose } from '../components/icons';
+import type { GlossaryProps } from '../cutting-room/host/contract';
 import { installedHost } from '../cutting-room/host/current';
 import { HighlightWhenLoaded, rankSearchWhenLoaded, useRankSearchLoaded } from '../search/deferred-rank';
 import type { Ranked } from '../search/rank';
@@ -24,10 +24,8 @@ import { focusCameFromTab } from './tab-focus';
 import { followTouchTap, isFingerPress } from './touch-tap';
 import { useSheetDismiss } from './use-sheet-dismiss';
 
-type GlossaryProps = { readonly term: string };
-
 function HostGlossary({ term }: Readonly<GlossaryProps>): JSX.Element | null {
-  const Glossary = installedHost()?.help?.Glossary as ComponentType<GlossaryProps> | undefined;
+  const Glossary = installedHost()?.help?.Glossary;
   return Glossary ? <Glossary term={term} /> : null;
 }
 

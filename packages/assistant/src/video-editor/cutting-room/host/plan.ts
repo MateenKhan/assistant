@@ -44,7 +44,25 @@ export function planOfAccount(account: EditorAccount, link: LockedLink = DEFAULT
   };
 }
 
+const LINK_REBUILDS = new WeakMap<EditorPlan, (link: LockedLink) => EditorPlan>();
+
+function markedPlan(plan: EditorPlan, link: LockedLink): EditorPlan {
+  const locked = lockedMark(link);
+  return { ...plan, useMark: (id) => (plan.useMark(id).locked ? locked : OPEN_MARK) };
+}
+
+export function planWithLink(plan: EditorPlan, link: LockedLink): EditorPlan {
+  const rebuild = LINK_REBUILDS.get(plan);
+  return rebuild ? rebuild(link) : markedPlan(plan, link);
+}
+
 export function fixedPlan(lockedGates: readonly EditorGateId[], seconds: number, link: LockedLink = DEFAULT_LOCKED_LINK): EditorPlan {
+  const plan = linkedFixedPlan(lockedGates, seconds, link);
+  LINK_REBUILDS.set(plan, (next) => fixedPlan(lockedGates, seconds, next));
+  return plan;
+}
+
+function linkedFixedPlan(lockedGates: readonly EditorGateId[], seconds: number, link: LockedLink): EditorPlan {
   const locked = new Set(lockedGates);
   const isLocked = (id: EditorGateId): boolean => locked.has(id);
   const plan = planOfAccount(
