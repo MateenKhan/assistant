@@ -1,0 +1,19 @@
+.probe {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--assistant-line);
+  background: var(--assistant-panel);
+  color: var(--assistant-text);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sample {
+  font-family: 'Build Probe Satisfy', cursive;
+  font-size: 24px;
+}
