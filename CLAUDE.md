@@ -56,3 +56,4 @@ An in-app AI assistant library for React 18: a chat panel, a Node server part, a
 - Commit with explicit paths: `git commit <paths> -m "..."`.
 - Releases: bump the version, add a `CHANGELOG.md` entry, tag `v<version>`; the publish workflow builds, tests and publishes with provenance.
 - Never rename a file to a name equal to the old one ignoring letter case (icons.tsx to Icons.tsx): on Windows git keeps both spellings. Pick a name that differs in more than case.
+- The package marks only CSS as having side effects: an import kept only for what it does when loaded is dropped from the build without a word. Install through an exported call instead.
