@@ -8,7 +8,7 @@ import { noteSharedEdit, sharedFilmOpen } from '../../cutting-room/share/shared-
 import { dropUnsaved, holdUnsaved, newestKept, pageNotes, unsavedState } from '../../cutting-room/storage/unsaved-state';
 import type { FilmCodec } from '../../packages/video-editor';
 import { useAnimate } from '../animate-store';
-import { keepsSettled } from '../media/media-takes';
+import { keepsSettled } from '../../cutting-room/storage/media-keeps';
 import { animateSurface } from '../animate-surface';
 import { changeTarget, linkSharedFilm, openPageSharedFilm } from './animate-shared-save';
 

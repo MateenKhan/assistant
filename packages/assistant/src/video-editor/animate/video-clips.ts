@@ -4,6 +4,7 @@ import type { PieceKeyframe } from '../cutting-room/model/piece-keyframes';
 import type { Speed } from '../cutting-room/model/timeline';
 import type { Placement } from '../cutting-room/placement/placement';
 import type { FitMode } from '../cutting-room/plain/framing';
+import { trackKeep } from '../cutting-room/storage/media-keeps';
 import { freeMediaLink, makeMediaLink } from '../cutting-room/storage/media-links';
 import type { ClipMask } from './media/mask-model';
 
@@ -146,11 +147,13 @@ export function addVideoClip(blob: Blob, name: string, durationMs: number): Vide
     clips: state.clips.map((each) => (each.id === clip.id ? { ...each, recorded: true } : each)),
     previewId: clip.id,
   }));
-  void import('./media/media-takes')
-    .then(({ keepMedia }) => keepMedia(blob, name, 'video'))
-    .then((takeId) => {
-      if (takeId) updateVideoClip(clip.id, (same) => ({ ...same, takeId }));
-    });
+  void trackKeep(
+    import('./media/media-takes')
+      .then(({ keepMedia }) => keepMedia(blob, name, 'video'))
+      .then((takeId) => {
+        if (takeId) updateVideoClip(clip.id, (same) => ({ ...same, takeId }));
+      }),
+  ).catch(() => undefined);
   return clip;
 }
 
