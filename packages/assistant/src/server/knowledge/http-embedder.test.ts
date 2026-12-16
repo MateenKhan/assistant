@@ -27,8 +27,8 @@ function echoFetch(calls: Call[]): typeof fetch {
 
 function embedderWith(fetchImpl: typeof fetch, overrides: Partial<HttpEmbedderSettings> = {}) {
   return createHttpEmbedder({
-    baseUrlName: 'EMBEDDING_BASE_URL',
-    apiKeyName: 'EMBEDDING_API_KEY',
+    baseUrlName: 'EMBEDDINGS_BASE_URL',
+    apiKeyName: 'EMBEDDINGS_API_KEY',
     model: 'microsoft/harrier-oss-v1-0.6b@f9b9dc8d367d443f2479d27aa5d8d2850c0774ee',
     queryPrefix: HARRIER_QUERY_PROMPT,
     fetch: fetchImpl,
@@ -47,8 +47,8 @@ async function caught(promise: Promise<unknown>): Promise<EmbedError> {
 }
 
 beforeEach(() => {
-  vi.stubEnv('EMBEDDING_BASE_URL', BASE);
-  vi.stubEnv('EMBEDDING_API_KEY', PLANTED_KEY);
+  vi.stubEnv('EMBEDDINGS_BASE_URL', BASE);
+  vi.stubEnv('EMBEDDINGS_API_KEY', PLANTED_KEY);
 });
 
 afterEach(() => {
@@ -79,14 +79,14 @@ describe('http embedder requests', () => {
   });
 
   it('sends no authorization header when no key is set', async () => {
-    vi.stubEnv('EMBEDDING_API_KEY', '');
+    vi.stubEnv('EMBEDDINGS_API_KEY', '');
     const calls: Call[] = [];
     await embedderWith(echoFetch(calls)).embedQuery('x');
     expect(new Headers(calls[0]?.init.headers).has('authorization')).toBe(false);
   });
 
   it('throws MissingKeyError when the base URL is not set', async () => {
-    vi.stubEnv('EMBEDDING_BASE_URL', '');
+    vi.stubEnv('EMBEDDINGS_BASE_URL', '');
     const embedder = embedderWith(echoFetch([]));
     await expect(embedder.embedQuery('x')).rejects.toBeInstanceOf(MissingKeyError);
     await expect(embedder.embedDocuments(['x'])).rejects.toBeInstanceOf(MissingKeyError);

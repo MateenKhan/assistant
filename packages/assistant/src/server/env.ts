@@ -27,19 +27,20 @@ export function providerKeysSet(): ProviderKeyName[] {
   return PROVIDER_KEY_NAMES.filter((name) => readProviderKey(name) !== undefined);
 }
 
-export const SERVICE_KEY_NAMES = ['EMBEDDING_API_KEY'] as const;
-export const SERVICE_URL_NAMES = ['EMBEDDING_BASE_URL', 'OPENAI_BASE_URL'] as const;
+export const SERVICE_KEY_NAMES = ['EMBEDDINGS_API_KEY', 'EMBEDDINGS_REBUILD_API_KEY'] as const;
+export const SERVICE_URL_NAMES = ['EMBEDDINGS_BASE_URL', 'OPENAI_BASE_URL'] as const;
 
 export type ServiceKeyName = (typeof SERVICE_KEY_NAMES)[number];
 export type ServiceUrlName = (typeof SERVICE_URL_NAMES)[number];
 export type ApiKeyName = ProviderKeyName | ServiceKeyName;
 
 const SERVICE_KEY_READERS: Readonly<Record<ServiceKeyName, () => string | undefined>> = {
-  EMBEDDING_API_KEY: () => process.env.EMBEDDING_API_KEY,
+  EMBEDDINGS_API_KEY: () => process.env.EMBEDDINGS_API_KEY,
+  EMBEDDINGS_REBUILD_API_KEY: () => process.env.EMBEDDINGS_REBUILD_API_KEY,
 };
 
 const SERVICE_URL_READERS: Readonly<Record<ServiceUrlName, () => string | undefined>> = {
-  EMBEDDING_BASE_URL: () => process.env.EMBEDDING_BASE_URL,
+  EMBEDDINGS_BASE_URL: () => process.env.EMBEDDINGS_BASE_URL,
   OPENAI_BASE_URL: () => process.env.OPENAI_BASE_URL,
 };
 
