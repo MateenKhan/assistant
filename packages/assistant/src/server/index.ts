@@ -12,6 +12,7 @@ export type {
   SystemPromptInput,
 } from './chat/create-chat-handler';
 export { createChatHandler } from './chat/create-chat-handler';
+export type { ChatActions } from './chat/chat-actions';
 export type { NodeHandler } from './chat/node-handler';
 export { toNodeHandler } from './chat/node-handler';
 export type { ChatErrorCode, ChatEvent } from './chat/events';
