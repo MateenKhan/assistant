@@ -4,6 +4,7 @@ import { withOffTopicRule } from '../fence';
 import { readyLinks, type ChainLink, type ReadyLink } from '../providers/chain';
 import { PROVIDER_ROWS, type ProviderRow } from '../providers/registry';
 import { contextBlock, parseChatBody, toModelMessages, type ChatBody } from './body';
+import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatActions } from './chat-actions';
 import { encodeEvent, SSE_HEADERS, type ChatEvent } from './events';
 import { streamAlongChain, type ChainOutcome } from './run-chain';
 import { DEFAULT_LOGGER, safeLine, type ChatLogger } from './safe-log';
@@ -31,6 +32,7 @@ export type ChatHandlerOptions = {
   chatAccess?: ChatAccess;
   gate?: CallGate;
   tools?: ToolSet;
+  actions?: ChatActions;
   providers?: readonly ProviderRow[];
   offTopicRule?: boolean;
   fenceUserText?: boolean;
@@ -43,7 +45,8 @@ export type ChatHandlerOptions = {
 
 export type ChatHandler = (request: Request) => Promise<Response>;
 
-type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools'>> & Pick<ChatHandlerOptions, 'authorize' | 'tools'>;
+type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions'>> &
+  Pick<ChatHandlerOptions, 'authorize' | 'tools' | 'actions'>;
 
 const DEFAULTS = {
   systemPrompt: '',
@@ -57,7 +60,7 @@ const DEFAULTS = {
   maxTurns: 100,
   anonymousPlanId: 'anonymous',
   log: DEFAULT_LOGGER,
-} as const satisfies Omit<Settings, 'chain' | 'authorize' | 'tools'>;
+} as const satisfies Omit<Settings, 'chain' | 'authorize' | 'tools' | 'actions'>;
 
 function jsonResponse(status: number, body: Record<string, string>): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -82,11 +85,17 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
-async function buildSystem(settings: Settings, identity: ChatIdentity | null, body: ChatBody): Promise<string> {
+async function buildSystem(
+  settings: Settings,
+  actions: ResolvedChatActions | null,
+  identity: ChatIdentity | null,
+  body: ChatBody,
+): Promise<string> {
   const source = settings.systemPrompt;
   const base = typeof source === 'function' ? await source({ identity, context: body.context }) : source;
   const ruled = settings.offTopicRule ? withOffTopicRule(base) : base;
-  return ruled + contextBlock(body.context);
+  const withActions = actions ? `${ruled}\n\n${actions.prompt}` : ruled;
+  return withActions + contextBlock(body.context);
 }
 
 function callContext(settings: Settings, identity: ChatIdentity | null, link: ReadyLink): CallContext {
@@ -157,6 +166,7 @@ async function startChain(rest: AsyncGenerator<ChatEvent, ChainOutcome>): Promis
 
 async function* finishEvents(
   settings: Settings,
+  actions: ResolvedChatActions | null,
   identity: ChatIdentity | null,
   started: Started,
   secrets: readonly string[],
@@ -169,6 +179,8 @@ async function* finishEvents(
     yield { type: 'done' };
     return;
   }
+  const proposed = actions ? actionEvent(actions, outcome.toolCalls, settings.tools) : null;
+  if (proposed) yield proposed;
   const credits = await chargeCall(settings, identity, outcome.link, outcome.usage, secrets);
   yield { type: 'usage', ...outcome.usage, credits };
   yield { type: 'done' };
@@ -183,7 +195,7 @@ async function askGate(settings: Settings, context: CallContext, secrets: readon
   }
 }
 
-async function handle(settings: Settings, request: Request): Promise<Response> {
+async function handle(settings: Settings, actions: ResolvedChatActions | null, request: Request): Promise<Response> {
   if (request.method !== 'POST') return jsonResponse(405, { code: 'method_not_allowed' });
   const access = ACCESS_RULES[settings.chatAccess];
   const identity = access.asksIdentity && settings.authorize ? await settings.authorize(request) : null;
@@ -204,9 +216,9 @@ async function handle(settings: Settings, request: Request): Promise<Response> {
   const controller = linkAbort(request);
   const chain = streamAlongChain({
     links,
-    system: await buildSystem(settings, identity, body),
+    system: await buildSystem(settings, actions, identity, body),
     messages: toModelMessages(body, settings.fenceUserText),
-    tools: settings.tools,
+    tools: actions ? { ...settings.tools, ...actions.tools } : settings.tools,
     signal: controller.signal,
     maxRetriesPerProvider: settings.maxRetriesPerProvider,
     maxSteps: settings.maxSteps,
@@ -215,7 +227,7 @@ async function handle(settings: Settings, request: Request): Promise<Response> {
   const started = await startChain(chain);
   if (started.outcome?.kind === 'failed') return jsonResponse(502, { code: 'provider_error' });
   if (started.outcome?.kind === 'aborted') return jsonResponse(499, { code: 'client_closed' });
-  return new Response(eventStream(finishEvents(settings, identity, started, secrets), controller), {
+  return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets), controller), {
     status: 200,
     headers: SSE_HEADERS,
   });
@@ -223,9 +235,10 @@ async function handle(settings: Settings, request: Request): Promise<Response> {
 
 export function createChatHandler(options: ChatHandlerOptions): ChatHandler {
   const settings: Settings = { ...DEFAULTS, ...options };
+  const actions = resolveChatActions(options.actions);
   return async (request) => {
     try {
-      return await handle(settings, request);
+      return await handle(settings, actions, request);
     } catch (error) {
       const secrets = readyLinks(settings.chain, settings.providers).map((link) => link.key);
       settings.log(safeLine(`assistant chat: request failed ${String(error)}`, secrets));

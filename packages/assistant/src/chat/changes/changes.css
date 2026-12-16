@@ -158,3 +158,21 @@
     transition: none;
   }
 }
+
+.assistant-read-only-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.assistant-read-only-values {
+  color: var(--assistant-quiet-text);
+}
+
+.assistant-read-only-note {
+  margin: 0.25rem 0 0;
+  color: var(--assistant-quiet-text);
+}
