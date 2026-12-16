@@ -30,13 +30,28 @@ test('add a fake key, see only the masked last four, check it and remove it in p
   }
 
   if (info.project.name === 'phone') {
-    const targets = page.getByTestId('settings-scope').locator('.assistant-settings-row, button, input');
+    const targets = page
+      .getByTestId('settings-scope')
+      .locator('.assistant-settings-row, .assistant-settings-choice, button:not([role="switch"]), input:not([type="radio"])');
     const total = await targets.count();
+    expect(total).toBeGreaterThan(10);
     for (let index = 0; index < total; index += 1) {
       const box = await targets.nth(index).boundingBox();
       if (!box) continue;
       expect(box.height, `target ${index} is too short`).toBeGreaterThanOrEqual(PHONE_TARGET_PX);
     }
+    const switches = page.getByTestId('settings-scope').locator('[role="switch"]');
+    expect(await switches.count()).toBeGreaterThan(0);
+    const reaches = await switches.evaluateAll((elements, half) =>
+      elements.map((element) => {
+        element.scrollIntoView({ block: 'center' });
+        const box = element.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        return [y - half, y + half].every((at) => document.elementFromPoint(x, at)?.closest('[role="switch"]') === element);
+      }),
+    PHONE_TARGET_PX / 2 - 1);
+    expect(reaches.every(Boolean)).toBe(true);
   }
 
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

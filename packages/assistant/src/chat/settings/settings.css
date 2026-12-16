@@ -180,7 +180,7 @@
 
   .assistant-settings .assistant-toggle::after {
     position: absolute;
-    inset: -0.625rem 0;
+    inset: -0.75rem -1px;
     content: '';
   }
 }
