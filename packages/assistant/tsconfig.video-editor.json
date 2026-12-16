@@ -5,7 +5,10 @@
       "node",
       "vite/client"
     ],
-    "noEmit": true
+    "noEmit": true,
+    "noUncheckedIndexedAccess": false,
+    "verbatimModuleSyntax": false,
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src/video-editor"
