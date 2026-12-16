@@ -60,6 +60,9 @@ importers:
       '@ai-sdk/openai':
         specifier: ^4.0.134
         version: 4.0.134(zod@4.6.7)
+      '@ai-sdk/provider':
+        specifier: ^4.0.40
+        version: 4.0.40
       '@fontsource/allura':
         specifier: ^5.0.0
         version: 5.3.1
