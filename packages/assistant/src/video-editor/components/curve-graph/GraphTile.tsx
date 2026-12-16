@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { IconButton } from '../IconButton';
-import type { IconProps } from '../icons';
-import styles from './GraphTile.module.css';
+import type { IconProps } from '../EditorIcons';
+import styles from './graph-tile.module.css';
 
 export const TILE_DRAWING = { width: 40, height: 20 } as const;
 

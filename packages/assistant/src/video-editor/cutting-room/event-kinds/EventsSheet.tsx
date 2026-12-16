@@ -5,7 +5,7 @@ import { MS_PER_SECOND } from '../model/frames';
 import { SheetFrame } from '../sheets/SheetFrame';
 import type { SheetProps } from '../tools/SoundSheets';
 import { applyOnce } from '../tools/tool-input';
-import { EDITOR_EVENT_KINDS } from './editor-event-kinds';
+import { EDITOR_EVENT_KINDS } from './EditorEventKinds';
 import { filmBeatsMs } from './film-beats';
 import { EVENT_LIST_FPS } from './listed-film';
 

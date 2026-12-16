@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { IconButton } from '../host/button';
 import { IconClose } from '../host/icons';
 import { useSheetDiscard } from './sheet-discard';
-import { IconKeep } from './sheet-icons';
-import styles from './Sheets.module.css';
+import { IconKeep } from './SheetIcons';
+import styles from './sheets-view.module.css';
 
 type FrameProps = {
   readonly title: string;

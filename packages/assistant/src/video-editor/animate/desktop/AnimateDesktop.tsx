@@ -1,10 +1,10 @@
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconChevronDown, IconChevronUp } from '../../components/icons';
+import { IconChevronDown, IconChevronUp } from '../../components/EditorIcons';
 import { ComposerRecordButton } from '../../packages/composer';
 import { Timeline as AnimateTimeline, TimelineToolbar as AnimateToolbar } from '../../packages/timeline';
 import { usePaneSize } from '../../packages/video-editor';
-import styles from '../Animate.module.css';
+import styles from '../animate-view.module.css';
 import { patchAnimate, useAnimate } from '../animate-store';
 import { animateSurface } from '../animate-surface';
 import { toolPicked } from '../composer-host';

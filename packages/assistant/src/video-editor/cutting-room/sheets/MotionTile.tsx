@@ -3,7 +3,7 @@ import { drawTextAt, prepareTextDrawing } from '../text/draw';
 import { FIRST_FONT, fontRow } from '../text/font-catalogue';
 import type { TextItem } from '../text/text-item';
 import { addSamplePainter } from './sample-loop';
-import styles from './Sheets.module.css';
+import styles from './sheets-view.module.css';
 
 const SAMPLE_BASE_SIZE_PX = 14;
 const ROOM_PER_BASE_SIZE = 1;

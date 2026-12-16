@@ -1,8 +1,8 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
-import { IconChevronUp } from '../../components/icons';
+import { IconChevronUp } from '../../components/EditorIcons';
 import { PlayPauseButton, playButtonState } from '../../components/PlayPauseButton';
 import { togglePlay, useAnimate } from '../animate-store';
-import styles from './AnimatePhone.module.css';
+import styles from './animate-phone.module.css';
 
 function pressed(action: () => void): (event: KeyboardEvent<HTMLElement>) => void {
   return (event) => {

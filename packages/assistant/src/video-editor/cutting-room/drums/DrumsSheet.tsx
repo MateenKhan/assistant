@@ -6,7 +6,7 @@ import { NamedTile } from '../sheets/NamedTile';
 import { SheetFrame } from '../sheets/SheetFrame';
 import type { ValueRow } from '../sheets/value-rows';
 import { ValueRowControl } from '../sheets/ValueRowControl';
-import styles from '../sheets/Sheets.module.css';
+import styles from '../sheets/sheets-view.module.css';
 import { selectedBeats } from '../tools/beat-tools';
 import type { SheetProps } from '../tools/SoundSheets';
 import { applyOnce } from '../tools/tool-input';

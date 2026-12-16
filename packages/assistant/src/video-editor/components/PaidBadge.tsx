@@ -4,8 +4,8 @@ import { passGate, useGateMark } from '../cutting-room/host/account';
 import type { EditorGateId, GateMark } from '../cutting-room/host/contract';
 import { LOCKED_LINK_REL, LOCKED_LINK_TARGET } from '../cutting-room/host/plan';
 import { IconButton } from './IconButton';
-import { IconClose, type IconProps, Svg } from './icons';
-import styles from './PaidBadge.module.css';
+import { IconClose, type IconProps, Svg } from './EditorIcons';
+import styles from './paid-badge.module.css';
 
 const BADGE_ICON_PX = 12;
 const BADGE_STROKE_WIDTH = 1.4;

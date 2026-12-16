@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconClose, IconShare } from '../../components/icons';
+import { IconClose, IconShare } from '../../components/EditorIcons';
 import { saveFromTap } from './share-file';
 import { useSaveNotice } from './save-notice-store';
-import styles from './SaveNotice.module.css';
+import styles from './save-notice.module.css';
 
 const FALLBACK_WORDS = 'Saved. Your phone will ask View or Download.';
 const READY_WORDS = 'Ready to save';

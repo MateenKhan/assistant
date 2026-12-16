@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { hueStyle } from '../../components/icon-hue';
-import styles from '../Animate.module.css';
+import styles from '../animate-view.module.css';
 import { useAnimate } from '../animate-store';
 import { clipInspector } from '../animate-surface';
 import type { AnimateToolRow } from '../tools/animate-tool-row';

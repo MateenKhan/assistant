@@ -1,6 +1,6 @@
 import { type CSSProperties, lazy, type PointerEvent, Suspense, useEffect, useMemo } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconPlus } from '../../components/icons';
+import { IconPlus } from '../../components/EditorIcons';
 import { sharedAudioContext, wakeAudioOnTouch } from './audio-unlock';
 import { ComposerPad, type KeyColour, type PadFace, type PadHandlers, type PadStar } from './ComposerPad';
 import { ComposerStrip } from './ComposerStrip';

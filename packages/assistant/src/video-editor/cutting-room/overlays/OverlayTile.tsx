@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { addSamplePainter } from '../sheets/sample-loop';
-import styles from '../sheets/Sheets.module.css';
+import styles from '../sheets/sheets-view.module.css';
 import { withLeastText, type OverlayPaint } from './overlay-paint';
 import type { OverlayRow } from './overlay-rows';
 

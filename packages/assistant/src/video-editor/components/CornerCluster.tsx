@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import styles from './FullScreenLayer.module.css';
+import styles from './full-screen-layer.module.css';
 import { IconButton } from './IconButton';
-import { IconChevronDown, IconChevronUp } from './icons';
+import { IconChevronDown, IconChevronUp } from './EditorIcons';
 
 export function CornerCluster({
   testIdPrefix,

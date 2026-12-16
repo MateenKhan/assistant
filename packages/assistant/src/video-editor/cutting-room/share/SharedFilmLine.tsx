@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useGateStore, useSessionStore, VIDEO_FEATURE } from '../host/account';
 import { IconButton } from '../host/button';
 import { IconAccount, IconClose, IconDuplicate, IconShare } from '../host/icons';
-import styles from './SharedFilmLine.module.css';
+import styles from './shared-film-line.module.css';
 import { keepSharedCopy, useSharedFilm } from './shared-film';
 
 const ManagedLinkPop = lazy(() => import('../host/share-pop').then((module) => ({ default: module.ManagedLinkPop })));

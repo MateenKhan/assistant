@@ -2,10 +2,10 @@ import type { CSSProperties } from 'react';
 import type { EditorGateId } from '../../cutting-room/host/contract';
 import { useGateMark } from '../../cutting-room/host/account';
 import { IconButton } from '../../components/IconButton';
-import type { IconProps } from '../../components/icons';
+import type { IconProps } from '../../components/EditorIcons';
 import { asGateId, PAID_BADGE_HOST, PaidBadge, pressGate, withLockWords } from '../../components/PaidBadge';
-import styles from '../Animate.module.css';
-import toolStyles from '../../cutting-room/tools/ToolRow.module.css';
+import styles from '../animate-view.module.css';
+import toolStyles from '../../cutting-room/tools/tool-row.module.css';
 import type { AnimateToolRow } from '../tools/animate-tool-row';
 
 const TOOLS_PER_ROW = 2;

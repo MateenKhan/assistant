@@ -7,7 +7,7 @@ import type { AnimateToolRow } from '../animate/tools/animate-tool-row';
 import type { VideoEditorHost } from '../cutting-room/host/contract';
 import { installEditorHost } from '../cutting-room/host/current';
 import { OPEN_PLAN } from '../cutting-room/host/plan';
-import { IconClose } from './icons';
+import { IconClose } from './EditorIcons';
 import { lockCardPlace } from './PaidBadge';
 
 const PAID_GATES = ['film-hfr-export', 'film-event-list', 'film-music-maker'] as const;

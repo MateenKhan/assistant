@@ -2,9 +2,9 @@ import type { TextItem } from '../text/text-item';
 import { PLAIN_STYLE, type TextStyle } from '../text/text-style';
 import { LetterBoxControls } from './LetterBoxControls';
 import { NamedTile } from './NamedTile';
-import styles from './Sheets.module.css';
+import styles from './sheets-view.module.css';
 import type { StylePart } from './style-parts';
-import { type ColourPickerPart, SwatchRow } from './text-controls';
+import { type ColourPickerPart, SwatchRow } from './TextControls';
 import {
   ANGLE_ROW,
   EFFECT_SIZE_ROW,
@@ -15,7 +15,7 @@ import {
   withNumbers,
   withStyle,
 } from './text-number-rows';
-import { EFFECT_ICONS, IconBold, IconFlowing, IconItalic, IconNoEffect, IconSolidColour, type PanelIcon } from './text-panel-icons';
+import { EFFECT_ICONS, IconBold, IconFlowing, IconItalic, IconNoEffect, IconSolidColour, type PanelIcon } from './TextPanelIcons';
 import { EFFECT_TILES, effectOf, GRADIENT_PRESETS, presetGradient, presetOf, presetPaint } from './text-style-options';
 import { ValueRowControl } from './ValueRowControl';
 import { type ValueRow, withNeutralValue, withShownValue } from './value-rows';

@@ -1,5 +1,5 @@
 import { type PointerEvent, useRef } from 'react';
-import styles from '../Animate.module.css';
+import styles from '../animate-view.module.css';
 import { showSnapGuide, snappedDeltaMs, snapTargetsMs } from '../tracks/snap-targets';
 import { selectVideoClip, updateVideoClip, useVideoClips, type VideoClip } from '../video-clips';
 import { type TrimEdge, trimmedVideoClip } from './video-trim';

@@ -12,14 +12,14 @@ import {
   useState,
 } from 'react';
 import { IconButton } from '../components/IconButton';
-import { IconClose } from '../components/icons';
+import { IconClose } from '../components/EditorIcons';
 import type { GlossaryProps } from '../cutting-room/host/contract';
 import { installedHost } from '../cutting-room/host/current';
-import { HighlightWhenLoaded, rankSearchWhenLoaded, useRankSearchLoaded } from '../search/deferred-rank';
+import { HighlightWhenLoaded, rankSearchWhenLoaded, useRankSearchLoaded } from '../search/DeferredRank';
 import type { Ranked } from '../search/rank';
 import { placePopover, placeSheet, showOnTopLayer, wantsSheet } from './place-popover';
-import { currentPointerKind, usePointerKind } from './pointerKind';
-import { PICKER_CSS } from './suggestStyles';
+import { currentPointerKind, usePointerKind } from './pointer-kind';
+import { PICKER_CSS } from './suggest-styles';
 import { focusCameFromTab } from './tab-focus';
 import { followTouchTap, isFingerPress } from './touch-tap';
 import { useSheetDismiss } from './use-sheet-dismiss';

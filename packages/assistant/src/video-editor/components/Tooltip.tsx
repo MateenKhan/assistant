@@ -1,8 +1,8 @@
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import styles from '../styles/kit.module.css';
-import { onFrame } from './frameLoop';
-import type { LeaseEnd, LeaseHost } from './tooltipLease';
+import { onFrame } from './frame-loop';
+import type { LeaseEnd, LeaseHost } from './tooltip-lease';
 import {
   grantLease,
   LONG_PRESS_CLICK_MS,
@@ -15,7 +15,7 @@ import {
   pumpLease,
   releaseLease,
   signalLease,
-} from './tooltipLease';
+} from './tooltip-lease';
 
 export type TipAlign = 'center' | 'start' | 'end';
 

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Svg, type IconProps } from './icons';
+import { Svg, type IconProps } from './EditorIcons';
 
 const DEFAULT_SIZE_PX = 16;
 const VIEW_BOX = '0 0 24 24';

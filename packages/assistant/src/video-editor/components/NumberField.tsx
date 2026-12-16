@@ -16,11 +16,11 @@ import { detentFor } from '../units/detent';
 import { useDisplayUnit } from '../units/store';
 import { formatMm, type Measure, toMm as mmFromDisplay, toDisplay, trim, UNITS, type UnitId, unitOfMeasure } from '../units/units';
 import { updatePreview } from '../viewer/preview-session';
-import { scrubAnchorAttributes, useScrubFade } from '../viewer/useScrubFadeEffect';
-import { type ClampNoteEvent, type ClampNoteState, clampNoteInitial, clampNoteNext, refusalIsVisible } from './clampNoteState';
+import { scrubAnchorAttributes, useScrubFade } from '../viewer/use-scrub-fade-effect';
+import { type ClampNoteEvent, type ClampNoteState, clampNoteInitial, clampNoteNext, refusalIsVisible } from './clamp-note-state';
 import { FieldUnitFrame } from './field-unit/FieldUnitFrame';
-import { keepFocusSelection } from './keepFocusSelection';
-import { useScrubReseed } from './scrubReseed';
+import { keepFocusSelection } from './keep-focus-selection';
+import { useScrubReseed } from './scrub-reseed';
 import { markWheelTakesPressAtOnce, useWheelHold } from './wheel-hold';
 
 function leaveFingerDragToTheScroller(event: ReactPointerEvent<HTMLDivElement>): void {

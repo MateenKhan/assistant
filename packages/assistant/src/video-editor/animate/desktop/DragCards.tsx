@@ -1,5 +1,5 @@
 import { IconDragCard } from '../../packages/video-editor';
-import styles from '../Animate.module.css';
+import styles from '../animate-view.module.css';
 import { playSeconds } from '../animate-store';
 import type { AnimateDraggable } from '../tools/animate-tool-row';
 import { useTimelineDrop } from './use-timeline-drop';

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { type ButtonTone, IconButton } from './IconButton';
-import { IconPlay } from './icons';
-import { IconPause, IconReplay } from './play-icons';
+import { IconPlay } from './EditorIcons';
+import { IconPause, IconReplay } from './PlayIcons';
 
 export type PlayButtonState = 'play' | 'pause' | 'replay';
 

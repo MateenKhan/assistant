@@ -1,4 +1,4 @@
-import type { IconProps } from '../components/icons';
+import type { IconProps } from '../components/EditorIcons';
 import type { EventSettings } from './event-list-model';
 
 export type KindSettingsProps = {

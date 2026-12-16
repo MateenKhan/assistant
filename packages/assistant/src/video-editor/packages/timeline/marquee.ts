@@ -1,5 +1,5 @@
 import { type RefObject, useEffect } from 'react';
-import { afterFrames } from '../../components/frameLoop';
+import { afterFrames } from '../../components/frame-loop';
 import { type TimelineHost, timelineHost } from './host-port';
 
 export type MarqueeItem = { readonly kind: string; readonly clipId: string; readonly key: number | null };

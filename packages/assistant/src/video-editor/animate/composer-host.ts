@@ -17,7 +17,7 @@ import { ensureFxWorklets } from '../cutting-room/equaliser/hyperframes/fx-workl
 import { readEqualiser } from '../cutting-room/equaliser/saved-equaliser';
 import { editorHost } from '../cutting-room/host/current';
 import { keptStore } from '../cutting-room/storage/take-store';
-import toolStyles from '../cutting-room/tools/ToolRow.module.css';
+import toolStyles from '../cutting-room/tools/tool-row.module.css';
 import { rhythmWhenFound } from '../cutting-room/waves/wave-cache';
 import { hasTrackLine, trackLineStage } from './sound/line-stage';
 import { heardEqualiser } from './sound/noise';

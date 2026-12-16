@@ -1,5 +1,5 @@
 import { ToggleChip, ToggleRow } from '../../components/ToggleChip';
-import { SliderField } from '../rows/audio-field';
+import { SliderField } from '../rows/AudioField';
 import rows from '../rows/audio-rows.module.css';
 import { NOISE_DEFAULT_STRENGTH } from './noise';
 import { usePickedSoundPiece } from './selected-piece';

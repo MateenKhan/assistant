@@ -53,5 +53,5 @@ export { TimelineToolbar } from './TimelineToolbar';
 export { timelineSecondsAt } from './timeline-geometry';
 export { LANE_HEADER_PX, TIMELINE_TEST_ID } from './timeline-size';
 export { TIMELINE_BUTTONS, type TimelineButton } from './toolbar-buttons';
-export { IconFitWidth, IconMagnet, IconRazor } from './toolbar-icons';
+export { IconFitWidth, IconMagnet, IconRazor } from './ToolbarIcons';
 export { useTimelineShortcuts } from './use-timeline-shortcuts';

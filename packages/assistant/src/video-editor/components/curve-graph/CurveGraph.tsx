@@ -1,10 +1,10 @@
 import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { IconButton } from '../IconButton';
-import { IconAdd } from '../icons';
-import { IconDelete } from '../panel-icons';
+import { IconAdd } from '../EditorIcons';
+import { IconDelete } from '../PanelIcons';
 import { HANDLE_RADIUS_PX, HANDLE_STROKE_PX, INSET_LEFT_PX, INSET_RIGHT_PX, INSET_Y_PX, type GraphBox } from '../../curve-graph/graph-scale';
 import type { CurveGesture } from './use-curve-gesture';
-import styles from './CurveGraph.module.css';
+import styles from './curve-graph.module.css';
 
 export { styles as curveGraphStyles };
 

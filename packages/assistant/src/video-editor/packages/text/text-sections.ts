@@ -1,5 +1,5 @@
-import { IconFinish } from '../../components/icons';
-import { IconBanding, IconRadius } from '../../components/panel-icons';
+import { IconFinish } from '../../components/EditorIcons';
+import { IconBanding, IconRadius } from '../../components/PanelIcons';
 import type { StylePart, TextKitIcons } from './host-port';
 import type { Section } from './SectionPicker';
 

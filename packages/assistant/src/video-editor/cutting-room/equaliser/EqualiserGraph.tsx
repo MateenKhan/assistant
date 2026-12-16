@@ -7,7 +7,7 @@ import { onPlayhead } from '../ui/player';
 import { MOST_DB, withPointAdded, withPointMoved, withPointRemoved, type Equaliser } from './equaliser';
 import { dbY, eqLineControl, LEVEL_PITCH_COUNT, LEVEL_PITCHES, levelBins, levelPath, pitchX, readLevels, responseAt, responsePath, type LevelBins } from './eq-drawing';
 import { pitchShare, responseDb, shareDb, sharePitch } from './eq-response';
-import styles from './Equaliser.module.css';
+import styles from './equaliser-view.module.css';
 
 const SNAP_DISTANCE_PX = 12;
 const ARROW_STEP_SHARE = 0.02;

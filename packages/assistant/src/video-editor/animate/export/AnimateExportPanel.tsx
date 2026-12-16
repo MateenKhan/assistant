@@ -15,7 +15,7 @@ import {
 import { editorHost } from '../../cutting-room/host/current';
 import { IconClose } from '../../cutting-room/host/icons';
 import { ShareCurrentButton } from '../../cutting-room/share/ShareButtons';
-import { IconExport } from '../../cutting-room/ui/icons';
+import { IconExport } from '../../cutting-room/ui/CuttingRoomIcons';
 import { useAnimateMedia } from '../media/media-store';
 import { FilmLimitNote } from '../project/FilmLimitNote';
 import styles from './animate-export.module.css';

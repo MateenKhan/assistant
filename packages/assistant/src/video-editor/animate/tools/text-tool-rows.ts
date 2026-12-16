@@ -9,10 +9,10 @@ import {
   loadPresetsOptions,
   textHost,
 } from '../../packages/text';
-import { EDITOR_EVENT_KINDS } from '../../cutting-room/event-kinds/editor-event-kinds';
+import { EDITOR_EVENT_KINDS } from '../../cutting-room/event-kinds/EditorEventKinds';
 import { IconObjects, IconPresets } from '../../cutting-room/host/icons';
 import { OVERLAY_ROWS } from '../../cutting-room/overlays/overlay-rows';
-import { IconCaption } from '../../cutting-room/tools/tool-icons';
+import { IconCaption } from '../../cutting-room/tools/ToolIcons';
 import type { AnimateDraggable, AnimateToolRow } from './animate-tool-row';
 
 const TEXT_SECONDS = 3;

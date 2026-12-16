@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useRef } from 'react';
 import { type ClipGap, ClipGaps, shiftedLeft, timelineHost, timelineSecondsAt } from '../packages/timeline';
-import styles from './Animate.module.css';
+import styles from './animate-view.module.css';
 import { type AudioClip, audioDurationMs, type Edge } from '../cutting-room/model/timeline';
 import { useSoundBeats } from '../cutting-room/waves/use-sound-beats';
 import lane from './rows/audio-lane.module.css';
@@ -14,7 +14,7 @@ import type { TrimGrip } from './sound/sound-piece-kinds';
 import { useSoundSettings } from './sound/sound-settings';
 import { VolumeLineEditor, VolumePencil } from './sound/VolumeLineEditor';
 import { showSnapGuide, snappedDeltaMs, snapTargetsMs } from './tracks/snap-targets';
-import { useInTrack } from './tracks/track-scope';
+import { useInTrack } from './tracks/TrackScope';
 
 const MS_PER_SECOND = 1000;
 

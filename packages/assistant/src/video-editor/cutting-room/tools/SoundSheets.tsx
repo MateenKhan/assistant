@@ -1,11 +1,11 @@
 import { IconButton } from '../host/button';
 import { MS_PER_SECOND } from '../model/frames';
 import { fadeLimitMs, fittedFadeMs, FULL_VOLUME, SPEEDS, type AudioClip } from '../model/timeline';
-import { IconMuted, IconSound } from '../ui/icons';
+import { IconMuted, IconSound } from '../ui/CuttingRoomIcons';
 import { SheetFrame } from '../sheets/SheetFrame';
 import type { ValueRow } from '../sheets/value-rows';
 import { valueRowControls } from '../sheets/ValueSheet';
-import styles from '../sheets/Sheets.module.css';
+import styles from '../sheets/sheets-view.module.css';
 import { withMusic, withPictureSpeed, withPictureVolume } from './piece-changes';
 import { SecondsRow } from './SecondsRow';
 import type { Selected } from './selected';

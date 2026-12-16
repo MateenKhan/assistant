@@ -1,9 +1,9 @@
 import { lazy } from 'react';
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
-import { IconDrums, IconPunch } from '../../cutting-room/drums/drum-icons';
-import { IconEqualiser } from '../../cutting-room/tools/tool-icons';
-import { IconSound } from '../../cutting-room/ui/icons';
-import { IconNoise } from '../sound/sound-icons';
+import { IconDrums, IconPunch } from '../../cutting-room/drums/DrumIcons';
+import { IconEqualiser } from '../../cutting-room/tools/ToolIcons';
+import { IconSound } from '../../cutting-room/ui/CuttingRoomIcons';
+import { IconNoise } from '../sound/SoundIcons';
 import type { AnimateToolRow } from './animate-tool-row';
 
 export const SOUND_TOOL_ROWS: readonly AnimateToolRow[] = [

@@ -5,12 +5,12 @@ import { IconAdd, IconClose, IconDelete, IconDuplicate, IconExport, IconImport, 
 import { askConfirm } from '../host/notices';
 import { ShareProjectButton } from '../share/ShareButtons';
 import { useTakes } from '../storage/takes';
-import { IconFilmStrip } from '../ui/icons';
+import { IconFilmStrip } from '../ui/CuttingRoomIcons';
 import { useTakeUrls } from '../ui/media-urls';
 import { NameField } from '../ui/NameField';
 import { secondsWords } from '../ui/words';
 import { downloadProjectBundleById, FILM_BUNDLE_EXTENSION, importFilmBundle } from './film-bundle';
-import styles from './ProjectsPanel.module.css';
+import styles from './projects-panel.module.css';
 import { newestFirst, type ProjectMeta } from './project-record';
 import { deleteProject, duplicateProject, openProject, renameProject, showProjects, startNewProject, useProjects } from './use-projects';
 

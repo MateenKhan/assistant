@@ -3,8 +3,8 @@ import { IconButton } from '../../components/IconButton';
 import { tileDrawing } from '../../cutting-room/equaliser/eq-drawing';
 import type { Equaliser } from '../../cutting-room/equaliser/equaliser';
 import { EqualiserGraph } from '../../cutting-room/equaliser/EqualiserGraph';
-import styles from '../../cutting-room/equaliser/Equaliser.module.css';
-import { FAMILY_ICONS } from '../../cutting-room/equaliser/family-icons';
+import styles from '../../cutting-room/equaliser/equaliser-view.module.css';
+import { FAMILY_ICONS } from '../../cutting-room/equaliser/FamilyIcons';
 import {
   equaliserOf,
   FLAT_SOUND_ID,

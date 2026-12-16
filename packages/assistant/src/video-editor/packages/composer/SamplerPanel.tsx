@@ -7,7 +7,7 @@ import { detectedBpm, MAX_TEMPO_BPM, MIN_TEMPO_BPM, MS_PER_SECOND, type PadSampl
 import { addCustomInstrument, freshId, keepSound, setPadSample, useComposer } from './composer-store';
 import { patchComposerUi, showPads } from './composer-ui';
 import { composerHost } from './host-port';
-import { IconMySounds, IconRemoveClip, IconUpload } from './instrument-icons';
+import { IconMySounds, IconRemoveClip, IconUpload } from './InstrumentIcons';
 import { decodeBlob, loadSampleBuffer, rememberBuffer } from './sample-voices';
 import { embeddedSound } from './sound-embed';
 

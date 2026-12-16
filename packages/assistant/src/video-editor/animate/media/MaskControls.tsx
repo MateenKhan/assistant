@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconPlay, IconStopRecording } from '../../components/icons';
-import { IconDelete, IconKeyframe, IconRadius, IconRefit, IconSelect } from '../../components/panel-icons';
+import { IconPlay, IconStopRecording } from '../../components/EditorIcons';
+import { IconDelete, IconKeyframe, IconRadius, IconRefit, IconSelect } from '../../components/PanelIcons';
 import { useAnimate } from '../animate-store';
-import { SliderField } from '../rows/audio-field';
+import { SliderField } from '../rows/AudioField';
 import styles from '../rows/audio-rows.module.css';
 import { kindOf, useVideoClips, type VideoClip } from '../video-clips';
 import { defaultMask, maskBoxAt, setClipMask, upsertMaskKeyframe } from './mask-model';

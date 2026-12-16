@@ -1,4 +1,4 @@
-import { usePhoneLayout } from '../../components/tree/coarsePointer';
+import { usePhoneLayout } from '../../components/tree/coarse-pointer';
 import { useVideoClips } from '../video-clips';
 import { useCloudClips } from './cloud-clips';
 import styles from './cloud-clips-notice.module.css';

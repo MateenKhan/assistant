@@ -2,7 +2,7 @@ import { type ReactNode, useMemo } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { hueColour } from '../../components/icon-hue';
 import { PlayPauseButton, playButtonState } from '../../components/PlayPauseButton';
-import { IconRedo, IconSelect, IconUndo } from '../../components/panel-icons';
+import { IconRedo, IconSelect, IconUndo } from '../../components/PanelIcons';
 import { TOOLBAR_HUE } from '../video-editor/tool-hues';
 import { timelineHost } from './host-port';
 import { ShortcutSettings } from './ShortcutSettings';
@@ -10,7 +10,7 @@ import { openShortcuts, shownCombo } from './shortcut-map';
 import { TimelineRemoveButton } from './TimelineRemoveButton';
 import { LANE_HEADER_PX } from './timeline-size';
 import { shownButtons, type TimelineButton } from './toolbar-buttons';
-import { IconFitWidth, IconKeyboard, IconMagnet, IconRazor, IconSplit, IconZoomIn, IconZoomOut } from './toolbar-icons';
+import { IconFitWidth, IconKeyboard, IconMagnet, IconRazor, IconSplit, IconZoomIn, IconZoomOut } from './ToolbarIcons';
 
 const MS_PER_SECOND = 1000;
 

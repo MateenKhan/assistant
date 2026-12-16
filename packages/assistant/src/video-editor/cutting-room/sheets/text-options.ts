@@ -2,7 +2,7 @@ import type { IconProps } from '../host/icons';
 import { CAPTION_YELLOW } from '../text/caption-styles';
 import { FONT_CATALOGUE, type FontRow } from '../text/font-catalogue';
 import { DEFAULT_TEXT_COLOUR, type TextAlignment } from '../text/text-item';
-import { IconAlignCentre, IconAlignLeft, IconAlignRight } from './sheet-icons';
+import { IconAlignCentre, IconAlignLeft, IconAlignRight } from './SheetIcons';
 
 export const BLACK_COLOUR = '#000000';
 

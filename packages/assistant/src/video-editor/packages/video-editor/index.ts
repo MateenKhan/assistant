@@ -1,4 +1,4 @@
-export { IconDragCard } from './drag-card-icon';
+export { IconDragCard } from './DragCardIcon';
 export type { FilmCodec } from './film-codec';
 export {
   type CameraShotCard,

@@ -1,8 +1,8 @@
 import { IconButton } from '../host/button';
 import { NumberField, RangeSlider } from '../host/fields';
-import { IconResetValue } from './sheet-icons';
+import { IconResetValue } from './SheetIcons';
 import { shownValue, type ValueRow } from './value-rows';
-import styles from './Sheets.module.css';
+import styles from './sheets-view.module.css';
 
 type RowProps<V> = {
   readonly row: ValueRow<V>;

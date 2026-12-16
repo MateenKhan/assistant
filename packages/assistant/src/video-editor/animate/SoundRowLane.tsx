@@ -2,7 +2,7 @@ import { AnimateAudioLane, AudioClipsTrack } from './AnimateAudioLane';
 import styles from './sound-row-lane.module.css';
 import { ComposerLaneSlot } from './tools/composer-lanes';
 import { composedHomeRow } from './tracks/sound-rows';
-import { useTrackScope } from './tracks/track-scope';
+import { useTrackScope } from './tracks/TrackScope';
 import { useTracks } from './tracks/track-store';
 
 export function SoundRowLane({ pixelsPerSecond }: Readonly<{ pixelsPerSecond: number }>): JSX.Element {

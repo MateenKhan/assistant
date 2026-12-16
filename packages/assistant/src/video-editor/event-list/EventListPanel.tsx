@@ -1,11 +1,11 @@
 import { IconButton } from '../components/IconButton';
-import { IconClose } from '../components/icons';
+import { IconClose } from '../components/EditorIcons';
 import { duplicated, NO_REPEAT, nudged, retimedRow, roundedSeconds, snappedToBeat, sortedByTime, withoutRow, withRepeat, withRow, withSettings, type ListedEvent } from './event-list-model';
 import type { EventKind, EventListView } from './event-kind';
-import { IconSortByTime } from './event-list-icons';
+import { IconSortByTime } from './EventListIcons';
 import { EventListRow } from './EventListRow';
 import { EventTemplates } from './EventTemplates';
-import styles from './EventList.module.css';
+import styles from './event-list.module.css';
 
 export type { EventKind, EventListView, KindSettingsProps } from './event-kind';
 

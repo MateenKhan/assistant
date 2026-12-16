@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { onFrame } from '../../components/frameLoop';
+import { onFrame } from '../../components/frame-loop';
 import { cancelClipDrag } from './clip-drag';
 import { type TimelineHost, timelineHost } from './host-port';
 import { cancelRowDrag } from './row-drag';

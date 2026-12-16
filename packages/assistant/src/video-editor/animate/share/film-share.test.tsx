@@ -5,7 +5,7 @@ import type { EditorShare, EditorUser } from '../../cutting-room/host/contract';
 import { installEditorHost } from '../../cutting-room/host/current';
 import { useProjectSharing } from '../../cutting-room/share/share-project';
 import { FilmSharePop } from './FilmSharePop';
-import { FilmSharePopMount, filmShareHost } from './film-share-host';
+import { FilmSharePopMount, filmShareHost } from './FilmShareHost';
 import { shareAfterSaving, shareUser } from './share-save-first';
 
 const FILM_URL = 'https://films.example/watch/abc';

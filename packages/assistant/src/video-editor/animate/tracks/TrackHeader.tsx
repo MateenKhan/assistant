@@ -1,13 +1,13 @@
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { hueColour, hueStyle } from '../../components/icon-hue';
-import { IconPlus, IconVisible } from '../../components/icons';
-import { IconHidden, IconLocked, IconUnlocked } from '../../components/panel-icons';
+import { IconPlus, IconVisible } from '../../components/EditorIcons';
+import { IconHidden, IconLocked, IconUnlocked } from '../../components/PanelIcons';
 import { laneHue } from '../../packages/video-editor/tool-hues';
-import laneStyles from '../Animate.module.css';
+import laneStyles from '../animate-view.module.css';
 import { playSeconds } from '../animate-store';
-import { IconMuted, IconSound } from '../../cutting-room/ui/icons';
+import { IconMuted, IconSound } from '../../cutting-room/ui/CuttingRoomIcons';
 import { TrackMenu, type TrackMenuItem } from './TrackMenu';
-import { useTrackScope } from './track-scope';
+import { useTrackScope } from './TrackScope';
 import { dropFiles, removeTrackRow, runOwnAction, trackSource } from './track-sources';
 import { addTrackBelow, rowsOf, toggleTrackHidden, toggleTrackLocked, toggleTrackMuted, type TrackKind, useTracks } from './track-store';
 

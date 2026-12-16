@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import styles from './FullScreenLayer.module.css';
+import styles from './full-screen-layer.module.css';
 
 export function FullScreenLayer({
   testId,

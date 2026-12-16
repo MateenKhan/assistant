@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import styles from './Sheets.module.css';
-import type { PanelIcon } from './text-panel-icons';
+import styles from './sheets-view.module.css';
+import type { PanelIcon } from './TextPanelIcons';
 
 type Props = {
   readonly name: string;

@@ -1,6 +1,6 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useState } from 'react';
 import { ComposerStageSlot } from '../packages/composer';
-import styles from './StandaloneComposer.module.css';
+import styles from './standalone-composer.module.css';
 import { StandaloneTimeline } from './StandaloneTimeline';
 import { keyOf } from '../cutting-room/storage/storage-keys';
 

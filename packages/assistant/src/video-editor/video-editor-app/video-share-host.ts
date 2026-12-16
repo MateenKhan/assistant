@@ -1,4 +1,4 @@
-import { filmShareHost } from '../animate/share/film-share-host';
+import { filmShareHost } from '../animate/share/FilmShareHost';
 import { keyOf } from '../cutting-room/storage/storage-keys';
 import { useNotify } from '../notify/store';
 import { installShareHost } from '../packages/share';

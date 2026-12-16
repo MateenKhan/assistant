@@ -1,16 +1,16 @@
 import { IconButton } from '../components/IconButton';
 import { type ClipGap, ClipGaps, shiftedLeft } from '../packages/timeline';
-import styles from './Animate.module.css';
+import styles from './animate-view.module.css';
 import { useAnimate } from './animate-store';
 import { PieceFilmstrip } from '../cutting-room/filmstrip/PieceFilmstrip';
-import { IconMuted, IconSound } from '../cutting-room/ui/icons';
+import { IconMuted, IconSound } from '../cutting-room/ui/CuttingRoomIcons';
 import { pickIntoSlot } from './media/fill-slot';
 import media from './media/media.module.css';
 import { VideoClipEdges } from './media/VideoClipEdges';
 import { VideoSoundBars } from './sound/LaneSoundBars';
 import { ScopedTrackHeader } from './tracks/TrackHeader';
 import { useTrackRow } from './tracks/track-row';
-import { useInTrack, useTrackScope } from './tracks/track-scope';
+import { useInTrack, useTrackScope } from './tracks/TrackScope';
 import { inMsOf, isPlayable, kindOf, selectVideoClip, speedOf, useVideoClips, type VideoClip } from './video-clips';
 
 const MS_PER_SECOND = 1000;

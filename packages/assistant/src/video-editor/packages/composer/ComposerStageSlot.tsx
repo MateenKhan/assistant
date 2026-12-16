@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { usePhoneLayout } from '../../components/tree/coarsePointer';
+import { usePhoneLayout } from '../../components/tree/coarse-pointer';
 import { ComposerFullScreen } from './ComposerFullScreen';
 import { useComposerUi } from './composer-ui';
 import { useFullScreenOwner } from './full-screen-pads';

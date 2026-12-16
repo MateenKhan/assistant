@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconProps } from '../../components/icons';
+import type { IconProps } from '../../components/EditorIcons';
 import { type SuggestOption, SuggestPicker } from '../../ui/SuggestPicker';
 import styles from './section-picker.module.css';
 

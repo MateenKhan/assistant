@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { rowDropLook, useDropHighlight } from '../../packages/timeline';
 import { useRowOrder } from './row-order';
-import { useTrackScope } from './track-scope';
+import { useTrackScope } from './TrackScope';
 import { rowsOf, useTracks } from './track-store';
 import styles from './tracks.module.css';
 

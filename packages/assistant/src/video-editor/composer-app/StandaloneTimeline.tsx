@@ -1,7 +1,7 @@
 import { ComposerRecordButton } from '../packages/composer';
 import { Timeline, type TimelineButton, TimelineToolbar, useTimelineShortcuts } from '../packages/timeline';
 import { usePlayClock } from './play-clock';
-import styles from './StandaloneComposer.module.css';
+import styles from './standalone-composer.module.css';
 
 const SOUND_LANES: readonly string[] = ['audio'];
 const MUSIC_BUTTONS: readonly TimelineButton[] = [

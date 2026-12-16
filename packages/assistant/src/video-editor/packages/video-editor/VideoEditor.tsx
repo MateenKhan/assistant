@@ -1,4 +1,4 @@
-import { IconClose } from '../../components/icons';
+import { IconClose } from '../../components/EditorIcons';
 import { useTimelineShortcuts } from '../timeline';
 import { videoEditorHost, videoEditorParts } from './host-port';
 
