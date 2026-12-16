@@ -1,4 +1,5 @@
 import { type PointerEvent, type RefObject, useCallback, useState } from 'react';
+import { keyOf } from '../../cutting-room/storage/storage-keys';
 
 const SPLIT_KEY = 'animate-phone-pads-lanes';
 const TAP_SLOP_PX = 8;
@@ -11,7 +12,7 @@ export type PadsSplit = {
 };
 
 function storedLanesPx(): number | null {
-  const raw = localStorage.getItem(SPLIT_KEY);
+  const raw = localStorage.getItem(keyOf(SPLIT_KEY));
   const value = raw === null ? Number.NaN : Number(raw);
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
@@ -21,8 +22,8 @@ export function usePadsSplit(lanes: RefObject<HTMLElement>, pads: () => Element 
 
   const keep = useCallback((next: number | null) => {
     setLanesPx(next);
-    if (next === null) localStorage.removeItem(SPLIT_KEY);
-    else localStorage.setItem(SPLIT_KEY, String(Math.round(next)));
+    if (next === null) localStorage.removeItem(keyOf(SPLIT_KEY));
+    else localStorage.setItem(keyOf(SPLIT_KEY), String(Math.round(next)));
   }, []);
 
   const toggle = useCallback(() => keep(lanesPx === 0 ? null : 0), [keep, lanesPx]);

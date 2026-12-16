@@ -12,13 +12,14 @@ import { useSoundSettings } from './sound/sound-settings';
 import type { VolumeLine } from './sound/volume-line';
 import { restoreTracks, useTracks } from './tracks/track-store';
 import { useVideoClips, type VideoClip } from './video-clips';
+import { keyOf } from '../cutting-room/storage/storage-keys';
 
 const HISTORY_LIMIT = 100;
 const SETTLE_MS = 250;
 const KEEP_MS = 1000;
 const KEPT_STEPS = 20;
 const RESUME_WINDOW_MS = 8000;
-const KEPT_KEY = 'interior-animate-history-parts';
+const KEPT_KEY = 'animate-history-parts';
 
 type Snapshot = Readonly<Record<string, unknown>>;
 
@@ -113,7 +114,7 @@ function keepHistory(): void {
     future: future.slice(-KEPT_STEPS).map(coreOf),
   };
   try {
-    sessionStorage.setItem(KEPT_KEY, JSON.stringify(kept));
+    sessionStorage.setItem(keyOf(KEPT_KEY), JSON.stringify(kept));
   } catch {
     return;
   }
@@ -121,7 +122,7 @@ function keepHistory(): void {
 
 function keptHistory(): Kept | null {
   try {
-    const text = sessionStorage.getItem(KEPT_KEY);
+    const text = sessionStorage.getItem(keyOf(KEPT_KEY));
     const kept = text === null ? null : (JSON.parse(text) as Kept);
     return kept && Array.isArray(kept.past) && Array.isArray(kept.future) ? kept : null;
   } catch {

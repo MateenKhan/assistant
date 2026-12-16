@@ -2,6 +2,7 @@ import { type CSSProperties, type KeyboardEvent, lazy, type PointerEvent, Suspen
 import { ComposerStageSlot } from './ComposerStageSlot';
 import styles from './composer.module.css';
 import { composerHost } from './host-port';
+import { keyOf } from '../../cutting-room/storage/storage-keys';
 
 const ComposerLane = lazy(() => import('./ComposerLane'));
 
@@ -13,7 +14,7 @@ const KEY_STEP = 0.05;
 const FALLBACK_PIXELS_PER_SECOND = 60;
 
 function storedShare(): number {
-  const value = Number(localStorage.getItem(SPLIT_KEY));
+  const value = Number(localStorage.getItem(keyOf(SPLIT_KEY)));
   return value >= LEAST_SHARE && value <= MOST_SHARE ? value : DEFAULT_SHARE;
 }
 
@@ -27,7 +28,7 @@ export function ComposerWorkspace(): JSX.Element {
   const keep = (next: number): void => {
     const clamped = clampShare(next);
     setShare(clamped);
-    localStorage.setItem(SPLIT_KEY, String(clamped));
+    localStorage.setItem(keyOf(SPLIT_KEY), String(clamped));
   };
   const onDown = (event: PointerEvent<HTMLDivElement>): void => {
     event.currentTarget.setPointerCapture(event.pointerId);

@@ -14,13 +14,14 @@ import { closeSheetWhenPadsShow, openSheetWhenInstrumentsAsked, showPads, useCom
 import { ComposerSplit } from './ComposerSplit';
 import styles from './StandaloneComposer.module.css';
 import { useTabletLayout } from './tablet-layout';
+import { keyOf } from '../cutting-room/storage/storage-keys';
 
 const SOUND_TOOL_IDS: readonly string[] = ['composer', 'audio', 'beats', 'equaliser', 'noise', 'loudness'];
 const TOOL_KEY = 'composer-page-tool';
 const SOUND_TOOL_ROWS_ALL: readonly AnimateToolRow[] = [...AUDIO_TOOL_ROWS, ...SOUND_TOOL_ROWS, ...COMPOSER_TOOL_ROWS];
 
 function storedTool(): string {
-  const id = localStorage.getItem(TOOL_KEY);
+  const id = localStorage.getItem(keyOf(TOOL_KEY));
   return id && SOUND_TOOL_IDS.includes(id) ? id : 'composer';
 }
 
@@ -52,7 +53,7 @@ export function StandaloneComposer(): JSX.Element {
   }, [shown]);
   const select = (id: string): void => {
     setToolId(id);
-    localStorage.setItem(TOOL_KEY, id);
+    localStorage.setItem(keyOf(TOOL_KEY), id);
   };
   if (phone && !tablet) return <PhoneComposer rows={rows} />;
   return (

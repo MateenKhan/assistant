@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import { DEFAULT_UNIT, isUnitId, type UnitId } from './units';
+import { keyOf } from '../cutting-room/storage/storage-keys';
 
-const STORAGE_KEY = 'interior-studio:display-unit';
+const STORAGE_KEY = 'display-unit';
 
 function loadUnit(): UnitId {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(keyOf(STORAGE_KEY));
     return isUnitId(raw) ? raw : DEFAULT_UNIT;
   } catch {
     return DEFAULT_UNIT;
@@ -14,7 +15,7 @@ function loadUnit(): UnitId {
 
 function saveUnit(unit: UnitId): void {
   try {
-    localStorage.setItem(STORAGE_KEY, unit);
+    localStorage.setItem(keyOf(STORAGE_KEY), unit);
   } catch {
   }
 }
