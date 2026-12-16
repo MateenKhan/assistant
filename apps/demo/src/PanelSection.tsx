@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ChatEvent, ChatErrorCode } from '../../../packages/assistant/src/chat-events';
 import type { ChatTransport } from '../../../packages/assistant/src/browser/keys/chat-transport';
 import { AssistantPanel, type MessagesView } from '../../../packages/assistant/src/chat/panel/AssistantPanel';
@@ -31,14 +31,18 @@ const wait = (ms: number, signal?: AbortSignal): Promise<void> =>
     signal?.addEventListener('abort', () => (clearTimeout(timer), resolve()), { once: true });
   });
 
-function fakeTransport(next: { current: Outcome }): ChatTransport {
+type TransportWatch = { onAbort: () => void; onReset: (resetsAt: string) => void };
+
+function fakeTransport(next: { current: Outcome }, watch: TransportWatch): ChatTransport {
   return {
     async *send(_messages, options) {
       const outcome = next.current;
       next.current = 'answer';
+      options?.signal?.addEventListener('abort', watch.onAbort, { once: true });
       yield { type: 'model', provider: 'demo', model: 'Demo model' } satisfies ChatEvent;
       if (outcome !== 'answer') {
         const resetsAt = new Date(Date.now() + RESET_HOURS * 3_600_000).toISOString();
+        watch.onReset(resetsAt);
         yield outcome === 'daily_limit' ? { type: 'error', code: outcome, resetsAt } : { type: 'error', code: outcome };
         return;
       }
@@ -70,7 +74,12 @@ function PlainMessages({ messages, streaming }: MessagesView) {
 
 export function PanelSection() {
   const next = useRef<Outcome>('answer');
-  const transport = useMemo(() => fakeTransport(next), []);
+  const [aborts, setAborts] = useState(0);
+  const [resetAt, setResetAt] = useState('');
+  const transport = useMemo(
+    () => fakeTransport(next, { onAbort: () => setAborts((count) => count + 1), onReset: setResetAt }),
+    [],
+  );
   return (
     <main className="demo-page" data-testid="panel-page">
       <div className="demo-row-items" data-testid="panel-triggers">
@@ -86,6 +95,8 @@ export function PanelSection() {
           />
         ))}
       </div>
+      <output data-testid="demo-transport-aborts">{aborts}</output>
+      <output data-testid="demo-reset-at" hidden>{resetAt}</output>
       <AssistantPanel
         transport={transport}
         mentions={MENTIONS}
