@@ -92,8 +92,10 @@ export function useChangeFlow(proposal: Proposal, session: ApplySession, preview
       void previewNext();
       return;
     }
+    const first = proposal.changes.find((change) => session.status(change.id) === 'pending');
+    if (first) onFocus?.(first);
     void run(() => session.applyAll());
-  }, [preview, previewNext, proposal, run, session]);
+  }, [onFocus, preview, previewNext, proposal, run, session]);
 
   const keep = useCallback((): void => {
     previewing.current = null;

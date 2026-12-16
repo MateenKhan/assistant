@@ -170,6 +170,9 @@ describe('change cards', () => {
     act(() => root.render(<ChangeCards proposal={proposal} session={session} onFocus={onFocus} settings={{ layout: 'desktop' }} />));
     await press('changes-approve-doors');
     expect(onFocus).toHaveBeenCalledWith(expect.objectContaining({ id: 'doors' }));
+    onFocus.mockClear();
+    await press('changes-approve-all');
+    expect(onFocus).toHaveBeenCalledWith(expect.objectContaining({ id: 'width' }));
   });
 
   it('every button is icon-only with a label', () => {
