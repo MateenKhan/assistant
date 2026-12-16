@@ -8,6 +8,12 @@ export function sharedAudioContext(): AudioContext {
   return shared;
 }
 
+export function closeSharedAudio(): void {
+  const closing = shared;
+  shared = null;
+  if (closing && closing.state !== 'closed') void closing.close().catch(() => undefined);
+}
+
 export function wakeAudioOnTouch(): () => void {
   const wake = (): void => {
     sharedAudioContext();

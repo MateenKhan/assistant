@@ -1,9 +1,9 @@
-import { timelineHost } from './host-port';
+import { useTimelineHost } from './host-scope';
 
 const MS_PER_SECOND = 1000;
 
 export function BeatLines({ offsetPx }: Readonly<{ offsetPx: number }>): JSX.Element | null {
-  const { view, classes, useBeatLinesMs } = timelineHost();
+  const { view, classes, useBeatLinesMs } = useTimelineHost();
   const px = view.use((state) => state.pxPerSecond);
   const kept = useBeatLinesMs();
   if (kept.length === 0) return null;

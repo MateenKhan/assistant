@@ -4,7 +4,7 @@ import { hueColour } from '../../components/icon-hue';
 import { PlayPauseButton, playButtonState } from '../../components/PlayPauseButton';
 import { IconRedo, IconSelect, IconUndo } from '../../components/PanelIcons';
 import { TOOLBAR_HUE } from '../video-editor/tool-hues';
-import { timelineHost } from './host-port';
+import { useTimelineHost } from './host-scope';
 import { ShortcutSettings } from './ShortcutSettings';
 import { openShortcuts, shownCombo } from './shortcut-map';
 import { TimelineRemoveButton } from './TimelineRemoveButton';
@@ -15,7 +15,7 @@ import { IconFitWidth, IconKeyboard, IconMagnet, IconRazor, IconSplit, IconZoomI
 const MS_PER_SECOND = 1000;
 
 function HistoryGroup(): JSX.Element | null {
-  const { classes, edits } = timelineHost();
+  const { classes, edits } = useTimelineHost();
   const { undo, redo } = edits;
   if (!undo || !redo) return null;
   return (
@@ -35,7 +35,7 @@ export function TimelineToolbar({
   transportExtra?: ReactNode;
   buttons?: readonly TimelineButton[];
 }>): JSX.Element {
-  const { view, moves, classes, edits, toolbar, splitLabel, usePhone } = timelineHost();
+  const { view, moves, classes, edits, toolbar, splitLabel, usePhone } = useTimelineHost();
   const phone = usePhone();
   const playing = view.use((state) => state.playing);
   const playMs = view.use((state) => state.playMs);

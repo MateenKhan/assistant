@@ -1,7 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, lazy, type PointerEvent, Suspense, useRef, useState } from 'react';
 import { ComposerStageSlot } from './ComposerStageSlot';
 import styles from './composer.module.css';
-import { composerHost } from './host-port';
+import { useComposerHost } from './host-scope';
 import { keyOf } from '../../cutting-room/storage/storage-keys';
 
 const ComposerLane = lazy(() => import('./ComposerLane'));
@@ -44,7 +44,7 @@ export function ComposerWorkspace(): JSX.Element {
     else return;
     event.preventDefault();
   };
-  const Timeline = composerHost().Timeline;
+  const Timeline = useComposerHost().Timeline;
   return (
     <div
       ref={box}

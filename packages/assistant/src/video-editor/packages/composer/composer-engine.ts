@@ -92,6 +92,7 @@ let timer: ReturnType<typeof setInterval> | null = null;
 let sounding: Sounding[] = [];
 let lastFilmMs = 0;
 const holding = new Map<string, Holding>();
+let levelWatches: (() => void)[] = [];
 const pressListeners = new Set<(pad: number, perfMs: number, holdKey: string | undefined) => void>();
 const liftListeners = new Set<(holdKey: string, perfMs: number) => void>();
 
@@ -110,8 +111,9 @@ export function audioReady(): AudioContext {
     context = sharedAudioContext();
     graph = mixGraph(context, context.destination);
     graph.setLevels(useComposer.getState().tracks);
-    useComposer.subscribe((state) => graph?.setLevels(state.tracks));
-    composerHost().shaper?.subscribe(() => graph?.setLevels(useComposer.getState().tracks));
+    levelWatches = [useComposer.subscribe((state) => graph?.setLevels(state.tracks))];
+    const shaperWatch = composerHost().shaper?.subscribe(() => graph?.setLevels(useComposer.getState().tracks));
+    if (shaperWatch) levelWatches.push(shaperWatch);
     void loadAllSamples(useComposer.getState());
   }
   sharedAudioContext();
@@ -474,6 +476,20 @@ export function stopAllMusic(): void {
   take = null;
   patchComposerUi({ phase: 'idle', jamming: false, countLeft: 0 });
   startClock(null);
+}
+
+export function releaseComposerEngine(): void {
+  if (context) stopAllMusic();
+  halt();
+  for (const stop of levelWatches) stop();
+  levelWatches = [];
+  holding.clear();
+  sounding = [];
+  clock = null;
+  take = null;
+  scheduledTo = 0;
+  graph = null;
+  context = null;
 }
 
 export function tapClick(): void {

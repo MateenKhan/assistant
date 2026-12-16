@@ -1,5 +1,6 @@
 import { type PointerEvent as ReactPointerEvent, useRef } from 'react';
 import { timelineHost } from './host-port';
+import { useTimelineHost } from './host-scope';
 
 const DRAG_START_PX = 3;
 const MIN_BLOCK_PX = 18;
@@ -86,7 +87,7 @@ export function TimelineBlock({
   onCommit,
   onRazor,
 }: TimelineBlockProps): JSX.Element {
-  const { view, classes } = timelineHost();
+  const { view, classes } = useTimelineHost();
   const px = view.use((state) => state.pxPerSecond);
   const toolMode = view.use((state) => state.toolMode);
   const picked = view.use((state) => state.pick?.lane === lane && state.pick.key === blockKey);

@@ -22,6 +22,16 @@ export function contextNow(): AudioContext | null {
   return liveContext;
 }
 
+export function closeLiveDrums(): void {
+  for (const live of lives.values()) silence(live);
+  lives.clear();
+  visitLive = null;
+  visitContext = null;
+  const closing = liveContext;
+  liveContext = null;
+  if (closing && closing.state !== 'closed') void closing.close().catch(() => undefined);
+}
+
 function silence(live: Live): void {
   for (const source of live.sounding) {
     try {

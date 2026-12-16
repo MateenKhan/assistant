@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { IconDelete } from '../../components/PanelIcons';
-import { timelineHost } from './host-port';
+import { useTimelineHost } from './host-scope';
 import { TIMELINE_TEST_ID } from './timeline-size';
 
 export const REMOVE_SLOT_TEST_ID = 'animate-remove-slot';
@@ -19,7 +19,7 @@ function focusTimeline(): void {
 }
 
 export function TimelineRemoveButton({ hue }: Readonly<{ hue?: string }>): JSX.Element {
-  const { edits } = timelineHost();
+  const { edits } = useTimelineHost();
   const shown = edits.useSelected();
   const remove = (): void => {
     edits.removeSelection();

@@ -4,6 +4,7 @@ import { IconArrowRight, IconClose, IconList, IconRetry, IconShare, IconTick } f
 import { PlayPauseButton, playButtonState } from '../../components/PlayPauseButton';
 import { IconSpeak } from '../../components/PanelIcons';
 import { composerHost } from './host-port';
+import { useComposerHost } from './host-scope';
 import { instrumentIcon } from './InstrumentIcons';
 import { familyColour, instrumentRow } from './instruments';
 import { LessonStrip, type PadNamer, RANK_ICON } from './TutorialStrip';
@@ -28,7 +29,7 @@ function useFocusOnShow<T extends HTMLElement>(): RefObject<T> {
 const COPIED_MARK_MS = 2000;
 
 function ShareButton(): JSX.Element | null {
-  const share = composerHost().shareTutorial;
+  const share = useComposerHost().shareTutorial;
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return undefined;
