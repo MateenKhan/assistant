@@ -79,7 +79,6 @@
 .assistant-search-arrow {
   display: inline-flex;
   flex: 0 0 auto;
-  transform: rotate(-90deg);
 }
 
 @container (max-width: 16rem) {

@@ -75,7 +75,7 @@ export function SearchResults({ index, query, settings, onOpen, 'data-testid': t
                 </span>
                 <span className="assistant-search-chip">{kind.label}</span>
                 <span className="assistant-search-arrow">
-                  <Icon name="chevron" size={16} />
+                  <Icon name="open-link" size={16} />
                 </span>
               </a>
             </li>

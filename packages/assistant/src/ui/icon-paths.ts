@@ -47,6 +47,8 @@ export const ICON_PATHS = {
   folder: { main: ['M3 6h6l2 2h10v11H3Z'] },
   settings: { main: ['M4 7h8', 'M16 7h4', 'M4 17h4', 'M12 17h8'], second: [ring(14, 7, 2), ring(10, 17, 2)] },
   account: { main: [ring(12, 8, 4), 'M4 21a8 8 0 0 1 16 0'] },
+  search: { main: [ring(11, 11, 7), 'M21 21l-5-5'] },
+  'open-link': { main: ['M7 17 17 7', 'M8 7h9v9'] },
   mic: { main: ['M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0Z', 'M5 11a7 7 0 0 0 14 0'], second: ['M12 18v3', 'M9 21h6'] },
 } as const satisfies Record<string, IconShape>;
 

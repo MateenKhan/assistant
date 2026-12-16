@@ -4,7 +4,7 @@ import type { ChatTransport } from '../../browser/keys/chat-transport';
 import type { ColourRole, ThemeMode } from '../../config/assistant-config';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { IconButton } from '../../ui/IconButton';
-import { Composer, type ComposerMessage } from '../composer/Composer';
+import { Composer, type ComposerMessage, type LastAnswer } from '../composer/Composer';
 import { COMPOSER_DEFAULTS, type ComposerSettings, type MentionItem, type ModelInfo } from '../composer/composer-settings';
 import { useAttachments } from '../composer/use-attachments';
 import { SearchResults } from '../search/SearchResults';
@@ -80,6 +80,11 @@ export function AssistantPanel({
   const shownProblem = problem && problem !== dismissed ? problem : null;
   const notice: PanelStateName | null = !online ? 'offline' : shownProblem ? stateFor(shownProblem.code) : null;
   const fallbackQuery = finder?.fallbackFor(!online ? 'offline' : shownProblem?.code, lastUserWords(messages)) ?? null;
+  const lastAnswer = useMemo<LastAnswer | undefined>(() => {
+    if (streaming) return { id: streaming.id, text: streaming.content, done: false };
+    const last = messages[messages.length - 1];
+    return last?.role === 'assistant' ? { id: last.id, text: last.content, done: true } : undefined;
+  }, [messages, streaming]);
   const view = useMemo<MessagesView>(
     () => ({ messages, streaming, status, model: chosenModel }),
     [messages, streaming, status, chosenModel],
@@ -150,7 +155,7 @@ export function AssistantPanel({
         {finder ? (
           <div className="assistant-search-toggle" data-testid={`${testId}-search-bar`}>
             <IconButton
-              icon="zoom-in"
+              icon="search"
               aria-label={finder.settings.labels.toggle}
               pressed={finder.on}
               tone={finder.on ? 'accent' : 'plain'}
@@ -165,6 +170,7 @@ export function AssistantPanel({
           attachments={attachments}
           mentions={mentions}
           model={model}
+          lastAnswer={lastAnswer}
           onSend={onSend}
           onStop={() => store.getState().stop()}
           data-testid={`${testId}-composer`}
