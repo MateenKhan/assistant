@@ -11,6 +11,7 @@ import { COMPOSER_TOOL_ROWS } from '../animate/tools/composer-tool-rows';
 import { SOUND_TOOL_ROWS } from '../animate/tools/sound-tool-rows';
 import { usePhoneLayout } from '../components/tree/coarse-pointer';
 import { closeSheetWhenPadsShow, openSheetWhenInstrumentsAsked, showPads, useComposerUi } from '../packages/composer';
+import { ComposerGate, useComposerLocked } from './ComposerGate';
 import { ComposerSplit } from './ComposerSplit';
 import styles from './standalone-composer.module.css';
 import { useTabletLayout } from './tablet-layout';
@@ -25,15 +26,22 @@ function storedTool(): string {
   return id && SOUND_TOOL_IDS.includes(id) ? id : 'composer';
 }
 
+function toolIdFor(id: string, composerLocked: boolean): string {
+  return composerLocked && id === 'composer' ? 'audio' : id;
+}
+
 function PhoneComposer({ rows }: Readonly<{ rows: readonly AnimateToolRow[] }>): JSX.Element {
   const [openId, setOpenId] = useState<string | null>(null);
   const openRow = rows.find((row) => row.id === openId) ?? null;
+  const composerLocked = useComposerLocked();
   useEffect(() => closeSheetWhenPadsShow(() => setOpenId(null)), []);
-  useEffect(() => openSheetWhenInstrumentsAsked(() => setOpenId('composer')), []);
+  useEffect(() => (composerLocked ? undefined : openSheetWhenInstrumentsAsked(() => setOpenId('composer'))), [composerLocked]);
   return (
     <div className={`${animateStyles.screen} ${phoneStyles.root} ${styles.phoneRoot}`} data-testid="composer-page">
       <main className={styles.work}>
-        <ComposerSplit />
+        <ComposerGate>
+          <ComposerSplit />
+        </ComposerGate>
       </main>
       <PhoneToolBar rows={rows} openId={openId} label="Music tools" onToggle={(row) => setOpenId(row.id === openId ? null : row.id)} />
       {openRow && <PhoneToolSheet row={openRow} onClose={() => setOpenId(null)} />}
@@ -45,12 +53,14 @@ export function StandaloneComposer(): JSX.Element {
   const phone = usePhoneLayout();
   const tablet = useTabletLayout();
   const shown = useComposerUi((state) => state.shown);
+  const composerLocked = useComposerLocked();
   const [toolId, setToolId] = useState(storedTool);
   const rows = SOUND_TOOL_IDS.flatMap((id) => SOUND_TOOL_ROWS_ALL.filter((row) => row.id === id));
-  const row = rows.find((one) => one.id === toolId) ?? rows[0];
+  const shownToolId = toolIdFor(toolId, composerLocked);
+  const row = rows.find((one) => one.id === shownToolId) ?? rows[0];
   useEffect(() => {
-    if (!shown) showPads(useComposerUi.getState().instrument);
-  }, [shown]);
+    if (!shown && !composerLocked) showPads(useComposerUi.getState().instrument);
+  }, [shown, composerLocked]);
   const select = (id: string): void => {
     setToolId(id);
     localStorage.setItem(keyOf(TOOL_KEY), id);
@@ -64,7 +74,9 @@ export function StandaloneComposer(): JSX.Element {
           <AnimateToolOptions row={row} />
         </aside>
         <main className={styles.work}>
-          <ComposerSplit />
+          <ComposerGate>
+            <ComposerSplit />
+          </ComposerGate>
         </main>
       </div>
     </div>

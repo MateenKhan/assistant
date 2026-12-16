@@ -14,7 +14,7 @@ test('the music composer renders its groove pad, a pad press starts sound and th
     };
   });
   const trouble = watchTrouble(page);
-  await page.goto('/music-composer');
+  await page.goto('/music-composer?plan=open');
   await expect(page.locator(EDITOR_ROOT), 'the composer root is on the page').toHaveCount(1, { timeout: EDITOR_WAIT_MS });
   const pads = page.getByTestId('composer-pads');
   await expect(pads, 'the groove pad renders').toBeVisible({ timeout: EDITOR_WAIT_MS });
