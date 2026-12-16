@@ -2,10 +2,10 @@ import { type RefObject, Suspense, useEffect, useLayoutEffect, useState } from '
 import { createPortal } from 'react-dom';
 import { LazySaveChooser, UploadCorner } from '../../packages/saving';
 import { currentProjectId } from '../legacy/cutting-room/projects/use-projects';
-import { installInteriorSaving, onSavingNotice } from './interior-saving-host';
+import { installDefaultSaving, onSavingNotice } from './default-saving-host';
 import anchorStyles from './saving-anchor.module.css';
 
-installInteriorSaving();
+installDefaultSaving();
 
 const UNSAVED_FILM_ID = 'film';
 const FILM_NAME = 'Film';

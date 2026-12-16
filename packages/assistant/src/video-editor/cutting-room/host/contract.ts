@@ -84,6 +84,14 @@ export type EditorShare = {
   readonly Pop?: ComponentType<SharePopProps>;
 };
 
+export type EditorSongs = {
+  readonly save: (name: string, music: unknown) => Promise<string | null>;
+  readonly list: () => Promise<readonly CloudEntry[]>;
+  readonly share: (songId: string) => Promise<string | null>;
+  readonly listen: (search: string) => Promise<unknown>;
+  readonly Buttons?: ComponentType;
+};
+
 export type ClipSpan = { readonly startMs: number; readonly endMs: number };
 
 export type EditorTrackKind = {
@@ -203,6 +211,7 @@ export interface EditorHost {
   readonly fileKind: string;
   readonly user?: EditorUser;
   readonly share?: EditorShare;
+  readonly songs?: EditorSongs;
   readonly tracks?: readonly EditorTrackKind[];
   readonly filmParts?: readonly EditorFilmPart[];
   readonly soundLibraryUrl?: string;

@@ -1,28 +1,45 @@
 import { patchAnimate } from '../animate/animate-store';
 import { INTERIOR_COMPOSER_HOST } from '../animate/composer-host';
+import type { EditorSongs } from '../cutting-room/host/contract';
+import { installedHost } from '../cutting-room/host/current';
 import { applyMusic, type ComposerHost, currentMusic, musicEndMs, setComposerHost, useComposer } from '../packages/composer';
-import { CloudSongSlot } from './cloud/cloud-slot';
 import { toggleComposerPlay } from './play-end';
 import { StandaloneTimeline } from './StandaloneTimeline';
 import { installStandaloneTimeline } from './timeline-host';
 
-const SAVED_KEY = 'composer-music';
-const SAVE_DELAY_MS = 400;
+export type SongShelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+export type SongKeeping = {
+  readonly songs: () => EditorSongs | null;
+  readonly shelf: () => SongShelf;
+  readonly search: () => string;
+  readonly savedKey: string;
+  readonly saveDelayMs: number;
+};
+
+export const SONG_KEEPING: SongKeeping = {
+  songs: () => installedHost()?.songs ?? null,
+  shelf: () => localStorage,
+  search: () => location.search,
+  savedKey: 'composer-music',
+  saveDelayMs: 400,
+};
+
 const LEAST_LENGTH_MS = 8000;
 const TAIL_MS = 2000;
 
-function savedMusic(): unknown {
+function savedMusic(shelf: SongShelf, key: string): unknown {
   try {
-    return JSON.parse(localStorage.getItem(SAVED_KEY) ?? 'null');
+    return JSON.parse(shelf.getItem(key) ?? 'null');
   } catch {
     return null;
   }
 }
 
-function keepMusic(): void {
+function keepMusic(shelf: SongShelf, key: string): void {
   const music = currentMusic();
-  if (music) localStorage.setItem(SAVED_KEY, JSON.stringify(music));
-  else localStorage.removeItem(SAVED_KEY);
+  if (music) shelf.setItem(key, JSON.stringify(music));
+  else shelf.removeItem(key);
 }
 
 function fitLength(): void {
@@ -30,27 +47,41 @@ function fitLength(): void {
   patchAnimate({ lengthMs: Math.max(LEAST_LENGTH_MS, endMs + TAIL_MS) });
 }
 
-export const STANDALONE_HOST: ComposerHost = {
-  ...INTERIOR_COMPOSER_HOST,
-  mayKeepMusic: () => true,
-  Timeline: StandaloneTimeline,
-  musicFiles: true,
-  FileRowSlot: CloudSongSlot,
-  shareTutorial: () => import('./share-tutorial').then((module) => module.shareTutorial()),
-  togglePlay: toggleComposerPlay,
-};
+export function standaloneComposerHost(songs: EditorSongs | null): ComposerHost {
+  return {
+    ...INTERIOR_COMPOSER_HOST,
+    mayKeepMusic: () => true,
+    Timeline: StandaloneTimeline,
+    musicFiles: true,
+    FileRowSlot: songs?.Buttons ?? null,
+    shareTutorial: () => import('./share-tutorial').then((module) => module.shareTutorial()),
+    togglePlay: toggleComposerPlay,
+  };
+}
 
-export function startStandaloneComposer(): void {
+async function listenTo(songs: EditorSongs, search: string): Promise<void> {
+  const music = await songs.listen(search).catch(() => null);
+  if (music) applyMusic(music);
+}
+
+export function startStandaloneComposer(settings: Partial<SongKeeping> = {}): () => void {
+  const chosen = { ...SONG_KEEPING, ...settings };
+  const songs = chosen.songs();
+  const shelf = chosen.shelf();
   installStandaloneTimeline();
-  setComposerHost(STANDALONE_HOST);
-  const saved = savedMusic();
+  setComposerHost(standaloneComposerHost(songs));
+  const saved = savedMusic(shelf, chosen.savedKey);
   if (saved) applyMusic(saved);
   fitLength();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  useComposer.subscribe(() => {
+  const stop = useComposer.subscribe(() => {
     fitLength();
     clearTimeout(timer);
-    timer = setTimeout(keepMusic, SAVE_DELAY_MS);
+    timer = setTimeout(() => keepMusic(shelf, chosen.savedKey), chosen.saveDelayMs);
   });
-  void import('./cloud/song-visit-store').then((visit) => visit.startSongVisit(location.search));
+  if (songs) void listenTo(songs, chosen.search());
+  return () => {
+    clearTimeout(timer);
+    stop();
+  };
 }

@@ -1,5 +1,4 @@
 import { IconButton } from '../../components/IconButton';
-import { type Prompt as GatePrompt, useGateStore } from '../../cutting-room/host/account';
 import { editorHost } from '../../cutting-room/host/current';
 import type { UpgradePlan } from '../../cutting-room/storage/own-server';
 import { IconClose, IconDownload, IconRetry } from '../../components/icons';
@@ -39,7 +38,9 @@ export function onSavingNotice(listener: (message: string) => void): () => void 
   };
 }
 
-type Prompt = GatePrompt & {
+type Prompt = {
+  readonly kind: string;
+  readonly feature: string;
   readonly message?: string;
   readonly upgradeUrl?: string | null;
   readonly upgradePlan?: UpgradePlan | null;
@@ -47,7 +48,7 @@ type Prompt = GatePrompt & {
 };
 
 const PLAN_OPENERS: Readonly<Record<string, (prompt: Prompt) => void>> = {
-  'sign-in': (prompt) => useGateStore.getState().show(prompt),
+  'sign-in': () => editorHost().user?.signIn(),
 };
 
 const openLocked = (): void => editorHost().plan.onLocked('film-editor');
@@ -130,7 +131,7 @@ function answerOf(outcome: CloudSaveOutcome): OnlineAnswer {
   return (ANSWERS[outcome.kind] as (each: CloudSaveOutcome) => OnlineAnswer)(outcome);
 }
 
-const INTERIOR_SAVING_HOST: SavingHost = {
+const DEFAULT_SAVING_HOST: SavingHost = {
   saveToDevice: async () => {
     const film = await animateSurface().film();
     film.saveFile(JSON.stringify(film.current()), film.fileName());
@@ -149,6 +150,6 @@ const INTERIOR_SAVING_HOST: SavingHost = {
   }),
 };
 
-export function installInteriorSaving(): void {
-  if (!savingHostInstalled()) installSavingHost(INTERIOR_SAVING_HOST);
+export function installDefaultSaving(): void {
+  if (!savingHostInstalled()) installSavingHost(DEFAULT_SAVING_HOST);
 }
