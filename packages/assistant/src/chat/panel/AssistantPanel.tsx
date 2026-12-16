@@ -3,9 +3,12 @@ import { useStore } from 'zustand';
 import type { ChatTransport } from '../../browser/keys/chat-transport';
 import type { ColourRole, ThemeMode } from '../../config/assistant-config';
 import { ThemeScope } from '../../theme/ThemeScope';
+import { IconButton } from '../../ui/IconButton';
 import { Composer, type ComposerMessage } from '../composer/Composer';
 import { COMPOSER_DEFAULTS, type ComposerSettings, type MentionItem, type ModelInfo } from '../composer/composer-settings';
 import { useAttachments } from '../composer/use-attachments';
+import { SearchResults } from '../search/SearchResults';
+import { usePanelSearch, type PanelSearch } from '../search/use-panel-search';
 import { createConversationStore, type ConversationState } from './conversation-store';
 import { PanelNotice } from './PanelNotice';
 import { stateFor, type PanelStateName } from './panel-states';
@@ -23,6 +26,7 @@ export type AssistantPanelProps = {
   mode?: ThemeMode;
   colours?: Partial<Record<ColourRole, string>>;
   onSignIn?: () => void;
+  search?: PanelSearch;
   className?: string;
   'data-testid'?: string;
 };
@@ -37,6 +41,11 @@ function describe(message: ComposerMessage): { text: string; attachments: string
 
 const BUSY = new Set<ConversationState['status']>(['sending', 'streaming']);
 
+function lastUserWords(messages: ConversationState['messages']): string | undefined {
+  for (let at = messages.length - 1; at >= 0; at -= 1) if (messages[at]!.role === 'user') return messages[at]!.content;
+  return undefined;
+}
+
 export function AssistantPanel({
   transport,
   renderMessages,
@@ -46,6 +55,7 @@ export function AssistantPanel({
   mode,
   colours,
   onSignIn,
+  search,
   className,
   'data-testid': testId = 'assistant-panel',
 }: AssistantPanelProps) {
@@ -60,9 +70,16 @@ export function AssistantPanel({
   const online = useOnline();
   const [dismissed, setDismissed] = useState<typeof problem>(null);
   const [dragging, setDragging] = useState(false);
+  const finder = usePanelSearch(search);
+  const searchHint = finder?.on ? finder.settings.labels.hint : null;
+  const composerSettings = useMemo<ComposerSettings>(
+    () => (searchHint ? { ...resolved, placeholder: searchHint } : resolved),
+    [resolved, searchHint],
+  );
 
   const shownProblem = problem && problem !== dismissed ? problem : null;
   const notice: PanelStateName | null = !online ? 'offline' : shownProblem ? stateFor(shownProblem.code) : null;
+  const fallbackQuery = finder?.fallbackFor(!online ? 'offline' : shownProblem?.code, lastUserWords(messages)) ?? null;
   const view = useMemo<MessagesView>(
     () => ({ messages, streaming, status, model: chosenModel }),
     [messages, streaming, status, chosenModel],
@@ -80,6 +97,27 @@ export function AssistantPanel({
     if (!dragging) setDragging(true);
   };
 
+  const onSend = (message: ComposerMessage): void => {
+    if (finder?.on) {
+      finder.ask(message.text);
+      return;
+    }
+    finder?.forget();
+    void store.getState().send(describe(message));
+  };
+
+  const noticeElement = notice ? (
+    <PanelNotice
+      state={notice}
+      resetsAt={shownProblem?.resetsAt}
+      onSignIn={onSignIn}
+      onRetry={() => void store.getState().retryLast()}
+      onDismiss={() => setDismissed(problem)}
+      data-testid={`${testId}-notice`}
+    />
+  ) : null;
+  const searchQuery = finder?.query ?? fallbackQuery;
+
   return (
     <ThemeScope data-testid={testId} mode={mode} colours={colours} className={className ? `assistant-panel ${className}` : 'assistant-panel'}>
       <div
@@ -92,24 +130,42 @@ export function AssistantPanel({
       >
         <div className="assistant-panel-messages" data-testid={`${testId}-messages`} aria-live="polite">
           {renderMessages(view)}
+          {fallbackQuery && !finder?.query ? noticeElement : null}
+          {fallbackQuery && !finder?.query ? (
+            <p className="assistant-search-note" data-testid={`${testId}-search-note`}>
+              {finder?.settings.labels.fallbackIntro}
+            </p>
+          ) : null}
+          {finder && searchQuery ? (
+            <SearchResults
+              index={finder.index}
+              query={searchQuery}
+              settings={finder.settings}
+              onOpen={search?.onOpen}
+              data-testid={`${testId}-search`}
+            />
+          ) : null}
         </div>
-        {notice ? (
-          <PanelNotice
-            state={notice}
-            resetsAt={shownProblem?.resetsAt}
-            onSignIn={onSignIn}
-            onRetry={() => void store.getState().retryLast()}
-            onDismiss={() => setDismissed(problem)}
-            data-testid={`${testId}-notice`}
-          />
+        {fallbackQuery && !finder?.query ? null : noticeElement}
+        {finder ? (
+          <div className="assistant-search-toggle" data-testid={`${testId}-search-bar`}>
+            <IconButton
+              icon="zoom-in"
+              aria-label={finder.settings.labels.toggle}
+              pressed={finder.on}
+              tone={finder.on ? 'accent' : 'plain'}
+              data-testid={`${testId}-search-toggle`}
+              onPress={finder.toggle}
+            />
+          </div>
         ) : null}
         <Composer
-          settings={resolved}
+          settings={composerSettings}
           busy={BUSY.has(status)}
           attachments={attachments}
           mentions={mentions}
           model={model}
-          onSend={(message) => void store.getState().send(describe(message))}
+          onSend={onSend}
           onStop={() => store.getState().stop()}
           data-testid={`${testId}-composer`}
         />
@@ -117,4 +173,3 @@ export function AssistantPanel({
     </ThemeScope>
   );
 }
-
