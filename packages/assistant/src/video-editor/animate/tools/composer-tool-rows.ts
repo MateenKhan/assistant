@@ -12,5 +12,6 @@ export const COMPOSER_TOOL_ROWS: readonly AnimateToolRow[] = [
     caption: 'Compose',
     label: 'Compose music on pads: drums, bass, piano, guitar, synth, strings, claps',
     options: lazy(loadComposerOptions),
+    gate: 'film-music-maker',
   },
 ];

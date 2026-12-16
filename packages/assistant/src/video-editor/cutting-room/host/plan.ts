@@ -21,9 +21,9 @@ export const DEFAULT_LOCKED_LINK: LockedLink = {
   open: openInNewTab,
 };
 
-const OPEN_MARK: GateMark = { locked: false, tooltip: null, href: null };
+export const OPEN_MARK: GateMark = { locked: false, tooltip: null, href: null };
 
-function lockedMark(link: LockedLink): GateMark {
+export function lockedMark(link: LockedLink): GateMark {
   return { locked: true, tooltip: link.show ? link.text : link.hiddenText, href: link.show ? link.url : null };
 }
 

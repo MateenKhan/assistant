@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { EditorGateId } from './contract';
 import { editorHost } from './current';
+import { lockedMark, OPEN_MARK, PAID_FILM_SECONDS as PLAN_FILM_SECONDS } from './plan';
 
 export { PAID_FILM_SECONDS, FREE_FILM_SECONDS } from './plan';
 export { useSessionStore, type SessionState, type SessionView } from './session';
@@ -47,4 +48,8 @@ export function useFilmSecondsLimit(): number {
 
 export function useGateMark(id: EditorGateId) {
   return editorHost().plan.useMark(id);
+}
+
+export function lengthMark(limitSeconds: number) {
+  return limitSeconds < PLAN_FILM_SECONDS ? lockedMark(editorHost().lockedLink) : OPEN_MARK;
 }

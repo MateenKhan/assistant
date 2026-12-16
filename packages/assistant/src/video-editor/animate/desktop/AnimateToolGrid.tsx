@@ -3,7 +3,8 @@ import type { EditorGateId } from '../../cutting-room/host/contract';
 import { useGateMark } from '../../cutting-room/host/account';
 import { IconButton } from '../../components/IconButton';
 import type { IconProps } from '../../components/EditorIcons';
-import { asGateId, PAID_BADGE_HOST, PaidBadge, pressGate, withLockWords } from '../../components/PaidBadge';
+import { LockSpot } from '../../components/LockSpot';
+import { asGateId, PaidBadge, pressGate, withLockWords } from '../../components/PaidBadge';
 import styles from '../animate-view.module.css';
 import toolStyles from '../../cutting-room/tools/tool-row.module.css';
 import type { AnimateToolRow } from '../tools/animate-tool-row';
@@ -44,7 +45,7 @@ function PlainTool({ row, selected, onSelect }: Readonly<ToolProps>): JSX.Elemen
 function GatedTool({ row, selected, onSelect, gate }: Readonly<ToolProps & { readonly gate: EditorGateId }>): JSX.Element {
   const mark = useGateMark(gate);
   return (
-    <span className={PAID_BADGE_HOST} data-locked={mark.locked ? 'true' : undefined}>
+    <LockSpot mark={mark} testId={`animate-tool-${row.id}-spot`}>
       <IconButton
         icon={row.icon as (props: IconProps) => JSX.Element}
         label={withLockWords(row.label, mark)}
@@ -54,11 +55,12 @@ function GatedTool({ row, selected, onSelect, gate }: Readonly<ToolProps & { rea
         data={{ 'data-kind': row.tone }}
         testId={`animate-tool-${row.id}`}
         disabled={mark.locked}
+        tooltip={!mark.locked}
         explainOnPress
         onClick={() => pressGate(gate, () => onSelect(row.id))}
       />
       <PaidBadge gate={gate} testId={`animate-tool-${row.id}-paid`} />
-    </span>
+    </LockSpot>
   );
 }
 
