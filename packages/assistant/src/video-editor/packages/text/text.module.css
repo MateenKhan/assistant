@@ -1,0 +1,209 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hitLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.catching {
+  pointer-events: auto;
+}
+
+.hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: move;
+}
+
+.hitSelected {
+  z-index: 1;
+}
+
+.hitFrame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.hitCorner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.cornerNw {
+  left: 0;
+  top: 0;
+}
+
+.cornerNe {
+  right: 0;
+  top: 0;
+}
+
+.cornerSw {
+  left: 0;
+  bottom: 0;
+}
+
+.cornerSe {
+  right: 0;
+  bottom: 0;
+}
+
+.textBlock {
+  border: 1px solid var(--kind-text);
+  background: var(--kind-text);
+  color: #1a1a1a;
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.overlayBlock {
+  border: 1px solid var(--kind-effects);
+  background: var(--kind-effects);
+  color: #1a1a1a;
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 2;
+}
+
+.edge::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: 5px;
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.edgeStart {
+  left: 0;
+}
+
+.edgeEnd {
+  right: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted, #8a8a8a);
+}
+
+.tabBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.unseen {
+  min-height: 120px;
+}
+
+.panel.compact {
+  --sheet-target: 32px;
+  --sheet-gap: 4px;
+  --sheet-name-pad: 2px;
+  --sheet-caption: 5.25em;
+  --sheet-field: 4.5em;
+  --sheet-value-field: 6em;
+  --sheet-caption-line: 1.25;
+  --sheet-roller: 1.1em;
+  gap: var(--sheet-gap);
+  font-size: var(--ed-type-label, 12px);
+}
+
+@media (pointer: coarse) {
+  .panel.compact {
+    --sheet-target: 44px;
+    --sheet-value-field: 10em;
+  }
+}
+
+.compact button[data-chip] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sheet-gap);
+  padding: var(--sheet-gap);
+  text-align: start;
+}
+
+.compact button[data-chip] > svg,
+.compact button[data-chip] > span:first-child {
+  flex: 0 0 auto;
+}
+
+.compact button[data-chip] > span:first-child:not(:last-child) {
+  width: 1em;
+}
+
+.compact :has(> button[data-chip]) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.compact button[data-chip] > span:last-child {
+  max-width: none;
+  overflow: visible;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.panel.compact button,
+.panel.compact input:not([type="range"]) {
+  min-height: var(--sheet-target);
+}
+
+.panel.compact button {
+  min-width: var(--sheet-target);
+}

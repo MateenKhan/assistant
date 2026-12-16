@@ -1,0 +1,1080 @@
+$ tsc -p tsconfig.video-editor.json
+src/video-editor/animate/animate-actions.ts(1,37): error TS2307: Cannot find module '../camera-kit/film-events/film-events' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(2,30): error TS2307: Cannot find module '../camera-kit/shots/library/sequence' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(3,34): error TS2307: Cannot find module '../camera-screen/film-event-parts' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(4,98): error TS2307: Cannot find module '../camera-screen/film-events-store' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(5,50): error TS2307: Cannot find module '../camera-screen/library-shot' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(6,53): error TS2307: Cannot find module '../camera-screen/shot-library-store' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(7,32): error TS2307: Cannot find module '../camera-unit/move-store' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(8,28): error TS2307: Cannot find module '../scene/document' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(9,31): error TS2307: Cannot find module '../scene/store' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(12,54): error TS2307: Cannot find module './legacy/watch/speed-clock' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(13,88): error TS2307: Cannot find module './legacy/watch/watch-replay' or its corresponding type declarations.
+src/video-editor/animate/animate-actions.ts(40,53): error TS7006: Parameter 'move' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(68,76): error TS7006: Parameter 'settings' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(101,56): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(114,33): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(120,32): error TS7006: Parameter 'one' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(128,29): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(150,30): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(158,33): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/video-editor/animate/animate-actions.ts(166,36): error TS18048: 'block' is possibly 'undefined'.
+src/video-editor/animate/animate-actions.ts(167,51): error TS18048: 'block' is possibly 'undefined'.
+src/video-editor/animate/animate-actions.ts(167,105): error TS18048: 'block' is possibly 'undefined'.
+src/video-editor/animate/animate-actions.ts(168,22): error TS18048: 'block' is possibly 'undefined'.
+src/video-editor/animate/animate-actions.ts(171,25): error TS18048: 'block' is possibly 'undefined'.
+src/video-editor/animate/animate-actions.ts(190,25): error TS18048: 'block' is possibly 'undefined'.
+src/video-editor/animate/animate-actions.ts(195,32): error TS18048: 'block' is possibly 'undefined'.
+src/video-editor/animate/animate-history.ts(155,30): error TS2345: Argument of type 'Readonly<Record<string, unknown>> | undefined' is not assignable to parameter of type 'Readonly<Record<string, unknown>>'.
+  Type 'undefined' is not assignable to type 'Readonly<Record<string, unknown>>'.
+src/video-editor/animate/animate-model.ts(1,86): error TS2307: Cannot find module '../camera-kit/film-events/film-events' or its corresponding type declarations.
+src/video-editor/animate/animate-model.ts(2,35): error TS2307: Cannot find module '../camera-kit/shots/library/resolve' or its corresponding type declarations.
+src/video-editor/animate/animate-model.ts(3,34): error TS2307: Cannot find module '../camera-kit/shots/library/sequence' or its corresponding type declarations.
+src/video-editor/animate/animate-model.ts(4,29): error TS2307: Cannot find module '../camera-kit/shots/library/shot-table' or its corresponding type declarations.
+src/video-editor/animate/animate-model.ts(5,41): error TS2307: Cannot find module '../camera-screen/shot-library-store' or its corresponding type declarations.
+src/video-editor/animate/animate-model.ts(66,15): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/animate-model.ts(81,21): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/AnimateMediaRows.tsx(21,17): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/composer-host.ts(125,15): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/composer-host.ts(125,40): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/desktop/AnimateToolGrid.tsx(2,37): error TS2307: Cannot find module '../../account/paid-mark' or its corresponding type declarations.
+src/video-editor/animate/desktop/use-timeline-drop.ts(52,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/editor-parts.tsx(32,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/editor-parts.tsx(33,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/editor-parts.tsx(34,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/editor-parts.tsx(35,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/editor-parts.tsx(36,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/events/loop-model.ts(103,9): error TS2488: Type '[number, number, number] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.
+src/video-editor/animate/events/loop-model.ts(143,3): error TS2322: Type '(string | undefined)[]' is not assignable to type 'string[]'.
+  Type 'string | undefined' is not assignable to type 'string'.
+    Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/export/animate-film.ts(71,52): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/export/animate-film.ts(71,88): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/export/animate-film.ts(71,105): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/film-file.ts(1,69): error TS2307: Cannot find module '../camera-kit/film-events/film-event-kinds' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(2,46): error TS2307: Cannot find module '../camera-kit/film-events/film-events' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(3,35): error TS2307: Cannot find module '../camera-kit/shots/library/resolve' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(4,34): error TS2307: Cannot find module '../camera-kit/shots/library/sequence' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(5,46): error TS2307: Cannot find module '../camera-kit/shots/library/shot-table' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(6,33): error TS2307: Cannot find module '../camera-kit/shots/library/speed-keys' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(7,43): error TS2307: Cannot find module '../camera-kit/shots/pose' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(8,47): error TS2307: Cannot find module '../camera-screen/film-events-store' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(9,64): error TS2307: Cannot find module '../camera-screen/path-store' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(10,44): error TS2307: Cannot find module '../camera-screen/shot-library-store' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(11,64): error TS2307: Cannot find module '../camera-unit/move-store' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(13,31): error TS2307: Cannot find module '../scene/store' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(31,34): error TS2307: Cannot find module './project/film-design' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(35,42): error TS2307: Cannot find module './interior-editor-host' or its corresponding type declarations.
+src/video-editor/animate/film-file.ts(183,41): error TS7006: Parameter 'one' implicitly has an 'any' type.
+src/video-editor/animate/film-file.ts(184,43): error TS7006: Parameter 'one' implicitly has an 'any' type.
+src/video-editor/animate/film-file.ts(317,40): error TS2307: Cannot find module './open-animate' or its corresponding type declarations.
+src/video-editor/animate/media/crop-masks.ts(119,47): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/animate/media/crop-masks.ts(119,89): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/crop-masks.ts(119,107): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(54,17): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(54,30): error TS2322: Type 'MaskKeyframe | undefined' is not assignable to type 'MaskBox'.
+  Type 'undefined' is not assignable to type 'MaskBox'.
+src/video-editor/animate/media/mask-model.ts(56,17): error TS18048: 'last' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(56,27): error TS2322: Type 'MaskKeyframe | undefined' is not assignable to type 'MaskBox'.
+  Type 'undefined' is not assignable to type 'MaskBox'.
+src/video-editor/animate/media/mask-model.ts(60,19): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(60,38): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(61,37): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(61,45): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(62,27): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(64,12): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(64,19): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(64,25): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(65,12): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(65,19): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(65,25): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(66,16): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(66,27): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(66,37): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(67,17): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(67,29): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(67,40): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/animate/media/mask-model.ts(71,3): error TS2322: Type 'MaskKeyframe | undefined' is not assignable to type 'MaskBox'.
+  Type 'undefined' is not assignable to type 'MaskBox'.
+src/video-editor/animate/media/mask-tracker.ts(19,20): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/mask-tracker.ts(19,38): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/mask-tracker.ts(19,60): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/mask-tracker.ts(25,43): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/mask-tracker.ts(48,64): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/mask-tracker.ts(48,79): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/MaskControls.tsx(59,82): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/media/media-file.ts(90,12): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/media/media-file.ts(90,18): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/media/media-file.ts(90,23): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/media/media-file.ts(90,30): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/media/motion-edits.ts(73,56): error TS18048: 'key' is possibly 'undefined'.
+src/video-editor/animate/media/motion-edits.ts(73,80): error TS18048: 'key' is possibly 'undefined'.
+src/video-editor/animate/media/motion-edits.ts(74,9): error TS18048: 'key' is possibly 'undefined'.
+src/video-editor/animate/media/motion-edits.ts(74,59): error TS18048: 'key' is possibly 'undefined'.
+src/video-editor/animate/media/TransformHandles.tsx(49,27): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(49,66): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(50,24): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(50,48): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(63,21): error TS18048: 'point' is possibly 'undefined'.
+src/video-editor/animate/media/TransformHandles.tsx(63,31): error TS18048: 'first' is possibly 'undefined'.
+src/video-editor/animate/media/TransformHandles.tsx(64,21): error TS18048: 'point' is possibly 'undefined'.
+src/video-editor/animate/media/TransformHandles.tsx(64,31): error TS18048: 'first' is possibly 'undefined'.
+src/video-editor/animate/media/TransformHandles.tsx(69,52): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(69,90): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(73,78): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(73,101): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/animate/media/TransformHandles.tsx(193,34): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/phone/PhoneToolBar.tsx(1,37): error TS2307: Cannot find module '../../account/paid-mark' or its corresponding type declarations.
+src/video-editor/animate/project/animate-shared-save.ts(1,33): error TS2307: Cannot find module '../../account/session-store' or its corresponding type declarations.
+src/video-editor/animate/rows/rate-control.tsx(34,27): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/rows/rate-control.tsx(44,27): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/rows/transitions-options.tsx(34,36): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/animate/rows/transitions-options.tsx(35,46): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/animate/rows/transitions-options.tsx(37,24): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/animate/rows/transitions-options.tsx(39,16): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/animate/rows/transitions-store.ts(33,32): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/saving/interior-saving-host.ts(1,43): error TS2307: Cannot find module '../../account/gate' or its corresponding type declarations.
+src/video-editor/animate/share/film-links-api.ts(1,57): error TS2307: Cannot find module '../../designs/request' or its corresponding type declarations.
+src/video-editor/animate/share/film-links-api.ts(2,31): error TS2307: Cannot find module '../../designs/share-link-api' or its corresponding type declarations.
+src/video-editor/animate/share/film-links-api.ts(31,54): error TS7006: Parameter 'body' implicitly has an 'any' type.
+src/video-editor/animate/share/film-links-api.ts(32,75): error TS7006: Parameter 'link' implicitly has an 'any' type.
+src/video-editor/animate/share/film-links-api.ts(38,110): error TS7006: Parameter 'body' implicitly has an 'any' type.
+src/video-editor/animate/share/film-links-api.ts(44,118): error TS7006: Parameter 'body' implicitly has an 'any' type.
+src/video-editor/animate/share/film-links-api.ts(50,64): error TS7006: Parameter 'body' implicitly has an 'any' type.
+src/video-editor/animate/share/film-share-host.tsx(2,40): error TS2307: Cannot find module '../../account/session-store' or its corresponding type declarations.
+src/video-editor/animate/share/film-share-host.tsx(7,51): error TS2307: Cannot find module '../../designs/film-link' or its corresponding type declarations.
+src/video-editor/animate/share/film-share-host.tsx(8,29): error TS2307: Cannot find module '../../designs/refusal' or its corresponding type declarations.
+src/video-editor/animate/share/film-share-host.tsx(9,38): error TS2307: Cannot find module '../../designs/request' or its corresponding type declarations.
+src/video-editor/animate/share/film-share-host.tsx(10,30): error TS2307: Cannot find module '../../designs/share-address' or its corresponding type declarations.
+src/video-editor/animate/share/film-share-host.tsx(11,78): error TS2307: Cannot find module '../../designs/share-link-api' or its corresponding type declarations.
+src/video-editor/animate/share/film-share-host.tsx(101,68): error TS18046: 'value' is of type 'unknown'.
+src/video-editor/animate/share/film-share-host.tsx(101,121): error TS18046: 'value' is of type 'unknown'.
+src/video-editor/animate/share/film-share-host.tsx(111,13): error TS18046: 'value' is of type 'unknown'.
+src/video-editor/animate/share/film-share-host.tsx(111,34): error TS18046: 'value' is of type 'unknown'.
+src/video-editor/animate/share/film-share-host.tsx(112,20): error TS18046: 'value' is of type 'unknown'.
+src/video-editor/animate/share/share-save-first.ts(1,33): error TS2307: Cannot find module '../../account/session-store' or its corresponding type declarations.
+src/video-editor/animate/sound/EqualiserPanel.tsx(20,39): error TS2345: Argument of type 'ReadySound | undefined' is not assignable to parameter of type 'ReadySound'.
+  Type 'undefined' is not assignable to type 'ReadySound'.
+src/video-editor/animate/sound/selected-piece.ts(18,21): error TS2345: Argument of type 'SoundPieceKind<object> | undefined' is not assignable to parameter of type 'SoundPieceKind'.
+  Type 'undefined' is not assignable to type 'SoundPieceKind'.
+src/video-editor/animate/sound/selected-piece.ts(19,41): error TS18048: 'kind' is possibly 'undefined'.
+src/video-editor/animate/sound/selected-piece.ts(20,26): error TS2322: Type 'SoundPieceKind<object> | undefined' is not assignable to type 'SoundPieceKind'.
+  Type 'undefined' is not assignable to type 'SoundPieceKind'.
+src/video-editor/animate/sound/sound-peaks.ts(37,53): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/sound/sound-peaks.ts(38,21): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/sound/SoundBars.tsx(53,42): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/sound/volume-bake.ts(19,20): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/sound/volume-bake.ts(39,113): error TS2345: Argument of type 'VolumeLine | undefined' is not assignable to parameter of type 'VolumeLine'.
+  Type 'undefined' is not assignable to type 'VolumeLine'.
+src/video-editor/animate/sound/volume-bake.ts(67,24): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/animate/sound/volume-bake.ts(68,18): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-bake.ts(68,54): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-bake.ts(68,59): error TS2339: Property 'takeId' does not exist on type 'Clip'.
+  Property 'takeId' does not exist on type 'TitleClip'.
+src/video-editor/animate/sound/volume-bake.ts(69,64): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/animate/sound/volume-bake.ts(70,14): error TS2345: Argument of type 'Clip | { volume: number; } | { volume: number; kind: "title"; id: string; text: string; shownMs: number; look?: Look | undefined; placement?: Placement | undefined; effects?: PieceEffects | undefined; keyframes?: readonly PieceKeyframe[] | undefined; opacity?: number | undefined; } | { ...; } | { ...; } | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/animate/sound/volume-bake.ts(70,23): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(24,18): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(24,41): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(26,18): error TS18048: 'last' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(26,36): error TS18048: 'last' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(28,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(31,16): error TS18048: 'after' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(31,29): error TS18048: 'before' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(32,22): error TS18048: 'after' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(32,35): error TS18048: 'before' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(32,51): error TS18048: 'after' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(32,64): error TS18048: 'before' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(32,90): error TS18048: 'before' is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(65,30): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/sound/volume-line.ts(66,50): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/text-host.ts(33,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-host.ts(34,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-host.ts(35,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-host.ts(36,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-kit-parts.tsx(2,29): error TS2307: Cannot find module '../visualise/color/ColorPicker' or its corresponding type declarations.
+src/video-editor/animate/text-kit-parts.tsx(62,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-kit-parts.tsx(63,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-kit-parts.tsx(64,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-kit-parts.tsx(65,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/text-kit-parts.tsx(66,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/tracks/beat-grid.ts(34,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/tracks/beat-grid.ts(37,27): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/tracks/beat-grid.ts(37,64): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/tracks/beat-grid.ts(43,3): error TS2322: Type 'number | undefined' is not assignable to type 'number | null'.
+  Type 'undefined' is not assignable to type 'number | null'.
+src/video-editor/animate/tracks/camera-tracks.ts(1,38): error TS2307: Cannot find module '../../camera-screen/library-shot' or its corresponding type declarations.
+src/video-editor/animate/tracks/camera-tracks.ts(2,32): error TS2307: Cannot find module '../../camera-screen/shot-library-store' or its corresponding type declarations.
+src/video-editor/animate/tracks/camera-tracks.ts(4,30): error TS2307: Cannot find module '../legacy/watch/watch-replay' or its corresponding type declarations.
+src/video-editor/animate/tracks/camera-tracks.ts(28,50): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/camera-tracks.ts(49,23): error TS7006: Parameter 'key' implicitly has an 'any' type.
+src/video-editor/animate/tracks/camera-tracks.ts(59,27): error TS7006: Parameter 'state' implicitly has an 'any' type.
+src/video-editor/animate/tracks/camera-tracks.ts(59,34): error TS7006: Parameter 'before' implicitly has an 'any' type.
+src/video-editor/animate/tracks/camera-tracks.ts(61,46): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/camera-tracks.ts(62,86): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/flatten-video.ts(35,33): error TS18048: 'fromS' is possibly 'undefined'.
+src/video-editor/animate/tracks/flatten-video.ts(35,41): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/tracks/flatten-video.ts(37,11): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/tracks/flatten-video.ts(38,5): error TS2322: Type '{ clip: VideoClip; fromS: number | undefined; } | null' is not assignable to type '{ clip: VideoClip; fromS: number; } | null'.
+  Type '{ clip: VideoClip; fromS: number | undefined; }' is not assignable to type '{ clip: VideoClip; fromS: number; }'.
+    Types of property 'fromS' are incompatible.
+      Type 'number | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/video-editor/animate/tracks/shot-landing.ts(1,34): error TS2307: Cannot find module '../../camera-kit/shots/library/sequence' or its corresponding type declarations.
+src/video-editor/animate/tracks/shot-landing.ts(2,31): error TS2307: Cannot find module '../../camera-screen/film-events-store' or its corresponding type declarations.
+src/video-editor/animate/tracks/shot-landing.ts(3,44): error TS2307: Cannot find module '../../camera-screen/shot-library-store' or its corresponding type declarations.
+src/video-editor/animate/tracks/shot-landing.ts(5,30): error TS2307: Cannot find module '../legacy/watch/watch-replay' or its corresponding type declarations.
+src/video-editor/animate/tracks/shot-landing.ts(41,21): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(45,11): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(66,42): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(67,61): error TS2345: Argument of type 'Map<unknown, unknown>' is not assignable to parameter of type 'ReadonlyMap<number, ShotSegment>'.
+  Types of property 'forEach' are incompatible.
+    Type '(callbackfn: (value: unknown, key: unknown, map: Map<unknown, unknown>) => void, thisArg?: any) => void' is not assignable to type '(callbackfn: (value: ShotSegment, key: number, map: ReadonlyMap<number, ShotSegment>) => void, thisArg?: any) => void'.
+      Types of parameters 'callbackfn' and 'callbackfn' are incompatible.
+        Types of parameters 'key' and 'key' are incompatible.
+          Type 'unknown' is not assignable to type 'number'.
+src/video-editor/animate/tracks/shot-landing.ts(70,33): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(70,71): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(74,36): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(76,23): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(78,25): error TS7006: Parameter 'segment' implicitly has an 'any' type.
+src/video-editor/animate/tracks/shot-landing.ts(81,15): error TS2532: Object is possibly 'undefined'.
+src/video-editor/animate/tracks/sound-rows.ts(9,78): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/tracks/track-store.ts(55,29): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/tracks/track-store.ts(100,5): error TS2322: Type '{ [k: string]: string | undefined; }' is not assignable to type 'Readonly<Record<string, string>>'.
+  'string' index signatures are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/tracks/track-store.ts(102,3): error TS2322: Type 'string | undefined' is not assignable to type 'string | null'.
+  Type 'undefined' is not assignable to type 'string | null'.
+src/video-editor/animate/tracks/track-store.ts(107,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/animate/tracks/TrackRows.tsx(19,29): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/components/curve-graph/use-curve-gesture.ts(51,28): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/components/curve-graph/use-curve-gesture.ts(51,32): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/components/curve-graph/use-curve-gesture.ts(51,42): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/components/curve-graph/use-curve-gesture.ts(51,46): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/components/IconButton.tsx(50,53): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/components/NumberField.tsx(18,31): error TS2307: Cannot find module '../viewer/preview-session' or its corresponding type declarations.
+src/video-editor/components/NumberField.tsx(19,53): error TS2307: Cannot find module '../viewer/useScrubFadeEffect' or its corresponding type declarations.
+src/video-editor/components/PaidBadge.tsx(1,29): error TS2307: Cannot find module '../account/feature-gates' or its corresponding type declarations.
+src/video-editor/components/PaidBadge.tsx(2,44): error TS2307: Cannot find module '../account/paid-mark' or its corresponding type declarations.
+src/video-editor/components/RangeSlider.tsx(1,57): error TS2307: Cannot find module '../viewer/preview-session' or its corresponding type declarations.
+src/video-editor/components/Tooltip.tsx(130,7): error TS2322: Type 'TipAlign | undefined' is not assignable to type 'TipAlign'.
+  Type 'undefined' is not assignable to type 'TipAlign'.
+src/video-editor/components/Tooltip.tsx(317,48): error TS2345: Argument of type 'TipAlign | undefined' is not assignable to parameter of type 'TipAlign | (() => TipAlign)'.
+  Type 'undefined' is not assignable to type 'TipAlign | (() => TipAlign)'.
+src/video-editor/components/tooltipLease.ts(94,18): error TS2532: Object is possibly 'undefined'.
+src/video-editor/components/tooltipLease.ts(94,25): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beatmaker/beat-pattern.ts(123,63): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beatmaker/beat-pattern.ts(123,80): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beatmaker/beat-pattern.ts(123,110): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beatmaker/beat-pattern.ts(123,127): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beatmaker/beat-pattern.ts(126,36): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/beat-marks.ts(18,85): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/beat-marks.ts(35,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/beat-marks.ts(45,75): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/beat-marks.ts(45,141): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/beat-marks.ts(53,19): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/beat-marks.ts(53,55): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(8,8): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(8,15): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(9,8): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(9,15): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(23,20): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(23,44): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(24,20): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(24,44): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(25,21): error TS18048: 'ur' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(26,21): error TS18048: 'ui' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(27,28): error TS18048: 'ur' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/fft.ts(28,28): error TS18048: 'ui' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/resample.ts(21,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/resample.ts(21,35): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/resample.ts(35,76): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(80,46): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(80,60): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(84,26): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(84,40): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(86,28): error TS18048: 'k' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(86,37): error TS18048: 'k' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(86,54): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(86,62): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(86,70): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(86,78): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(87,5): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(87,46): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(112,81): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(115,34): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(115,45): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(116,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(117,27): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(144,50): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(144,64): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(148,62): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(148,92): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(148,124): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(165,56): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(165,66): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(169,33): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(169,44): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(192,55): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(192,68): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(210,39): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(225,52): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(238,25): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(241,16): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(250,50): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(250,61): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(250,77): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(250,89): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(252,61): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(252,65): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(253,58): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(253,100): error TS18048: 'median' is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(253,108): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(254,3): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(258,52): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(261,31): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(262,31): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(267,12): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(267,19): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(269,14): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(270,22): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(270,36): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(270,44): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(271,14): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(271,36): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(273,3): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(295,42): error TS2345: Argument of type '(number | undefined)[]' is not assignable to parameter of type 'readonly number[]'.
+  Type 'number | undefined' is not assignable to type 'number'.
+    Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(303,41): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(309,47): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(329,77): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(334,106): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(339,42): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(340,62): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(347,62): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/beats/hyperframes/rhythm.ts(360,3): error TS2322: Type '{ meter: number | undefined; phase: number; contrast: number; }' is not assignable to type '{ meter: number; phase: number; }'.
+  Types of property 'meter' are incompatible.
+    Type 'number | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/drums/drum-hits.ts(8,46): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-kit.ts(38,3): error TS2322: Type 'DrumRecipe | undefined' is not assignable to type 'DrumRecipe'.
+  Type 'undefined' is not assignable to type 'DrumRecipe'.
+src/video-editor/cutting-room/drums/drum-kit.ts(52,5): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-kit.ts(75,22): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-kit.ts(84,22): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-kit.ts(85,5): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-kit.ts(101,55): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-kit.ts(101,144): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-kit.ts(111,69): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-patterns.ts(13,68): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-patterns.ts(13,87): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-patterns.ts(31,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/drum-timing.ts(8,22): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/drums/punch.ts(35,59): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/effects/colour-effect-matrices.ts(17,42): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/effects/colour-effect-matrices.ts(17,86): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/effects/fade.ts(38,23): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/effects/vignette.ts(69,44): error TS18048: 'weight' is possibly 'undefined'.
+src/video-editor/cutting-room/effects/vignette.ts(70,5): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/effects/vignette.ts(71,5): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/effects/vignette.ts(72,5): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/eq-drawing.ts(65,46): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/eq-drawing.ts(66,63): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/eq-drawing.ts(76,49): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/eq-drawing.ts(76,74): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/equaliser/eq-drawing.ts(85,58): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/equaliser/equaliser.ts(66,26): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/equaliser.ts(67,52): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/EqualiserGraph.tsx(81,89): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/EqualiserGraph.tsx(87,96): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/EqualiserGraph.tsx(87,138): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/equaliser/hyperframes/fx-graph.ts(55,65): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/event-kinds/editor-event-kinds.tsx(60,98): error TS18048: 'next' is possibly 'undefined'.
+src/video-editor/cutting-room/event-kinds/editor-event-kinds.tsx(60,248): error TS18048: 'next' is possibly 'undefined'.
+src/video-editor/cutting-room/event-kinds/event-look.ts(12,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/event-kinds/event-look.ts(20,21): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/event-kinds/event-look.ts(20,48): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/event-kinds/event-look.ts(31,60): error TS2322: Type '{ look: Look; }' is not assignable to type 'T'.
+  '{ look: Look; }' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint '{ readonly look: Look; }'.
+src/video-editor/cutting-room/event-kinds/listed-film.ts(23,35): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/event-kinds/listed-film.ts(33,22): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/event-kinds/listed-film.ts(33,34): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/event-kinds/listed-film.ts(33,44): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/event-kinds/listed-film.ts(33,56): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/event-kinds/listed-film.ts(63,133): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/export/audio-schedule.ts(55,20): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/export/audio-schedule.ts(87,144): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/export/audio-schedule.ts(102,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/export/audio-schedule.ts(102,30): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/export/audio-schedule.ts(102,49): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/export/draw-plan.ts(81,16): error TS18048: 'target' is possibly 'undefined'.
+src/video-editor/cutting-room/export/draw-plan.ts(81,47): error TS18048: 'target' is possibly 'undefined'.
+src/video-editor/cutting-room/export/draw-plan.ts(81,61): error TS18048: 'target' is possibly 'undefined'.
+src/video-editor/cutting-room/export/draw-plan.ts(82,29): error TS2345: Argument of type 'Surface | undefined' is not assignable to parameter of type 'Surface'.
+  Type 'undefined' is not assignable to type 'Surface'.
+src/video-editor/cutting-room/export/frame-plan.ts(149,30): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/export/render-film.ts(68,18): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/filmstrip/filmstrip-cache.ts(58,27): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/host/account.ts(1,40): error TS2307: Cannot find module '../../account/gate' or its corresponding type declarations.
+src/video-editor/cutting-room/host/account.ts(2,31): error TS2307: Cannot find module '../../account/use-access' or its corresponding type declarations.
+src/video-editor/cutting-room/host/account.ts(3,74): error TS2307: Cannot find module '../../account/film-limits' or its corresponding type declarations.
+src/video-editor/cutting-room/host/account.ts(4,31): error TS2307: Cannot find module '../../account/feature-gates' or its corresponding type declarations.
+src/video-editor/cutting-room/host/account.ts(5,33): error TS2307: Cannot find module '../../account/session-store' or its corresponding type declarations.
+src/video-editor/cutting-room/host/hosted.ts(1,40): error TS2307: Cannot find module '../../hosted-buckets' or its corresponding type declarations.
+src/video-editor/cutting-room/host/share-address.ts(1,32): error TS2307: Cannot find module '../../designs/api' or its corresponding type declarations.
+src/video-editor/cutting-room/host/share-address.ts(2,68): error TS2307: Cannot find module '../../designs/film-link' or its corresponding type declarations.
+src/video-editor/cutting-room/host/share-pop.ts(1,46): error TS2307: Cannot find module '../../designs/ShareLinkPop' or its corresponding type declarations.
+src/video-editor/cutting-room/lanes/window-math.ts(57,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(66,35): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(66,59): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(115,45): error TS18048: 'stepMs' is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(115,55): error TS18048: 'stepMs' is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(117,72): error TS18048: 'stepMs' is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(118,12): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/lanes/window-math.ts(126,24): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(139,19): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(139,60): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(144,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(153,82): error TS18048: 'lane' is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(155,14): error TS18048: 'lane' is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(155,14): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/lanes/window-math.ts(157,38): error TS2345: Argument of type 'IndexedLane | undefined' is not assignable to parameter of type 'IndexedLane'.
+  Type 'undefined' is not assignable to type 'IndexedLane'.
+src/video-editor/cutting-room/look/color-matrix.ts(17,3): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/look/pixels.ts(11,21): error TS18048: 'rc' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(12,23): error TS18048: 'gc' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(13,22): error TS18048: 'bc' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(14,23): error TS18048: 'ac' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,21): error TS18048: 'rr' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,26): error TS18048: 'red' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,32): error TS18048: 'rg' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,37): error TS18048: 'green' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,45): error TS18048: 'rb' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,50): error TS18048: 'blue' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,57): error TS18048: 'ra' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(21,62): error TS18048: 'alpha' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,25): error TS18048: 'gr' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,30): error TS18048: 'red' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,36): error TS18048: 'gg' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,41): error TS18048: 'green' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,49): error TS18048: 'gb' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,54): error TS18048: 'blue' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,61): error TS18048: 'ga' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(22,66): error TS18048: 'alpha' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,25): error TS18048: 'br' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,30): error TS18048: 'red' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,36): error TS18048: 'bg' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,41): error TS18048: 'green' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,49): error TS18048: 'bb' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,54): error TS18048: 'blue' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,61): error TS18048: 'ba' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(23,66): error TS18048: 'alpha' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,25): error TS18048: 'ar' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,30): error TS18048: 'red' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,36): error TS18048: 'ag' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,41): error TS18048: 'green' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,49): error TS18048: 'ab' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,54): error TS18048: 'blue' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,61): error TS18048: 'aa' is possibly 'undefined'.
+src/video-editor/cutting-room/look/pixels.ts(24,66): error TS18048: 'alpha' is possibly 'undefined'.
+src/video-editor/cutting-room/look/saved-look.ts(21,22): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/look/saved-look.ts(21,34): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/look/saved-look.ts(21,44): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/look/saved-look.ts(21,56): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/model/captions.ts(25,32): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/cutting-room/model/captions.ts(64,88): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/model/captions.ts(65,16): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/edit-content.ts(1,63): error TS2307: Cannot find module '../../camera-kit/shots/library/shot-table' or its corresponding type declarations.
+src/video-editor/cutting-room/model/frames.ts(18,86): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/frames.ts(20,20): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/frames.ts(20,54): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'TakeClip'.
+  Type 'undefined' is not assignable to type 'TakeClip'.
+    Type 'undefined' is not assignable to type '{ readonly kind: "take"; readonly id: string; readonly takeId: string; readonly sourceMs: number; readonly inMs: number; readonly outMs: number; readonly speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; readonly volume: number; readonly beats?: BeatEdits | undefined; readonly equaliser?: Equaliser | undefined; }'.
+src/video-editor/cutting-room/model/frames.ts(39,48): error TS18048: 'mainMs' is possibly 'undefined'.
+src/video-editor/cutting-room/model/history.ts(20,45): error TS2322: Type 'T | undefined' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.
+src/video-editor/cutting-room/model/history.ts(26,54): error TS2322: Type 'T | undefined' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.
+src/video-editor/cutting-room/model/on-screen.ts(57,42): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/model/on-screen.ts(69,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/on-screen.ts(77,66): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/on-screen.ts(77,105): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/on-screen.ts(77,141): error TS2345: Argument of type 'T | undefined' is not assignable to parameter of type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.
+src/video-editor/cutting-room/model/on-screen.ts(97,23): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/on-screen.ts(97,70): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/on-screen.ts(115,56): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/piece-beats.ts(24,32): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(54,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(64,40): error TS2345: Argument of type 'PieceKeyframe | undefined' is not assignable to parameter of type 'PieceKeyframe'.
+  Type 'undefined' is not assignable to type 'PieceKeyframe'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(65,55): error TS2345: Argument of type 'PieceKeyframe | undefined' is not assignable to parameter of type 'PieceKeyframe'.
+  Type 'undefined' is not assignable to type 'PieceKeyframe'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(68,28): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(68,47): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(68,61): error TS18048: 'to' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(68,71): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(69,30): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(69,59): error TS18048: 'to' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(70,19): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(70,37): error TS18048: 'to' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(71,19): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(71,37): error TS18048: 'to' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(72,33): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(72,65): error TS18048: 'to' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(73,25): error TS18048: 'from' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(73,39): error TS18048: 'to' is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(110,28): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(111,28): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/piece-keyframes.ts(119,28): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/placed-items.ts(47,18): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/placed-items.ts(47,47): error TS2345: Argument of type 'TimedPiece' is not assignable to parameter of type 'Clip'.
+  Type 'PieceMotion & { readonly kind: "take"; readonly inMs: number; readonly speed: number; } & { readonly placement?: Placement | undefined; }' is not assignable to type 'Clip'.
+    Type 'PieceMotion & { readonly kind: "take"; readonly inMs: number; readonly speed: number; } & { readonly placement?: Placement | undefined; }' is not assignable to type 'TakeClip'.
+      Type 'PieceMotion & { readonly kind: "take"; readonly inMs: number; readonly speed: number; } & { readonly placement?: Placement | undefined; }' is missing the following properties from type '{ readonly kind: "take"; readonly id: string; readonly takeId: string; readonly sourceMs: number; readonly inMs: number; readonly outMs: number; readonly speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; readonly volume: number; readonly beats?: BeatEdits | undefined; readonly equaliser?: Equaliser | undefined; }': id, takeId, sourceMs, outMs, volume
+src/video-editor/cutting-room/model/placed-items.ts(47,68): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'TimedPiece'.
+  Type 'undefined' is not assignable to type 'TimedPiece'.
+src/video-editor/cutting-room/model/placed-items.ts(47,92): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/placed-items.ts(47,131): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/placed-items.ts(63,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/text-items.ts(25,56): error TS2322: Type 'TextPiece | undefined' is not assignable to type 'TextPiece'.
+  Type 'undefined' is not assignable to type 'TextPiece'.
+src/video-editor/cutting-room/model/timeline.ts(115,40): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(121,3): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/model/timeline.ts(128,45): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(133,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(136,42): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(179,47): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/timeline.ts(195,33): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/timeline.ts(196,16): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(196,53): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(196,58): error TS2339: Property 'speed' does not exist on type 'Clip'.
+  Property 'speed' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/model/timeline.ts(199,7): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(200,27): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'TakeClip'.
+  Type 'undefined' is not assignable to type 'TakeClip'.
+    Type 'undefined' is not assignable to type '{ readonly kind: "take"; readonly id: string; readonly takeId: string; readonly sourceMs: number; readonly inMs: number; readonly outMs: number; readonly speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; readonly volume: number; readonly beats?: BeatEdits | undefined; readonly equaliser?: Equaliser | undefined; }'.
+src/video-editor/cutting-room/model/timeline.ts(201,5): error TS2322: Type '[{ inMs: number; } | { inMs: number; kind: "take"; id: string; takeId: string; sourceMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; beats?: BeatEdits | undefined; ... 8 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }, { ...; } | ... 3 more ... ...' is not assignable to type '[Clip, Clip]'.
+  Type '[{ inMs: number; } | { inMs: number; kind: "take"; id: string; takeId: string; sourceMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; beats?: BeatEdits | undefined; ... 8 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }, { ...; } | ... 3 more ... ...' is not assignable to type '[Clip, Clip]'.
+    Type at position 0 in source is not compatible with type at position 0 in target.
+      Type '{ inMs: number; } | { inMs: number; kind: "take"; id: string; takeId: string; sourceMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; beats?: BeatEdits | undefined; ... 8 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Clip'.
+        Type '{ inMs: number; }' is not assignable to type 'Clip'.
+          Type '{ inMs: number; }' is not assignable to type 'CameraClip'.
+            Type '{ inMs: number; }' is missing the following properties from type '{ readonly kind: "camera"; readonly id: string; readonly moveMs: number; readonly inMs: number; readonly shownMs: number; }': kind, id, moveMs, shownMs
+src/video-editor/cutting-room/model/timeline.ts(201,13): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(201,18): error TS2339: Property 'reversed' does not exist on type 'Clip'.
+  Property 'reversed' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/model/timeline.ts(210,14): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(212,7): error TS2322: Type '{ shownMs: number; } | { shownMs: number; kind: "take"; id: string; takeId: string; sourceMs: number; inMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; beats?: BeatEdits | undefined; ... 8 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Clip'.
+  Type '{ shownMs: number; }' is not assignable to type 'Clip'.
+    Type '{ shownMs: number; }' is not assignable to type 'CameraClip'.
+      Type '{ shownMs: number; }' is missing the following properties from type '{ readonly kind: "camera"; readonly id: string; readonly moveMs: number; readonly inMs: number; readonly shownMs: number; }': kind, id, moveMs, inMs
+src/video-editor/cutting-room/model/timeline.ts(213,7): error TS2322: Type '{ id: string; inMs: any; shownMs: number; } | { id: string; inMs: any; shownMs: number; kind: "take"; takeId: string; sourceMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; ... 9 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Clip'.
+  Type '{ id: string; inMs: any; shownMs: number; }' is not assignable to type 'Clip'.
+    Type '{ id: string; inMs: any; shownMs: number; }' is not assignable to type 'CameraClip'.
+      Type '{ id: string; inMs: any; shownMs: number; }' is missing the following properties from type '{ readonly kind: "camera"; readonly id: string; readonly moveMs: number; readonly inMs: number; readonly shownMs: number; }': kind, moveMs
+src/video-editor/cutting-room/model/timeline.ts(213,35): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/timeline.ts(213,40): error TS2339: Property 'inMs' does not exist on type 'Clip'.
+  Property 'inMs' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/model/timeline.ts(217,7): error TS2322: Type '{ shownMs: number; } | { shownMs: number; kind: "take"; id: string; takeId: string; sourceMs: number; inMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; beats?: BeatEdits | undefined; ... 8 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Clip'.
+  Type '{ shownMs: number; }' is not assignable to type 'Clip'.
+    Type '{ shownMs: number; }' is not assignable to type 'CameraClip'.
+      Type '{ shownMs: number; }' is missing the following properties from type '{ readonly kind: "camera"; readonly id: string; readonly moveMs: number; readonly inMs: number; readonly shownMs: number; }': kind, id, moveMs, inMs
+src/video-editor/cutting-room/model/timeline.ts(218,7): error TS2322: Type '{ id: string; shownMs: number; } | { id: string; shownMs: number; kind: "take"; takeId: string; sourceMs: number; inMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; ... 9 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Clip'.
+  Type '{ id: string; shownMs: number; }' is not assignable to type 'Clip'.
+    Type '{ id: string; shownMs: number; }' is not assignable to type 'CameraClip'.
+      Type '{ id: string; shownMs: number; }' is missing the following properties from type '{ readonly kind: "camera"; readonly id: string; readonly moveMs: number; readonly inMs: number; readonly shownMs: number; }': kind, moveMs, inMs
+src/video-editor/cutting-room/model/timeline.ts(230,32): error TS2345: Argument of type '{ id: string; } | { id: string; kind: "take"; takeId: string; sourceMs: number; inMs: number; outMs: number; speed: 0.25 | 4 | 2 | 1 | 3 | 1.5 | 0.5 | 0.75; volume: number; beats?: BeatEdits | undefined; ... 8 more ...; reversed?: boolean | undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to parameter of type 'Clip'.
+  Type '{ id: string; }' is not assignable to type 'Clip'.
+    Type '{ id: string; }' is not assignable to type 'CameraClip'.
+      Type '{ id: string; }' is missing the following properties from type '{ readonly kind: "camera"; readonly id: string; readonly moveMs: number; readonly inMs: number; readonly shownMs: number; }': kind, moveMs, inMs, shownMs
+src/video-editor/cutting-room/model/track-items.ts(84,85): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/model/track-items.ts(103,3): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/model/tracks.ts(60,56): error TS2322: Type 'T | undefined' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.
+src/video-editor/cutting-room/model/tracks.ts(67,107): error TS2322: Type 'Clip | undefined' is not assignable to type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/tracks.ts(71,109): error TS2322: Type 'AudioClip | undefined' is not assignable to type 'AudioClip'.
+  Type 'undefined' is not assignable to type 'AudioClip'.
+src/video-editor/cutting-room/model/transitions.ts(33,72): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/transitions.ts(36,97): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/model/transitions.ts(70,27): error TS2345: Argument of type 'LiveTransition | undefined' is not assignable to parameter of type 'LiveTransition'.
+  Type 'undefined' is not assignable to type 'LiveTransition'.
+src/video-editor/cutting-room/model/transitions.ts(76,53): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/transitions.ts(94,39): error TS2345: Argument of type 'Clip | undefined' is not assignable to parameter of type 'Clip'.
+  Type 'undefined' is not assignable to type 'Clip'.
+src/video-editor/cutting-room/model/transitions.ts(128,24): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/transitions.ts(128,47): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/transitions.ts(128,52): error TS2339: Property 'inMs' does not exist on type 'Clip'.
+  Property 'inMs' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/model/transitions.ts(128,59): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/transitions.ts(128,64): error TS2339: Property 'speed' does not exist on type 'Clip'.
+  Property 'speed' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/model/transitions.ts(129,23): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/transitions.ts(129,47): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/transitions.ts(129,52): error TS2339: Property 'sourceMs' does not exist on type 'Clip'.
+  Property 'sourceMs' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/model/transitions.ts(129,63): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/transitions.ts(129,68): error TS2339: Property 'outMs' does not exist on type 'Clip'.
+  Property 'outMs' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/model/transitions.ts(129,77): error TS18048: 'clip' is possibly 'undefined'.
+src/video-editor/cutting-room/model/transitions.ts(129,82): error TS2339: Property 'speed' does not exist on type 'Clip'.
+  Property 'speed' does not exist on type 'TitleClip'.
+src/video-editor/cutting-room/overlays/OverlaysSheet.tsx(25,45): error TS2322: Type 'OverlayPaint | undefined' is not assignable to type 'OverlayPaint'.
+  Type 'undefined' is not assignable to type 'OverlayPaint'.
+src/video-editor/cutting-room/plain/even-loudness.ts(28,68): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/even-loudness.ts(32,62): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/even-loudness.ts(32,82): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/even-loudness.ts(32,82): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/film-shapes.ts(42,14): error TS2322: Type 'FilmShape | undefined' is not assignable to type 'FilmShape'.
+  Type 'undefined' is not assignable to type 'FilmShape'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(57,20): error TS18048: 'x' is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(59,5): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(71,77): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(71,91): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(71,108): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(81,112): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(81,133): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(96,141): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(106,96): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(106,112): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(106,129): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(107,82): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(119,59): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(119,76): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/hyperframes/audio-measures.ts(131,40): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/silences.ts(43,31): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/plain/silences.ts(43,63): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/presets/TemplateShelf.tsx(57,51): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/presets/text-template.ts(113,34): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/screen/film-lanes.ts(63,106): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/scrub-frames/frame-cache.ts(106,41): error TS2345: Argument of type '(T & {}) | undefined' is not assignable to parameter of type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to '(T & {}) | undefined'.
+src/video-editor/cutting-room/share/SharedFilmLine.tsx(22,37): error TS7006: Parameter 'state' implicitly has an 'any' type.
+src/video-editor/cutting-room/sheets/text-controls.tsx(18,76): error TS2345: Argument of type '(swatch: Swatch) => string' is not assignable to parameter of type '(value: Swatch | undefined, index: number, array: (Swatch | undefined)[]) => string'.
+  Types of parameters 'swatch' and 'value' are incompatible.
+    Type 'Swatch | undefined' is not assignable to type 'Swatch'.
+      Type 'undefined' is not assignable to type 'Swatch'.
+src/video-editor/cutting-room/sheets/text-style-options.ts(31,44): error TS2322: Type 'Swatch | undefined' is not assignable to type 'Swatch'.
+  Type 'undefined' is not assignable to type 'Swatch'.
+src/video-editor/cutting-room/sheets/text-style-options.ts(39,12): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/cutting-room/sheets/text-style-options.ts(39,18): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/cutting-room/sheets/text-style-options.ts(39,23): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/cutting-room/sheets/TitleTiles.tsx(23,41): error TS2322: Type '{ words: string; motion: { when: "in"; entrance: string; addOn: string; unit: MotionUnit; durationMs: number; delayMs: number; intensityPercent: number; repeat: boolean; }; fontId: string; colour: string; align: TextAlignment; caption?: CaptionFields | undefined; style?: TextStyle | undefined; } | undefined' is not assignable to type 'TextItem'.
+  Type 'undefined' is not assignable to type 'TextItem'.
+src/video-editor/cutting-room/storage/own-server.ts(1,51): error TS2307: Cannot find module '../../account/upgrade-plan' or its corresponding type declarations.
+src/video-editor/cutting-room/text/caption-styles.ts(81,14): error TS2322: Type 'CaptionStyleRow | undefined' is not assignable to type 'CaptionStyleRow'.
+  Type 'undefined' is not assignable to type 'CaptionStyleRow'.
+src/video-editor/cutting-room/text/caption-timing.ts(24,9): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/text/caption-words.ts(9,51): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/cutting-room/text/draw-rich.ts(103,56): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/text/draw-rich.ts(131,23): error TS2345: Argument of type 'Pose | undefined' is not assignable to parameter of type 'Pose'.
+  Type 'undefined' is not assignable to type 'Pose'.
+src/video-editor/cutting-room/text/draw-rich.ts(137,7): error TS18048: 'group' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(138,24): error TS18048: 'group' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(141,7): error TS2345: Argument of type 'GroupMoment | undefined' is not assignable to parameter of type 'GroupMoment'.
+  Type 'undefined' is not assignable to type 'GroupMoment'.
+src/video-editor/cutting-room/text/draw-rich.ts(148,21): error TS18048: 'group' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(281,7): error TS18048: 'word' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(282,7): error TS18048: 'word' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(283,7): error TS18048: 'word' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(284,7): error TS18048: 'word' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(365,32): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(366,31): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(367,31): error TS18048: 'pose' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(372,9): error TS2345: Argument of type 'RichGlyph | undefined' is not assignable to parameter of type 'RichGlyph'.
+  Type 'undefined' is not assignable to type 'RichGlyph'.
+src/video-editor/cutting-room/text/draw-rich.ts(375,19): error TS18048: 'group' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(375,42): error TS18048: 'group' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(377,54): error TS2345: Argument of type 'RichGlyph | undefined' is not assignable to parameter of type 'RichGlyph'.
+  Type 'undefined' is not assignable to type 'RichGlyph'.
+src/video-editor/cutting-room/text/draw-rich.ts(379,23): error TS18048: 'pose' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(381,24): error TS2345: Argument of type 'Pose | undefined' is not assignable to parameter of type 'Pose'.
+  Type 'undefined' is not assignable to type 'Pose'.
+src/video-editor/cutting-room/text/draw-rich.ts(381,30): error TS18048: 'group' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(381,45): error TS18048: 'group' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(383,33): error TS18048: 'pose' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(384,29): error TS2345: Argument of type 'Pose | undefined' is not assignable to parameter of type 'Pose'.
+  Type 'undefined' is not assignable to type 'Pose'.
+src/video-editor/cutting-room/text/draw-rich.ts(385,39): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/draw-rich.ts(387,30): error TS2345: Argument of type 'RichGlyph | undefined' is not assignable to parameter of type 'RichGlyph'.
+  Type 'undefined' is not assignable to type 'RichGlyph'.
+src/video-editor/cutting-room/text/draw-rich.ts(387,37): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/font-catalogue.ts(38,14): error TS2322: Type 'FontRow | undefined' is not assignable to type 'FontRow'.
+  Type 'undefined' is not assignable to type 'FontRow'.
+src/video-editor/cutting-room/text/ghost-editor/balanced-lines.ts(24,34): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/cutting-room/text/layout.ts(56,31): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/text/layout.ts(59,12): error TS2322: Type '{ text: string; width: number | undefined; offsetX: number; offsetY: number; }[]' is not assignable to type 'readonly LaidOutLine[]'.
+  Type '{ text: string; width: number | undefined; offsetX: number; offsetY: number; }' is not assignable to type 'LaidOutLine'.
+    Types of property 'width' are incompatible.
+      Type 'number | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/text/layout.ts(69,87): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/text/layout.ts(73,12): error TS2322: Type '{ text: string; width: number | undefined; offsetX: number; offsetY: number; height: number; }[]' is not assignable to type 'readonly LaidOutLine[]'.
+  Type '{ text: string; width: number | undefined; offsetX: number; offsetY: number; height: number; }' is not assignable to type 'LaidOutLine'.
+    Types of property 'width' are incompatible.
+      Type 'number | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/text/rich-plan.ts(75,20): error TS18048: 'line' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(77,34): error TS18048: 'line' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(78,20): error TS18048: 'line' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(78,43): error TS18048: 'line' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(80,51): error TS18048: 'line' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(87,16): error TS18048: 'line' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(117,81): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/text/rich-plan.ts(128,23): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(129,5): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(129,25): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(129,35): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(130,5): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(130,26): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(130,37): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(130,47): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(131,5): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(131,24): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(131,33): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(132,5): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(132,27): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(132,39): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(132,49): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(133,5): error TS18048: 'box' is possibly 'undefined'.
+src/video-editor/cutting-room/text/rich-plan.ts(133,16): error TS18048: 'glyph' is possibly 'undefined'.
+src/video-editor/cutting-room/text/styled-lines.ts(41,20): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/cutting-room/text/styled-lines.ts(41,34): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/tools/beat-tools.ts(33,33): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/tools/beat-tools.ts(33,107): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/transitions/accents.ts(14,63): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/transitions/accents.ts(14,76): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/transitions/accents.ts(14,89): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/waves/peaks.ts(19,51): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/cutting-room/waves/peaks.ts(20,19): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/waves/peaks.ts(37,53): error TS2532: Object is possibly 'undefined'.
+src/video-editor/cutting-room/waves/peaks.ts(37,77): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/event-list/event-list-model.ts(64,3): error TS2322: Type '(ListedEvent | { id: string; atSeconds?: number | undefined; kindId?: string | undefined; settings?: Readonly<Record<string, string>> | undefined; repeat?: EventRepeat | undefined; })[]' is not assignable to type 'ListedEvent[]'.
+  Type 'ListedEvent | { id: string; atSeconds?: number | undefined; kindId?: string | undefined; settings?: Readonly<Record<string, string>> | undefined; repeat?: EventRepeat | undefined; }' is not assignable to type 'ListedEvent'.
+    Type '{ id: string; atSeconds?: number | undefined; kindId?: string | undefined; settings?: Readonly<Record<string, string>> | undefined; repeat?: EventRepeat | undefined; }' is not assignable to type 'ListedEvent'.
+      Types of property 'atSeconds' are incompatible.
+        Type 'number | undefined' is not assignable to type 'number'.
+          Type 'undefined' is not assignable to type 'number'.
+src/video-editor/event-list/event-templates.ts(13,17): error TS2532: Object is possibly 'undefined'.
+src/video-editor/export/capture/download.ts(1,33): error TS2307: Cannot find module '../../analytics/track' or its corresponding type declarations.
+src/video-editor/export/capture/save-route.ts(27,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/composer-engine.ts(343,27): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/composer-model.ts(213,30): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/composer-model.ts(218,60): error TS18048: 'middle' is possibly 'undefined'.
+src/video-editor/packages/composer/composer-render.ts(87,46): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/composer-render.ts(87,46): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/composer/composer-store.ts(172,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/ComposerOptions.tsx(177,3): error TS2322: Type 'ToolGridClasses | { tools: string | undefined; row: string | undefined; }' is not assignable to type 'ToolGridClasses'.
+  Type '{ tools: string | undefined; row: string | undefined; }' is not assignable to type 'ToolGridClasses'.
+    Types of property 'tools' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/video-editor/packages/composer/ComposerPad.tsx(62,40): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/ComposerPads.tsx(349,43): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/packages/composer/ComposerPads.tsx(365,36): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/ComposerPads.tsx(365,71): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/hit-recipes.ts(425,7): error TS2322: Type 'Map<string, HitRecipe | undefined>' is not assignable to type 'ReadonlyMap<string, HitRecipe>'.
+  Types of property 'forEach' are incompatible.
+    Type '(callbackfn: (value: HitRecipe | undefined, key: string, map: Map<string, HitRecipe | undefined>) => void, thisArg?: any) => void' is not assignable to type '(callbackfn: (value: HitRecipe, key: string, map: ReadonlyMap<string, HitRecipe>) => void, thisArg?: any) => void'.
+      Types of parameters 'callbackfn' and 'callbackfn' are incompatible.
+        Types of parameters 'value' and 'value' are incompatible.
+          Type 'HitRecipe | undefined' is not assignable to type 'HitRecipe'.
+            Type 'undefined' is not assignable to type 'HitRecipe'.
+src/video-editor/packages/composer/instruments.ts(247,32): error TS18048: 'degree' is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(263,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(297,37): error TS18048: 'lowest' is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(307,24): error TS18048: 'lowest' is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(307,69): error TS18048: 'third' is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(307,77): error TS18048: 'lowest' is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(307,85): error TS18048: 'fifth' is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(307,93): error TS18048: 'lowest' is possibly 'undefined'.
+src/video-editor/packages/composer/instruments.ts(332,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/packages/composer/instruments.ts(340,19): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/composer/mix-graph.ts(161,29): error TS18048: 'onset' is possibly 'undefined'.
+src/video-editor/packages/composer/mix-graph.ts(194,77): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/composer/mix-graph.ts(239,17): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/composer/mix-graph.ts(239,39): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/note-voices.ts(127,87): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/note-voices.ts(127,110): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/note-voices.ts(130,65): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/QuickControls.tsx(43,34): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/QuickControls.tsx(47,18): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/QuickControls.tsx(47,58): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/SamplerPanel.tsx(30,38): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/composer/synth-voice.ts(32,7): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/synth-voice.ts(32,37): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(256,18): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(259,8): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(279,28): error TS18048: 'note' is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(283,19): error TS18048: 'note' is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(324,53): error TS2345: Argument of type 'ExpectedNote | undefined' is not assignable to parameter of type 'ExpectedNote'.
+  Type 'undefined' is not assignable to type 'ExpectedNote'.
+src/video-editor/packages/composer/tutorial-run.ts(327,32): error TS18048: 'note' is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(328,12): error TS18048: 'note' is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(329,14): error TS18048: 'note' is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-run.ts(334,20): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-score.ts(84,30): error TS18048: 'note' is possibly 'undefined'.
+src/video-editor/packages/composer/tutorial-score.ts(86,30): error TS18048: 'note' is possibly 'undefined'.
+src/video-editor/packages/gestures/gesture-session.ts(48,13): error TS2322: Type 'Point | undefined' is not assignable to type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/packages/gestures/gesture-session.ts(48,16): error TS2322: Type 'Point | undefined' is not assignable to type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/packages/gestures/gesture-session.ts(56,83): error TS2345: Argument of type 'Point | undefined' is not assignable to parameter of type 'Point'.
+  Type 'undefined' is not assignable to type 'Point'.
+src/video-editor/packages/gestures/gesture-session.ts(62,39): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/gestures/gesture-session.ts(63,31): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/gestures/gesture-session.ts(67,39): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/gestures/gesture-session.ts(68,31): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(61,79): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(67,45): error TS18048: 'first' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(67,74): error TS18048: 'first' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(67,96): error TS18048: 'first' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(71,20): error TS18048: 'after' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(72,32): error TS18048: 'before' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(72,65): error TS18048: 'after' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(72,81): error TS18048: 'before' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(73,20): error TS18048: 'before' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(74,23): error TS18048: 'after' is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(77,10): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/preset-import/premiere-prfpset.ts(162,37): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/preset-import/xml.ts(26,57): error TS2538: Type 'undefined' cannot be used as an index type.
+src/video-editor/packages/preset-import/xml.ts(38,23): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/preset-import/xml.ts(47,7): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/preset-import/xml.ts(69,5): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/saving/UploadCorner.tsx(19,36): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(133,16): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(147,16): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(209,20): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(210,18): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(218,16): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(221,63): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(221,100): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(224,34): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(226,36): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(230,23): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(231,15): error TS2322: Type 'TextItem | undefined' is not assignable to type 'TextItem'.
+  Type 'undefined' is not assignable to type 'TextItem'.
+src/video-editor/packages/text/MotionPicker.tsx(233,36): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(234,23): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(235,38): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/text/MotionPicker.tsx(239,41): error TS18048: 'tab' is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(45,11): error TS2339: Property 'row' does not exist on type 'RowBox | undefined'.
+src/video-editor/packages/timeline/row-drag.ts(45,16): error TS2339: Property 'height' does not exist on type 'RowBox | undefined'.
+src/video-editor/packages/timeline/row-drag.ts(74,55): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(88,15): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(97,35): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(97,56): error TS18048: 'last' is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(97,67): error TS18048: 'last' is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(121,3): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(135,15): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/timeline/row-drag.ts(187,51): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/timeline/shortcut-map.ts(192,8): error TS2532: Object is possibly 'undefined'.
+src/video-editor/packages/timeline/shortcut-map.ts(192,49): error TS2488: Type 'readonly string[] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.
+src/video-editor/packages/timeline/Timeline.tsx(359,49): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(359,55): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(359,60): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(359,66): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(372,31): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(372,37): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(372,42): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(372,48): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(374,63): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/timeline/Timeline.tsx(374,69): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(97,24): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(97,30): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(97,35): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(97,41): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(99,23): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(99,29): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(99,40): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(99,46): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(140,59): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(140,65): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(140,70): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(140,76): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(144,25): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(144,31): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(145,25): error TS18048: 'a' is possibly 'undefined'.
+src/video-editor/packages/video-editor/use-plan-zoom.ts(145,31): error TS18048: 'b' is possibly 'undefined'.
+src/video-editor/ui/SuggestPicker.tsx(16,32): error TS2307: Cannot find module '../glossary/GlossaryButton' or its corresponding type declarations.
+src/video-editor/ui/SuggestPicker.tsx(17,80): error TS2307: Cannot find module '../search/deferred-rank' or its corresponding type declarations.
+src/video-editor/ui/SuggestPicker.tsx(18,29): error TS2307: Cannot find module '../search/rank' or its corresponding type declarations.
+src/video-editor/ui/TouchTargets.tsx(14,41): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/start-video-editor.ts(5,33): error TS2307: Cannot find module '../account/session-store' or its corresponding type declarations.
+src/video-editor/video-editor-app/timeline-host.tsx(48,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(49,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(50,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(51,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(52,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(53,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(54,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(55,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(56,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(57,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(58,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(59,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(60,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(61,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(62,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(63,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(64,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(65,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(66,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(67,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(68,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(69,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(70,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/timeline-host.tsx(71,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/VideoEditorApp.tsx(1,27): error TS2307: Cannot find module '../account/ProPrompt' or its corresponding type declarations.
+src/video-editor/video-editor-app/VideoPicture.tsx(50,23): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/video-editor/video-editor-app/VideoPicture.tsx(54,23): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+[ELIFECYCLE] Command failed with exit code 2.

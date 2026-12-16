@@ -1,0 +1,99 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 8px 28px;
+  min-width: 0;
+}
+
+.heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin: 4px 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.actions button {
+  flex-direction: column;
+  gap: 2px;
+  width: auto;
+  min-width: 60px;
+  height: auto;
+  min-height: 48px;
+  padding: 6px 10px;
+}
+
+.actions button > span:first-of-type {
+  margin-left: 0;
+  font-weight: normal;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--bg-raised);
+  cursor: grab;
+  touch-action: none;
+}
+
+.itemName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.itemLength {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.fieldHead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.problem {
+  font-size: 12px;
+  color: var(--danger, #b91c1c);
+}
+
+.hidden {
+  display: none;
+}

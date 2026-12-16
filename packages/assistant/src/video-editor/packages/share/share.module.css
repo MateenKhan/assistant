@@ -1,0 +1,123 @@
+.layer {
+  --share-gap: 12px;
+  --share-touch-gap: 18px;
+  --share-pad: 16px;
+  --share-card-width: 420px;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  container: share-layer / inline-size;
+}
+
+.card {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--share-gap);
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 80%;
+  overflow-y: auto;
+  padding: var(--share-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.card:focus {
+  outline: none;
+}
+
+@container share-layer (min-width: 640px) {
+  .card {
+    width: var(--share-card-width);
+    border-radius: var(--radius);
+  }
+
+  .card[data-side="centre"] {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .card[data-side="below"] {
+    inset: calc(var(--share-anchor-bottom) + var(--share-gap)) auto auto
+      max(var(--share-pad), calc(var(--share-anchor-right) - var(--share-card-width)));
+    max-height: calc(100% - var(--share-anchor-bottom) - var(--share-gap) - var(--share-pad));
+  }
+
+  .card[data-side="above"] {
+    inset: auto auto calc(100% - var(--share-anchor-top) + var(--share-gap))
+      max(var(--share-pad), calc(var(--share-anchor-right) - var(--share-card-width)));
+    max-height: calc(var(--share-anchor-top) - var(--share-gap) - var(--share-pad));
+  }
+}
+
+.head,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--share-gap);
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.access {
+  display: flex;
+  flex-direction: column;
+  gap: var(--share-gap);
+}
+
+.words {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--share-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--share-gap);
+  padding-top: var(--share-gap);
+  border-top: 1px solid var(--line);
+}
+
+.linkActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--share-gap);
+}
+
+@container share-layer (max-width: 639px) {
+  .linkActions {
+    gap: var(--share-touch-gap);
+  }
+}
+
+.address {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

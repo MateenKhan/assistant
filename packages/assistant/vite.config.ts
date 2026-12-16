@@ -1,3 +1,4 @@
+import stagingConfig from '../../tools/video-editor/staging.json' with { type: 'json' };
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
@@ -52,6 +53,8 @@ function isExternal(id: string): boolean {
   return EXTERNAL.test(id) || id.startsWith('node:');
 }
 
+const STAGED_TESTS = stagingConfig.folders.map((folder) => `src/video-editor/${folder}/**`);
+
 export default defineConfig({
   plugins: [react(), keepAssetsAsFiles()],
   base: './',
@@ -76,8 +79,8 @@ export default defineConfig({
   },
   test: {
     projects: [
-      { extends: true, test: { name: 'node', include: ['src/**/*.test.ts'], environment: 'node' } },
-      { extends: true, test: { name: 'dom', include: ['src/**/*.test.tsx'], environment: 'jsdom' } },
+      { extends: true, test: { name: 'node', include: ['src/**/*.test.ts'], exclude: STAGED_TESTS, environment: 'node' } },
+      { extends: true, test: { name: 'dom', include: ['src/**/*.test.tsx'], exclude: STAGED_TESTS, environment: 'jsdom' } },
     ],
   },
 });

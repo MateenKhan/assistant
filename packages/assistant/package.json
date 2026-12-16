@@ -68,6 +68,7 @@
     "build": "vite build && tsc -p tsconfig.build.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "typecheck:video-editor": "tsc -p tsconfig.video-editor.json",
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {

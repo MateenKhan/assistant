@@ -1,0 +1,435 @@
+div.root {
+  --ph-top: 52px;
+  --ph-tools: 64px;
+  --ph-hit: 44px;
+  --ph-gap: 8px;
+  --ph-sheet-radius: 16px;
+  --ph-fold-ms: 260ms;
+  --ph-fold-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ph-grabber: 18px;
+  --ph-pill: 36px;
+  --ph-sheet-height: 52cqh;
+  container-type: size;
+  display: grid;
+  grid-template-rows: var(--ph-top) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+div.root[data-stack="dock-top"] {
+  grid-template-rows: var(--ph-top) auto minmax(0, 1fr);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ph-gap);
+  padding: 0 var(--ph-gap);
+  background: var(--bg);
+}
+
+.top button {
+  min-width: var(--ph-hit);
+  height: var(--ph-hit);
+  border: none;
+  background: transparent;
+}
+
+.top button[data-tone="accent"] {
+  width: auto;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.top button[data-tone="accent"] > span {
+  margin-left: 6px;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.top > :not(.undoSlot) {
+  flex-shrink: 0;
+}
+
+.undoSlot {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  justify-content: flex-start;
+  gap: var(--ph-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.undoSlot [data-testid="animate-workspace-switch"] button {
+  min-width: auto;
+  height: 32px;
+  padding: 0 10px;
+}
+
+.undoSlot::-webkit-scrollbar {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+  container-type: size;
+}
+
+.stage .frame {
+  width: min(100cqw - 2 * var(--an-gap), (100cqh - 2 * var(--an-gap)) * var(--frame-ratio));
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+.transport {
+  min-width: 0;
+}
+
+.timeline {
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.timeline[data-sized="true"] {
+  overflow: hidden;
+}
+
+.timeline[data-sized="true"] > * {
+  height: 100%;
+  max-height: none;
+}
+
+.tools {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 0 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-top: 1px solid var(--line);
+  background: var(--bg-panel);
+}
+
+.tools::-webkit-scrollbar {
+  display: none;
+}
+
+.tool {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.tool button {
+  flex-direction: column;
+  gap: 3px;
+  width: 64px;
+  height: 100%;
+  min-height: var(--ph-hit);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.tool button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.tool button > span {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.tool button[aria-pressed="true"] > span {
+  color: var(--text);
+}
+
+.lanesCell {
+  position: relative;
+  min-height: 0;
+}
+
+.dock[data-sheet="open"] .lanesCell {
+  height: var(--ph-sheet-height);
+  overflow: hidden;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  border-radius: var(--ph-sheet-radius) var(--ph-sheet-radius) 0 0;
+  background: var(--bg-panel);
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease;
+}
+
+.sheet[data-lifted="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sheetHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ph-gap);
+  padding: 14px 6px 4px 16px;
+  touch-action: none;
+}
+
+.sheetHead button {
+  width: var(--ph-hit);
+  height: var(--ph-hit);
+  border: none;
+  background: transparent;
+}
+
+.grabber {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  transform: translateX(-50%);
+}
+
+.sheetBody {
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.options {
+  display: grid;
+  gap: var(--ph-gap);
+  padding-bottom: var(--ph-gap);
+}
+
+.options button {
+  justify-self: start;
+  width: auto;
+  height: var(--ph-hit);
+  padding: 0 14px;
+}
+
+.tip {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--ph-gap);
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 84px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  text-align: center;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.card:active {
+  border-color: var(--accent);
+}
+
+.cardIcon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.cardName {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cardMeta {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 7;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  transform: translate(-50%, -130%);
+}
+
+.dock {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: var(--ph-grabber) auto auto var(--ph-tools);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+  transition: transform var(--ph-fold-ms) var(--ph-fold-ease);
+  will-change: transform;
+}
+
+.root[data-fold="folding"] .dock,
+.root[data-fold="opening"] .dock {
+  transform: translate3d(0, 100%, 0);
+}
+
+.root[data-fold="opening"] .dock,
+.dock[data-dragging="true"] {
+  transition: none;
+}
+
+.root[data-fold="folded"] .dock {
+  display: none;
+}
+
+.foldGrabber {
+  position: relative;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+}
+
+.foldGrabber::before {
+  position: absolute;
+  inset: calc((var(--ph-grabber) - var(--ph-hit)) / 2) 30%;
+  content: "";
+}
+
+.foldBar {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text-dim);
+  opacity: 0.55;
+}
+
+.foldGrabber:active .foldBar,
+.foldGrabber:focus-visible .foldBar {
+  background: var(--text);
+  opacity: 1;
+}
+
+.foldGrabber:focus-visible {
+  outline: none;
+}
+
+.pill {
+  position: absolute;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: var(--ph-pill);
+  padding: 0 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-raised);
+  box-shadow: var(--shadow, none);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 12px, 0) scale(0.92);
+  transition:
+    transform var(--ph-fold-ms) var(--ph-fold-ease),
+    opacity var(--ph-fold-ms) var(--ph-fold-ease);
+}
+
+.pill[data-shown="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.pill button {
+  width: 40px;
+  height: var(--ph-pill);
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.pill button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pillDivider {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+}
+
+.pillOpen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: var(--ph-pill);
+  color: var(--text);
+  touch-action: none;
+}
+
+.pillOpen::before {
+  position: absolute;
+  inset: calc((var(--ph-pill) - var(--ph-hit)) / 2) -2px;
+  content: "";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock,
+  .pill {
+    transition-duration: 1ms;
+  }
+}

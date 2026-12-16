@@ -1,0 +1,138 @@
+.editor {
+  --curve-graph-height: 360px;
+  --curve-graph-max-share: 46vh;
+  --curve-line-reach: 44px;
+  --curve-guide-opacity: 0.35;
+  --curve-frame-width: 1px;
+  --curve-focus-width: 2px;
+  --curve-axis-size: 12px;
+  --curve-axis-gap: 2px;
+  --curve-axis-pad: 2px;
+  --curve-axis-ground: var(--bg-panel);
+  --curve-axis-ink: color-mix(in srgb, currentColor 45%, var(--curve-axis-ground));
+  --curve-gap: var(--wt-gap, 8px);
+  --curve-line-width: var(--wt-line-width, 2px);
+  --curve-target: var(--wt-target, 44px);
+  container-type: inline-size;
+  overflow-x: clip;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--curve-gap);
+  color: var(--text);
+}
+
+.topRow,
+.bottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--curve-gap);
+}
+
+.bottomRow {
+  justify-content: center;
+}
+
+.graph {
+  position: relative;
+  height: min(var(--curve-graph-height), var(--curve-graph-max-share));
+  box-shadow: inset 0 0 0 var(--curve-frame-width) var(--line);
+  touch-action: none;
+  overflow: visible;
+  outline: none;
+}
+
+.graph:focus-visible {
+  box-shadow:
+    inset 0 0 0 var(--curve-frame-width) var(--line),
+    0 0 0 var(--curve-focus-width) var(--accent);
+}
+
+.plot {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.plotted {
+  position: absolute;
+  pointer-events: none;
+}
+
+.guide {
+  stroke: currentColor;
+  stroke-dasharray: 2 4;
+  opacity: var(--curve-guide-opacity);
+}
+
+.curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: calc(var(--curve-line-width) * 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.point {
+  fill: var(--bg-panel);
+  stroke: var(--text);
+  stroke-width: var(--curve-handle-stroke);
+}
+
+.point[data-on='true'] {
+  fill: var(--accent);
+}
+
+.axis,
+.column {
+  position: absolute;
+  font-size: var(--curve-axis-size);
+  z-index: 1;
+  padding: 0 var(--curve-axis-pad);
+  border-radius: var(--curve-axis-pad);
+  background: var(--curve-axis-ground);
+  color: var(--curve-axis-ink);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.axis {
+  left: var(--curve-axis-gap);
+  transform: translateY(-50%);
+}
+
+.column {
+  transform: translate(-50%, calc(-100% - var(--curve-axis-gap)));
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--curve-line-reach) / -2);
+  width: var(--curve-line-reach);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--curve-line-width) * 2);
+  transform: translateX(-50%);
+  background: currentColor;
+}
+
+.lineControl {
+  display: inline-flex;
+  inline-size: var(--curve-target);
+  block-size: var(--curve-target);
+  justify-content: center;
+}

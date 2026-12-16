@@ -1,0 +1,15 @@
+.composedRow {
+  position: relative;
+  min-height: inherit;
+}
+
+.clipsLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.clipsLayer > * > * {
+  pointer-events: auto;
+}

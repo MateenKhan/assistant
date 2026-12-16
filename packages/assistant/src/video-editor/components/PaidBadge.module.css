@@ -1,0 +1,31 @@
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+
+.badge[data-mark="crown"] {
+  color: var(--paid-gold);
+}
+
+.badge[data-mark="lock"] {
+  color: var(--text-dim);
+}
+
+.inline {
+  position: static;
+  display: inline-grid;
+  flex: none;
+}
+
+.host {
+  position: relative;
+}

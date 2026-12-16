@@ -1,0 +1,83 @@
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: min(320px, calc(100vw - 16px));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.heading {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  flex: 1;
+  min-width: 120px;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.words {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.error {
+  font-size: 12px;
+  color: var(--danger, #b91c1c);
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.anchor > button,
+.panel button[data-tone] {
+  gap: 6px;
+  width: auto;
+  min-width: 44px;
+  padding: 0 12px;
+}
+
+.anchor > button > span:first-of-type,
+.panel button[data-tone] > span:first-of-type {
+  margin-left: 0;
+}

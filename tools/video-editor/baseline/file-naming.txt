@@ -1,0 +1,75 @@
+FAIL file naming: 73 problem(s) in 910 files
+     packages/assistant/src/video-editor/animate/Animate.module.css: Animate.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/animate/editor-parts.tsx: editor-parts.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/media/media-add-options.tsx: media-add-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/media/media-clip-options.tsx: media-clip-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/media/media-effects-options.tsx: media-effects-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/media/media-format-options.tsx: media-format-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/media/media-transform-options.tsx: media-transform-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/phone/AnimatePhone.module.css: AnimatePhone.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/animate/project/projects-options.tsx: projects-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/audio-field.tsx: audio-field.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/audio-options.tsx: audio-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/audio-sound-list.tsx: audio-sound-list.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/beats-options.tsx: beats-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/colour-options.tsx: colour-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/rate-control.tsx: rate-control.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/rate-icons.tsx: rate-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/rows/transitions-options.tsx: transitions-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/saving/saving-icons.tsx: saving-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/share/film-share-host.tsx: film-share-host.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/share/share-host.tsx: share-host.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/sound/sound-icons.tsx: sound-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/text-kit-parts.tsx: text-kit-parts.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/animate/tracks/track-scope.tsx: track-scope.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/components/FullScreenLayer.module.css: FullScreenLayer.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/PaidBadge.module.css: PaidBadge.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/RangeSlider.module.css: RangeSlider.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/clampNoteState.ts: clampNoteState.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/curve-graph/CurveGraph.module.css: CurveGraph.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/curve-graph/GraphTile.module.css: GraphTile.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/field-unit/useUnitAfterNumber.ts: useUnitAfterNumber.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/frameLoop.ts: frameLoop.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/icons.tsx: icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/components/keepFocusSelection.ts: keepFocusSelection.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/panel-icons.tsx: panel-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/components/play-icons.tsx: play-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/components/scrubReseed.ts: scrubReseed.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/tooltipLease.ts: tooltipLease.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/components/tree/coarsePointer.ts: coarsePointer.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/cloud/Cloud.module.css: Cloud.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/drums/drum-icons.tsx: drum-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/cutting-room/equaliser/Equaliser.module.css: Equaliser.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/equaliser/family-icons.tsx: family-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/cutting-room/event-kinds/editor-event-kinds.tsx: editor-event-kinds.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/cutting-room/filmstrip/PieceFilmstrip.module.css: PieceFilmstrip.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/plain/Plain.module.css: Plain.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/presets/Presets.module.css: Presets.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/projects/ProjectsPanel.module.css: ProjectsPanel.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/share/SharedFilmLine.module.css: SharedFilmLine.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/sheets/Sheets.module.css: Sheets.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/sheets/sheet-icons.tsx: sheet-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/cutting-room/sheets/text-controls.tsx: text-controls.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/cutting-room/sheets/text-panel-icons.tsx: text-panel-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/cutting-room/tools/ToolRow.module.css: ToolRow.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/tools/tool-icons.tsx: tool-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/cutting-room/ui/NameField.module.css: NameField.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/cutting-room/ui/icons.tsx: icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/event-list/EventList.module.css: EventList.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/event-list/event-list-icons.tsx: event-list-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/export/capture/SaveNotice.module.css: SaveNotice.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/packages/composer/ComposerStrip.module.css: ComposerStrip.module.css must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/packages/composer/instrument-icons.tsx: instrument-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/composer/type-icons.tsx: type-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/text/caption-options.tsx: caption-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/text/film-events-options.tsx: film-events-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/text/overlay-options.tsx: overlay-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/text/presets-options.tsx: presets-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/text/text-options.tsx: text-options.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/timeline/toolbar-icons.tsx: toolbar-icons.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/packages/video-editor/drag-card-icon.tsx: drag-card-icon.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/ui/pointerKind.ts: pointerKind.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/ui/suggestStyles.ts: suggestStyles.ts must be kebab-case, like chat-store.ts
+     packages/assistant/src/video-editor/video-editor-app/main.tsx: main.tsx a component file must be PascalCase, like ChatPanel.tsx
+     packages/assistant/src/video-editor/video-editor-app/timeline-host.tsx: timeline-host.tsx a component file must be PascalCase, like ChatPanel.tsx
+     PascalCase .tsx for components; kebab-case for every other file, test file and folder.

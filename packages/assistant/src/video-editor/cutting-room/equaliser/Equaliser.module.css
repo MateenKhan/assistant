@@ -1,0 +1,52 @@
+.equaliser {
+  --eq-sheet-share: 45dvh;
+  --eq-around-graph: 252px;
+  --eq-family-height: 44px;
+  --eq-graph-least: 120px;
+  --eq-level-width: 1px;
+  --eq-level-opacity: 0.55;
+  --curve-graph-height: max(var(--eq-graph-least), calc(var(--eq-sheet-share) - var(--eq-around-graph)));
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--curve-gap);
+  min-width: 0;
+}
+
+.controls > :not(:last-child) {
+  flex: none;
+}
+
+.families {
+  display: flex;
+  gap: var(--curve-gap);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.families.families {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.families > button[type='button'] {
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: var(--eq-family-height);
+  height: var(--eq-family-height);
+  padding: 0 var(--curve-gap);
+  white-space: nowrap;
+}
+
+.level {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--eq-level-width);
+  opacity: var(--eq-level-opacity);
+  stroke-linejoin: round;
+}

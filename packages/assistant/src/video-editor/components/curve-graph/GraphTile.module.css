@@ -1,0 +1,50 @@
+.tiles {
+  --tile-size: 56px;
+  --tile-gap: var(--curve-gap, 8px);
+  --tile-drawing-width: 40px;
+  --tile-drawing-height: 20px;
+  --tile-stroke: 1.5px;
+  --tile-caption-gap: 2px;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--tile-gap);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.tile {
+  flex: 0 0 auto;
+  display: inline-flex;
+}
+
+.tile button {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--tile-caption-gap);
+  min-width: var(--tile-size);
+  width: max-content;
+  height: var(--tile-size);
+  padding: 0 var(--tile-gap);
+}
+
+.tile button > span {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.tiles.tiles {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.drawing {
+  width: var(--tile-drawing-width);
+  height: var(--tile-drawing-height);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--tile-stroke);
+  stroke-linejoin: round;
+}

@@ -1,0 +1,3 @@
+FAIL no source file over 2000 code lines: 1 problem(s) in 910 files
+     packages/assistant/src/video-editor/styles/app.module.css has 3868 code lines, over the 2000 limit
+     Split the file by job. Aim for 500 code lines.

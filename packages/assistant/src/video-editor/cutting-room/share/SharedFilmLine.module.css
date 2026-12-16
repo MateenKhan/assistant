@@ -1,0 +1,32 @@
+.line {
+  --shared-gap: 8px;
+  --shared-side: 12px;
+  --shared-target: 44px;
+  position: absolute;
+  z-index: 3;
+  top: var(--shared-gap);
+  left: var(--shared-side);
+  right: var(--shared-side);
+  display: flex;
+  align-items: center;
+  gap: var(--shared-gap);
+  padding: 0 0 0 var(--shared-gap);
+  border: 1px solid var(--line);
+  border-radius: var(--shared-gap);
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: 0.85em;
+}
+
+.line p {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: var(--shared-gap) 0;
+  overflow-wrap: anywhere;
+}
+
+.line button {
+  flex: 0 0 auto;
+  min-width: var(--shared-target);
+  min-height: var(--shared-target);
+}

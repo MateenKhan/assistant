@@ -1,0 +1,231 @@
+:root {
+  --bg: #14161a;
+  --bg-panel: #1c1f25;
+  --bg-raised: #23272f;
+  --line: #333944;
+  --line-soft: #2a2f38;
+  --text: #e8eaee;
+  --text-dim: #9aa3b1;
+  --accent: #59c2a0;
+  --accent-ink: #0d1a16;
+  --danger: #ff8b7a;
+  --focus: #7fd8ff;
+  --kind-picture: #6aa8ff;
+  --kind-sound: #5bd68a;
+  --kind-text: #ffd166;
+  --kind-speed: #c792ff;
+  --kind-effects: #ff7ad9;
+  --kind-placement: #4fd8e0;
+  --kind-cutting: #ffa65c;
+  --kind-removal: var(--danger);
+  --kind-adding: #a3e635;
+  --tool-camera: #4d94ff;
+  --tool-media: #1fb8ab;
+  --tool-text: #f0a020;
+  --tool-audio: #3cc070;
+  --tool-composer: #9d78f5;
+  --tool-effects: #ee62b6;
+  --tool-events: #f57f3d;
+  --tool-edit: var(--text);
+  --tool-danger: #f25a4e;
+  --paid-gold: #f0b429;
+  --family-drums: #ff5fa8;
+  --family-bass: #ff5c5c;
+  --family-piano: #5c9dff;
+  --family-strings: #ffb43c;
+  --radius: 8px;
+  --text-body: 14px;
+  --text-body-touch: 16px;
+  --text-lead: 16px;
+  --text-lead-touch: 18px;
+  --text-leading: 1.5;
+  /*
+   * THE NARROWEST A MILLIMETRE FIELD MAY EVER BE DRAWN — one number, for every
+   * consumer, declared here because it had been declared three times.
+   *
+   * `.treeNum` said 88px, the extents grid's track said 76px, the narrow
+   * variant said 74px and a container query said 72px — four floors for one
+   * box, and inside the grid the SMALLEST of them is the one every cell got.
+   * That is what put the scrub roller against the digits and made the size row
+   * "look awful at different different sizes". See `.treeDims` in
+   * `app.module.css`; `check:primitives` §3 fails if a second floor appears.
+   *
+   * How it is arrived at, at the tree's 11.5px row type:
+   *
+   *     13px  the glyph that labels the field
+   *      3px  the gap after it
+   *     ~2px  the input's 1px border, both sides
+   *    ~10px  the input's padding (0.42em each side)
+   *    ~41px  SIX characters — 4000 mm in inches is `157.48`, the widest value
+   *           any unit can produce for the widest dimension the app allows
+   *    ~5px   the gap before the roller (0.4em)
+   *   ~15px   the scrub roller (1em) and its margins (0.15em each side)
+   *
+   * — 88px, which is the number `.treeNum`'s own author had written down and
+   * the only one of the four that was right.
+   */
+  --dim-cell: 88px;
+  /*
+   * ONE HUE PER AXIS — the language the whole app speaks about direction.
+   *
+   * The user: *"all should have the same x, y, z colour, so by default you
+   * memorize what colour means what. Like z is green, so that goes for the
+   * height icon and the height input border."* He already knew Z was green,
+   * because `src/origin/OriginAxes.tsx` has drawn the origin triad in exactly
+   * these three hues since it was written. This is that palette promoted out of
+   * the one file that owned it, not a new one.
+   *
+   * KEYED BY THE LETTER ON SCREEN, NOT BY THE ENGINE'S. `src/axes.ts` renames
+   * every axis at the boundary — three.js `y` (up) is this app's `Z` — so
+   * `--axis-z` is HEIGHT and it is green. A stylesheet that reached for the
+   * engine's alphabet would paint the height field in the depth colour and
+   * nothing would say so.
+   *
+   *     --axis-x   X   length   red
+   *     --axis-y   Y   depth    blue
+   *     --axis-z   Z   height   green
+   *
+   * `AXIS_INK` in `src/axes.ts` carries the same three values, because a
+   * three.js material cannot read a custom property and the node harnesses have
+   * no DOM at all. The two declarations cannot drift:
+   * `npm run check:axis-ink` parses this block and asserts they are equal, per
+   * letter, and that the 3D gizmo resolves through `SHOWN_AXIS` to the same
+   * value. That check also prints the WCAG contrast of each against `--bg`,
+   * `--bg-panel` and `--bg-raised`.
+   *
+   * COLOUR IS NEVER THE ONLY SIGNAL. X and Z are the red/green pair, so every
+   * surface that uses these also carries a letter or a distinct glyph shape —
+   * see the accessibility note in `src/axes.ts`.
+   */
+  --axis-x: #e0554a;
+  --axis-y: #4a8fe0;
+  --axis-z: #5cc46a;
+
+  /*
+   * THE OPERATE GLYPHS' OWN COLOUR — 2026-08-25: *"please use colorful icons
+   * too"*, about the on-canvas door/drawer row (`src/operate/OperateOverlay
+   * .tsx`). Named for what they mean, not reused from `--axis-*`: those three
+   * mean length/height/depth, and `IconRadius`'s own comment in `icons.tsx`
+   * already states the rule this would otherwise break — "a colour language
+   * that reaches one control too far is worse than none". Two hues, one per
+   * MECHANISM (a door swings, a drawer slides) — not one per leaf, because
+   * `IconDoorSwingLeft`/`IconDoorSwingRight` already tell two doors apart by
+   * SILHOUETTE (a mirrored hinge side), and colour is the second signal, never
+   * the only one, for exactly the reason `AXIS_INK`'s own note gives: it must
+   * still read for someone colour-blind.
+   */
+  --motion-door: #dba43c;
+  --motion-drawer: #6f93d9;
+
+  /*
+   * ==========================================================================
+   * AN ERROR HAS TO LOOK LIKE ONE — his ruling, 2026-09-17
+   * ==========================================================================
+   *
+   * His words: *“the errors are not dismissable and in small font size of white
+   * colour — no user will expect that to be an error. what's the usual way of
+   * showing errors?? small white?? … an error not visible is as good as no
+   * error at all.”*
+   *
+   * WHAT HE HAD ACTUALLY BEEN SHOWN, measured before any of this was written.
+   * `.arNote` — the element that renders *“Could not start AR: …”* — was
+   * **11.5px** in **`--text-dim` (#9aa3b1)**, which is the app's HINT grey: the
+   * same ink as a caption, a unit label and a placeholder, used in 36 rules of
+   * `app.module.css`. It was the smallest, palest text on the screen.
+   *
+   * AND ITS CONTRAST WAS FINE — 6.12:1 against the viewer, comfortably past
+   * WCAG AA. That is the finding worth keeping: a contrast checker had nothing
+   * to say about the exact defect he reported, because the failure was never
+   * contrast. It was SIZE relative to the app's own body text (14px) and a hue
+   * that says *aside* in every other place it appears. An error drawn in the
+   * house style for asides reads as an aside.
+   *
+   * So the three values below are ONE error look, declared once, and every
+   * error surface in the app resolves to them — `app.module.css` and
+   * `ArQuickLook.module.css` both. Two error styles is how a person stops
+   * recognising either.
+   *
+   * The ink/ground pair is lifted character for character from `.carcassError`,
+   * the one surface here that already looked like an error and that he has
+   * never complained about: 11.40:1, which is nearly double AA.
+   */
+  --error-ink: #ffd7cf;
+  --error-bg: #3a1f1c;
+  --error-line: #6b342c;
+
+  /*
+   * THE FLOOR, AND WHY IT IS 13 AND NOT A ROUND NUMBER.
+   *
+   * Measured in this stylesheet: the smallest type the app ships is 10px, its
+   * hints and captions are 11 and 11.5px, and `body` is 14px. 13px is therefore
+   * the smallest size that is UNAMBIGUOUSLY LARGER THAN EVERY HINT while
+   * leaving the two strips — which are tuned around a 34px summary row — where
+   * they are. It is a FLOOR, never an equality: a surface may be larger (the
+   * 3D-view failure is 14px, because it is the only thing on the screen at the
+   * time), and a live test asserts `>=` for that reason.
+   *
+   * Do NOT lower it to buy back a row. The row was bought at the price of the
+   * message being read, which is the trade he rejected.
+   */
+  --error-size: 13px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /* AC-19 — never rubber-band or scroll the document itself. */
+  overscroll-behavior: none;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    var(--text-body) / 1.45 "Inter",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  height: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --dim-cell: 119px;
+  }
+}
+
+:root[data-take-recording] [data-editor-overlay],
+:root[data-camera-view] [data-editor-overlay] {
+  visibility: hidden !important;
+}

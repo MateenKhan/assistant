@@ -1,0 +1,42 @@
+.screen {
+  --eq-strip-height: 64px;
+  --eq-line-width: 2px;
+  --eq-cluster-clearance: 24px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.body {
+  flex: 1;
+  padding-top: var(--eq-cluster-clearance);
+  min-height: 0;
+  overflow: auto;
+}
+
+.inPane {
+  --eq-least-width: 260px;
+  min-inline-size: var(--eq-least-width);
+}
+
+.strip {
+  position: relative;
+  flex: none;
+  height: var(--eq-strip-height);
+  overflow: hidden;
+  background: var(--bg-panel);
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.playLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--eq-line-width);
+  background: var(--accent);
+  pointer-events: none;
+  will-change: transform;
+}

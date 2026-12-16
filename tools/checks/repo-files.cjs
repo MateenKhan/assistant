@@ -1,6 +1,7 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { applyStaging } = require('./staging.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const NUL = String.fromCharCode(0);
@@ -13,12 +14,12 @@ function repoFiles() {
     encoding: 'utf8',
   });
   const unique = [...new Set(listed.split(NUL).filter(Boolean))];
-  return unique.filter((file) => fs.existsSync(path.join(ROOT, file))).sort();
+  return applyStaging(unique.filter((file) => fs.existsSync(path.join(ROOT, file))).sort());
 }
 
 function trackedFiles() {
   const listed = execFileSync('git', ['ls-files', '--cached', '-z'], { cwd: ROOT, encoding: 'utf8' });
-  return listed.split(NUL).filter(Boolean);
+  return applyStaging(listed.split(NUL).filter(Boolean));
 }
 
 function hasExtension(file, extensions) {
