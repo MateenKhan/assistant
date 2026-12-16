@@ -1,0 +1,173 @@
+.frame.frame {
+  --an-desk-pad: 12px;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.frame[data-tablet="true"] {
+  --tablet-touch-target: 44px;
+}
+
+.frame[data-tablet="true"] button {
+  min-width: var(--tablet-touch-target);
+  min-height: var(--tablet-touch-target);
+}
+
+.page {
+  display: grid;
+  grid-template-areas: "options work";
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  height: 100%;
+  color: var(--text, #e8eaed);
+  background: var(--bg-panel, #1b1d21);
+}
+
+.options {
+  display: grid;
+  grid-area: options;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid rgb(255 255 255 / 8%);
+}
+
+.work {
+  grid-area: work;
+  min-width: 0;
+  min-height: 0;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.timeline > :last-child {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+.split {
+  --split-handle: 16px;
+  display: grid;
+  grid-template-rows: minmax(0, calc(var(--pads-share) - var(--split-handle))) var(--split-handle) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.pads {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lanes {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.splitHandle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.splitHandle::before {
+  position: absolute;
+  inset: -14px 0;
+  content: "";
+}
+
+.splitHandle::after {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text-dim);
+  content: "";
+}
+
+.splitHandle:hover::after,
+.splitHandle:active::after,
+.splitHandle:focus-visible::after {
+  background: var(--accent);
+}
+
+.splitHandle:focus-visible {
+  outline: none;
+}
+
+@container (max-width: 720px) {
+  .page {
+    grid-template-areas:
+      "work"
+      "options";
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 36%);
+  }
+
+  .options {
+    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-right: none;
+  }
+}
+
+div.phoneRoot.phoneRoot {
+  grid-template-rows: minmax(0, 1fr) auto;
+  container: composer-touch / size;
+}
+
+@container composer-touch (min-width: 768px) {
+  .split {
+    --split-handle: 20px;
+  }
+}
+
+@container composer-touch (min-width: 900px) and (orientation: landscape) {
+  .split {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, calc(var(--pads-share) - var(--split-handle))) var(--split-handle) minmax(0, 1fr);
+  }
+
+  .splitHandle {
+    cursor: col-resize;
+  }
+
+  .splitHandle::before {
+    inset: 0 -14px;
+  }
+
+  .splitHandle::after {
+    width: 4px;
+    height: 40px;
+  }
+}
+
+.phoneRoot > main {
+  grid-area: auto;
+}
+
+.phoneRoot > nav {
+  height: var(--ph-tools);
+}
+
+.page,
+.phoneRoot {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.page input,
+.page textarea,
+.phoneRoot input,
+.phoneRoot textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
