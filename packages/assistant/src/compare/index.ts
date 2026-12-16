@@ -1,1 +1,12 @@
 export const COMPARE_ENTRY = '@airtajal/assistant/compare' as const;
+export type { CompareEvent, CompareModel, ComparePart, CompareRequest, CompareTurn } from './compare-events';
+export type { CompareTransport, CompareTransportSettings } from './compare-transport';
+export { createCompareTransport } from './compare-transport';
+export type { CardStatus, CompareCardState, CompareState } from './compare-state';
+export { EMPTY_COMPARE, applyCompareEvent, finalAnswer } from './compare-state';
+export type { CompareLabels, CompareSettings } from './compare-settings';
+export { ALL_MODELS, DEFAULT_COMPARE_LABELS, DEFAULT_COMPARE_SETTINGS } from './compare-settings';
+export type { CompareCardProps } from './CompareCard';
+export { CompareCard } from './CompareCard';
+export type { CompareViewProps, UsedAnswer } from './CompareView';
+export { CompareView } from './CompareView';
