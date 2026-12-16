@@ -1,4 +1,4 @@
-import type { EditorAccount } from './contract';
-import { filmSecondsLimit, passGate, useFilmSecondsLimit, useGateLocked } from './account';
+import type { EditorPlan } from './contract';
+import { LOCKED_PLAN } from './plan';
 
-export const ACCOUNT_GATE: EditorAccount = { passGate, useGateLocked, filmSecondsLimit, useFilmSecondsLimit };
+export const ACCOUNT_GATE: EditorPlan = LOCKED_PLAN;
