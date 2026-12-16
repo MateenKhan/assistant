@@ -29,6 +29,41 @@ createServer(toNodeHandler(chat)).listen(8787);
 
 By default only signed-in users may chat: pass `authorize(request)`, returning `{ userId, planId }` for a signed-in user or `null`. `chatAccess: 'everyone'` lets anyone chat. The handler takes a `Request` and returns a `Response`, so it also works as is wherever a route does the same.
 
+#### Answer only from your own help pages
+
+Give the chat your own entries (how-tos, guide sections, FAQ answers) and it answers from them only. It shows the entries it used as sources. Junk, off-topic and unknown questions get a short note, with no model call and no charge. Vectors come from any OpenAI-compatible `/v1/embeddings` service and are kept in PostgreSQL with pgvector, so only changed entries are embedded again.
+
+```ts
+import pg from 'pg';
+import {
+  HARRIER_QUERY_PROMPT,
+  createChatHandler,
+  createHttpEmbedder,
+  createKnowledgeSearch,
+  createPgVectorStore,
+  startKnowledgeSync,
+  type KnowledgeEntry,
+} from '@jugaaadi/assistant/server';
+
+const entries: KnowledgeEntry[] = [
+  { id: 'add-a-shelf', kind: 'how-to', title: 'Add a shelf', text: 'Press the plus button on the Shelves row.', link: '/help/shelves' },
+];
+const model = 'microsoft/harrier-oss-v1-0.6b';
+const questions = createHttpEmbedder({ baseUrlName: 'EMBEDDINGS_BASE_URL', apiKeyName: 'EMBEDDINGS_API_KEY', model, queryPrefix: HARRIER_QUERY_PROMPT });
+const rebuild = createHttpEmbedder({ baseUrlName: 'EMBEDDINGS_BASE_URL', apiKeyName: 'EMBEDDINGS_REBUILD_API_KEY', model });
+const pool = new pg.Pool();
+const store = createPgVectorStore({ query: (sql, params) => pool.query(sql, params) });
+const sync = startKnowledgeSync({ entries, embedder: rebuild, store });
+const search = createKnowledgeSearch({ entries, vectors: sync.vectors(), embedder: questions });
+
+const chat = createChatHandler({
+  chain: [{ provider: 'anthropic' }],
+  grounding: { search, embedder: questions, appName: 'My App', offTopicExamples: ['recipe for chicken curry'], exampleQuestions: ['How do I add a shelf?'] },
+});
+```
+
+The embedding service address and keys are environment variables: `EMBEDDINGS_BASE_URL`, `EMBEDDINGS_API_KEY` for questions, and `EMBEDDINGS_REBUILD_API_KEY` for the background rebuild. `sync.status()` reports how many entries are embedded; until they are, the chat answers by keywords. The panel shows sources under each answer, and a suggestion row for each example question.
+
 ### 2. The chat panel
 
 ```tsx

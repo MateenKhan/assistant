@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 (2026-12-17)
+
+- The chat can answer only from your own entries: how-tos, guide sections and FAQ answers (`grounding` on `createChatHandler`). The entries it used come first as sources, and the model is told never to state a price.
+- Junk is refused before any cost: an empty question, one with no letters or digits, one over 2,000 characters, or the same question again within a minute gets a short note. More than 5 questions a minute from one person gets a `burst` refusal.
+- Off-topic and unknown questions get a note with example questions or the closest pages, with no model call. They do not use up a daily question.
+- `createHttpEmbedder` calls any OpenAI-compatible `/v1/embeddings` service: a 3 second limit for questions, clear error codes, and keys only from `EMBEDDINGS_API_KEY` and `EMBEDDINGS_REBUILD_API_KEY`.
+- Vectors are kept in PostgreSQL with pgvector (`createPgVectorStore`, with your own query function, so the library adds no database package). `startKnowledgeSync` embeds only new or changed entries in the background, saves after every batch and retries after a failure.
+- The chat panel shows sources under an answer, and each suggestion as a row with its own ask button. Notes and the question they answered are never sent back to the model.
+
 ## 0.1.1 (2026-12-17)
 
 - Use-your-own-key chat now works from the package: `createBrowserModels` is exported, so an app can build `createOwnKeyTransport` from it. The readme shows the setup.
