@@ -4,6 +4,7 @@ import { AssistantMessage } from './AssistantMessage';
 import { ErrorMessage } from './ErrorMessage';
 import type { MessageBodyProps, MessageKind } from './message-types';
 import { NoteMessage } from './NoteMessage';
+import { NoticeMessage } from './NoticeMessage';
 import { UserMessage } from './UserMessage';
 
 export const MESSAGE_KINDS: Readonly<Record<MessageKind, ComponentType<MessageBodyProps>>> = {
@@ -12,6 +13,7 @@ export const MESSAGE_KINDS: Readonly<Record<MessageKind, ComponentType<MessageBo
   note: NoteMessage,
   error: ErrorMessage,
   changes: ChangesMessage,
+  notice: NoticeMessage,
 };
 
 export const FALLBACK_KIND: MessageKind = 'note';

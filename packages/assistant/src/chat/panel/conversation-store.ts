@@ -1,6 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Proposal } from '../../actions/action-types';
-import type { ChatErrorCode, ChatEvent } from '../../chat-events';
+import type { ChatErrorCode, ChatEvent, ChatNoticeReason, ChatSource } from '../../chat-events';
 import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transport';
 
 export type ConversationStatus = 'idle' | 'sending' | 'streaming' | 'refused' | 'failed';
@@ -13,7 +13,11 @@ export type PanelMessage = {
   mentions?: readonly string[];
   proposal?: Proposal;
   refusals?: readonly string[];
+  sources?: readonly ChatSource[];
+  notice?: PanelNotice;
 };
+
+export type PanelNotice = { reason: ChatNoticeReason; text: string; suggestions?: readonly string[] };
 
 export type ParseWithoutAI = (text: string) => Proposal | null;
 
@@ -63,9 +67,20 @@ function nextId(): string {
 }
 
 function toWire(messages: readonly PanelMessage[]): ChatMessage[] {
-  return messages
-    .filter((message) => message.content !== '' && message.proposal === undefined)
-    .map((message) => ({ role: message.role, content: message.content }));
+  const wire: ChatMessage[] = [];
+  for (const message of messages) {
+    if (message.notice !== undefined) {
+      if (wire.at(-1)?.role === 'user') wire.pop();
+      continue;
+    }
+    if (message.content === '' || message.proposal !== undefined) continue;
+    wire.push({ role: message.role, content: message.content });
+  }
+  return wire;
+}
+
+function worthKeeping(message: PanelMessage | null): message is PanelMessage {
+  return message !== null && (message.content !== '' || message.notice !== undefined);
 }
 
 type Setter = StoreApi<ConversationState>['setState'];
@@ -73,13 +88,13 @@ type Getter = StoreApi<ConversationState>['getState'];
 
 function settle(set: Setter, get: Getter, patch: Partial<ConversationState>): void {
   const { streaming, messages } = get();
-  const kept = streaming && streaming.content !== '' ? [...messages, streaming] : messages;
+  const kept = worthKeeping(streaming) ? [...messages, streaming] : messages;
   set({ ...patch, messages: kept, streaming: null });
 }
 
 function appendAfterText(set: Setter, get: Getter, extra: Omit<PanelMessage, 'id' | 'role'>): void {
   const { streaming, messages } = get();
-  const kept = streaming && streaming.content !== '' ? [...messages, streaming] : messages;
+  const kept = worthKeeping(streaming) ? [...messages, streaming] : messages;
   set({
     messages: [...kept, { id: nextId(), role: 'assistant', ...extra }],
     streaming: streaming ? { id: nextId(), role: 'assistant', content: '' } : null,
@@ -104,8 +119,18 @@ const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { t
   },
   proposal: (event, set, get) => appendAfterText(set, get, { content: '', proposal: event.proposal }),
   refused: (event, set, get) => appendAfterText(set, get, { content: event.refusals.join('\n'), refusals: event.refusals }),
-  sources: () => undefined,
-  notice: () => undefined,
+  sources: (event, set, get) => {
+    const streaming = get().streaming;
+    if (streaming) set({ streaming: { ...streaming, sources: event.sources } });
+  },
+  notice: (event, set, get) => {
+    const streaming = get().streaming;
+    if (!streaming) return;
+    const notice: PanelNotice = event.suggestions
+      ? { reason: event.reason, text: event.text, suggestions: event.suggestions }
+      : { reason: event.reason, text: event.text };
+    set({ status: 'streaming', streaming: { ...streaming, content: event.text, notice } });
+  },
   done: (_event, set, get) => settle(set, get, { status: 'idle' }),
 };
 

@@ -1,6 +1,17 @@
 import type { ChangesData } from '../changes/change-types';
 
-export type MessageKind = 'user' | 'assistant' | 'note' | 'error' | 'changes';
+export type MessageKind = 'user' | 'assistant' | 'note' | 'error' | 'changes' | 'notice';
+
+export type MessageSource = {
+  readonly id: string;
+  readonly title: string;
+  readonly link?: string;
+};
+
+export type MessageNotice = {
+  readonly reason: string;
+  readonly suggestions?: readonly string[];
+};
 
 export type MessageImage = {
   readonly url: string;
@@ -21,6 +32,8 @@ export type ChatMessage = {
   readonly code?: string;
   readonly resetsAt?: number | string;
   readonly changes?: ChangesData;
+  readonly sources?: readonly MessageSource[];
+  readonly notice?: MessageNotice;
 };
 
 export type CodeFormatter = (source: string) => Promise<string>;
@@ -43,6 +56,8 @@ export type MessageListLabels = {
   readonly goToNewest: (unseen: number) => string;
   readonly credits: (credits: number) => string;
   readonly resetsAt: (time: string) => string;
+  readonly sources: string;
+  readonly ask: (question: string) => string;
 };
 
 export type MessageListSettings = {

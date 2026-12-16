@@ -17,13 +17,19 @@ export type SafeLinkProps = {
   href?: string;
   title?: string;
   children?: ReactNode;
+  'data-testid'?: string;
 };
 
-export function SafeLink({ href, title, children }: SafeLinkProps) {
+export function SafeLink({ href, title, children, 'data-testid': testId }: SafeLinkProps) {
   const safe = safeHref(href);
-  if (!safe) return <span className="assistant-md-link-text">{children}</span>;
+  if (!safe)
+    return (
+      <span className="assistant-md-link-text" data-testid={testId}>
+        {children}
+      </span>
+    );
   return (
-    <a href={safe} title={title} target="_blank" rel="noopener noreferrer" className="assistant-md-link">
+    <a href={safe} title={title} target="_blank" rel="noopener noreferrer" className="assistant-md-link" data-testid={testId}>
       {children}
     </a>
   );

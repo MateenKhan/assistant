@@ -1,6 +1,7 @@
 import { ImageChips } from './ImageChips';
 import { MarkdownText } from './MarkdownText';
 import type { MessageBodyProps } from './message-types';
+import { MessageSources } from './MessageSources';
 import { MessageToolbar } from './MessageToolbar';
 
 export function AssistantMessage({ message, streaming }: MessageBodyProps) {
@@ -8,6 +9,7 @@ export function AssistantMessage({ message, streaming }: MessageBodyProps) {
     <div className="assistant-reply" data-testid="assistant-message" aria-busy={streaming || undefined}>
       <ImageChips images={message.images} />
       <MarkdownText text={message.text} />
+      <MessageSources sources={message.sources} />
       <MessageToolbar message={message} />
     </div>
   );

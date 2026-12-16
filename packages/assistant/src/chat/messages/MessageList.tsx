@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
 import { IconButton } from '../../ui/IconButton';
+import { MessageAskContext, type AskQuestion } from './message-ask';
 import {
   MessageSettingsContext,
   resolveMessageListSettings,
@@ -14,10 +15,11 @@ export type MessageListProps = {
   messages: readonly ChatMessage[];
   streamingId?: string;
   settings?: MessageListSettingsInput;
+  onAsk?: AskQuestion;
   'data-testid'?: string;
 };
 
-export function MessageList({ messages, streamingId, settings, 'data-testid': testId = 'message-list' }: MessageListProps) {
+export function MessageList({ messages, streamingId, settings, onAsk, 'data-testid': testId = 'message-list' }: MessageListProps) {
   const resolved = useMemo(() => resolveMessageListSettings(settings), [settings]);
   const { labels } = resolved;
   const { scroller, content, away, unseen, onScroll, toBottom } = useStickToBottom(messages.length, resolved.bottomSlackPx, messages);
@@ -36,11 +38,13 @@ export function MessageList({ messages, streamingId, settings, 'data-testid': te
           style={rowSize}
           onScroll={onScroll}
         >
-          <div ref={content} className="assistant-messages-content">
-            {messages.map((message) => (
-              <MessageRow key={message.id} message={message} streaming={message.id === streamingId} />
-            ))}
-          </div>
+          <MessageAskContext.Provider value={onAsk ?? null}>
+            <div ref={content} className="assistant-messages-content">
+              {messages.map((message) => (
+                <MessageRow key={message.id} message={message} streaming={message.id === streamingId} />
+              ))}
+            </div>
+          </MessageAskContext.Provider>
         </div>
         {away ? (
           <div className="assistant-newest" data-view-floater="">

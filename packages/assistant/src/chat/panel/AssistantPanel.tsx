@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
 import type { ChatTransport } from '../../browser/keys/chat-transport';
@@ -24,6 +24,7 @@ import './panel.css';
 
 export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 'status' | 'model'> & {
   renderChanges: RenderChanges;
+  ask: (question: string) => void;
 };
 
 export type AssistantPanelProps = {
@@ -111,9 +112,10 @@ export function AssistantPanel({
     const last = messages[messages.length - 1];
     return last?.role === 'assistant' ? { id: last.id, text: last.content, done: true } : undefined;
   }, [messages, streaming]);
+  const ask = useCallback((question: string) => void store.getState().send({ text: question }), [store]);
   const view = useMemo<MessagesView>(
-    () => ({ messages, streaming, status, model: chosenModel, renderChanges }),
-    [messages, streaming, status, chosenModel, renderChanges],
+    () => ({ messages, streaming, status, model: chosenModel, renderChanges, ask }),
+    [messages, streaming, status, chosenModel, renderChanges, ask],
   );
 
   const onDrop = (event: DragEvent<HTMLDivElement>): void => {

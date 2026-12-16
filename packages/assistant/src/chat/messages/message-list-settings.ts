@@ -15,6 +15,8 @@ export const MESSAGE_LIST_LABELS: MessageListLabels = {
   goToNewest: (unseen) => (unseen > 0 ? `Go to newest, ${unseen} new` : 'Go to newest'),
   credits: (credits) => `${credits} credits`,
   resetsAt: (time) => `Resets ${time}`,
+  sources: 'Sources',
+  ask: (question) => `Ask: ${question}`,
 };
 
 export const MESSAGE_LIST_DEFAULTS: MessageListSettings = {
