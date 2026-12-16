@@ -4,10 +4,6 @@ export type BoxSize = { readonly width: number; readonly height: number };
 
 const NO_SIZE: BoxSize = { width: 0, height: 0 };
 
-/**
- * The element's size, kept up to date. A callback ref, so it measures whenever the element appears: the picture frame
- * is only drawn once the film has a clip, after the editor has opened.
- */
 export function useElementSize<T extends HTMLElement>(): readonly [RefCallback<T>, BoxSize] {
   const [element, setElement] = useState<T | null>(null);
   const [size, setSize] = useState<BoxSize>(NO_SIZE);

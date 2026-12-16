@@ -1,17 +1,13 @@
 import { create } from 'zustand';
 import { keyOf } from '../../cutting-room/storage/storage-keys';
 
-/** Keyboard shortcuts of the timeline editor: Adobe Premiere Pro's defaults, changeable in the Keyboard shortcuts box. */
-
 export type ShortcutGroup = 'Playback' | 'Editing' | 'Timeline view' | 'Film';
 
 export type ShortcutAction = {
   readonly id: string;
   readonly label: string;
   readonly group: ShortcutGroup;
-  /** Premiere Pro's default keys, then this editor's own extras. Empty: no key until you set one. */
   readonly defaults: readonly string[];
-  /** Set by the browser (copy, cut, paste): shown, not changeable. */
   readonly fixed?: boolean;
 };
 
@@ -96,7 +92,6 @@ function keyName(event: KeyLike): string | null {
   return event.key.startsWith('Arrow') ? event.key.slice(5) : event.key;
 }
 
-/** The pressed keys as one name, e.g. "Ctrl+Shift+Z". Command on a Mac counts as Ctrl. Null for a modifier on its own. */
 export function comboOf(event: KeyLike): string | null {
   const key = keyName(event);
   if (key === null) return null;
@@ -125,7 +120,6 @@ function savedKeys(): ShortcutKeys {
         if (!action.fixed && Array.isArray(value) && value.every((item) => typeof item === 'string')) keys[action.id] = value;
       }
   } catch {
-    // Storage blocked or damaged: Premiere's defaults stand.
   }
   return keys;
 }
@@ -145,7 +139,6 @@ function store(keys: ShortcutKeys): void {
     if (Object.keys(changed).length === 0) window.localStorage.removeItem(keyOf(SAVE_KEY));
     else window.localStorage.setItem(keyOf(SAVE_KEY), JSON.stringify(changed));
   } catch {
-    // Not saved this time; the keys still work until the page reloads.
   }
 }
 
@@ -166,7 +159,6 @@ export function actionOf(id: string): ShortcutAction | undefined {
   return SHORTCUT_ACTIONS.find((action) => action.id === id);
 }
 
-/** The action a combo runs, or null. */
 export function actionFor(combo: string): string | null {
   const { keys } = useShortcuts.getState();
   for (const action of SHORTCUT_ACTIONS) if ((keys[action.id] ?? []).includes(combo)) return action.id;
@@ -178,7 +170,6 @@ export function boundTo(event: KeyLike, id: string): boolean {
   return combo !== null && (useShortcuts.getState().keys[id] ?? []).includes(combo);
 }
 
-/** Puts a combo on an action. Returns the label of the action it was taken from, if any. */
 export function assignKey(id: string, combo: string): string | null {
   const { keys } = useShortcuts.getState();
   let takenFrom: string | null = null;
@@ -215,10 +206,6 @@ export function resetAction(id: string): void {
   setKeys(next);
 }
 
-/**
- * Takes keys from another app's layout. Each action the layout names gets exactly its keys (none if it has none there);
- * actions it does not name keep theirs, minus any key the layout now uses. Returns how many actions changed.
- */
 export function takeLayout(
   shortcuts: readonly { readonly actionId: string; readonly combo: string }[],
   unbound: readonly string[],
@@ -255,7 +242,6 @@ export function listenFor(id: string | null): void {
   useShortcuts.setState({ listening: id });
 }
 
-/** How a combo reads on this computer: Cmd instead of Ctrl on a Mac. */
 export function shownCombo(combo: string): string {
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   return mac ? combo.replace(/^Ctrl\+/, 'Cmd+') : combo;

@@ -1,5 +1,3 @@
-/* No window.confirm anywhere in the app — his ruling. A leaf module on purpose: zustand and nothing else, because SceneTree and SharePanel reach it and a store that reaches back closes an import cycle. */
-
 import { create } from 'zustand';
 
 export type ConfirmRequest = {
@@ -33,7 +31,6 @@ export const useConfirmStore = create<ConfirmStore>((set, get) => ({
   ask: (request) =>
     new Promise<boolean>((resolve) => {
       const previous = get().pending;
-      /* A second question while one is open answers the first with NO: nobody agreed to it, and a hanging promise would hold a destructive action for ever. */
       if (previous) previous.resolve(false);
       set({ pending: { ...request, id: nextId++, resolve } });
     }),

@@ -1,5 +1,3 @@
-/* The --sp-* variables must not be redeclared on .sp: doing so shadows the host, and was why the cutting panel, deliberately light because it gets printed, rendered dark boxes with dark text. */
-
 export const PICKER_CSS = `
 .sp {
   position: relative;

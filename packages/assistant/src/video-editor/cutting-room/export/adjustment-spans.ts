@@ -1,7 +1,6 @@
 import type { PieceEffect } from '../effects/piece-effects';
 import { clampLook, LOOK_KEYS, type Look } from '../look/look';
 
-/** An adjustment layer as the export sees it: while it lasts, its look adds to every picture's and its effects stack on them. */
 export type AdjustmentSpan = {
   readonly startMs: number;
   readonly endMs: number;
@@ -17,7 +16,6 @@ function added(base: Look, more: readonly Look[]): Look {
   return clampLook(Object.fromEntries(LOOK_KEYS.map((name) => [name, more.reduce((sum, look) => sum + look[name], base[name])])) as Look);
 }
 
-/** The pictures with every adjustment layer on at this time applied to them. */
 export function withAdjustments<T extends { readonly look: Look; readonly effects: readonly PieceEffect[] }>(
   pictures: T[],
   spans: readonly AdjustmentSpan[] | undefined,

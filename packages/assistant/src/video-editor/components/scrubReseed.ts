@@ -10,7 +10,7 @@ export interface ScrubReseed {
   onDraggingChange: (dragging: boolean) => void;
 }
 
-// measured and rejected: Reseeds on frames rather than in onScrubEnd: the engine's settle gain is 40*dt with dt capped at 50 ms — exactly 2, a reflection that never settles on a slow box (measured).
+// keep: measured and rejected: Reseeds on frames rather than in onScrubEnd: the engine's settle gain is 40*dt with dt capped at 50 ms — exactly 2, a reflection that never settles on a slow box (measured).
 export function useScrubReseed(frames: number = RESEED_FRAMES): ScrubReseed {
   const [reseed, setReseed] = useState(0);
   const rolled = useRef(false);
@@ -54,7 +54,7 @@ export function useScrubReseed(frames: number = RESEED_FRAMES): ScrubReseed {
     (dragging: boolean) => {
       if (dragging || !rolled.current || settled.current) return;
       cancel();
-      // does nothing: Counted on the one owned frame loop; a settle before the count ends is a no-op.
+      // keep: does nothing: Counted on the one owned frame loop; a settle before the count ends is a no-op.
       pending.current = afterFrames(frames, () => {
         pending.current = null;
         if (settled.current) return;

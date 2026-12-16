@@ -5,8 +5,6 @@ import { NEUTRAL_LOOK } from '../../cutting-room/look/look';
 import type { EffectBody } from '../../cutting-room/presets/preset-record';
 import { loadPresets, savePreset, usePresets } from '../../cutting-room/presets/use-presets';
 
-/** Brings presets from other apps into the editor: effect presets become this editor's presets, keyboard layouts its keys. */
-
 export type ImportReport = {
   readonly lines: readonly string[];
   readonly added: number;

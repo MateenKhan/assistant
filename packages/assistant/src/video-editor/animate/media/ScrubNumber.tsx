@@ -1,8 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react';
 import styles from './effect-controls.module.css';
 
-/** Premiere's blue number: drag sideways to change it (Shift: 10x, Alt: fine), click to type a value. */
-
 type Props = {
   readonly label: string;
   readonly testId: string;
@@ -38,7 +36,6 @@ export function ScrubNumber({ label, testId, value, step, digits, unit = '', min
         className={styles.numberInput}
         aria-label={label}
         data-testid={`${testId}-input`}
-        // biome-ignore lint/a11y/noAutofocus: the field opens because the person clicked the number to type.
         autoFocus
         inputMode="decimal"
         value={typing}

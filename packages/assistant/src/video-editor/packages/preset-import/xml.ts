@@ -1,5 +1,3 @@
-/** A small XML reader for preset files: elements, attributes and text. Works in the browser and in Node checks. */
-
 export type XmlNode = {
   readonly tag: string;
   readonly attrs: Readonly<Record<string, string>>;
@@ -27,7 +25,6 @@ function attrsOf(source: string): Record<string, string> {
   return attrs;
 }
 
-/** Reads a whole document. Throws on text that is not XML. */
 export function readXml(source: string): XmlNode {
   const root: XmlNode = { tag: '#document', attrs: {}, children: [], text: '' };
   const stack: XmlNode[] = [root];

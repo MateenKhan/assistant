@@ -27,7 +27,6 @@ const WHEEL_ZOOM_STEP = 1.12;
 const PINCH_LEAST_PX = 10;
 const RULER_TEST_ID = 'animate-ruler';
 const ON_RULER = `[data-testid="${RULER_TEST_ID}"]`;
-/** A press on empty track space that moves further than this draws a selection box instead of moving the play line. */
 const MARQUEE_START_PX = 4;
 
 type MarqueePress = {
@@ -214,7 +213,6 @@ export function Timeline({ lanes }: Readonly<{ lanes?: readonly string[] }>): JS
     marqueePress.current = null;
     setMarqueeBox(null);
     if (press.active || event.type === 'pointercancel') return true;
-    // A plain click on empty track space: the selection ends and the play line moves there, as before.
     host.marquee?.clear();
     view.patch({ playing: false, pick: null });
     host.edits.deselect?.();

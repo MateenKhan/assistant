@@ -8,8 +8,6 @@ import { SliderField } from '../rows/audio-field';
 import styles from '../rows/audio-rows.module.css';
 import { removeAdjustment, setAdjustmentEffect, setAdjustmentLook, useAdjustments } from './adjustment-store';
 
-/** The picked adjustment layer's settings, in the Effects tool. */
-
 const STEP = 5;
 const EFFECT_ROWS_SHOWN = EFFECT_ROWS.filter((row) => row.kind === 'colour' || row.kind === 'vignette');
 const LOOK_NAMES: Readonly<Record<(typeof LOOK_KEYS)[number], string>> = {

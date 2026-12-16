@@ -127,7 +127,6 @@ export type RowDragHost = {
   readonly move: (key: string, beforeKey: string | null) => void;
 };
 
-/** Editor actions the keyboard shortcuts can reach beyond the timeline itself. */
 export type TimelineShortcutExtras = {
   readonly loop?: () => void;
   readonly slower?: () => void;
@@ -136,7 +135,6 @@ export type TimelineShortcutExtras = {
   readonly saveFilm?: () => void;
   readonly openFilm?: () => void;
   readonly exportFilm?: () => void;
-  /** Every cut and clip edge, for Up and Down (go to the previous or next edit point). Default: the snap edges. */
   readonly editPointsMs?: () => readonly number[];
 };
 
@@ -162,7 +160,6 @@ export type TimelineHost = {
   readonly clipDrag?: ClipDragHost;
   readonly rowDrag?: RowDragHost;
   readonly shortcuts?: TimelineShortcutExtras;
-  /** Selecting several clips at once (box and Shift-click). Without it the timeline selects one clip at a time. */
   readonly marquee?: MarqueeHost;
 };
 

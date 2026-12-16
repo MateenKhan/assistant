@@ -25,7 +25,6 @@ const PERCENT = 100;
 const RATES: readonly FilmRate[] = [30, 60];
 const HFR_GATE = 'film-hfr-export';
 
-/** The export starts on the film's own frame rate (Format), when it is one the export makes. */
 function startRate(): FilmRate {
   const fps = useAnimateMedia.getState().fps;
   return fps !== undefined && isFilmRate(fps) ? fps : 30;
