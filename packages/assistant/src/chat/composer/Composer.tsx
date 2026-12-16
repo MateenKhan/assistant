@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Chip } from '../../ui/Chip';
 import { IconButton } from '../../ui/IconButton';
 import type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './composer-settings';
@@ -6,9 +6,16 @@ import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
 import { ModelLine } from './ModelLine';
 import type { AttachmentsApi } from './use-attachments';
+import { VOICE_PROBLEM_TEXT } from '../../voice/speech-input';
+import { useVoice } from '../../voice/use-voice';
+import { browserVoiceDevices, type VoiceDevices } from '../../voice/voice-devices';
+import { readsAloud } from '../../voice/voice-settings';
+import { VoiceBox } from '../../voice/VoiceBox';
 import './composer.css';
 
 export type ComposerMessage = { text: string; attachments: readonly Attachment[]; mentions: readonly MentionItem[] };
+
+export type LastAnswer = { id: string; text: string; done: boolean };
 
 export type ComposerProps = {
   settings: ComposerSettings;
@@ -18,6 +25,8 @@ export type ComposerProps = {
   onStop: () => void;
   mentions?: readonly MentionItem[];
   model?: ModelInfo;
+  lastAnswer?: LastAnswer;
+  voiceDevices?: VoiceDevices;
   'data-testid': string;
 };
 
@@ -27,7 +36,18 @@ const EMPTY_DRAFT: Draft = { value: '', caret: 0 };
 
 type KeyAction = (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
 
-export function Composer({ settings, busy, attachments, onSend, onStop, mentions = [], model, 'data-testid': testId }: ComposerProps) {
+export function Composer({
+  settings,
+  busy,
+  attachments,
+  onSend,
+  onStop,
+  mentions = [],
+  model,
+  lastAnswer,
+  voiceDevices,
+  'data-testid': testId,
+}: ComposerProps) {
   const listId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -61,14 +81,35 @@ export function Composer({ settings, busy, attachments, onSend, onStop, mentions
     requestAnimationFrame(() => field.current?.setSelectionRange(before.length, before.length));
   };
 
-  const send = (): void => {
-    const text = draft.value.trim();
+  const sendText = (text: string): void => {
     if (busy || (text === '' && attachments.attachments.length === 0)) return;
     onSend({ text, attachments: attachments.attachments, mentions: chosen });
     setDraft(EMPTY_DRAFT);
     setChosen([]);
     attachments.clear();
   };
+
+  const send = (): void => sendText(draft.value.trim());
+
+  const devices = useMemo(() => voiceDevices ?? browserVoiceDevices(), [voiceDevices]);
+  const voice = useVoice(settings, devices, (spoken) => {
+    const text = [draft.value.trim(), spoken].filter((part) => part !== '').join(' ');
+    if (busy) setDraft({ value: text, caret: text.length });
+    else sendText(text);
+  });
+  const readId = useRef(lastAnswer?.done ? lastAnswer.id : '');
+
+  useEffect(() => {
+    if (!lastAnswer?.done || lastAnswer.id === readId.current) return;
+    readId.current = lastAnswer.id;
+    if (!settings.voiceOn) return;
+    const listenAgain = settings.handsFree ? voice.listen : undefined;
+    if (readsAloud(settings)) voice.speak(lastAnswer.text, listenAgain);
+    else listenAgain?.();
+  }, [lastAnswer?.id, lastAnswer?.done]);
+
+  const showMic = settings.voiceOn && (voice.supported || !settings.hideMicWhenUnsupported);
+  const listening = voice.phase === 'listening';
 
   const listKeys: Readonly<Record<string, KeyAction>> = {
     ArrowDown: () => (setActive((active + 1) % shown.length), true),
@@ -136,6 +177,11 @@ export function Composer({ settings, busy, attachments, onSend, onStop, mentions
           ))}
         </div>
       ) : null}
+      {voice.problem ? (
+        <p className="assistant-voice-problem" role="status" data-testid={`${testId}-voice-problem`}>
+          {VOICE_PROBLEM_TEXT[voice.problem]}
+        </p>
+      ) : null}
       {attachments.refusals.length ? (
         <ul className="assistant-composer-refusals" role="status" data-testid={`${testId}-refusals`}>
           {attachments.refusals.map((reason) => (
@@ -144,7 +190,8 @@ export function Composer({ settings, busy, attachments, onSend, onStop, mentions
         </ul>
       ) : null}
       <div className="assistant-composer-box">
-        <div className="assistant-composer-field">
+        {listening ? <VoiceBox voice={voice} barEveryMs={settings.barEveryMs} data-testid={`${testId}-voice`} /> : null}
+        <div className="assistant-composer-field" hidden={listening}>
           {listOpen ? (
             <MentionList id={listId} items={shown} active={active} onChoose={choose} data-testid={`${testId}-mentions`} />
           ) : null}
@@ -165,7 +212,15 @@ export function Composer({ settings, busy, attachments, onSend, onStop, mentions
             onPaste={onPaste}
           />
         </div>
-        <div className="assistant-composer-actions">
+        <div className="assistant-composer-actions" hidden={listening}>
+          {voice.phase === 'speaking' ? (
+            <IconButton icon="mute" aria-label="Stop reading aloud" data-testid={`${testId}-stop-reading`} onPress={voice.stopSpeaking} />
+          ) : null}
+          {showMic ? (
+            <span className="assistant-composer-mic">
+              <IconButton icon="mic" tone="accent" aria-label="Speak your message" data-testid={`${testId}-mic`} onPress={voice.listen} />
+            </span>
+          ) : null}
           {busy ? (
             <IconButton icon="stop" tone="danger" aria-label="Stop the answer" data-testid={`${testId}-stop`} onPress={onStop} />
           ) : (

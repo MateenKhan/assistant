@@ -1,4 +1,6 @@
-export type ComposerSettings = {
+import { VOICE_DEFAULTS, type VoiceSettings } from '../../voice/voice-settings';
+
+export type ComposerSettings = VoiceSettings & {
   enterSends: boolean;
   acceptedKinds: readonly string[];
   acceptedLabel: string;
@@ -18,6 +20,7 @@ export const COMPOSER_DEFAULTS: Readonly<ComposerSettings> = {
   mentionLimit: 8,
   placeholder: 'Ask anything',
   creditWord: 'credits',
+  ...VOICE_DEFAULTS,
 };
 
 export type MentionItem = { id: string; name: string };
