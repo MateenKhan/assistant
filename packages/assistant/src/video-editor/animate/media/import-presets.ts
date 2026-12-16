@@ -1,9 +1,9 @@
 import type { ImportedEffect, ImportResult } from '../../packages/preset-import/import-model';
 import { readPresetFile } from '../../packages/preset-import/readers';
 import { takeLayout } from '../../packages/timeline/shortcut-map';
-import { NEUTRAL_LOOK } from '../legacy/cutting-room/look/look';
-import type { EffectBody } from '../legacy/cutting-room/presets/preset-record';
-import { loadPresets, savePreset, usePresets } from '../legacy/cutting-room/presets/use-presets';
+import { NEUTRAL_LOOK } from '../../cutting-room/look/look';
+import type { EffectBody } from '../../cutting-room/presets/preset-record';
+import { loadPresets, savePreset, usePresets } from '../../cutting-room/presets/use-presets';
 
 /** Brings presets from other apps into the editor: effect presets become this editor's presets, keyboard layouts its keys. */
 

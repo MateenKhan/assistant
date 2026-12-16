@@ -1,8 +1,8 @@
 import { IconButton } from '../../components/IconButton';
 import { ToggleChip, ToggleRow } from '../../components/ToggleChip';
 import { useAnimate } from '../animate-store';
-import { IconBeatAdd, IconBeatRemove, IconBeats, IconBeatsAgain } from '../legacy/cutting-room/tools/tool-icons';
-import { useSoundBeats } from '../legacy/cutting-room/waves/use-sound-beats';
+import { IconBeatAdd, IconBeatRemove, IconBeats, IconBeatsAgain } from '../../cutting-room/tools/tool-icons';
+import { useSoundBeats } from '../../cutting-room/waves/use-sound-beats';
 import { addBeatHere, beatMarkAt, clipTempo, findBeatsOnceMore, removeBeatHere } from '../sound/beat-marks';
 import { useVideoClips } from '../video-clips';
 import styles from './audio-rows.module.css';

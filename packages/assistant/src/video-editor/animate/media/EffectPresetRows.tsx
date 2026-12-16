@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { IconDelete } from '../../components/panel-icons';
-import { IconPresets } from '../legacy/cutting-room/host/icons';
+import { IconPresets } from '../../cutting-room/host/icons';
 import styles from '../rows/audio-rows.module.css';
 import type { VideoClip } from '../video-clips';
 import {

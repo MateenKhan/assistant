@@ -1,19 +1,19 @@
 import { HostColourPicker } from '../components/DefaultColourPicker';
 import type { TextKitParts } from '../packages/text';
-import { EventsSheet } from './legacy/cutting-room/event-kinds/events-sheet';
-import { OverlaysSheet } from './legacy/cutting-room/overlays/overlays-sheet';
-import { clampPlacement, type Placement } from './legacy/cutting-room/placement/placement';
-import { PresetsSheet } from './legacy/cutting-room/presets/presets-sheet';
-import { TemplateShelf } from './legacy/cutting-room/presets/template-shelf';
-import { CaptionStyleTile } from './legacy/cutting-room/sheets/caption-style-tile';
-import { LineStyleRows } from './legacy/cutting-room/sheets/line-style-rows';
-import sheet from './legacy/cutting-room/sheets/sheets-styles';
-import { StyleControls } from './legacy/cutting-room/sheets/style-controls';
-import { AlignRow, FontList, SwatchRow } from './legacy/cutting-room/sheets/text-controls';
-import { TitleTiles } from './legacy/cutting-room/sheets/title-tiles';
-import { ValueRowControl } from './legacy/cutting-room/sheets/value-row-control';
-import { PLACEMENT_ROWS, withNeutralValue, withShownValue } from './legacy/cutting-room/sheets/value-rows';
-import type { SheetProps } from './legacy/cutting-room/tools/sound-sheets';
+import { EventsSheet } from '../cutting-room/event-kinds/EventsSheet';
+import { OverlaysSheet } from '../cutting-room/overlays/OverlaysSheet';
+import { clampPlacement, type Placement } from '../cutting-room/placement/placement';
+import { PresetsSheet } from '../cutting-room/presets/PresetsSheet';
+import { TemplateShelf } from '../cutting-room/presets/TemplateShelf';
+import { CaptionStyleTile } from '../cutting-room/sheets/CaptionStyleTile';
+import { LineStyleRows } from '../cutting-room/sheets/LineStyleRows';
+import sheet from '../cutting-room/sheets/Sheets.module.css';
+import { StyleControls } from '../cutting-room/sheets/StyleControls';
+import { AlignRow, FontList, SwatchRow } from '../cutting-room/sheets/text-controls';
+import { TitleTiles } from '../cutting-room/sheets/TitleTiles';
+import { ValueRowControl } from '../cutting-room/sheets/ValueRowControl';
+import { PLACEMENT_ROWS, withNeutralValue, withShownValue } from '../cutting-room/sheets/value-rows';
+import type { SheetProps } from '../cutting-room/tools/SoundSheets';
 
 const KEEP = (): void => undefined;
 

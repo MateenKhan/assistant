@@ -1,7 +1,7 @@
 import { loadComposerRender } from '../../packages/composer';
-import { type AudioClip, audioClip, type Clip, cutTimesMs } from '../legacy/cutting-room/model/timeline';
-import { keptStore } from '../legacy/cutting-room/storage/take-store';
-import type { Take } from '../legacy/cutting-room/storage/takes';
+import { type AudioClip, audioClip, type Clip, cutTimesMs } from '../../cutting-room/model/timeline';
+import { keptStore } from '../../cutting-room/storage/take-store';
+import type { Take } from '../../cutting-room/storage/takes';
 import { useSoundSettings } from './sound-settings';
 import { isFlatLine, lineGainAt, type VolumeLine } from './volume-line';
 

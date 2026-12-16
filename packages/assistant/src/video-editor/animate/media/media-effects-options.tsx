@@ -1,8 +1,8 @@
 import { AdjustmentControls } from '../adjust/AdjustmentControls';
 import { ADJUSTMENT_LANE } from '../adjust/adjustment-store';
 import { useAnimate } from '../animate-store';
-import { EFFECT_ROWS } from '../legacy/cutting-room/effects/effect-catalogue';
-import { findEffect, STRENGTH_MAX, STRENGTH_MIN } from '../legacy/cutting-room/effects/piece-effects';
+import { EFFECT_ROWS } from '../../cutting-room/effects/effect-catalogue';
+import { findEffect, STRENGTH_MAX, STRENGTH_MIN } from '../../cutting-room/effects/piece-effects';
 import { SliderField } from '../rows/audio-field';
 import styles from '../rows/audio-rows.module.css';
 import { EffectPresetRows } from './EffectPresetRows';

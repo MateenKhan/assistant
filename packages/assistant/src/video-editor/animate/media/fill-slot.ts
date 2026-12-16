@@ -1,6 +1,6 @@
-import { type PickedMedia, slotFill } from '../legacy/cutting-room/presets/film-template';
-import { mediaKindOf } from '../legacy/cutting-room/storage/import-media';
-import { elementFacts } from '../legacy/cutting-room/storage/take-probe';
+import { type PickedMedia, slotFill } from '../../cutting-room/presets/film-template';
+import { mediaKindOf } from '../../cutting-room/storage/import-media';
+import { elementFacts } from '../../cutting-room/storage/probe-take';
 import { useVideoClips, type VideoClip } from '../video-clips';
 import { setMediaProblem } from './media-store';
 import { keepMedia } from './media-takes';

@@ -1,4 +1,4 @@
-import { contextNow } from '../legacy/cutting-room/drums/live-drums';
+import { contextNow } from '../../cutting-room/drums/live-drums';
 
 const routes = new WeakMap<HTMLMediaElement, GainNode | null>();
 

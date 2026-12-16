@@ -4,7 +4,7 @@ import { type TextTrack, useAnimateText } from '../packages/text';
 import { type EventLoop } from './events/loop-model';
 import { replaceLoops, useEventLoops } from './events/loop-store';
 import { addHistoryPart, historyParts } from './history-parts';
-import type { AudioClip } from './legacy/cutting-room/model/timeline';
+import type { AudioClip } from '../cutting-room/model/timeline';
 import { revivedClips, storedClips } from './media/clip-history';
 import { keptTakes } from './media/media-takes';
 import { useAnimateAudio } from './rows/audio-store';

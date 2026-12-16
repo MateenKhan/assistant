@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { PRESET_FILE_ENDINGS, supportedApps } from '../../packages/preset-import/readers';
-import { IconPresets } from '../legacy/cutting-room/host/icons';
+import { IconPresets } from '../../cutting-room/host/icons';
 import { type ImportReport, importPresetFiles } from './import-presets';
 import styles from './preset-list.module.css';
 

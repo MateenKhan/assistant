@@ -1,7 +1,7 @@
 import { type RefObject, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LazySaveChooser, UploadCorner } from '../../packages/saving';
-import { currentProjectId } from '../legacy/cutting-room/projects/use-projects';
+import { currentProjectId } from '../../cutting-room/projects/use-projects';
 import { installDefaultSaving, onSavingNotice } from './default-saving-host';
 import anchorStyles from './saving-anchor.module.css';
 

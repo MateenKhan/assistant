@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { Peaks } from '../legacy/cutting-room/waves/peaks';
+import type { Peaks } from '../../cutting-room/waves/peaks';
 
 const PEAKS_PER_SECOND = 50;
 const SAMPLES_PER_SLICE = 1 << 17;

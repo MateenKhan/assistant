@@ -1,8 +1,8 @@
 import { type PointerEvent, useEffect, useRef } from 'react';
 import { type ClipGap, ClipGaps, shiftedLeft, timelineHost, timelineSecondsAt } from '../packages/timeline';
 import styles from './Animate.module.css';
-import { type AudioClip, audioDurationMs, type Edge } from './legacy/cutting-room/model/timeline';
-import { useSoundBeats } from './legacy/cutting-room/waves/use-sound-beats';
+import { type AudioClip, audioDurationMs, type Edge } from '../cutting-room/model/timeline';
+import { useSoundBeats } from '../cutting-room/waves/use-sound-beats';
 import lane from './rows/audio-lane.module.css';
 import { useAudioPreview } from './rows/audio-playback';
 import { selectAudioClip, useAnimateAudio } from './rows/audio-store';

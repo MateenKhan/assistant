@@ -1,6 +1,6 @@
-import type { PieceKeyframe } from '../legacy/cutting-room/model/piece-keyframes';
-import { type Clip, cutTimesMs, type PlacedClip, stillClip, type VideoTrack } from '../legacy/cutting-room/model/timeline';
-import type { Take } from '../legacy/cutting-room/storage/takes';
+import type { PieceKeyframe } from '../../cutting-room/model/piece-keyframes';
+import { type Clip, cutTimesMs, type PlacedClip, stillClip, type VideoTrack } from '../../cutting-room/model/timeline';
+import type { Take } from '../../cutting-room/storage/takes';
 import { inMsOf, speedOf, type VideoClip } from '../video-clips';
 import { maskBoxAt } from './mask-model';
 

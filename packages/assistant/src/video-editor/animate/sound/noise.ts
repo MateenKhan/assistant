@@ -1,6 +1,6 @@
-import type { Equaliser } from '../legacy/cutting-room/equaliser/equaliser';
-import { type FxNode, fxNode } from '../legacy/cutting-room/equaliser/hyperframes/fx-registry';
-import type { AudioClip } from '../legacy/cutting-room/model/timeline';
+import type { Equaliser } from '../../cutting-room/equaliser/equaliser';
+import { type FxNode, fxNode } from '../../cutting-room/equaliser/hyperframes/fx-registry';
+import type { AudioClip } from '../../cutting-room/model/timeline';
 
 export const NOISE_DEFAULT_STRENGTH = 0.5;
 const HIGH_PASS_LEAST_HZ = 50;

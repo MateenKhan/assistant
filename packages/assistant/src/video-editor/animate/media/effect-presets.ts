@@ -1,5 +1,5 @@
-import type { EffectPreset, Preset } from '../legacy/cutting-room/presets/preset-record';
-import { deletePreset, loadPresets, savePreset, usePresets } from '../legacy/cutting-room/presets/use-presets';
+import type { EffectPreset, Preset } from '../../cutting-room/presets/preset-record';
+import { deletePreset, loadPresets, savePreset, usePresets } from '../../cutting-room/presets/use-presets';
 import { setLook } from '../rows/colour-store';
 import { updateVideoClip, type VideoClip } from '../video-clips';
 import { withPresetMotion } from './preset-motion';

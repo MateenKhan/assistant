@@ -1,30 +1,30 @@
 import type { Film, TextItem as PortItem, TextPiece as PortPiece, SheetInput, TextKit } from '../packages/text';
-import { EDITOR_EVENT_KINDS } from './legacy/cutting-room/event-kinds/editor-event-kinds';
-import { filmWithEvents } from './legacy/cutting-room/event-kinds/listed-film';
-import { loadFilmFonts } from './legacy/cutting-room/export/film-fonts';
-import { NO_REPEAT, restoredEventList } from './legacy/cutting-room/host/event-list-data';
-import { IconEventList } from './legacy/cutting-room/host/event-list-icon';
-import { IconDelete, IconObjects, IconPresets, IconRename } from './legacy/cutting-room/host/icons';
-import { highlightAt } from './legacy/cutting-room/model/caption-turns';
-import { captionPiece, captionSplitPieces, splitCaption } from './legacy/cutting-room/model/captions';
-import { samePlainValue } from './legacy/cutting-room/model/same-value';
-import { restoredTextTracks } from './legacy/cutting-room/model/saved-text';
-import { deleteText, moveText, setTextContent, setTextPlacement, trimText } from './legacy/cutting-room/model/text-items';
-import type { TextPiece } from './legacy/cutting-room/model/text-piece';
-import { cameraClip, type Edit, EMPTY_EDIT } from './legacy/cutting-room/model/timeline';
-import { drawOverlayAt } from './legacy/cutting-room/overlays/draw-overlay';
-import { isOverlay, overlayJobOf, overlayName, withOverlayAt } from './legacy/cutting-room/overlays/overlay-piece';
-import { OVERLAY_ROWS, overlayRow } from './legacy/cutting-room/overlays/overlay-rows';
-import { clampPlacement } from './legacy/cutting-room/placement/placement';
-import { placementMatrix } from './legacy/cutting-room/placement/placement-geometry';
-import { withMotion } from './legacy/cutting-room/sheets/text-number-rows';
-import { isCaption } from './legacy/cutting-room/text/caption-item';
-import { CAPTION_STYLES } from './legacy/cutting-room/text/caption-styles';
-import { drawTextAt, prepareTextDrawing, type TextDrawing } from './legacy/cutting-room/text/draw';
-import { FIRST_FONT, fontRow } from './legacy/cutting-room/text/font-catalogue';
-import { isFontReady } from './legacy/cutting-room/text/font-loader';
-import { ADD_ONS } from './legacy/cutting-room/text/motion/add-on-rows';
-import { ENTRANCES } from './legacy/cutting-room/text/motion/entrance-rows';
+import { EDITOR_EVENT_KINDS } from '../cutting-room/event-kinds/editor-event-kinds';
+import { filmWithEvents } from '../cutting-room/event-kinds/listed-film';
+import { loadFilmFonts } from '../cutting-room/export/film-fonts';
+import { NO_REPEAT, restoredEventList } from '../cutting-room/host/event-list-data';
+import { IconEventList } from '../cutting-room/host/event-list-icon';
+import { IconDelete, IconObjects, IconPresets, IconRename } from '../cutting-room/host/icons';
+import { highlightAt } from '../cutting-room/model/caption-turns';
+import { captionPiece, captionSplitPieces, splitCaption } from '../cutting-room/model/captions';
+import { samePlainValue } from '../cutting-room/model/same-value';
+import { restoredTextTracks } from '../cutting-room/model/saved-text';
+import { deleteText, moveText, setTextContent, setTextPlacement, trimText } from '../cutting-room/model/text-items';
+import type { TextPiece } from '../cutting-room/model/text-piece';
+import { cameraClip, type Edit, EMPTY_EDIT } from '../cutting-room/model/timeline';
+import { drawOverlayAt } from '../cutting-room/overlays/draw-overlay';
+import { isOverlay, overlayJobOf, overlayName, withOverlayAt } from '../cutting-room/overlays/overlay-piece';
+import { OVERLAY_ROWS, overlayRow } from '../cutting-room/overlays/overlay-rows';
+import { clampPlacement } from '../cutting-room/placement/placement';
+import { placementMatrix } from '../cutting-room/placement/placement-geometry';
+import { withMotion } from '../cutting-room/sheets/text-number-rows';
+import { isCaption } from '../cutting-room/text/caption-item';
+import { CAPTION_STYLES } from '../cutting-room/text/caption-styles';
+import { drawTextAt, prepareTextDrawing, type TextDrawing } from '../cutting-room/text/draw';
+import { FIRST_FONT, fontRow } from '../cutting-room/text/font-catalogue';
+import { isFontReady } from '../cutting-room/text/font-loader';
+import { ADD_ONS } from '../cutting-room/text/motion/add-on-rows';
+import { ENTRANCES } from '../cutting-room/text/motion/entrance-rows';
 import {
   DEFAULT_MOTION,
   INTENSITY_MAX_PERCENT,
@@ -33,14 +33,14 @@ import {
   MOTION_DURATION_MIN_MS,
   NO_ADD_ON,
   NO_ENTRANCE,
-} from './legacy/cutting-room/text/motion/text-motion';
-import type { TextItem } from './legacy/cutting-room/text/text-item';
-import { baseSizePx } from './legacy/cutting-room/text/text-item';
-import { withTextAt, withTextPiece } from './legacy/cutting-room/tools/piece-changes';
-import { selectedIn } from './legacy/cutting-room/tools/selected';
-import { IconCaption, IconColour, IconEditText, IconEffects, IconTransform } from './legacy/cutting-room/tools/tool-icons';
-import type { ToolSelection, ToolsInput } from './legacy/cutting-room/tools/tool-input';
-import { IconSplit, IconTitleCard } from './legacy/cutting-room/ui/icons';
+} from '../cutting-room/text/motion/text-motion';
+import type { TextItem } from '../cutting-room/text/text-item';
+import { baseSizePx } from '../cutting-room/text/text-item';
+import { withTextAt, withTextPiece } from '../cutting-room/tools/piece-changes';
+import { selectedIn } from '../cutting-room/tools/selected';
+import { IconCaption, IconColour, IconEditText, IconEffects, IconTransform } from '../cutting-room/tools/tool-icons';
+import type { ToolSelection, ToolsInput } from '../cutting-room/tools/tool-input';
+import { IconSplit, IconTitleCard } from '../cutting-room/ui/icons';
 
 const LENGTH_PIECE_ID = 'animate-text-length';
 const SPLIT_PROBE_ID = 'animate-text-split-probe';

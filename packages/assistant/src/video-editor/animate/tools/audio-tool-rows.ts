@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
-import { IconBeats, IconColour } from '../legacy/cutting-room/tools/tool-icons';
-import { IconFilmStrip, IconMusic } from '../legacy/cutting-room/ui/icons';
+import { IconBeats, IconColour } from '../../cutting-room/tools/tool-icons';
+import { IconFilmStrip, IconMusic } from '../../cutting-room/ui/icons';
 import { placeSound, useAnimateAudio } from '../rows/audio-store';
 import type { AnimateDraggable, AnimateToolRow } from './animate-tool-row';
 

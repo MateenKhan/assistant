@@ -1,5 +1,5 @@
 import { SuggestPicker } from '../../ui/SuggestPicker';
-import { TRANSITION_ROWS } from '../legacy/cutting-room/transitions/transition-table';
+import { TRANSITION_ROWS } from '../../cutting-room/transitions/transition-table';
 import { useVideoClips } from '../video-clips';
 import { SliderField } from './audio-field';
 import styles from './audio-rows.module.css';

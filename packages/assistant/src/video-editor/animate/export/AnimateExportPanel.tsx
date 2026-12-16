@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { LockMark } from '../../components/LockMark';
 import { ToggleChip, ToggleRow } from '../../components/ToggleChip';
-import { cancelFilmExport, exportFilm, useFilmExport } from '../legacy/cutting-room/export/export-film';
-import { limitLine, rateNeedsPlan } from '../legacy/cutting-room/export/film-limits';
+import { cancelFilmExport, exportFilm, useFilmExport } from '../../cutting-room/export/export-film';
+import { limitLine, rateNeedsPlan } from '../../cutting-room/export/film-limits';
 import {
   DESKTOP_HEIGHT,
   FILM_HEIGHTS,
@@ -11,11 +11,11 @@ import {
   type FilmRate,
   HEIGHT_WORDS,
   isFilmRate,
-} from '../legacy/cutting-room/export/film-size';
-import { editorHost } from '../legacy/cutting-room/host/current';
-import { IconClose } from '../legacy/cutting-room/host/icons';
-import { ShareCurrentButton } from '../legacy/cutting-room/share/share-buttons';
-import { IconExport } from '../legacy/cutting-room/ui/icons';
+} from '../../cutting-room/export/film-size';
+import { editorHost } from '../../cutting-room/host/current';
+import { IconClose } from '../../cutting-room/host/icons';
+import { ShareCurrentButton } from '../../cutting-room/share/ShareButtons';
+import { IconExport } from '../../cutting-room/ui/icons';
 import { useAnimateMedia } from '../media/media-store';
 import { FilmLimitNote } from '../project/FilmLimitNote';
 import styles from './animate-export.module.css';

@@ -1,9 +1,9 @@
 import { IconButton } from '../../components/IconButton';
 import { IconDelete } from '../../components/panel-icons';
 import { patchAnimate } from '../animate-store';
-import { EFFECT_ROWS } from '../legacy/cutting-room/effects/effect-catalogue';
-import { findEffect, STRENGTH_MAX, STRENGTH_MIN } from '../legacy/cutting-room/effects/piece-effects';
-import { LOOK_KEYS, LOOK_SLIDER_MAX, LOOK_SLIDER_MIN } from '../legacy/cutting-room/look/look';
+import { EFFECT_ROWS } from '../../cutting-room/effects/effect-catalogue';
+import { findEffect, STRENGTH_MAX, STRENGTH_MIN } from '../../cutting-room/effects/piece-effects';
+import { LOOK_KEYS, LOOK_SLIDER_MAX, LOOK_SLIDER_MIN } from '../../cutting-room/look/look';
 import { SliderField } from '../rows/audio-field';
 import styles from '../rows/audio-rows.module.css';
 import { removeAdjustment, setAdjustmentEffect, setAdjustmentLook, useAdjustments } from './adjustment-store';

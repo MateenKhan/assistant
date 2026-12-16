@@ -1,5 +1,5 @@
-import type { AudioSignal } from '../legacy/cutting-room/plain/hyperframes/audio-measures';
-import { keptRanges, quietStretches } from '../legacy/cutting-room/plain/silences';
+import type { AudioSignal } from '../../cutting-room/plain/hyperframes/audio-measures';
+import { keptRanges, quietStretches } from '../../cutting-room/plain/silences';
 import { inMsOf, isPlayable, outMsOf, updateVideoClip, useVideoClips, type VideoClip } from '../video-clips';
 
 const DECODE_RATE = 16_000;

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconClose } from '../legacy/cutting-room/host/icons';
-import { isNeutralLook, LOOK_KEYS, LOOK_SLIDER_MAX, LOOK_SLIDER_MIN, NEUTRAL_LOOK } from '../legacy/cutting-room/look/look';
+import { IconClose } from '../../cutting-room/host/icons';
+import { isNeutralLook, LOOK_KEYS, LOOK_SLIDER_MAX, LOOK_SLIDER_MIN, NEUTRAL_LOOK } from '../../cutting-room/look/look';
 import { SliderField } from './audio-field';
 import styles from './audio-rows.module.css';
 import { followLookPreview, setLook, useAnimateColour } from './colour-store';

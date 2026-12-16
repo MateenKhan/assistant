@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { ToggleChip, ToggleRow } from '../../components/ToggleChip';
-import { FILM_RATES } from '../legacy/cutting-room/export/film-size';
-import { FILM_SHAPES, shapeOf } from '../legacy/cutting-room/plain/film-shapes';
-import { showSafeArea } from '../legacy/cutting-room/plain/safe-preview';
+import { FILM_RATES } from '../../cutting-room/export/film-size';
+import { FILM_SHAPES, shapeOf } from '../../cutting-room/plain/film-shapes';
+import { showSafeArea } from '../../cutting-room/plain/safe-preview';
 import styles from '../rows/audio-rows.module.css';
 import fx from './effect-controls.module.css';
 import { filmFrameSize } from './film-frame';

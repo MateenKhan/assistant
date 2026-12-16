@@ -1,4 +1,4 @@
-import { type AudioClip, audioDurationMs, type Edge, trimAudioBy } from '../../legacy/cutting-room/model/timeline';
+import { type AudioClip, audioDurationMs, type Edge, trimAudioBy } from '../../../cutting-room/model/timeline';
 import { changeAudioClip, removeAudioClip, useAnimateAudio } from '../../rows/audio-store';
 import { assignClip, trackOfClip, useTracks } from '../../tracks/track-store';
 import type { ClipboardHandler, TrimGrip } from '../sound-piece-kinds';

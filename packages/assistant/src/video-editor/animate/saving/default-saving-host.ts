@@ -13,9 +13,9 @@ import {
   xhrPartTransport,
 } from '../../packages/saving';
 import { animateSurface } from '../animate-surface';
-import { KEEP_ONLINE_WORDS, useCloud } from '../legacy/cutting-room/cloud/cloud-state';
-import { cloudDocIdOf, syncProjects } from '../legacy/cutting-room/cloud/project-sync';
-import { currentProjectId } from '../legacy/cutting-room/projects/use-projects';
+import { KEEP_ONLINE_WORDS, useCloud } from '../../cutting-room/cloud/cloud-state';
+import { cloudDocIdOf, syncProjects } from '../../cutting-room/cloud/project-sync';
+import { currentProjectId } from '../../cutting-room/projects/use-projects';
 import { keptTakes } from '../media/media-takes';
 import { flushAnimateSave } from '../project/animate-projects';
 import { updateVideoClip, useVideoClips } from '../video-clips';

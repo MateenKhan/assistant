@@ -1,4 +1,4 @@
-import { shapeOf } from '../legacy/cutting-room/plain/film-shapes';
+import { shapeOf } from '../../cutting-room/plain/film-shapes';
 import { useAnimateMedia } from './media-store';
 
 export type FrameSize = { readonly width: number; readonly height: number };

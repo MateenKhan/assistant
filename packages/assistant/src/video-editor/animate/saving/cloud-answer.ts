@@ -1,4 +1,4 @@
-import type { CloudMode, PlanPrompt } from '../legacy/cutting-room/cloud/cloud-state';
+import type { CloudMode, PlanPrompt } from '../../cutting-room/cloud/cloud-state';
 
 export type CloudReading = { readonly mode: CloudMode; readonly quota: PlanPrompt | null };
 

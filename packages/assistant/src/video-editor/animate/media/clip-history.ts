@@ -1,4 +1,4 @@
-import { useTakes } from '../legacy/cutting-room/storage/takes';
+import { useTakes } from '../../cutting-room/storage/takes';
 import { isPlayable, type VideoClip } from '../video-clips';
 
 type StoredClip = Omit<VideoClip, 'url'>;

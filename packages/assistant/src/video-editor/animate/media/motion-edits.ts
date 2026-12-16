@@ -6,8 +6,8 @@ import {
   withKeyframeAt,
   withKeyframeEase,
   withoutKeyframeAt,
-} from '../legacy/cutting-room/model/piece-keyframes';
-import { clampPlacement } from '../legacy/cutting-room/placement/placement';
+} from '../../cutting-room/model/piece-keyframes';
+import { clampPlacement } from '../../cutting-room/placement/placement';
 import { updateVideoClip, type VideoClip } from '../video-clips';
 import { asPiece, motionOf } from './clip-piece';
 

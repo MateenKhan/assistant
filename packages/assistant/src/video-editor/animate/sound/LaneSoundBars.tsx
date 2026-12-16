@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import type { SoundSource } from '../legacy/cutting-room/lanes/window-math';
-import { requestWave, subscribeWave, wavePeaks } from '../legacy/cutting-room/waves/wave-cache';
-import { soundKey } from '../legacy/cutting-room/waves/wave-sources';
+import type { SoundSource } from '../../cutting-room/lanes/window-math';
+import { requestWave, subscribeWave, wavePeaks } from '../../cutting-room/waves/wave-cache';
+import { soundKey } from '../../cutting-room/waves/wave-sources';
 import { inMsOf, isPlayable, kindOf, speedOf, useVideoClips, type VideoClip, volumeOf } from '../video-clips';
 import { SoundBars, type SoundLevel } from './SoundBars';
 import { decodedBlob, usePeaks } from './sound-peaks';

@@ -1,6 +1,6 @@
-import type { AudioClip } from '../legacy/cutting-room/model/timeline';
-import { keptRanges, quietStretches, type SourceRange } from '../legacy/cutting-room/plain/silences';
-import { keptStore } from '../legacy/cutting-room/storage/take-store';
+import type { AudioClip } from '../../cutting-room/model/timeline';
+import { keptRanges, quietStretches, type SourceRange } from '../../cutting-room/plain/silences';
+import { keptStore } from '../../cutting-room/storage/take-store';
 
 const DECODE_RATE = 16_000;
 

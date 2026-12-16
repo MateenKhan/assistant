@@ -1,4 +1,4 @@
-import { audioDurationMs } from '../../legacy/cutting-room/model/timeline';
+import { audioDurationMs } from '../../../cutting-room/model/timeline';
 import { useAnimateAudio } from '../../rows/audio-store';
 import { soundSourceOf } from '../../rows/beats-store';
 import { MusicSoundBars } from '../LaneSoundBars';

@@ -1,4 +1,4 @@
-import type { FitMode } from '../legacy/cutting-room/plain/framing';
+import type { FitMode } from '../../cutting-room/plain/framing';
 import type { CropShares } from '../video-clips';
 import type { BoxSize } from './use-element-size';
 

@@ -1,4 +1,4 @@
-import { DrumsSheet } from '../legacy/cutting-room/drums/drums-sheet';
+import { DrumsSheet } from '../../cutting-room/drums/DrumsSheet';
 import rows from '../rows/audio-rows.module.css';
 import { useAnimateAudio } from '../rows/audio-store';
 import { usePickedSoundPiece } from './selected-piece';
