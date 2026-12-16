@@ -20,7 +20,7 @@ export type MessageListProps = {
 export function MessageList({ messages, streamingId, settings, 'data-testid': testId = 'message-list' }: MessageListProps) {
   const resolved = useMemo(() => resolveMessageListSettings(settings), [settings]);
   const { labels } = resolved;
-  const { scroller, away, unseen, onScroll, toBottom } = useStickToBottom(messages.length, resolved.bottomSlackPx, messages);
+  const { scroller, content, away, unseen, onScroll, toBottom } = useStickToBottom(messages.length, resolved.bottomSlackPx, messages);
   const rowSize = useMemo(() => ({ '--assistant-row-size': resolved.rowSizeGuess }) as CSSProperties, [resolved.rowSizeGuess]);
   return (
     <MessageSettingsContext.Provider value={resolved}>
@@ -36,9 +36,11 @@ export function MessageList({ messages, streamingId, settings, 'data-testid': te
           style={rowSize}
           onScroll={onScroll}
         >
-          {messages.map((message) => (
-            <MessageRow key={message.id} message={message} streaming={message.id === streamingId} />
-          ))}
+          <div ref={content} className="assistant-messages-content">
+            {messages.map((message) => (
+              <MessageRow key={message.id} message={message} streaming={message.id === streamingId} />
+            ))}
+          </div>
         </div>
         {away ? (
           <div className="assistant-newest" data-view-floater="">

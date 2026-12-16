@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from '
 
 export type StickToBottom = {
   readonly scroller: RefObject<HTMLDivElement>;
+  readonly content: RefObject<HTMLDivElement>;
   readonly away: boolean;
   readonly unseen: number;
   readonly onScroll: () => void;
@@ -10,6 +11,7 @@ export type StickToBottom = {
 
 export function useStickToBottom(count: number, slackPx: number, change: unknown): StickToBottom {
   const scroller = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const stuck = useRef(true);
   const lastTop = useRef(0);
   const latestCount = useRef(count);
@@ -58,5 +60,16 @@ export function useStickToBottom(count: number, slackPx: number, change: unknown
     setUnseen(Math.max(0, count - seenCount.current));
   }, [count, change, pinToBottom]);
 
-  return { scroller, away, unseen, onScroll, toBottom };
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    const inner = content.current;
+    if (!element || !inner || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      if (stuck.current) pinToBottom(element);
+    });
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [pinToBottom]);
+
+  return { scroller, content, away, unseen, onScroll, toBottom };
 }
