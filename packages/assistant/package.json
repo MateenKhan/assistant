@@ -1,0 +1,90 @@
+{
+  "name": "@airtajal/assistant",
+  "version": "0.0.0",
+  "description": "An in-app AI assistant for React apps: a chat panel, a Node server part, and add-ons that load only when imported.",
+  "keywords": [
+    "react",
+    "assistant",
+    "chat",
+    "ai",
+    "llm",
+    "copilot"
+  ],
+  "license": "MIT",
+  "author": "jugaaadi",
+  "homepage": "https://assistant.jugaaadi.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OWNER/assistant"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.js"
+    },
+    "./files": {
+      "types": "./dist/files/index.d.ts",
+      "import": "./dist/files/index.js"
+    },
+    "./compare": {
+      "types": "./dist/compare/index.d.ts",
+      "import": "./dist/compare/index.js"
+    },
+    "./pictures": {
+      "types": "./dist/pictures/index.d.ts",
+      "import": "./dist/pictures/index.js"
+    },
+    "./video-editor": {
+      "types": "./dist/video-editor/index.d.ts",
+      "import": "./dist/video-editor/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "zustand": "^4.5.5"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^8.3.4",
+    "vitest": "^4.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

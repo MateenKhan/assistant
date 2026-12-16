@@ -1,0 +1,20 @@
+{
+  "name": "assistant-workspace",
+  "private": true,
+  "license": "MIT",
+  "author": "jugaaadi",
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @airtajal/assistant test",
+    "check": "node tools/checks/run-all.cjs",
+    "e2e": "pnpm -r build && pnpm --filter @airtajal/assistant-demo e2e"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
