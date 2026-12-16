@@ -19,16 +19,22 @@ export type ColourRole =
   | 'codeString'
   | 'codeComment';
 
+export type ThemeMode = 'light' | 'dark' | 'auto';
+
+export type ShapeRole = 'radius' | 'font';
+
 export type AssistantConfig = {
   chatAccess?: ChatAccess;
   features?: Partial<Record<FeatureName, boolean>>;
   colours?: Partial<Record<ColourRole, string>>;
+  themeMode?: ThemeMode;
 };
 
 export type ResolvedAssistantConfig = {
   chatAccess: ChatAccess;
   features: Record<FeatureName, boolean>;
   colours: Partial<Record<ColourRole, string>>;
+  themeMode: ThemeMode;
 };
 
 export const COLOUR_VARIABLES: Readonly<Record<ColourRole, string>> = {
@@ -49,6 +55,11 @@ export const COLOUR_VARIABLES: Readonly<Record<ColourRole, string>> = {
   codeComment: '--assistant-code-comment',
 };
 
+export const SHAPE_VARIABLES: Readonly<Record<ShapeRole, string>> = {
+  radius: '--assistant-radius',
+  font: '--assistant-font',
+};
+
 export const DEFAULT_ASSISTANT_CONFIG: Readonly<ResolvedAssistantConfig> = {
   chatAccess: 'signed-in',
   features: {
@@ -58,6 +69,7 @@ export const DEFAULT_ASSISTANT_CONFIG: Readonly<ResolvedAssistantConfig> = {
     videoEditor: false,
   },
   colours: {},
+  themeMode: 'auto',
 };
 
 export function resolveAssistantConfig(config: AssistantConfig = {}): ResolvedAssistantConfig {
@@ -65,5 +77,6 @@ export function resolveAssistantConfig(config: AssistantConfig = {}): ResolvedAs
     chatAccess: config.chatAccess ?? DEFAULT_ASSISTANT_CONFIG.chatAccess,
     features: { ...DEFAULT_ASSISTANT_CONFIG.features, ...config.features },
     colours: { ...DEFAULT_ASSISTANT_CONFIG.colours, ...config.colours },
+    themeMode: config.themeMode ?? DEFAULT_ASSISTANT_CONFIG.themeMode,
   };
 }

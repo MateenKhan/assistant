@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLOUR_VARIABLES, DEFAULT_ASSISTANT_CONFIG, resolveAssistantConfig } from './assistant-config';
+import { COLOUR_VARIABLES, DEFAULT_ASSISTANT_CONFIG, SHAPE_VARIABLES, resolveAssistantConfig } from './assistant-config';
 
 describe('assistant config defaults', () => {
   it('fills every field when nothing is given', () => {
@@ -7,6 +7,7 @@ describe('assistant config defaults', () => {
       chatAccess: 'signed-in',
       features: { files: false, compare: false, pictures: false, videoEditor: false },
       colours: {},
+      themeMode: 'auto',
     });
   });
 
@@ -15,6 +16,12 @@ describe('assistant config defaults', () => {
     expect(resolved.chatAccess).toBe(DEFAULT_ASSISTANT_CONFIG.chatAccess);
     expect(resolved.features).toEqual({ files: false, compare: true, pictures: false, videoEditor: false });
     expect(resolved.colours).toEqual({ accent: '#0a7' });
+    expect(resolved.themeMode).toBe('auto');
+  });
+
+  it('takes the theme mode the app gives', () => {
+    expect(resolveAssistantConfig({ themeMode: 'dark' }).themeMode).toBe('dark');
+    expect(resolveAssistantConfig({ themeMode: 'light' }).themeMode).toBe('light');
   });
 
   it('never changes the shared defaults object', () => {
@@ -23,8 +30,8 @@ describe('assistant config defaults', () => {
     expect(DEFAULT_ASSISTANT_CONFIG).toEqual(before);
   });
 
-  it('names one CSS variable per colour role, each unique', () => {
-    const names = Object.values(COLOUR_VARIABLES);
+  it('names one CSS variable per colour and shape role, each unique', () => {
+    const names = [...Object.values(COLOUR_VARIABLES), ...Object.values(SHAPE_VARIABLES)];
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) expect(name).toMatch(/^--assistant-[a-z-]+$/);
   });
