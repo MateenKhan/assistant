@@ -68,6 +68,11 @@ export default defineConfig(({ mode }) => {
     base: './',
     worker: {
       format: 'es',
+      rollupOptions: {
+        output: {
+          inlineDynamicImports: true,
+        },
+      },
     },
     build: {
       emptyOutDir: !editor,

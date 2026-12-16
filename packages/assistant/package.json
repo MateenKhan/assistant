@@ -66,7 +66,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "vite build && vite build --mode video-editor && tsc -p tsconfig.build.json && tsc -p tsconfig.build-video-editor.json",
+    "build": "vite build && vite build --mode video-editor && node ../../tools/checks/built-assets-stand-alone.cjs && tsc -p tsconfig.build.json && tsc -p tsconfig.build-video-editor.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.video-editor.json",
     "typecheck:video-editor": "tsc -p tsconfig.video-editor.json",
