@@ -51,3 +51,17 @@ export { readToolCalls } from '../actions/tool-calls';
 export * from './compare/index';
 
 export const SERVER_ENTRY = '@jugaaadi/assistant/server' as const;
+
+export type { StoredVector, VectorRow, VectorStore } from './knowledge/store';
+export { createMemoryVectorStore } from './knowledge/store';
+export type { PgQuery, PgVectorStoreOptions } from './knowledge/pg-store';
+export { createPgVectorStore } from './knowledge/pg-store';
+export type {
+  KnowledgeSync,
+  KnowledgeSyncEntry,
+  KnowledgeSyncOptions,
+  KnowledgeSyncState,
+  KnowledgeSyncStatus,
+  SyncTimers,
+} from './knowledge/sync';
+export { startKnowledgeSync } from './knowledge/sync';
