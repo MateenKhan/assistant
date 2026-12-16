@@ -106,10 +106,10 @@ export function LockCard({ mark, place, testId, onClose }: Readonly<LockCardProp
       if (event.key === 'Escape') onClose();
     };
     document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', escape);
+    window.addEventListener('keydown', escape, true);
     return () => {
       document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', escape);
+      window.removeEventListener('keydown', escape, true);
     };
   }, [onClose]);
   const words = mark.tooltip ?? '';

@@ -18,6 +18,7 @@ export function LockSpot({ mark, testId, className, children }: Readonly<Props>)
   const phone = usePhoneLayout();
   const hostRef = useRef<HTMLSpanElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  const dismissed = useRef(false);
   const tipId = useId();
   const [tip, setTip] = useState(false);
   const [place, setPlace] = useState<LockCardPlace | null>(null);
@@ -34,6 +35,10 @@ export function LockSpot({ mark, testId, className, children }: Readonly<Props>)
     stay();
     setTip(false);
   }, [stay]);
+  const dismiss = useCallback(() => {
+    dismissed.current = true;
+    hide();
+  }, [hide]);
   const linger = useCallback(() => {
     stay();
     timer.current = window.setTimeout(() => setTip(false), TIP_LINGER_MS);
@@ -43,11 +48,11 @@ export function LockSpot({ mark, testId, className, children }: Readonly<Props>)
   useEffect(() => {
     if (!tip) return undefined;
     const escape = (event: globalThis.KeyboardEvent): void => {
-      if (event.key === 'Escape') hide();
+      if (event.key === 'Escape') dismiss();
     };
-    document.addEventListener('keydown', escape);
-    return () => document.removeEventListener('keydown', escape);
-  }, [tip, hide]);
+    window.addEventListener('keydown', escape, true);
+    return () => window.removeEventListener('keydown', escape, true);
+  }, [tip, dismiss]);
   if (!mark.locked) {
     return (
       <span className={hostClass} data-testid={testId}>
@@ -65,7 +70,18 @@ export function LockSpot({ mark, testId, className, children }: Readonly<Props>)
     if (!hostRef.current?.contains(event.relatedTarget as Node | null)) hide();
   };
   const escapeKey = (event: KeyboardEvent<HTMLSpanElement>): void => {
-    if (event.key === 'Escape') hide();
+    if (event.key === 'Escape') dismiss();
+  };
+  const pointerIn = (): void => {
+    if (!dismissed.current) show();
+  };
+  const pointerOut = (): void => {
+    dismissed.current = false;
+    linger();
+  };
+  const focusIn = (): void => {
+    dismissed.current = false;
+    show();
   };
   return (
     <span
@@ -74,9 +90,9 @@ export function LockSpot({ mark, testId, className, children }: Readonly<Props>)
       data-locked="true"
       data-testid={testId}
       aria-describedby={tip ? tipId : undefined}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && !phone && show()}
-      onPointerLeave={(event) => event.pointerType === 'mouse' && linger()}
-      onFocus={() => !phone && show()}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && !phone && pointerIn()}
+      onPointerLeave={(event) => event.pointerType === 'mouse' && pointerOut()}
+      onFocus={() => !phone && focusIn()}
       onBlur={leaveFocus}
       onKeyDown={escapeKey}
       onClickCapture={pressOnPhone}

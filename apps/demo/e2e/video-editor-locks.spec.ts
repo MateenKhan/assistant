@@ -53,8 +53,12 @@ const PAID_FEATURES: readonly PaidFeature[] = [
   },
 ];
 
+function lockHost(control: Locator): Locator {
+  return control.locator('xpath=ancestor-or-self::*[@data-locked="true"][1]');
+}
+
 function lockOf(control: Locator): Locator {
-  return control.locator('xpath=ancestor-or-self::*[@data-locked="true"][1]').or(control.locator('[data-testid$="-lock"]'));
+  return lockHost(control).or(control.locator('[data-testid$="-lock"]'));
 }
 
 type LockedLink = { readonly url: string; readonly hiddenText: string };
@@ -71,7 +75,7 @@ async function explanationLink(page: Page, info: TestInfo, feature: PaidFeature,
     return control.getByRole('link');
   }
   if (isPhone(info)) {
-    await control.tap();
+    await lockHost(control).tap();
     const card = page.getByRole('dialog', { name: 'Locked feature' });
     await expect(card, 'a tap on a locked feature opens its card').toBeVisible();
     return card.getByRole('link');

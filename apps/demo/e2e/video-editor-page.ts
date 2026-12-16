@@ -67,6 +67,7 @@ export async function pictureFile(page: Page): Promise<{ name: string; mimeType:
 
 export async function addPictureClip(page: Page, info: TestInfo): Promise<void> {
   await toolButton(page, info, 'media').click();
+  await page.getByTestId('animate-media-pill-device').click();
   const input = page.getByTestId('animate-media-input');
   await expect(input, 'SETUP: the media tool offers a file input').toHaveCount(1, { timeout: EDITOR_WAIT_MS });
   await input.setInputFiles(await pictureFile(page));
