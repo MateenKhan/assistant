@@ -1,10 +1,10 @@
 import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconArrowRight, IconClose, IconList, IconRetry, IconShare, IconTick } from '../../components/icons';
+import { IconArrowRight, IconClose, IconList, IconRetry, IconShare, IconTick } from '../../components/EditorIcons';
 import { PlayPauseButton, playButtonState } from '../../components/PlayPauseButton';
-import { IconSpeak } from '../../components/panel-icons';
+import { IconSpeak } from '../../components/PanelIcons';
 import { composerHost } from './host-port';
-import { instrumentIcon } from './instrument-icons';
+import { instrumentIcon } from './InstrumentIcons';
 import { familyColour, instrumentRow } from './instruments';
 import { LessonStrip, type PadNamer, RANK_ICON } from './TutorialStrip';
 import styles from './tutorial.module.css';

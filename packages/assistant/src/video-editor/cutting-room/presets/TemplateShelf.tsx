@@ -4,10 +4,10 @@ import { IconDelete, IconObjects, IconRename, IconSavePreset } from '../host/ico
 import { askConfirm } from '../host/notices';
 import type { Edit } from '../model/timeline';
 import { MotionTile } from '../sheets/MotionTile';
-import sheetStyles from '../sheets/Sheets.module.css';
+import sheetStyles from '../sheets/sheets-view.module.css';
 import { readTextItem } from '../text/saved-form';
 import { NameField } from '../ui/NameField';
-import styles from './Presets.module.css';
+import styles from './presets-view.module.css';
 import { PRESET_MOST_BYTES, presetBytes, type TextTemplatePreset } from './preset-record';
 import { applyTextTemplate, lanedPiece, lanedPiecesAt, makeTextTemplate, type TextTemplateBody } from './text-template';
 import { deletePreset, loadPresets, nextPresetName, renamePreset, savePreset, usePresets } from './use-presets';

@@ -1,4 +1,4 @@
-import { IconLock } from './icons';
+import { IconLock } from './EditorIcons';
 
 type LockMarkProps = { className?: string; testId?: string };
 

@@ -1,6 +1,6 @@
 import { IconButton } from '../../components/IconButton';
-import { IconClose, IconPlus } from '../../components/icons';
-import styles from './ComposerStrip.module.css';
+import { IconClose, IconPlus } from '../../components/EditorIcons';
+import styles from './composer-strip.module.css';
 import composerStyles from './composer.module.css';
 import { PADS_PER_INSTRUMENT } from './composer-model';
 import { useComposer } from './composer-store';

@@ -3,7 +3,7 @@ import type { Placement } from '../placement/placement';
 import type { TextItem } from '../text/text-item';
 import { templateItem, TITLE_TEMPLATES, type TitleTemplate } from '../text/title-templates';
 import { MotionTile } from './MotionTile';
-import styles from './Sheets.module.css';
+import styles from './sheets-view.module.css';
 
 const TEMPLATE_SAMPLE_WORDS = 'Abc';
 

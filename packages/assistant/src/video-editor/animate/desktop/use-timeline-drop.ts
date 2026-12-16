@@ -1,6 +1,6 @@
 import { type PointerEvent, useCallback } from 'react';
 import { lastRowAbove, showDropTargets, timelineSecondsAt, trackRowAt } from '../../packages/timeline';
-import styles from '../Animate.module.css';
+import styles from '../animate-view.module.css';
 import { playSeconds } from '../animate-store';
 import type { AnimateDraggable } from '../tools/animate-tool-row';
 import { isTrackKind } from '../tracks/TrackRows';

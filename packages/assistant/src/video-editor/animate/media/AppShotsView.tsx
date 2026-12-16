@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconClose } from '../../components/icons';
+import { IconClose } from '../../components/EditorIcons';
 import { type CameraShots, cameraShotsLoad } from '../../packages/video-editor';
 import { DragCards } from '../desktop/DragCards';
 import { matchingShots } from './media-menu';

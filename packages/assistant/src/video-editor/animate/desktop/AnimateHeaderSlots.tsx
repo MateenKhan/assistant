@@ -1,8 +1,8 @@
 import { IconButton } from '../../components/IconButton';
-import { IconChevronDown, IconChevronRight } from '../../components/icons';
-import { IconRedo, IconUndo } from '../../components/panel-icons';
+import { IconChevronDown, IconChevronRight } from '../../components/EditorIcons';
+import { IconRedo, IconUndo } from '../../components/PanelIcons';
 import { ToggleChip, ToggleRow } from '../../components/ToggleChip';
-import styles from '../Animate.module.css';
+import styles from '../animate-view.module.css';
 import { redoAnimate, undoAnimate } from '../animate-history';
 import { patchAnimate, useAnimate } from '../animate-store';
 import { animateSurface } from '../animate-surface';

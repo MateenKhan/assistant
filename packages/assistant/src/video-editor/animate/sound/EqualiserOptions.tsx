@@ -1,5 +1,5 @@
 import { useSheetClose } from '../../components/sheet-close';
-import { usePhoneLayout } from '../../components/tree/coarsePointer';
+import { usePhoneLayout } from '../../components/tree/coarse-pointer';
 import rows from '../rows/audio-rows.module.css';
 import { EqualiserFullScreen } from './EqualiserFullScreen';
 import { EqualiserPanel, FLAT_SOUND } from './EqualiserPanel';

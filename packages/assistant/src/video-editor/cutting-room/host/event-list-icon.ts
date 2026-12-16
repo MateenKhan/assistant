@@ -1,1 +1,1 @@
-export { IconEventList } from '../../event-list/event-list-icons';
+export { IconEventList } from '../../event-list/EventListIcons';

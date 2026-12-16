@@ -1,5 +1,5 @@
 import { useSafePreview } from './safe-preview';
-import styles from './Plain.module.css';
+import styles from './plain-view.module.css';
 
 const PERCENT = 100;
 

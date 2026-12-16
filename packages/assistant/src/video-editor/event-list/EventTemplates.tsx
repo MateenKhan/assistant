@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { IconButton } from '../components/IconButton';
-import { IconDelete } from '../components/panel-icons';
+import { IconDelete } from '../components/PanelIcons';
 import type { ListedEvent } from './event-list-model';
 import { appliedTemplate, TEMPLATE_NAME_MAX, templateOf, type EventTemplate } from './event-templates';
-import { IconApplyHere, IconApplyStart, IconSaveTemplate } from './event-list-icons';
+import { IconApplyHere, IconApplyStart, IconSaveTemplate } from './EventListIcons';
 import { forgetTemplate, saveTemplate, templatesIn, useEventTemplates } from './template-store';
-import styles from './EventList.module.css';
+import styles from './event-list.module.css';
 
 const START_SECONDS = 0;
 const NO_TEMPLATES: readonly EventTemplate[] = [];

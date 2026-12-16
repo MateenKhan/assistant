@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { usePhoneLayout } from '../../components/tree/coarsePointer';
+import { usePhoneLayout } from '../../components/tree/coarse-pointer';
 import { useSharedFilm } from '../../cutting-room/share/shared-film';
 import styles from './animate-shared-line.module.css';
 

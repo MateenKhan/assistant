@@ -1,8 +1,8 @@
 import { lazy } from 'react';
-import { IconAdd, IconFrameRate } from '../../components/icons';
+import { IconAdd, IconFrameRate } from '../../components/EditorIcons';
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
-import { IconEffects, IconTransform } from '../../cutting-room/tools/tool-icons';
-import { IconFilmStrip } from '../../cutting-room/ui/icons';
+import { IconEffects, IconTransform } from '../../cutting-room/tools/ToolIcons';
+import { IconFilmStrip } from '../../cutting-room/ui/CuttingRoomIcons';
 import { placeBinItem } from '../media/add-media';
 import { useAnimateMedia } from '../media/media-store';
 import { MEDIA_TOOL_ID } from '../media/media-tool-id';
@@ -28,7 +28,7 @@ export const MEDIA_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.media,
     caption: 'Media',
     label: 'Add a video or photo from this device, or a shot of the app',
-    options: lazy(() => import('../media/media-add-options')),
+    options: lazy(() => import('../media/MediaAddOptions')),
     draggables: mediaDraggables,
   },
   {
@@ -37,7 +37,7 @@ export const MEDIA_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.media,
     caption: 'Clip',
     label: 'The selected video clip: split, reverse, speed, sound, fades, delete',
-    options: lazy(() => import('../media/media-clip-options')),
+    options: lazy(() => import('../media/MediaClipOptions')),
   },
   {
     id: 'media-transform',
@@ -45,7 +45,7 @@ export const MEDIA_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.media,
     caption: 'Transform',
     label: 'Size, position and turn of the selected clip, with keyframes and framing',
-    options: lazy(() => import('../media/media-transform-options')),
+    options: lazy(() => import('../media/MediaTransformOptions')),
   },
   {
     id: 'media-effects',
@@ -53,7 +53,7 @@ export const MEDIA_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.effects,
     caption: 'Effects',
     label: 'Black and white, sepia and vignette on the selected clip',
-    options: lazy(() => import('../media/media-effects-options')),
+    options: lazy(() => import('../media/MediaEffectsOptions')),
   },
   {
     id: 'format',
@@ -61,6 +61,6 @@ export const MEDIA_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.media,
     caption: 'Format',
     label: 'Shape of the film for each platform, with its safe area',
-    options: lazy(() => import('../media/media-format-options')),
+    options: lazy(() => import('../media/MediaFormatOptions')),
   },
 ];

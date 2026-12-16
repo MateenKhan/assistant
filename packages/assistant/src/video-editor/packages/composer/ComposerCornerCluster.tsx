@@ -1,6 +1,6 @@
 import { CornerCluster } from '../../components/CornerCluster';
 import { IconButton } from '../../components/IconButton';
-import { IconChevronLeft } from '../../components/icons';
+import { IconChevronLeft } from '../../components/EditorIcons';
 import { ComposerRecordButton } from './ComposerRecordButton';
 import { useComposerUi } from './composer-ui';
 import { leaveFullScreen, toggleClusterFold } from './full-screen-pads';

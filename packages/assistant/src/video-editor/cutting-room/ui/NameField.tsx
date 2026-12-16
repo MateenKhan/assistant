@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { IconButton } from '../host/button';
 import { IconClose, IconTick } from '../host/icons';
-import styles from './NameField.module.css';
+import styles from './name-field.module.css';
 
 type Props = { readonly value: string; readonly label: string; readonly testId: string; readonly onKeep: (name: string) => void; readonly onCancel: () => void };
 

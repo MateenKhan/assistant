@@ -5,7 +5,7 @@ import { type Equaliser, FLAT } from '../cutting-room/equaliser/equaliser';
 import { EqualiserGraph } from '../cutting-room/equaliser/EqualiserGraph';
 import { equaliserOf, READY_SOUNDS, soundsIn } from '../cutting-room/equaliser/sounds';
 import { GraphTile, GraphTiles, TILE_DRAWING } from '../cutting-room/host/curve-graph';
-import { SliderField } from './rows/audio-field';
+import { SliderField } from './rows/AudioField';
 import { decibelsOf, decibelsOfVolume, volumeOfDecibels } from './sound/decibels';
 import { NOISE_DEFAULT_STRENGTH } from './sound/noise';
 import { setNoise, useSoundSettings } from './sound/sound-settings';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CornerCluster } from '../../components/CornerCluster';
 import { FullScreenLayer } from '../../components/FullScreenLayer';
 import { IconButton } from '../../components/IconButton';
-import { IconChevronLeft } from '../../components/icons';
+import { IconChevronLeft } from '../../components/EditorIcons';
 import { PlayPauseButton, playButtonState } from '../../components/PlayPauseButton';
 import { seekAnimate, togglePlay, useAnimate } from '../animate-store';
 import { EqualiserPanel, FLAT_SOUND } from './EqualiserPanel';

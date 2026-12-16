@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconList, type IconProps, IconRetry } from '../../components/icons';
-import { IconExport, IconImport, IconRename, IconSelect, IconSpeak } from '../../components/panel-icons';
-import { usePhoneLayout } from '../../components/tree/coarsePointer';
+import { IconList, type IconProps, IconRetry } from '../../components/EditorIcons';
+import { IconExport, IconImport, IconRename, IconSelect, IconSpeak } from '../../components/PanelIcons';
+import { usePhoneLayout } from '../../components/tree/coarse-pointer';
 import { type MotionUnit, type NamedRow, type TextItem, type TextKit, type TextMotion, textKit } from './host-port';
 import { hasEntrance, toggledEntrance } from './motion/entrance-list';
 import { LOOP_PERIOD_DEFAULT_MS, LOOP_PERIOD_MAX_MS, LOOP_PERIOD_MIN_MS, LOOP_ROWS } from './motion/loops';

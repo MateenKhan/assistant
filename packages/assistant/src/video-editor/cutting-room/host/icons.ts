@@ -16,7 +16,7 @@ export {
   IconTick,
   IconVisible,
   Svg,
-} from '../../components/icons';
+} from '../../components/EditorIcons';
 export {
   IconAccount,
   IconDelete,
@@ -31,4 +31,4 @@ export {
   IconRename,
   IconSpeak,
   IconUndo,
-} from '../../components/panel-icons';
+} from '../../components/PanelIcons';

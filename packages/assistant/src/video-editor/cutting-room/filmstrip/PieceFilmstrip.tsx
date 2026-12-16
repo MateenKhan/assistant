@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore }
 import type { FilmstripSource } from '../lanes/window-math';
 import { framesFor, requestFrames, subscribeFrames } from './filmstrip-cache';
 import { tilesFor } from './frame-times';
-import styles from './PieceFilmstrip.module.css';
+import styles from './piece-filmstrip.module.css';
 
 const MOST_CANVAS_PX = 4096;
 const SEAM_PX = 1;

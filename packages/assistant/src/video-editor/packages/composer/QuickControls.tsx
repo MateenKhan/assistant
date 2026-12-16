@@ -5,7 +5,7 @@ import { sharedAudioContext } from './audio-unlock';
 import { clampTempo, MAX_TEMPO_BPM, MIN_TEMPO_BPM, MS_PER_SECOND, SECONDS_PER_MINUTE } from './composer-model';
 import { setTrackTempo, useComposer } from './composer-store';
 import { patchComposerUi, setFavouriting, useComposerUi } from './composer-ui';
-import { IconCountIn, IconFavourite, IconMetronome, IconTapTempo } from './instrument-icons';
+import { IconCountIn, IconFavourite, IconMetronome, IconTapTempo } from './InstrumentIcons';
 import { stopRunningLesson } from './tutorial-store';
 
 const TAP_RESET_MS = 2000;

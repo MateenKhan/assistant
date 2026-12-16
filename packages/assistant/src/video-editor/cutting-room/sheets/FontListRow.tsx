@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { FontRow } from '../text/font-catalogue';
 import { loadFont } from '../text/font-loader';
 import { fontStack } from '../text/font-stack';
-import styles from './Sheets.module.css';
+import styles from './sheets-view.module.css';
 
 type Props = { readonly row: FontRow; readonly chosen: boolean; readonly onChoose: () => void };
 

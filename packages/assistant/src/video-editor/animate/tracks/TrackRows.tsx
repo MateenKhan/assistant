@@ -2,7 +2,7 @@ import { type ComponentType, type CSSProperties, type ReactNode, useRef } from '
 import { useRowOrder } from './row-order';
 import { ScopedTrackHeader } from './TrackHeader';
 import { useTrackRow } from './track-row';
-import { TrackScope, useTrackScope } from './track-scope';
+import { TrackScope, useTrackScope } from './TrackScope';
 import { rowsOf, type TrackKind, trackKinds, useTracks } from './track-store';
 import { useVisibleRows, VIRTUAL_FROM_ROWS } from './use-visible-rows';
 

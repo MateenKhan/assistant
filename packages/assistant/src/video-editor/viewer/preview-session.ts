@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { afterFrames as afterLoopFrames } from '../components/frameLoop';
-import { FOCUS_RELEASE_MS } from './focusMode';
+import { afterFrames as afterLoopFrames } from '../components/frame-loop';
+import { FOCUS_RELEASE_MS } from './focus-mode';
 import { previewsOnThisDevice } from './preview-device';
 
 export type PreviewHold = 'gesture' | 'hover';

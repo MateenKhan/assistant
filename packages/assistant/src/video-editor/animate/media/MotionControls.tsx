@@ -1,5 +1,5 @@
 import { IconButton } from '../../components/IconButton';
-import { IconKeyframe } from '../../components/panel-icons';
+import { IconKeyframe } from '../../components/PanelIcons';
 import { seekAnimate } from '../animate-store';
 import type { MotionAt } from '../../cutting-room/model/piece-keyframes';
 import { NEUTRAL_PLACEMENT, type Placement } from '../../cutting-room/placement/placement';

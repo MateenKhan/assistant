@@ -1,5 +1,5 @@
 import type { PaneAxis, PaneHandle } from '../../packages/video-editor';
-import styles from '../Animate.module.css';
+import styles from '../animate-view.module.css';
 
 type Props = {
   readonly name: string;

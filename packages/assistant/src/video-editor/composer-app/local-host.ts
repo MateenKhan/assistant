@@ -6,7 +6,7 @@ import { keyOf } from '../cutting-room/storage/storage-keys';
 import { applyMusic, type ComposerHost, currentMusic, musicEndMs, setComposerHost, useComposer } from '../packages/composer';
 import { toggleComposerPlay } from './play-end';
 import { StandaloneTimeline } from './StandaloneTimeline';
-import { installStandaloneTimeline } from './timeline-host';
+import { installStandaloneTimeline } from './TimelineHost';
 
 export type SongShelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

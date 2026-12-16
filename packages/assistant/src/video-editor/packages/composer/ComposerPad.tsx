@@ -1,7 +1,7 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import styles from './composer.module.css';
 import { PAD_KEYS } from './composer-ui';
-import { IconFavourite } from './instrument-icons';
+import { IconFavourite } from './InstrumentIcons';
 
 const CORNER_STAR_SIZE_PX = 12;
 const CHOOSING_STAR_SIZE_PX = 36;

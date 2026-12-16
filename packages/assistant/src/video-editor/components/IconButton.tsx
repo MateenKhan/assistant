@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styles from '../styles/kit.module.css';
 import { HIT_PAD_CLASS, useTouchTargetClass, withTouchTarget } from '../ui/TouchTargets';
 import { hueStyle } from './icon-hue';
-import type { IconProps } from './icons';
+import type { IconProps } from './EditorIcons';
 import { LockMark } from './LockMark';
 import { useRipple } from './Ripple';
 import { PREFER_CENTRED, Tooltip, useTooltip } from './Tooltip';

@@ -1,8 +1,8 @@
 import { IconButton } from '../../components/IconButton';
 import { editorHost } from '../../cutting-room/host/current';
 import type { UpgradePlan } from '../../cutting-room/storage/own-server';
-import { IconClose, IconDownload, IconRetry } from '../../components/icons';
-import { IconCloudSave, IconLocked } from '../../components/panel-icons';
+import { IconClose, IconDownload, IconRetry } from '../../components/EditorIcons';
+import { IconCloudSave, IconLocked } from '../../components/PanelIcons';
 import {
   installSavingHost,
   type OnlineAnswer,
@@ -22,7 +22,7 @@ import { updateVideoClip, useVideoClips } from '../video-clips';
 import { type CloudSaveOutcome, type CloudSaveSteps, type FilmSyncOutcome, saveFilmWithClips } from './clip-uploads';
 import { type CloudReading, onlineAllowed, outcomeOf } from './cloud-answer';
 import { type ClipStorage, clipStorage, type StorageRefusal } from './media-upload-api';
-import { IconCrown } from './saving-icons';
+import { IconCrown } from './SavingIcons';
 
 const STORAGE_FEATURE = 'storage.file_bytes';
 const UNREACHABLE_WORDS = 'Could not reach your account. The film is still saved on this device.';

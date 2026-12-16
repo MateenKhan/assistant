@@ -1,5 +1,5 @@
 import type { Film, TextItem as PortItem, TextPiece as PortPiece, SheetInput, TextKit } from '../packages/text';
-import { EDITOR_EVENT_KINDS } from '../cutting-room/event-kinds/editor-event-kinds';
+import { EDITOR_EVENT_KINDS } from '../cutting-room/event-kinds/EditorEventKinds';
 import { filmWithEvents } from '../cutting-room/event-kinds/listed-film';
 import { loadFilmFonts } from '../cutting-room/export/film-fonts';
 import { NO_REPEAT, restoredEventList } from '../cutting-room/host/event-list-data';
@@ -38,9 +38,9 @@ import type { TextItem } from '../cutting-room/text/text-item';
 import { baseSizePx } from '../cutting-room/text/text-item';
 import { withTextAt, withTextPiece } from '../cutting-room/tools/piece-changes';
 import { selectedIn } from '../cutting-room/tools/selected';
-import { IconCaption, IconColour, IconEditText, IconEffects, IconTransform } from '../cutting-room/tools/tool-icons';
+import { IconCaption, IconColour, IconEditText, IconEffects, IconTransform } from '../cutting-room/tools/ToolIcons';
 import type { ToolSelection, ToolsInput } from '../cutting-room/tools/tool-input';
-import { IconSplit, IconTitleCard } from '../cutting-room/ui/icons';
+import { IconSplit, IconTitleCard } from '../cutting-room/ui/CuttingRoomIcons';
 
 const LENGTH_PIECE_ID = 'animate-text-length';
 const SPLIT_PROBE_ID = 'animate-text-split-probe';

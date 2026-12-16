@@ -25,8 +25,8 @@ export {
   useAnimateText,
 } from './text-store';
 
-export const loadTextOptions = () => import('./text-options');
-export const loadCaptionOptions = () => import('./caption-options');
-export const loadOverlayOptions = () => import('./overlay-options');
-export const loadPresetsOptions = () => import('./presets-options');
-export const loadFilmEventsOptions = () => import('./film-events-options');
+export const loadTextOptions = () => import('./TextOptions');
+export const loadCaptionOptions = () => import('./CaptionOptions');
+export const loadOverlayOptions = () => import('./OverlayOptions');
+export const loadPresetsOptions = () => import('./PresetsOptions');
+export const loadFilmEventsOptions = () => import('./FilmEventsOptions');

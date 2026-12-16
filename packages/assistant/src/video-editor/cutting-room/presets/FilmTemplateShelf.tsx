@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { IconButton } from '../host/button';
 import { IconDelete, IconRename, IconSavePreset, IconUndo } from '../host/icons';
 import { askConfirm } from '../host/notices';
-import sheetStyles from '../sheets/Sheets.module.css';
+import sheetStyles from '../sheets/sheets-view.module.css';
 import { NameField } from '../ui/NameField';
 import { type FilmTemplateBody, makeFilmTemplate, templateLengthMs, templateSlotCount } from './film-template';
-import styles from './Presets.module.css';
+import styles from './presets-view.module.css';
 import { type FilmTemplatePreset, PRESET_MOST_BYTES, presetBytes } from './preset-record';
 import { deletePreset, loadPresets, nextPresetName, renamePreset, savePreset, usePresets } from './use-presets';
 

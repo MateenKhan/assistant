@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconRetry, IconTick } from '../../components/icons';
-import { IconDelete } from '../../components/panel-icons';
+import { IconRetry, IconTick } from '../../components/EditorIcons';
+import { IconDelete } from '../../components/PanelIcons';
 import { animateSurface } from '../animate-surface';
 import { closeTakePreview, removeVideoClip, useVideoClips } from '../video-clips';
 import styles from './media.module.css';

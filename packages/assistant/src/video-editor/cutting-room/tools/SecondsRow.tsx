@@ -1,5 +1,5 @@
 import { NumberField, RangeSlider } from '../host/fields';
-import styles from '../sheets/Sheets.module.css';
+import styles from '../sheets/sheets-view.module.css';
 
 const STEP_SECONDS = 0.1;
 const TENTHS_PER_SECOND = 10;

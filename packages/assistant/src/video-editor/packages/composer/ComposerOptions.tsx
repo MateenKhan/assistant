@@ -1,6 +1,6 @@
 import { type ChangeEvent, type CSSProperties, useEffect, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconChevronDown, IconChevronUp, IconDocument, IconDownload } from '../../components/icons';
+import { IconChevronDown, IconChevronUp, IconDocument, IconDownload } from '../../components/EditorIcons';
 import { SuggestPicker } from '../../ui/SuggestPicker';
 import { sharedAudioContext } from './audio-unlock';
 import styles from './composer.module.css';
@@ -32,7 +32,7 @@ import {
   IconSolo,
   IconTutorial,
   instrumentIcon,
-} from './instrument-icons';
+} from './InstrumentIcons';
 import { heardType, typeRows } from './instrument-types';
 import {
   FAVOURITES_INSTRUMENT,
@@ -48,7 +48,7 @@ import {
 import { MUSIC_FILE_EXTENSION, MUSIC_FILE_NAME, musicFileBlob, openMusicText } from './music-file';
 import { ClickToggle, CountInToggle, FavouriteToggle, TapTempoButton, TempoField, unlessLessonStops, useHeardTempo } from './QuickControls';
 import { pressTutorial, stopRunningLesson, useTutorial } from './tutorial-store';
-import { typeIcon } from './type-icons';
+import { typeIcon } from './TypeIcons';
 
 const ADD_TEMPO = 'add';
 const SETTING_GRID_LOOK = {

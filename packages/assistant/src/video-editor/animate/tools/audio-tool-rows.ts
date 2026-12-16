@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
-import { IconBeats, IconColour } from '../../cutting-room/tools/tool-icons';
-import { IconFilmStrip, IconMusic } from '../../cutting-room/ui/icons';
+import { IconBeats, IconColour } from '../../cutting-room/tools/ToolIcons';
+import { IconFilmStrip, IconMusic } from '../../cutting-room/ui/CuttingRoomIcons';
 import { placeSound, useAnimateAudio } from '../rows/audio-store';
 import type { AnimateDraggable, AnimateToolRow } from './animate-tool-row';
 
@@ -25,7 +25,7 @@ export const AUDIO_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.audio,
     caption: 'Audio',
     label: 'Add music or sound, set its volume and fades',
-    options: lazy(() => import('../rows/audio-options')),
+    options: lazy(() => import('../rows/AudioOptions')),
     draggables: soundDraggables,
   },
   {
@@ -34,7 +34,7 @@ export const AUDIO_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.audio,
     caption: 'Beats',
     label: 'Mark the beats of the music and snap cuts to them',
-    options: lazy(() => import('../rows/beats-options')),
+    options: lazy(() => import('../rows/BeatsOptions')),
   },
   {
     id: 'transitions',
@@ -42,7 +42,7 @@ export const AUDIO_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.effects,
     caption: 'Transitions',
     label: 'Blend one clip into the next',
-    options: lazy(() => import('../rows/transitions-options')),
+    options: lazy(() => import('../rows/TransitionsOptions')),
   },
   {
     id: 'colour',
@@ -50,6 +50,6 @@ export const AUDIO_TOOL_ROWS: readonly AnimateToolRow[] = [
     tone: TOOL_HUE.effects,
     caption: 'Colour',
     label: 'Brightness, contrast, saturation and warmth of the whole film',
-    options: lazy(() => import('../rows/colour-options')),
+    options: lazy(() => import('../rows/ColourOptions')),
   },
 ];

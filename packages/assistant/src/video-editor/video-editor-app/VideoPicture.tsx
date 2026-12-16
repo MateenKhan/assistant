@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
-import animateStyles from '../animate/Animate.module.css';
+import animateStyles from '../animate/animate-view.module.css';
 import { AnimateVideoPicture } from '../animate/AnimateVideoPicture';
 import { useAnimate } from '../animate/animate-store';
 import { useAnimateMedia } from '../animate/media/media-store';
-import phoneStyles from '../animate/phone/AnimatePhone.module.css';
+import phoneStyles from '../animate/phone/animate-phone.module.css';
 import { usePlayClock } from '../composer-app/play-clock';
 import { shapeOf } from '../cutting-room/plain/film-shapes';
 import { ComposerStageSlot } from '../packages/composer';

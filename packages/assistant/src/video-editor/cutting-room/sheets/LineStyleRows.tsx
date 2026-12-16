@@ -12,10 +12,10 @@ import {
 import type { TextItem } from '../text/text-item';
 import { PLAIN_STYLE, SPACING_MAX_PERCENT, SPACING_MIN_PERCENT } from '../text/text-style';
 import { NamedTile } from './NamedTile';
-import styles from './Sheets.module.css';
-import { type ColourPickerPart, SwatchRow } from './text-controls';
+import styles from './sheets-view.module.css';
+import { type ColourPickerPart, SwatchRow } from './TextControls';
 import { withStyle } from './text-number-rows';
-import { IconBold, IconCapitals, IconEachLine } from './text-panel-icons';
+import { IconBold, IconCapitals, IconEachLine } from './TextPanelIcons';
 import { ValueRowControl } from './ValueRowControl';
 import { type ValueRow, withShownValue } from './value-rows';
 

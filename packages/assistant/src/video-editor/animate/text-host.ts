@@ -1,11 +1,11 @@
 import { applyGesture, bindGestures } from '../packages/gestures';
 import { installTextGestures, installTextHost, type TextKitParts } from '../packages/text';
-import styles from './Animate.module.css';
+import styles from './animate-view.module.css';
 import { patchAnimate, playSeconds, useAnimate } from './animate-store';
 import { INTERIOR_TEXT_KIT } from './text-kit';
 import { requestTextTools } from './text-tools-request';
 import { showSnapGuide, snappedDeltaMs, snapTargetsMs } from './tracks/snap-targets';
-import { useInTrack } from './tracks/track-scope';
+import { useInTrack } from './tracks/TrackScope';
 
 let parts: TextKitParts | null = null;
 
@@ -25,7 +25,7 @@ installTextHost({
   clearClipPick: () => patchAnimate({ pick: null }),
   showTools: requestTextTools,
   prepare: async () => {
-    const [{ ensureEditorHost }, loaded] = await Promise.all([import('./export/animate-film'), import('./text-kit-parts')]);
+    const [{ ensureEditorHost }, loaded] = await Promise.all([import('./export/animate-film'), import('./TextKitParts')]);
     ensureEditorHost();
     parts = loaded.INTERIOR_TEXT_PARTS;
   },

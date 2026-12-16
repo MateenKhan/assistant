@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { IconProps } from '../../components/icons';
+import type { IconProps } from '../../components/EditorIcons';
 
 export type TextAlignment = 'left' | 'centre' | 'right';
 export type MotionUnit = 'letter' | 'word' | 'whole' | 'spoken';

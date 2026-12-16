@@ -1,11 +1,11 @@
 import { IconButton } from '../components/IconButton';
-import { IconDelete, IconDuplicate } from '../components/panel-icons';
+import { IconDelete, IconDuplicate } from '../components/PanelIcons';
 import { NumberField } from '../components/NumberField';
 import { frameAt, nextRepeat, repeatCountOf, withCount, withEverySeconds, type EventRepeat, type EventSettings, type ListedEvent, type RepeatKind } from './event-list-model';
 import { rowTimes } from './event-repeats';
 import type { EventKind, EventListView } from './event-kind';
-import { IconFrameBack, IconFrameForward, IconRepeatBeat, IconRepeatEvery, IconRepeatNone, IconSnapBeat } from './event-list-icons';
-import styles from './EventList.module.css';
+import { IconFrameBack, IconFrameForward, IconRepeatBeat, IconRepeatEvery, IconRepeatNone, IconSnapBeat } from './EventListIcons';
+import styles from './event-list.module.css';
 
 export const MAX_EVENT_SECONDS = 3600;
 const TIME_DECIMALS_SHOWN = 3;

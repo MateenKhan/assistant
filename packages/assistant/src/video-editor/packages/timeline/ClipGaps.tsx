@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconDelete } from '../../components/panel-icons';
+import { IconDelete } from '../../components/PanelIcons';
 
 const MS_PER_SECOND = 1000;
 const LEAST_GAP_MS = 1;

@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconArrowRight, type IconProps, IconRetry, IconStopRecording } from '../../components/icons';
-import { IconSpeak } from '../../components/panel-icons';
+import { IconArrowRight, type IconProps, IconRetry, IconStopRecording } from '../../components/EditorIcons';
+import { IconSpeak } from '../../components/PanelIcons';
 import composerStyles from './composer.module.css';
-import { IconCrown, IconFaceNeutral, IconFaceSad, IconThumbsUp } from './instrument-icons';
+import { IconCrown, IconFaceNeutral, IconFaceSad, IconThumbsUp } from './InstrumentIcons';
 import styles from './tutorial.module.css';
 import { listenAgain, retryLesson, skipListen, stopLesson } from './tutorial-run';
 import { type FeedbackKind, percentOf, type Rank, rankOf } from './tutorial-score';

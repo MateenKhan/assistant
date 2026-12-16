@@ -1,6 +1,6 @@
 import { type PointerEvent, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconRename } from '../../components/panel-icons';
+import { IconRename } from '../../components/PanelIcons';
 import { editVolumeLine, setVolumeLine, useSoundSettings, volumeLineOf } from './sound-settings';
 import {
   FLAT_LINE,

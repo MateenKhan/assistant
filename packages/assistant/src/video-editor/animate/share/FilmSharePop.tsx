@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { hasShare } from '../../cutting-room/host/share-address';
 import { setShareFlow, useProjectSharing } from '../../cutting-room/share/share-project';
 
-const FilmSharePopMount = lazy(() => import('./share-host'));
+const FilmSharePopMount = lazy(() => import('./ShareHost'));
 
 setShareFlow(async (localId, name) => (await import('./share-save-first')).shareAfterSaving(localId, name));
 

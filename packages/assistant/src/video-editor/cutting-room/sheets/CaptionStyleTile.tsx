@@ -3,7 +3,7 @@ import { DEFAULT_CAPTION_ITEM } from '../text/caption-item';
 import type { CaptionStyleRow } from '../text/caption-styles';
 import { drawText, prepareTextDrawing } from '../text/draw';
 import { FIRST_FONT, fontRow } from '../text/font-catalogue';
-import styles from './Sheets.module.css';
+import styles from './sheets-view.module.css';
 
 const SAMPLE_WORDS = 'Say hello';
 const SAMPLE_BASE_SIZE_PX = 14;

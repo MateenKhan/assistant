@@ -1,7 +1,7 @@
 import { type ChangeEvent, lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { IconButton } from '../components/IconButton';
-import { IconArchive, IconDocument } from '../components/icons';
-import styles from './Animate.module.css';
+import { IconArchive, IconDocument } from '../components/EditorIcons';
+import styles from './animate-view.module.css';
 import { animateSurface } from './animate-surface';
 import anchor from './saving/saving-anchor.module.css';
 

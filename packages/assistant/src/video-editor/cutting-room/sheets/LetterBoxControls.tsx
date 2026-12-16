@@ -12,11 +12,11 @@ import {
   withBoxNumbers,
 } from './box-style-rows';
 import { NamedTile } from './NamedTile';
-import styles from './Sheets.module.css';
+import styles from './sheets-view.module.css';
 import type { StylePart } from './style-parts';
-import { type ColourPickerPart, SwatchRow } from './text-controls';
+import { type ColourPickerPart, SwatchRow } from './TextControls';
 import { withStyle } from './text-number-rows';
-import { IconCapitals, IconLetterOutline, IconTextBackground, IconTextBorder, type PanelIcon } from './text-panel-icons';
+import { IconCapitals, IconLetterOutline, IconTextBackground, IconTextBorder, type PanelIcon } from './TextPanelIcons';
 import { ValueRowControl } from './ValueRowControl';
 import { type ValueRow, withNeutralValue, withShownValue } from './value-rows';
 

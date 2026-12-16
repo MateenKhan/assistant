@@ -1,4 +1,4 @@
-import { devicePointerKind } from '../ui/pointerKind';
+import { devicePointerKind } from '../ui/pointer-kind';
 
 export const PHONE_MEDIA = '(max-width: 767px)';
 

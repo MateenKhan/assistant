@@ -1,5 +1,5 @@
 import type { ComponentType, LazyExoticComponent } from 'react';
-import type { IconProps } from '../../components/icons';
+import type { IconProps } from '../../components/EditorIcons';
 
 export type AnimateLane = 'camera' | 'doors' | 'style' | 'video' | 'audio' | 'events' | 'text' | 'overlay' | 'music';
 

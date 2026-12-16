@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { IconMusicMaker } from '../../components/icons';
+import { IconMusicMaker } from '../../components/EditorIcons';
 import { loadComposerOptions } from '../../packages/composer';
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
 import type { AnimateToolRow } from './animate-tool-row';

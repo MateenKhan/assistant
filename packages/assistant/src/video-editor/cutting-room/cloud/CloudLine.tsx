@@ -1,6 +1,6 @@
 import { DEVICE_ONLY_WORDS, KEEP_ONLINE_WORDS, PRESETS_DEVICE_WORDS, useCloud, type PlanPrompt } from './cloud-state';
 import { storageWords } from './sync-rules';
-import styles from './Cloud.module.css';
+import styles from './cloud-view.module.css';
 
 const SEE_PLANS = 'See the plans';
 

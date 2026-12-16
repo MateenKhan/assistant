@@ -1,5 +1,5 @@
 import { beginPreview, endPreview, updatePreview } from '../viewer/preview-session';
-import styles from './RangeSlider.module.css';
+import styles from './range-slider.module.css';
 
 type Props = {
   readonly label: string;

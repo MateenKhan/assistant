@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { useUnitAfterNumber } from './useUnitAfterNumber';
+import { useUnitAfterNumber } from './use-unit-after-number';
 import styles from '../../styles/kit.module.css';
 
 export function FieldUnitFrame({

@@ -1,12 +1,12 @@
 import { patchAnimate } from '../animate/animate-store';
 import { installComposerHost } from '../animate/composer-host';
-import { installEditorParts } from '../animate/editor-parts';
+import { installEditorParts } from '../animate/EditorParts';
 import '../animate/text-host';
 import type { VideoEditorHost } from '../cutting-room/host/contract';
 import { installEditorHost } from '../cutting-room/host/current';
 import { STANDALONE_HOST } from '../cutting-room/host/standalone';
 import { followFilmLength } from './film-length';
-import { installVideoTimeline } from './timeline-host';
+import { installVideoTimeline } from './TimelineHost';
 import { installVideoSurface } from './video-surface';
 
 export function startVideoEditor(host: VideoEditorHost = STANDALONE_HOST): void {

@@ -1,5 +1,5 @@
 import type { TimelineRowsProps } from '../packages/timeline';
-import styles from './Animate.module.css';
+import styles from './animate-view.module.css';
 import { AnimateVideoLane } from './AnimateVideoLane';
 import { EXTRA_TIMELINE_LANES } from './tools/timeline-lanes';
 import { isTrackKind, TrackLaneRow, TrackRows } from './tracks/TrackRows';

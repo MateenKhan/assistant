@@ -5,7 +5,7 @@ import { IconButton } from '../../components/IconButton';
 import { hueStyle } from '../../components/icon-hue';
 import { asGateId, LockCard, type LockCardPlace, lockCardPlaceOf, PAID_BADGE_HOST, PaidBadge, pressGate } from '../../components/PaidBadge';
 import type { AnimateToolRow } from '../tools/animate-tool-row';
-import styles from './AnimatePhone.module.css';
+import styles from './animate-phone.module.css';
 
 type Props = {
   readonly rows: readonly AnimateToolRow[];

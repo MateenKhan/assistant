@@ -2,7 +2,7 @@ import { IconButton } from '../../components/IconButton';
 import { sharedAudioContext } from './audio-unlock';
 import styles from './composer.module.css';
 import { showPads, useComposerUi } from './composer-ui';
-import { IconRecord, RECORD_COUNT_ICONS } from './instrument-icons';
+import { IconRecord, RECORD_COUNT_ICONS } from './InstrumentIcons';
 
 async function toggleTake(): Promise<void> {
   sharedAudioContext();

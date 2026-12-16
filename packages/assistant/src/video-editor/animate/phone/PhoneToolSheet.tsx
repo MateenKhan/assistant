@@ -3,12 +3,12 @@ import { createPortal } from 'react-dom';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { IconButton } from '../../components/IconButton';
 import { hueColour, hueStyle } from '../../components/icon-hue';
-import { IconClose } from '../../components/icons';
+import { IconClose } from '../../components/EditorIcons';
 import { SheetCloseProvider } from '../../components/sheet-close';
 import { useCardDrag } from '../../packages/video-editor';
 import { playSeconds } from '../animate-store';
 import type { AnimateToolRow } from '../tools/animate-tool-row';
-import styles from './AnimatePhone.module.css';
+import styles from './animate-phone.module.css';
 
 const SWIPE_CLOSE_PX = 72;
 const SHEET_FAILED_LINE = 'This tool could not open. Close it and try again.';

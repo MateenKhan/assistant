@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconDelete } from '../../components/panel-icons';
+import { IconDelete } from '../../components/PanelIcons';
 import { timelineHost } from './host-port';
 import { TIMELINE_TEST_ID } from './timeline-size';
 

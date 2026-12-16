@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import animateStyles from '../animate/Animate.module.css';
+import animateStyles from '../animate/animate-view.module.css';
 import { AnimateToolGrid } from '../animate/desktop/AnimateToolGrid';
 import { AnimateToolOptions } from '../animate/desktop/AnimateToolOptions';
-import phoneStyles from '../animate/phone/AnimatePhone.module.css';
+import phoneStyles from '../animate/phone/animate-phone.module.css';
 import { PhoneToolBar } from '../animate/phone/PhoneToolBar';
 import { PhoneToolSheet } from '../animate/phone/PhoneToolSheet';
 import type { AnimateToolRow } from '../animate/tools/animate-tool-row';
 import { AUDIO_TOOL_ROWS } from '../animate/tools/audio-tool-rows';
 import { COMPOSER_TOOL_ROWS } from '../animate/tools/composer-tool-rows';
 import { SOUND_TOOL_ROWS } from '../animate/tools/sound-tool-rows';
-import { usePhoneLayout } from '../components/tree/coarsePointer';
+import { usePhoneLayout } from '../components/tree/coarse-pointer';
 import { closeSheetWhenPadsShow, openSheetWhenInstrumentsAsked, showPads, useComposerUi } from '../packages/composer';
 import { ComposerSplit } from './ComposerSplit';
-import styles from './StandaloneComposer.module.css';
+import styles from './standalone-composer.module.css';
 import { useTabletLayout } from './tablet-layout';
 import { keyOf } from '../cutting-room/storage/storage-keys';
 
