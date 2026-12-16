@@ -1,4 +1,4 @@
-export const COMPARE_ENTRY = '@airtajal/assistant/compare' as const;
+export const COMPARE_ENTRY = '@jugaaadi/assistant/compare' as const;
 export type { CompareEvent, CompareModel, ComparePart, CompareRequest, CompareTurn } from './compare-events';
 export type { CompareTransport, CompareTransportSettings } from './compare-transport';
 export { createCompareTransport } from './compare-transport';

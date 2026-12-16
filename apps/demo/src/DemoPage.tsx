@@ -1,4 +1,4 @@
-import { ASSISTANT_ENTRY, DEFAULT_ASSISTANT_CONFIG } from '@airtajal/assistant';
+import { ASSISTANT_ENTRY, DEFAULT_ASSISTANT_CONFIG } from '@jugaaadi/assistant';
 import { PrimitivesSection } from './PrimitivesSection';
 
 export function DemoPage() {

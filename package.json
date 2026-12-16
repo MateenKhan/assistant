@@ -10,9 +10,9 @@
   },
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm --filter @airtajal/assistant test",
+    "test": "pnpm --filter @jugaaadi/assistant test",
     "check": "node tools/checks/run-all.cjs",
-    "e2e": "pnpm -r build && pnpm --filter @airtajal/assistant-demo e2e"
+    "e2e": "pnpm -r build && pnpm --filter @jugaaadi/assistant-demo e2e"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

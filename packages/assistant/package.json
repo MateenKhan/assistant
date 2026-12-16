@@ -1,5 +1,5 @@
 {
-  "name": "@airtajal/assistant",
+  "name": "@jugaaadi/assistant",
   "version": "0.1.0",
   "description": "An in-app AI assistant for React apps: a chat panel, a Node server part, and add-ons that load only when imported.",
   "keywords": [
@@ -12,7 +12,7 @@
   ],
   "license": "MIT",
   "author": "jugaaadi",
-  "homepage": "https://github.com/MateenKhan/assistant#readme",
+  "homepage": "https://assistant.jugaaadi.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MateenKhan/assistant.git"

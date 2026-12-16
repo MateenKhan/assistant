@@ -1,4 +1,4 @@
-import '@airtajal/assistant/styles.css';
+import '@jugaaadi/assistant/styles.css';
 import './demo.css';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';

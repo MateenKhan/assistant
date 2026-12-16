@@ -43,4 +43,4 @@ jobs:
         run: npm publish --provenance --access public
 
       - name: Summary
-        run: echo "Published @airtajal/assistant ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Published @jugaaadi/assistant ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"

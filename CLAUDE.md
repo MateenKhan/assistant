@@ -1,6 +1,6 @@
-# Working on this repo (@airtajal/assistant)
+# Working on this repo (@jugaaadi/assistant)
 
-An in-app AI assistant library for React 18: a chat panel, a Node server part, and add-ons that load only when imported. MIT, published to npm as `@airtajal/assistant`. pnpm workspace: the library in `packages/assistant`, the demo and its browser tests in `apps/demo`, repo checks in `tools/checks`.
+An in-app AI assistant library for React 18: a chat panel, a Node server part, and add-ons that load only when imported. MIT, published to npm as `@jugaaadi/assistant`. pnpm workspace: the library in `packages/assistant`, the demo and its browser tests in `apps/demo`, repo checks in `tools/checks`.
 
 ## Commands
 

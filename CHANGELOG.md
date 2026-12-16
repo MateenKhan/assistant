@@ -7,9 +7,9 @@
 - App search: answers from the app’s own menu with links, also when the AI credits run out.
 - Change cards: each change the assistant proposes can be approved, dismissed or undone.
 - AI settings: pay with the app’s credits or your own key; a key only shows its last four characters.
-- `@airtajal/assistant/server`: talks to AI providers; keys come only from environment variables.
-- `@airtajal/assistant/compare`: one question to several models side by side, with a leader you pick.
-- `@airtajal/assistant/video-editor`: a video editor and music composer with its groove pad. Paid features show a lock with a link to Zelva’s online editor; the open plan unlocks them.
+- `@jugaaadi/assistant/server`: talks to AI providers; keys come only from environment variables.
+- `@jugaaadi/assistant/compare`: one question to several models side by side, with a leader you pick.
+- `@jugaaadi/assistant/video-editor`: a video editor and music composer with its groove pad. Paid features show a lock with a link to Zelva’s online editor; the open plan unlocks them.
 - `files` and `pictures` are empty placeholders, not built yet.
 
 ## Earlier

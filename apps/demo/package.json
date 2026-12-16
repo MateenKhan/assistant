@@ -1,5 +1,5 @@
 {
-  "name": "@airtajal/assistant-demo",
+  "name": "@jugaaadi/assistant-demo",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@airtajal/assistant": "workspace:*",
+    "@jugaaadi/assistant": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

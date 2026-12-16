@@ -1,4 +1,4 @@
-export const VIDEO_EDITOR_ENTRY = '@airtajal/assistant/video-editor' as const;
+export const VIDEO_EDITOR_ENTRY = '@jugaaadi/assistant/video-editor' as const;
 
 export { BuildProbe } from './build-probe/BuildProbe';
 export {

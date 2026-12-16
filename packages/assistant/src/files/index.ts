@@ -1,1 +1,1 @@
-export const FILES_ENTRY = '@airtajal/assistant/files' as const;
+export const FILES_ENTRY = '@jugaaadi/assistant/files' as const;

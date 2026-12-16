@@ -14,7 +14,7 @@ importers:
 
   apps/demo:
     dependencies:
-      '@airtajal/assistant':
+      '@jugaaadi/assistant':
         specifier: workspace:*
         version: link:../../packages/assistant
       react:

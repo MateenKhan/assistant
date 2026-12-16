@@ -1,4 +1,4 @@
-import { BuildProbe } from '@airtajal/assistant/video-editor';
+import { BuildProbe } from '@jugaaadi/assistant/video-editor';
 
 export function BuildProbePage() {
   return (

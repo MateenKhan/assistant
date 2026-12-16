@@ -1,6 +1,6 @@
-import '@airtajal/assistant/video-editor.css';
+import '@jugaaadi/assistant/video-editor.css';
 import './editor-demo.css';
-import { DEFAULT_LOCKED_LINK, MusicComposer, OPEN_PLAN } from '@airtajal/assistant/video-editor';
+import { DEFAULT_LOCKED_LINK, MusicComposer, OPEN_PLAN } from '@jugaaadi/assistant/video-editor';
 
 const OPEN_PLAN_QUERY = 'open';
 

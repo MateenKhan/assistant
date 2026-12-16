@@ -114,4 +114,4 @@ export type { PanelLabels, PanelSettings, PanelSettingsInput } from './chat/pane
 export { PANEL_DEFAULTS, PANEL_LABELS, resolvePanelSettings } from './chat/panel/panel-settings';
 export type { PanelChangesInput, RenderChanges } from './chat/panel/PanelChanges';
 
-export const ASSISTANT_ENTRY = '@airtajal/assistant' as const;
+export const ASSISTANT_ENTRY = '@jugaaadi/assistant' as const;

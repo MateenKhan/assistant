@@ -50,4 +50,4 @@ export { checkActionRows } from '../actions/action-rows';
 export { readToolCalls } from '../actions/tool-calls';
 export * from './compare/index';
 
-export const SERVER_ENTRY = '@airtajal/assistant/server' as const;
+export const SERVER_ENTRY = '@jugaaadi/assistant/server' as const;
