@@ -8,5 +8,51 @@ export type {
   ResolvedAssistantConfig,
 } from './config/assistant-config';
 export { COLOUR_VARIABLES, DEFAULT_ASSISTANT_CONFIG, resolveAssistantConfig } from './config/assistant-config';
+export type {
+  ActionArgs,
+  ActionRow,
+  ActionSettings,
+  Change,
+  JsonSchema,
+  Proposal,
+  Refusal,
+  ToolCall,
+} from './actions/action-types';
+export { ACTION_DEFAULTS } from './actions/action-types';
+export { ActionSetupError, checkActionRows } from './actions/action-rows';
+export type { ActionHost, ApplyReport, ApplySession, ChangeStatus, UndoToken } from './actions/apply-session';
+export { createApplySession } from './actions/apply-session';
+export type { AskModel, ModelReply, ParseWithoutAI, RunRequest, RunResult } from './actions/run-actions';
+export { runActions } from './actions/run-actions';
+export { renderActionsPrompt } from './actions/prompt-section';
+export { actionToolSet } from './actions/tool-set';
+export type { ThemeScopeProps } from './theme/ThemeScope';
+export { ThemeScope } from './theme/ThemeScope';
+export type { ThemeOptions, ThemeShade } from './theme/apply-theme';
+export { applyTheme, themeVariables } from './theme/apply-theme';
+export type { ThemeValues } from './theme/theme-values';
+export { DARK_THEME, LIGHT_THEME } from './theme/theme-values';
+export type { ChipProps } from './ui/Chip';
+export { Chip } from './ui/Chip';
+export type { IconProps } from './ui/Icon';
+export { Icon } from './ui/Icon';
+export type { IconButtonProps } from './ui/IconButton';
+export { IconButton } from './ui/IconButton';
+export type { PickerProps } from './ui/Picker';
+export { Picker } from './ui/Picker';
+export type { ToggleProps } from './ui/Toggle';
+export { Toggle } from './ui/Toggle';
+export type { TooltipProps } from './ui/Tooltip';
+export { Tooltip } from './ui/Tooltip';
+export type { IconName } from './ui/icon-paths';
+export { ICON_NAMES } from './ui/icon-paths';
+export type { ChatMessage, ChatTransport, SendOptions } from './browser/keys/chat-transport';
+export type { KeyVault, KeyVaultSettings, MaskedKey } from './browser/keys/key-vault';
+export { createKeyVault } from './browser/keys/key-vault';
+export type { KeyCheck, KeyCheckResult, KeyVerdict } from './browser/keys/key-check';
+export { createKeyCheck } from './browser/keys/key-check';
+export type { OwnKeyTransportSettings } from './browser/keys/own-key-transport';
+export { createOwnKeyTransport } from './browser/keys/own-key-transport';
+export { PROVIDER_IDS } from './browser/keys/providers';
 
 export const ASSISTANT_ENTRY = '@airtajal/assistant' as const;
