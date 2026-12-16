@@ -146,10 +146,10 @@ describe('grounding shape check', () => {
   });
 
   it('lets a question in any script through: letters are not only a to z', async () => {
-    const { handler, beforeCall } = await rig();
+    const { handler, embedder } = await rig();
     const events = await eventsOf(await handler(ask('दरवाज़ा कैसे बदलें')));
     expect(events.find((event) => event.type === 'notice' && event.reason === 'empty')).toBeUndefined();
-    expect(beforeCall).toHaveBeenCalledTimes(1);
+    expect(embedder.queries).toEqual(['दरवाज़ा कैसे बदलें']);
   });
 
   it('answers a repeat notice for the same question within the window, ignoring case and spaces', async () => {
@@ -203,8 +203,8 @@ describe('grounding burst limit', () => {
 });
 
 describe('grounding misses', () => {
-  it('answers off_topic with suggestions, no model call, no charge, and tells onMiss', async () => {
-    const { handler, provider, afterCall, misses } = await rig();
+  it('answers off_topic with suggestions, no model call, no charge, no daily question used, and tells onMiss', async () => {
+    const { handler, provider, beforeCall, afterCall, misses } = await rig();
     const events = await eventsOf(await handler(ask('weather forecast tomorrow')));
     expect(events.map((event) => event.type)).toEqual(['notice', 'done']);
     const notice = events[0];
@@ -212,17 +212,19 @@ describe('grounding misses', () => {
     expect(notice?.type === 'notice' && notice.text).toContain('Cupboard Studio');
     expect(provider.calls).toBe(0);
     expect(afterCall).not.toHaveBeenCalled();
+    expect(beforeCall).not.toHaveBeenCalled();
     expect(misses).toEqual([expect.objectContaining({ question: 'weather forecast tomorrow', reason: 'off_topic' })]);
   });
 
-  it('answers not_found with the closest keyword entries as sources, no model call, no charge, and tells onMiss', async () => {
-    const { handler, provider, afterCall, misses } = await rig();
+  it('answers not_found with the closest keyword entries as sources, no model call, no charge, no daily question used, and tells onMiss', async () => {
+    const { handler, provider, beforeCall, afterCall, misses } = await rig();
     const events = await eventsOf(await handler(ask('print shelf invoices quarterly')));
     expect(events.map((event) => event.type)).toEqual(['notice', 'sources', 'done']);
     expect(events[0]).toMatchObject({ type: 'notice', reason: 'not_found' });
     expect(events[1]).toEqual({ type: 'sources', sources: [{ id: 'shelf-add', title: 'Add a shelf', kind: 'faq' }] });
     expect(provider.calls).toBe(0);
     expect(afterCall).not.toHaveBeenCalled();
+    expect(beforeCall).not.toHaveBeenCalled();
     expect(misses).toHaveLength(1);
     expect(misses[0]).toMatchObject({ reason: 'not_found', closest: [{ id: 'shelf-add', title: 'Add a shelf' }] });
   });

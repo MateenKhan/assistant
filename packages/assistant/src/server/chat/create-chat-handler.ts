@@ -208,14 +208,14 @@ async function handle(settings: Settings, parts: Parts, request: Request): Promi
   const question = lastUserText(body.messages);
   const shaped = groundingRefusal(grounding, identity, question);
   if (shaped) return shaped;
+  const finding = grounding ? await grounding.find(question) : null;
+  if (finding?.kind === 'notice') return eventsResponse(finding.events);
   const decision = await askGate(settings, callContext(settings, identity, first), secrets);
   if (!decision.allowed) {
     const limited: Record<string, string> = { code: decision.code };
     if (decision.resetsAt) limited.resetsAt = decision.resetsAt;
     return jsonResponse(429, limited);
   }
-  const finding = grounding ? await grounding.find(question) : null;
-  if (finding?.kind === 'notice') return eventsResponse(finding.events);
   const controller = linkAbort(request);
   const chain = streamAlongChain({
     links,
