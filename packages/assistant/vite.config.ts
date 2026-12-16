@@ -13,7 +13,7 @@ const ENTRIES: Record<string, string> = {
   'video-editor/index': 'src/video-editor/index.ts',
 };
 
-const EXTERNAL = /^(react|react-dom|zustand|mediabunny|react-colorful|@jugaaadi\/advance-scroll-input|ai|@ai-sdk\/[^/]+)(\/|$)/;
+const EXTERNAL = /^(react|react-dom|zustand|mediabunny|react-colorful|@jugaaadi\/advance-scroll-input|ai|@ai-sdk\/[^/]+|markdown-to-jsx)(\/|$)/;
 
 const NO_INLINE_QUERY = 'no-inline';
 const ASSET_URL_IMPORT = /(['"])([^'"\n]+\.(?:woff2?|ttf|otf|js|wasm))\?url\1/g;
