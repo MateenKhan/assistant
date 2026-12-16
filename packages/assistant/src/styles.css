@@ -1,4 +1,4 @@
-:root {
+.assistant-root {
   --assistant-page: #ffffff;
   --assistant-panel: #f6f7f9;
   --assistant-line: #d9dde3;
@@ -17,7 +17,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  .assistant-root:not([data-assistant-theme='light']) {
     --assistant-page: #0f1115;
     --assistant-panel: #171a21;
     --assistant-line: #2a2f3a;
@@ -36,7 +36,7 @@
   }
 }
 
-:root[data-theme='dark'] {
+.assistant-root[data-assistant-theme='dark'] {
   --assistant-page: #0f1115;
   --assistant-panel: #171a21;
   --assistant-line: #2a2f3a;
