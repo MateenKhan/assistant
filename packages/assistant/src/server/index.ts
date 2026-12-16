@@ -44,6 +44,15 @@ export type {
 export { createKnowledgeSearch } from './knowledge/search';
 export type { KnowledgeSearchSettings } from './knowledge/settings';
 export { KNOWLEDGE_SEARCH_DEFAULTS } from './knowledge/settings';
+export type { ApiKeyName, ServiceKeyName, ServiceUrlName } from './env';
+export { SERVICE_KEY_NAMES, SERVICE_URL_NAMES } from './env';
+export type { EntryProblem, KnowledgeEntry } from './knowledge/entry';
+export { HOW_TO_KIND, cardToEntry, validateEntries } from './knowledge/entry';
+export type { CardMatch, CardSearchOptions, KeywordFallbackReason } from './knowledge/search';
+export type { EmbedErrorDetails } from './knowledge/embed-error';
+export { EmbedError, SETUP_ERROR_CODES } from './knowledge/embed-error';
+export type { EmbedServiceInfo, HttpEmbedder, HttpEmbedderSettings } from './knowledge/http-embedder';
+export { HARRIER_QUERY_PROMPT, HTTP_EMBEDDER_DEFAULTS, createHttpEmbedder } from './knowledge/http-embedder';
 export { actionToolSet } from '../actions/tool-set';
 export { renderActionsPrompt } from '../actions/prompt-section';
 export { checkActionRows } from '../actions/action-rows';

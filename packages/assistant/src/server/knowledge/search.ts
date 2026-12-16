@@ -1,52 +1,61 @@
 import type { KnowledgeVectors } from './build-index';
 import type { KnowledgeCard } from './card';
 import { MissingKeyError, type Embedder } from './embedder';
-import { cardWords, rankByKeywords } from './keyword-search';
+import { cardToEntry, type KnowledgeEntry } from './entry';
+import { entryWords, rankByKeywords } from './keyword-search';
 import { KNOWLEDGE_SEARCH_DEFAULTS, type KnowledgeSearchSettings } from './settings';
 import { applyFloors, pushTopK, type Hit } from './top-k';
-import { dotRow, l2Normalise, normaliseRows } from './vector-math';
+import { cosineToUnit, dotRow, l2Normalise } from './vector-math';
 
 export interface KnowledgeMatch {
-  card: KnowledgeCard;
+  entry: KnowledgeEntry;
+  card?: KnowledgeCard;
   score: number;
+}
+
+export interface CardMatch extends KnowledgeMatch {
+  card: KnowledgeCard;
 }
 
 export type KeywordFallbackReason = 'no_key' | 'embed_failed' | 'no_vectors';
 
-export interface KnowledgeSearchResult {
+export interface KnowledgeSearchResult<M extends KnowledgeMatch = KnowledgeMatch> {
   mode: 'meaning' | 'keyword';
-  matches: KnowledgeMatch[];
+  matches: M[];
   reason?: 'no_match';
   fallback?: KeywordFallbackReason;
 }
 
 export interface KnowledgeSearchOptions {
-  cards: readonly KnowledgeCard[];
+  entries?: readonly KnowledgeEntry[];
+  cards?: readonly KnowledgeCard[];
   knowledge?: KnowledgeVectors;
+  vectors?: ReadonlyMap<string, ArrayLike<number>>;
   embedder?: Embedder;
   settings?: Partial<KnowledgeSearchSettings>;
 }
 
-export interface KnowledgeSearch {
-  search(query: string, overrides?: Partial<KnowledgeSearchSettings>): Promise<KnowledgeSearchResult>;
+export interface CardSearchOptions extends KnowledgeSearchOptions {
+  cards: readonly KnowledgeCard[];
+  entries?: undefined;
 }
 
-interface Matrix {
-  rows: KnowledgeCard[];
-  values: Float32Array;
-  dimension: number;
+export interface KnowledgeSearch<M extends KnowledgeMatch = KnowledgeMatch> {
+  search(query: string, overrides?: Partial<KnowledgeSearchSettings>): Promise<KnowledgeSearchResult<M>>;
 }
 
-function loadMatrix(cards: readonly KnowledgeCard[], knowledge: KnowledgeVectors | undefined): Matrix | undefined {
-  if (!knowledge || knowledge.index.dimension === 0) return undefined;
-  const byId = new Map(cards.map((card) => [card.id, card]));
+type VectorAt = (row: number) => ArrayLike<number> | undefined;
+
+function fileVectors(rows: readonly KnowledgeEntry[], knowledge: KnowledgeVectors | undefined): (Float32Array | undefined)[] {
+  if (!knowledge || knowledge.index.dimension === 0) return rows.map(() => undefined);
   const { dimension } = knowledge.index;
-  const kept = knowledge.index.cards
-    .map((entry, row) => ({ card: byId.get(entry.id), row }))
-    .filter((item): item is { card: KnowledgeCard; row: number } => item.card !== undefined);
-  const values = new Float32Array(kept.length * dimension);
-  kept.forEach(({ row }, at) => values.set(knowledge.vectors.subarray(row * dimension, (row + 1) * dimension), at * dimension));
-  return { rows: kept.map(({ card }) => card), values: normaliseRows(values, dimension), dimension };
+  const at = new Map(knowledge.index.cards.map((entry, row) => [entry.id, row]));
+  return rows.map((entry) => {
+    const row = at.get(entry.id);
+    if (row === undefined) return undefined;
+    const vector = knowledge.vectors.slice(row * dimension, (row + 1) * dimension);
+    return vector.length === dimension ? l2Normalise(vector) : undefined;
+  });
 }
 
 export function rankByVector(matrix: Float32Array, dimension: number, query: Float32Array, topK: number): Hit[] {
@@ -56,39 +65,72 @@ export function rankByVector(matrix: Float32Array, dimension: number, query: Flo
   return best;
 }
 
-function toResult(mode: KnowledgeSearchResult['mode'], hits: Hit[], rows: readonly KnowledgeCard[]): KnowledgeSearchResult {
+function rankByMeaning(count: number, vectorAt: VectorAt, query: Float32Array, topK: number) {
+  const ranked = new Array<boolean>(count).fill(false);
+  const hits: Hit[] = [];
+  for (let row = 0; row < count; row += 1) {
+    const vector = vectorAt(row);
+    if (!vector || vector.length !== query.length) continue;
+    ranked[row] = true;
+    pushTopK(hits, topK, row, cosineToUnit(vector, query));
+  }
+  return { hits, ranked };
+}
+
+function toMatch(entry: KnowledgeEntry, score: number): KnowledgeMatch {
+  return entry.card ? { entry, card: entry.card, score } : { entry, score };
+}
+
+function toResult(mode: KnowledgeSearchResult['mode'], hits: Hit[], rows: readonly KnowledgeEntry[]): KnowledgeSearchResult {
   const matches = hits.flatMap((hit) => {
-    const card = rows[hit.row];
-    return card ? [{ card, score: hit.score }] : [];
+    const entry = rows[hit.row];
+    return entry ? [toMatch(entry, hit.score)] : [];
   });
   return matches.length > 0 ? { mode, matches } : { mode, matches, reason: 'no_match' };
 }
 
-export function createKnowledgeSearch(options: KnowledgeSearchOptions): KnowledgeSearch {
-  const base = { ...KNOWLEDGE_SEARCH_DEFAULTS, ...options.settings };
-  const cards = [...options.cards];
-  const matrix = loadMatrix(cards, options.knowledge);
-  const keywordIndex = cards.map(cardWords);
+function mergeHits(first: readonly Hit[], second: readonly Hit[], topK: number): Hit[] {
+  return [...first, ...second].sort((a, b) => b.score - a.score).slice(0, Math.max(0, topK));
+}
 
-  const byKeywords = (query: string, settings: KnowledgeSearchSettings, fallback: KeywordFallbackReason) => {
-    const hits = applyFloors(rankByKeywords(query, keywordIndex, settings.topK), settings.keywordMinScore, settings.relativeFloor);
-    return { ...toResult('keyword', hits, cards), fallback };
+export function createKnowledgeSearch(options: CardSearchOptions): KnowledgeSearch<CardMatch>;
+export function createKnowledgeSearch(options: KnowledgeSearchOptions): KnowledgeSearch;
+export function createKnowledgeSearch(options: KnowledgeSearchOptions): KnowledgeSearch<CardMatch> | KnowledgeSearch {
+  const base = { ...KNOWLEDGE_SEARCH_DEFAULTS, ...options.settings };
+  const rows = [...(options.entries ?? []), ...(options.cards ?? []).map(cardToEntry)];
+  const fromFile = fileVectors(rows, options.knowledge);
+  const keywordIndex = rows.map(entryWords);
+  const vectorAt: VectorAt = (row) => {
+    const entry = rows[row];
+    return (entry && options.vectors?.get(entry.id)) ?? fromFile[row];
   };
+
+  const keywordHits = (query: string, settings: KnowledgeSearchSettings, include?: (row: number) => boolean) =>
+    applyFloors(rankByKeywords(query, keywordIndex, settings.topK, include), settings.keywordMinScore, settings.relativeFloor);
+
+  const byKeywords = (query: string, settings: KnowledgeSearchSettings, fallback: KeywordFallbackReason) => ({
+    ...toResult('keyword', keywordHits(query, settings), rows),
+    fallback,
+  });
+
+  const hasVectors = () => rows.some((_, row) => vectorAt(row) !== undefined);
 
   return {
     async search(query, overrides) {
       const settings = { ...base, ...overrides };
       if (!options.embedder) return byKeywords(query, settings, 'no_key');
-      if (!matrix) return byKeywords(query, settings, 'no_vectors');
+      if (!hasVectors()) return byKeywords(query, settings, 'no_vectors');
       let vector: Float32Array;
       try {
         vector = l2Normalise(Float32Array.from(await options.embedder.embedQuery(query)));
       } catch (error) {
         return byKeywords(query, settings, error instanceof MissingKeyError ? 'no_key' : 'embed_failed');
       }
-      if (vector.length !== matrix.dimension) return byKeywords(query, settings, 'embed_failed');
-      const hits = rankByVector(matrix.values, matrix.dimension, vector, settings.topK);
-      return toResult('meaning', applyFloors(hits, settings.minScore, settings.relativeFloor), matrix.rows);
+      const meaning = rankByMeaning(rows.length, vectorAt, vector, settings.topK);
+      if (!meaning.ranked.includes(true)) return byKeywords(query, settings, 'embed_failed');
+      const byMeaning = applyFloors(meaning.hits, settings.minScore, settings.relativeFloor);
+      const byWords = keywordHits(query, settings, (row) => !meaning.ranked[row]);
+      return toResult('meaning', mergeHits(byMeaning, byWords, settings.topK), rows);
     },
   };
 }

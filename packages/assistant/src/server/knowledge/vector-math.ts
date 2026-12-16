@@ -34,3 +34,14 @@ export function bytesToVectors(bytes: Uint8Array): Float32Array {
   for (let i = 0; i < matrix.length; i += 1) matrix[i] = view.getFloat32(i * 4, true);
   return matrix;
 }
+
+export function cosineToUnit(vector: ArrayLike<number>, unit: Float32Array): number {
+  let dot = 0;
+  let sum = 0;
+  for (let i = 0; i < vector.length; i += 1) {
+    const value = vector[i] ?? 0;
+    dot += value * (unit[i] ?? 0);
+    sum += value * value;
+  }
+  return sum === 0 ? 0 : dot / Math.sqrt(sum);
+}

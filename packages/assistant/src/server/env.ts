@@ -26,3 +26,33 @@ export function readProviderKey(name: ProviderKeyName): string | undefined {
 export function providerKeysSet(): ProviderKeyName[] {
   return PROVIDER_KEY_NAMES.filter((name) => readProviderKey(name) !== undefined);
 }
+
+export const SERVICE_KEY_NAMES = ['EMBEDDING_API_KEY'] as const;
+export const SERVICE_URL_NAMES = ['EMBEDDING_BASE_URL', 'OPENAI_BASE_URL'] as const;
+
+export type ServiceKeyName = (typeof SERVICE_KEY_NAMES)[number];
+export type ServiceUrlName = (typeof SERVICE_URL_NAMES)[number];
+export type ApiKeyName = ProviderKeyName | ServiceKeyName;
+
+const SERVICE_KEY_READERS: Readonly<Record<ServiceKeyName, () => string | undefined>> = {
+  EMBEDDING_API_KEY: () => process.env.EMBEDDING_API_KEY,
+};
+
+const SERVICE_URL_READERS: Readonly<Record<ServiceUrlName, () => string | undefined>> = {
+  EMBEDDING_BASE_URL: () => process.env.EMBEDDING_BASE_URL,
+  OPENAI_BASE_URL: () => process.env.OPENAI_BASE_URL,
+};
+
+function readNamed(readers: Readonly<Record<string, () => string | undefined>>, name: string): string | undefined {
+  const reader = Object.hasOwn(readers, name) ? readers[name] : undefined;
+  const value = reader?.();
+  return isPresent(value) ? value : undefined;
+}
+
+export function readApiKey(name: ApiKeyName): string | undefined {
+  return readNamed(KEY_READERS, name) ?? readNamed(SERVICE_KEY_READERS, name);
+}
+
+export function readServiceUrl(name: ServiceUrlName): string | undefined {
+  return readNamed(SERVICE_URL_READERS, name)?.trim();
+}
