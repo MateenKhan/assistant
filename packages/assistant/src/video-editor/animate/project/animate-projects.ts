@@ -8,6 +8,7 @@ import { noteSharedEdit, sharedFilmOpen } from '../../cutting-room/share/shared-
 import { dropUnsaved, holdUnsaved, newestKept, pageNotes, unsavedState } from '../../cutting-room/storage/unsaved-state';
 import type { FilmCodec } from '../../packages/video-editor';
 import { useAnimate } from '../animate-store';
+import { keepsSettled } from '../media/media-takes';
 import { animateSurface } from '../animate-surface';
 import { changeTarget, linkSharedFilm, openPageSharedFilm } from './animate-shared-save';
 
@@ -157,7 +158,13 @@ function follow(): () => void {
   return () => {
     for (const stop of stops) stop();
     window.removeEventListener('beforeunload', warnWhileSaving);
-    lastSave = flushAnimateSave().catch(() => undefined);
+    const id = currentProjectId();
+    lastSave = keepsSettled()
+      .then((kept) => {
+        if (kept && id !== null) pendingId = id;
+        return flushAnimateSave();
+      })
+      .catch(() => undefined);
   };
 }
 

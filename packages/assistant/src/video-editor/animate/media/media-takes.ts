@@ -3,7 +3,22 @@ import { probePhoto, videoFacts } from '../../cutting-room/storage/probe-take';
 import type { TakeKind } from '../../cutting-room/storage/take-store';
 import { addTake, deleteTake, loadTakes, newTakeId, type Take, useTakes } from '../../cutting-room/storage/takes';
 
-export async function keepMedia(blob: Blob, name: string, kind: TakeKind, wantedId?: string): Promise<string | null> {
+const keeping = new Set<Promise<string | null>>();
+
+export function keepMedia(blob: Blob, name: string, kind: TakeKind, wantedId?: string): Promise<string | null> {
+  const keep = keepNow(blob, name, kind, wantedId);
+  keeping.add(keep);
+  void keep.finally(() => keeping.delete(keep));
+  return keep;
+}
+
+export async function keepsSettled(): Promise<boolean> {
+  const waiting = [...keeping];
+  await Promise.allSettled(waiting);
+  return waiting.length > 0;
+}
+
+async function keepNow(blob: Blob, name: string, kind: TakeKind, wantedId?: string): Promise<string | null> {
   try {
     const bytes = await blob.arrayBuffer();
     const kept = new Blob([bytes], { type: blob.type });

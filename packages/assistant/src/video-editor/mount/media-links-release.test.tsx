@@ -181,14 +181,12 @@ describe('unmounting the last editor frees every media link', () => {
     addVideoClip(video('kept clip'), 'kept clip', FACTS.durationMs);
     first();
     expect([...alive]).toEqual([]);
-    await vi.waitFor(() => expect(useVideoClips.getState().clips.find((clip) => clip.name === 'kept clip')?.takeId).toBeTruthy());
-    await settle();
     const releasedAt = madeCount;
     const second = await editorReady();
     await vi.waitFor(
       () => {
         const { clips } = useVideoClips.getState();
-        expect(clips.some((clip) => clip.name === 'kept clip')).toBe(true);
+        expect(clips.find((clip) => clip.name === 'kept clip')?.takeId).toEqual(expect.any(String));
         for (const clip of clips) {
           expect(alive.has(clip.url)).toBe(true);
           expect(order.get(clip.url)).toBeGreaterThan(releasedAt);
