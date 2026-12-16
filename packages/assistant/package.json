@@ -67,6 +67,12 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.120",
+    "@ai-sdk/deepseek": "^3.0.98",
+    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/openai": "^4.0.134",
+    "@ai-sdk/provider": "^4.0.40",
+    "ai": "7.0.179",
     "zustand": "^4.5.5"
   },
   "peerDependencies": {
