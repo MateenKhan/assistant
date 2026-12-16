@@ -1,4 +1,4 @@
-import { useSessionStore } from '../../cutting-room/host/account';
+import { installedHost } from '../../cutting-room/host/current';
 import { type SaveTarget, saveTarget } from '../../cutting-room/share/save-target';
 import {
   markSharedFilmUnchanged,
@@ -13,7 +13,7 @@ import type { FilmCodec } from '../../packages/video-editor';
 
 export function changeTarget(): SaveTarget {
   const { ref, access } = useSharedFilm.getState();
-  return saveTarget({ sharedOpen: ref !== null, access, signedIn: useSessionStore.getState().state === 'signed-in' });
+  return saveTarget({ sharedOpen: ref !== null, access, signedIn: installedHost()?.user?.signedIn() ?? false });
 }
 
 export function linkSharedFilm(film: FilmCodec, apply: (saved: unknown) => void): void {

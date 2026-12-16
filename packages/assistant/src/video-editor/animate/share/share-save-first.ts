@@ -5,7 +5,7 @@ import { useNotify } from '../../notify/store';
 import { pressCloud, uploadQueue } from '../../packages/saving';
 import { useCloud } from '../legacy/cutting-room/cloud/cloud-state';
 import { cloudDocIdOf, syncProjects } from '../legacy/cutting-room/cloud/project-sync';
-import { installInteriorSaving } from '../saving/interior-saving-host';
+import { installDefaultSaving } from '../saving/default-saving-host';
 import { type ShareStep, shareStep } from './share-step';
 
 const NOTICE_KEY = 'designs-link';
@@ -41,7 +41,7 @@ function openBox(documentId: string | null, name: string): boolean {
 }
 
 async function saveThenShare(user: EditorUser, localId: string, name: string): Promise<void> {
-  installInteriorSaving();
+  installDefaultSaving();
   if (pressCloud({ id: localId, name }) !== 'started') return;
   if (!(await savedOutcome(localId))) return;
   const after = await stepNow(user, localId, true);
