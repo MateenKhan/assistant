@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { KeyCheck, KeyVerdict } from '../../browser/keys/key-check';
 import { createKeyVault, type KeyVault } from '../../browser/keys/key-vault';
+import { VOICE_PRIVACY_NOTE } from '../../voice/voice-settings';
 import { AI_SETTINGS_DEFAULTS, type AiSettingsInput, type CreditInfo } from './ai-settings-config';
 import { AiSettings } from './AiSettings';
 
@@ -189,7 +190,7 @@ describe('AiSettings credits', () => {
 
   it('shows the voice privacy note, search on by default, and the host retention wording', async () => {
     await show({ settings: { keptForNote: 'Questions are kept for 30 days.' } });
-    expect(must('ai-settings-voice-privacy').textContent).toContain('speech');
+    expect(must('ai-settings-voice-privacy').textContent).toBe(VOICE_PRIVACY_NOTE);
     expect(must('ai-settings-search-fallback').getAttribute('aria-checked')).toBe('true');
     expect(must('ai-settings-kept-for').textContent).toBe('Questions are kept for 30 days.');
     expect(must('ai-settings-note').textContent).toContain('encrypted in this browser');
