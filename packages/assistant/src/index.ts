@@ -54,5 +54,30 @@ export { createKeyCheck } from './browser/keys/key-check';
 export type { OwnKeyTransportSettings } from './browser/keys/own-key-transport';
 export { createOwnKeyTransport } from './browser/keys/own-key-transport';
 export { PROVIDER_IDS } from './browser/keys/providers';
+export type { MessageListProps } from './chat/messages/MessageList';
+export { MessageList } from './chat/messages/MessageList';
+export type { MessageListSettingsInput } from './chat/messages/message-list-settings';
+export { MESSAGE_LIST_DEFAULTS, MESSAGE_LIST_LABELS, resolveMessageListSettings } from './chat/messages/message-list-settings';
+export type {
+  ChatMessage as ListMessage,
+  ClipboardWriter,
+  CodeFormatter,
+  MessageImage,
+  MessageKind,
+  MessageListLabels,
+  MessageListSettings,
+  ModelLine,
+} from './chat/messages/message-types';
+export type { AssistantPanelProps, MessagesView } from './chat/panel/AssistantPanel';
+export { AssistantPanel } from './chat/panel/AssistantPanel';
+export type { ConversationProblem, ConversationState, ConversationStatus, PanelMessage } from './chat/panel/conversation-store';
+export { createConversationStore } from './chat/panel/conversation-store';
+export type { ComposerMessage, ComposerProps } from './chat/composer/Composer';
+export { Composer } from './chat/composer/Composer';
+export type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './chat/composer/composer-settings';
+export { COMPOSER_DEFAULTS } from './chat/composer/composer-settings';
+export type { HeaderSource, ServerTransportSettings } from './browser/transport/server-transport';
+export { createServerTransport } from './browser/transport/server-transport';
+export type { ChatErrorCode, ChatEvent } from './chat-events';
 
 export const ASSISTANT_ENTRY = '@airtajal/assistant' as const;
