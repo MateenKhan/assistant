@@ -1,0 +1,813 @@
+.field,
+.fieldCompact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  /* The package's own tokens, so its hover, focus and validity states keep
+     working instead of being overridden by a flat rule. */
+  --sc-bg: var(--bg);
+  --sc-border: var(--line);
+  --sc-border-width: 1px;
+  --sc-border-style: solid;
+  --sc-text: var(--text);
+}
+.input {
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  /* Room for the unit, which is painted over the right of the field. */
+  padding-right: 2.4em;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input:not(:focus) {
+  touch-action: pan-x pan-y;
+}
+
+.field :global(.sc-roller),
+.fieldCompact :global(.sc-roller) {
+  touch-action: pan-x pan-y;
+}
+
+.fingerScrubs .input:not(:focus),
+.fingerScrubs.field :global(.sc-roller),
+.fingerScrubs.fieldCompact :global(.sc-roller) {
+  touch-action: none;
+}
+
+.inputError {
+  color: var(--danger);
+}
+
+.unitFrame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.inputRow {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+
+.inputRow > :global(.sc-root) {
+  flex: 1 1 auto;
+}
+
+.suffix {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--sc-roller-width, 1.75rem) + var(--sc-gap, 0.375rem) + var(--sc-padding-x, 0.5rem));
+  z-index: 1;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.suffix[data-unit-place="hidden"] {
+  visibility: hidden;
+}
+
+.suffix[data-unit-place="below"] {
+  position: static;
+  flex: 0 0 100%;
+  margin-top: 2px;
+  transform: none;
+  text-align: right;
+}
+.error {
+  /*
+   * 2026-09-17: 11px -> `--error-size`. This one was already RED, so it read as
+   * a problem — it was simply the smallest red in the app, a whole point under
+   * the hints it sits between. It stays inline rather than becoming a strip:
+   * it belongs to one field, and a red band under every number would teach the
+   * eye to skip the band.
+   *
+   * It grows DOWNWARDS only — `min-width: 0` here and `align-items: start` on
+   * `.treeDims` — so a taller message cannot move a neighbour. That property is
+   * what makes raising the size safe at a squeezed pane; see the note above.
+   */
+  font-size: var(--error-size);
+  line-height: 1.35;
+  color: var(--danger);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.note {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-dim);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.iconBtn > .iconBtnCaption:first-child {
+  margin-left: 0;
+}
+
+.iconBtnCaption {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.iconBtnBadge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--btn-tone, var(--accent));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.iconBtnLock {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 11px;
+  height: 11px;
+  padding: 1px;
+  border-radius: 3px;
+  background: var(--bg-raised);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.button,
+.toggle {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-raised);
+  /*
+   * State the INK, not just the paper.
+   *
+   * This rule set a background and no colour at all, so the label inherited
+   * whatever the surrounding panel happened to pass down — and only the
+   * `aria-pressed` states below set one explicitly. That is why a segmented
+   * control read as one legible button and two blank ones: the selected
+   * segment had a colour and its neighbours had a guess.
+   *
+   * A control that states its background must state its foreground in the same
+   * rule. Anything else is a contrast bug waiting for a panel to change.
+   */
+  color: var(--text);
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.button:hover:not(:disabled),
+.toggle:hover:not(:disabled) {
+  border-color: #4a525f;
+  background: #2b3038;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.toggleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-raised));
+  border-color: var(--accent);
+  color: #d5f5ea;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.confirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  /* Darker than the settings backdrop: this one interrupts, and the contrast
+     is what makes it read as a stop rather than as another panel. */
+  background: rgb(0 0 0 / 68%);
+  overflow-y: auto;
+}
+
+.confirmCard {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  color: var(--text);
+  box-shadow: 0 28px 70px rgb(0 0 0 / 65%);
+  animation: confirmIn 140ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirmCard {
+    animation: none;
+  }
+}
+
+.confirmCard[data-tone="danger"] {
+  /* A hairline of the destructive colour, not a red card. The question still
+     has to be readable; the tone is a cue, not a warning label. */
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+
+.confirmTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.confirmBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.confirmBody p {
+  margin: 0;
+}
+.confirmDetail {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--text);
+  font:
+    12px / 1.6 ui-monospace,
+    "Cascadia Code",
+    "Consolas",
+    monospace;
+  white-space: pre;
+  overflow-x: auto;
+}
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirmActions button {
+  flex: 1 1 auto;
+  min-width: 104px;
+  max-width: 100%;
+  padding: 8px 16px;
+}
+
+.confirmPrimary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.confirmPrimary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, #fff);
+  border-color: color-mix(in srgb, var(--accent) 88%, #fff);
+}
+.confirmDanger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #2d0c06;
+  font-weight: 600;
+}
+.confirmDanger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 88%, #fff);
+  border-color: color-mix(in srgb, var(--danger) 88%, #fff);
+}
+
+.confirmActions button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.iconBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 36px is the smallest comfortable touch target that still reads as compact
+     in a toolbar. Below this it becomes a game of darts on a phone. */
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-raised);
+  color: var(--btn-tone, var(--text));
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.iconBtn[data-tone="accent"] {
+  --btn-tone: #5bbfa6;
+}
+.iconBtn[data-tone="danger"] {
+  --btn-tone: #e0685e;
+}
+.iconBtn[data-tone="muted"] {
+  --btn-tone: var(--text-dim);
+}
+.iconBtn[data-tone="make"] {
+  --btn-tone: #e08a5e;
+}
+.iconBtn[data-tone="money"] {
+  --btn-tone: #7bc47b;
+}
+
+.iconBtn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--btn-tone, var(--accent)) 18%, var(--bg-raised));
+  border-color: color-mix(in srgb, var(--btn-tone, var(--accent)) 55%, var(--line));
+}
+
+@media (hover: hover) {
+  .iconBtn:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--btn-tone, var(--accent)) 55%, var(--line));
+  }
+}
+
+.iconBtn:focus-visible {
+  outline: 2px solid var(--btn-tone, var(--accent));
+  outline-offset: 2px;
+}
+.iconBtn:disabled {
+  --tip-host-dim: 0.4;
+  cursor: not-allowed;
+  color: var(--text-dim);
+}
+.tipHost {
+  --tip-z: 60;
+}
+
+.tipHost:hover,
+.tipHost:focus-visible {
+  z-index: var(--tip-z);
+}
+.tipHost:disabled > *:not(.tip),
+.tipHost[aria-disabled="true"] > *:not(.tip) {
+  opacity: var(--tip-host-dim, 1);
+}
+.tipHost:has(:focus-visible) {
+  z-index: var(--tip-z);
+}
+
+.tip {
+  position: absolute;
+  /*
+   * ONE ELEVATION, SHARED WITH THE HOST — and the sharing is the point.
+   *
+   * The invariant: AN OPEN TOOLTIP PAINTS ABOVE EVERY SIBLING IN ITS ROW AND
+   * ABOVE THE ROWS AFTER IT.
+   *
+   * It used to be two numbers — `3` on the host, `60` here — and the comment
+   * that stood here claimed the tip "only ever competes INSIDE its own
+   * control's stacking context, because `.tipHost:hover` raises the control to
+   * `z-index: 3` and thereby creates one". That is false in both directions,
+   * and both matter:
+   *
+   *   - The host does not always create one. `z-index` needs the element to be
+   *     positioned OR to be a flex/grid item (Flexbox §5.4, Grid §6). Today
+   *     every host qualifies — `.treeNumIcon` and `.treeCheckHost` are static
+   *     but are flex items — so it works BY ACCIDENT OF THEIR PARENT'S
+   *     `display`. Move a `RowIcon` into a block container and the raise
+   *     silently evaporates.
+   *   - When the host does create one, the tip is CAPPED BY IT. `60` then means
+   *     nothing and `3` is the number that actually competes — a value beaten
+   *     by `.unitPicker` (4), `.jy-glow` (6), `.jy-thumb` (10), `.drawer` (20)
+   *     and `.iconMenuPanel` (40), every one of which ships in this app.
+   *
+   * One token removes the question. Whichever of the two the browser honours —
+   * the host's raise or the tip's own — the answer is the same number, so the
+   * tip's elevation no longer depends on how its host happens to be laid out.
+   *
+   * 60 sits above everything in the pane and below the modal layer
+   * (`.dialogBackdrop` 80, `.confirmBackdrop` 200): a dialog must cover a
+   * tooltip. `check:tooltips` §7 asserts exactly that, against this stylesheet
+   * AND against the package stylesheets the app loads.
+   *
+   * The token is declared on `.tipHost` and inherited here; the fallback is the
+   * same number so a tip that ever renders outside a host is not silently
+   * demoted to `auto`.
+   */
+  z-index: var(--tip-z, 60);
+  /*
+   * Offsets come from `[data-tip-align]` below, never from here, and the
+   * centring is done with `translate` and NOT `transform`. `transform` carries
+   * the slide-in; when the two were one declaration
+   * (`translateX(-50%) translateY(2px)`) every rule that touched the slide had
+   * to restate the centring and vice versa. They are independent properties, so
+   * an edge anchor drops the centring with `translate: none` and leaves the
+   * animation completely alone.
+   */
+  transform: translateY(2px);
+  padding: var(--tip-pad, 7px 10px);
+  border-radius: 6px;
+  background: #0e1013;
+  border: 1px solid var(--line);
+  color: var(--text);
+  /*
+   * SIZE is the one thing a context may vary — a tip off a 26px tree control and
+   * one off a 36px toolbar control are not the same object at the same scale.
+   * Everything below this line is fixed for every tooltip in the app.
+   *
+   * 11.5/1.3 was set when a tip was one short line. It wraps to three or four
+   * now, and a wrapped block at that size and leading is a wall — 12/1.45 is
+   * about the smallest that still reads as sentences.
+   */
+  font-size: var(--tip-font, 12.5px);
+  line-height: 1.45;
+  /* The tree's controls sit in rows with their own tracking and casing; a tip is
+     prose and takes neither. Stated here so a context cannot forget to reset it. */
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  /*
+   * IT WRAPS. This was `white-space: nowrap`, and that is the whole bug.
+   *
+   * The tip is centred on its BUTTON (`left: 50%`) and knows nothing about the
+   * pane. On one line, a tip is as wide as its sentence — measured in the
+   * running app at a 240px controls pane, the widest was 495px against 225px of
+   * usable pane, overflowing 146px to the left and 124px to the right at once.
+   * The pane CLIPS rather than scrolls, so it truncated instead of appearing,
+   * and an icon-only control whose tip is truncated has no label at all.
+   *
+   * Capping the width and letting it wrap fixes every button in one line and
+   * needs nothing from any caller. That last part is the argument for it over
+   * the alternative, which was an `align?: 'start' | 'center' | 'end'` prop
+   * anchoring `left: 0` / `right: 0`: exact, but every caller near an edge has
+   * to set it correctly and one that forgets is silently back to this bug.
+   *
+   * `width: max-content` IS LOAD-BEARING — `max-width` on its own does the
+   * opposite of what it looks like. An absolutely positioned box with `left`
+   * (or `right`) set and the other offset `auto` shrinks to fit the space
+   * between its offset and the edge of its CONTAINING BLOCK, and the containing
+   * block here is the control — 36px for `.iconBtn`, 26px for `.treeBtn`.
+   * Available width comes out near zero, so the used width collapses to
+   * MIN-CONTENT: the longest single word. Measured, before this line was added:
+   * a 495px tip became 75px wide and 176px tall, twelve lines of one word each,
+   * which is worse than the clipping it was meant to fix. `width: max-content`
+   * makes the preferred width the whole sentence and `max-width` then clamps
+   * it, which is the only combination that wraps at the cap instead of at the
+   * longest word.
+   *
+   * THIS IS THE LINE THE TREE'S COPY NEVER GOT, and it is why the user had to
+   * report the same defect twice. `npm run check:tooltips` now fails if any
+   * tip-like rule caps its width without it.
+   *
+   * `overflow-wrap` is for the label with no space in it — a long id or a
+   * filename would otherwise push a single word straight back past the cap.
+   *
+   * The cost is a taller tip, on every control in the app and not only the ones
+   * near an edge. That is the deliberate trade: same fix everywhere beats a fix
+   * that has to be got right per call site.
+   */
+  width: max-content;
+  /*
+   * MEASURED, not constant. `Tooltip.tsx` writes `--tip-max` on pointer-enter
+   * and on focus, from the room the clip box actually has — see the comment over
+   * `tipMaxWidth` there for why a constant could not be right.
+   *
+   * `--tip-rest` is only what a tip is BEFORE it has ever been hovered, which is
+   * never a width anybody reads. It still matters, because a hidden absolutely
+   * positioned box that overhangs to the RIGHT contributes to its scroller's
+   * `scrollWidth` — that is how a tooltip nobody has touched grows a horizontal
+   * scrollbar across the tree.
+   *
+   * ===========================================================================
+   * THE REST CAP IS ZERO, AND IT IS THE ONLY CONSTANT THAT CAN BE SAFE
+   * ===========================================================================
+   *
+   * It was `22ch`, and that grew 30px of sideways scroll across the controls
+   * pane at its 260px minimum — from four `IconButton` tips that are
+   * `position: absolute`, `visibility: hidden`, `opacity: 0`. **Neither hidden
+   * nor transparent takes a box out of layout**, so tooltips nobody had touched
+   * were widening the pane while being impossible to see. CLAUDE.md forbids
+   * sideways scroll in a pane outright, because it hides controls behind an
+   * edge nobody thinks to drag; a hidden cause is the worst version of it.
+   *
+   * `.iconBtnTip`'s comment defended `22ch` like this: *"two thirds of a 240px
+   * pane's content width, so a CENTRED tip clears both edges however near an
+   * edge its button sits."* Every word is true and none of it applies —
+   * centring comes from `.tipHost[data-tip-align='center']`, and `Tooltip.tsx`
+   * writes `data-tip-align` on pointer-enter and on focus. **A tip nobody has
+   * hovered carries no alignment attribute at all**, so none of the three rules
+   * match, the box sits at its host's start edge and grows rightwards. The
+   * safety argument held only for a state those tips were never in.
+   *
+   * And a constant could not have worked anyway. The note under `data-tip-align`
+   * below already said so: *"there is no constant cap that clears both, because
+   * the pane can be narrower than two tips."* Both halves were written down in
+   * this file, a hundred lines apart, while the defect shipped.
+   *
+   * ZERO IS SAFE TO SET WITHOUT WATCHING IT, and this is the part that was
+   * measured rather than assumed: `Tooltip.tsx` writes `--tip-max` BEFORE
+   * `pickAlign` reads the tip's width (`Tooltip.tsx:647-648`). So by the time
+   * anything measures a tip, `--tip-max` is in force and this fallback is out
+   * of it — the cap cannot affect measurement, opening, keyboard focus, or the
+   * touch gate (`opensFor` in `tooltipLease.ts`).
+   *
+   * WHAT IS LEFT AT REST is the padding: `max-width` bounds the content box, so
+   * a closed tip is `--tip-pad` wide, ~20px, at its host's own left edge. That
+   * is inside any control that is itself inside the pane. If a probe ever shows
+   * a residual, zero the rest padding here — do NOT reach for `container-type`
+   * on the pane, which applies `contain: layout inline-size style` to every
+   * control in it.
+   *
+   * THE ONE THING THIS BREAKS IF IT IS EVER UNTRUE: an open path that does not
+   * run the measure callback would render a 0-width tip. Today both paths do.
+   * `check:tip-rest` holds the cap; `e2e-live/pane-overflow.spec.ts` holds the
+   * geometry, which is the browser's answer and not this file's.
+   */
+  max-width: var(--tip-max, var(--tip-rest, 0px));
+  white-space: normal;
+  overflow-wrap: break-word;
+  /*
+   * LEFT, not centred.
+   *
+   * Centring is fine for the two- and three-word tips and actively hostile to
+   * the rest: every line starts in a different place, so the eye has to find the
+   * start of each one, and a ragged-both-edges block of 11px text is the thing
+   * the user was looking at when he said no human could read it. A ragged-right
+   * block has one edge to come back to.
+   */
+  text-align: left;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  /*
+   * ===========================================================================
+   * A CLOSED TIP IS OUT OF LAYOUT ENTIRELY — 3,591px of phantom scroll on a
+   * 727px screen, measured 2026-09-09
+   * ===========================================================================
+   *
+   * `visibility: hidden` and `opacity: 0` paint nothing and STILL LAY OUT. With
+   * the rest cap at zero (see `--tip-rest` above) a closed tip is a ~20px column
+   * that wraps its label ONE CHARACTER PER LINE, so it is thousands of pixels
+   * tall. Measured on the shipped build, before this line:
+   *
+   *     desktop 1440x900   .app       scrollHeight 2246 vs client 900   1346px
+   *                        .controls  scrollHeight 3624 vs client 803   2199px
+   *     Pixel 5            .app       scrollHeight 4318 vs client 727   3591px
+   *                        .controls  scrollHeight 2430 vs client 561    343px
+   *
+   * Every one of those pixels is tooltips: hide the `.tip` spans and each box
+   * falls to the height of its real content. `ar-button`s resting tip alone
+   * measured 22 x 4221px on the phone — six screens of scroll range behind one
+   * icon nobody had touched.
+   *
+   * IT IS NOT A COSMETIC RANGE. A user agent scrolls a scrollable box to bring a
+   * focused control into view, and `.app` was `overflow: hidden` — scrollable,
+   * with no scrollbar to get back. LIVE-06 pressed a control while the dock was
+   * mid-slide, the browser spent 836px of that phantom range on the vertical
+   * because it could not fix the horizontal, and the bottom-pinned dock rode it
+   * off the top of the window. The shell was repaired with `clip` (35ad447);
+   * `.controls` and the tree, which are the surfaces a phone actually scrolls,
+   * still carried theirs. This line takes the cause away everywhere at once.
+   *
+   * WHY `display: none` AND NOT `content-visibility: hidden`, the other
+   * candidate: `content-visibility` applies SIZE containment, so the box is
+   * still there at its padding — ~20 x 14px per tip at its hosts start edge.
+   * A tip that paints nothing should occupy nothing, and `display: none` is the
+   * only value that is exactly zero on both axes.
+   *
+   * WHAT PUTS IT BACK. `Tooltip.tsx`s `measure()` writes `display: block`
+   * INLINE before it reads the tips width, and the release timer that already
+   * hands `--tip-max` back (`RELEASE_MAX_MS`) removes it again once the box has
+   * faded. So a tip is in layout exactly while it is being measured, opened or
+   * closed, and at no other moment.
+   *
+   * THE REVEAL RULES BELOW DELIBERATELY DO NOT SET IT. Letting `:hover` restore
+   * the box would put every TAPPED controls tip straight back into layout —
+   * Chrome leaves a tapped element in a sticky `:hover` — on the device this
+   * defect is worst on. JS owns the layout gate for the same reason it owns the
+   * visibility gate (`suppress`/`showNow`), and the touch path measures nothing
+   * at all, so a finger never lays a tip out.
+   *
+   * THE ONE THING THIS BREAKS IF IT IS EVER UNTRUE: an open path that does not
+   * run `measure()` first would show nothing at all. That is the same condition
+   * `--tip-rest: 0px` already depends on, one property along — and `check:tip-rest`
+   * now asserts both halves against `Tooltip.tsx` instead of trusting them.
+   */
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  /* Delay in, none out — a tip that lingers while the pointer moves along a
+     toolbar row is worse than no tip. */
+  transition:
+    opacity 120ms ease 260ms,
+    transform 120ms ease 260ms,
+    visibility 0s linear 380ms;
+}
+
+.tipHost[data-side="bottom"] .tip {
+  top: calc(100% + var(--tip-gap, 6px));
+}
+.tipHost[data-side="top"] .tip {
+  bottom: calc(100% + var(--tip-gap, 6px));
+}
+.tipHost[data-tip-align="center"] .tip {
+  left: 50%;
+  right: auto;
+  translate: calc(-50% + var(--tip-shift, 0px));
+}
+.tipHost[data-tip-align="start"] .tip {
+  left: 0;
+  right: auto;
+  translate: var(--tip-shift, 0px);
+}
+.tipHost[data-tip-align="end"] .tip {
+  left: auto;
+  right: 0;
+  translate: var(--tip-shift, 0px);
+}
+
+.tipHost[data-tip-open="true"] .tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 260ms, 260ms, 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    transition-duration: 0s;
+  }
+}
+.iconBtnTip {
+  --tip-font: 12.5px;
+  --tip-pad: 7px 10px;
+  --tip-gap: 6px;
+  /*
+   * `--tip-rest: 22ch` WAS HERE, AND IT IS THE FOUR OFFENDERS.
+   *
+   * It read: "22ch ≈ 150px, two thirds of a 240px pane's content width, so a
+   * centred tip clears both edges however near an edge its button sits." True,
+   * and irrelevant — a tip that has never been hovered has no `data-tip-align`,
+   * so it is not centred, and 148px at a host near the right edge put 29px past
+   * the pane. `.tip`'s `--tip-rest` note carries the whole account.
+   *
+   * Deleted rather than lowered: this context now inherits the `0px` fallback,
+   * and the three properties left are the SIZE difference the comment above
+   * says is the only thing that belongs here. A rest width was never a size.
+   */
+}
+
+.treeTipList {
+  margin: 4px 0 0;
+  padding-left: 14px;
+  color: #e0a45e;
+}
+.inputWrap :global(.sc-root) {
+  --sc-bg: var(--bg);
+  --sc-border: var(--line);
+  --sc-text: var(--text);
+  --sc-placeholder: var(--text-dim);
+  /* Drives the focus border and the caret. The app has one accent; a field
+     that focuses to cyan in a green app reads as somebody else's control. */
+  --sc-accent: var(--accent);
+  --sc-selection-bg: color-mix(in srgb, var(--accent) 45%, transparent);
+  --sc-selection-text: var(--text);
+}
+
+.rippleLayer {
+  position: absolute;
+  inset: 0;
+  /* The dot is drawn larger than the control on purpose; this is what keeps it
+     inside the button's own rounded shape.
+
+     `clip`, not `hidden` — the same call `.chevronGlyphs` makes and for the
+     same reason. Both mask a decoration that is DELIBERATELY bigger than its
+     box, so this element always has real scrollable overflow; `hidden` would
+     make every rippling control a scroll container whose `scrollLeft` can be
+     set, while `clip` creates no scrolling box at all. They paint
+     identically. Nothing here scrolls on either axis, which is what makes the
+     swap safe — see `.sceneTree` for the case where it is not. */
+  overflow: clip;
+  border-radius: inherit;
+  /* It must never eat a click meant for the control it decorates. */
+  pointer-events: none;
+}
+
+.rippleDot {
+  position: absolute;
+  border-radius: 50%;
+  /* `currentColor` so one dot serves every tone — the same reason the icons
+     inherit it rather than declaring a fill. */
+  background: currentColor;
+  opacity: 0.28;
+  /* Centred on the press: the inline `left`/`top` are the pointer, and this
+     pulls the dot back by half its own size. Part of the animated transform,
+     so it composites with the scale rather than fighting it. */
+  transform: translate(-50%, -50%) scale(0);
+  animation: rippleOut 420ms cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rippleDot {
+    transform: translate(-50%, -50%) scale(1);
+    animation: rippleFade 200ms linear forwards;
+  }
+}
+html[data-scrub-fade="true"] [data-testid="joystick-strip"] *:not(:has(.scrubFadeExempt)):not(.scrubFadeExempt):not(.scrubFadeExempt *) {
+  opacity: 0.05;
+  transition: opacity 400ms ease;
+}
+html[data-scrub-fade="true"] .scrubFadeExempt {
+  opacity: 1;
+  transition: opacity 400ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-scrub-fade="true"] .scrubFadeExempt {
+    transition: none;
+  }
+}
+
+@keyframes confirmIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rippleOut {
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes rippleFade {
+  to {
+    opacity: 0;
+  }
+}

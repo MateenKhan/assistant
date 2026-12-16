@@ -10,9 +10,11 @@
     "export",
     "notify",
     "packages",
+    "search",
     "styles",
     "ui",
     "units",
-    "video-editor-app"
+    "video-editor-app",
+    "viewer"
   ]
 }

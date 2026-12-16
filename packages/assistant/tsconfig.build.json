@@ -22,9 +22,11 @@
     "src/video-editor/export",
     "src/video-editor/notify",
     "src/video-editor/packages",
+    "src/video-editor/search",
     "src/video-editor/styles",
     "src/video-editor/ui",
     "src/video-editor/units",
+    "src/video-editor/viewer",
     "src/video-editor/video-editor-app"
   ]
 }

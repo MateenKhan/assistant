@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import styles from '../styles/app.module.css';
+import styles from '../styles/kit.module.css';
 
 export function ToggleRow({ children, testId }: Readonly<{ children: ReactNode; testId?: string }>): JSX.Element {
   return (

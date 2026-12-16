@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useConfirmStore } from './confirm';
-import styles from '../styles/app.module.css';
+import styles from '../styles/kit.module.css';
 
 export function ConfirmHost(): JSX.Element | null {
   const pending = useConfirmStore((s) => s.pending);

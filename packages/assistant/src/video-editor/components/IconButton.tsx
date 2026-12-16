@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import styles from '../styles/app.module.css';
+import styles from '../styles/kit.module.css';
 import { HIT_PAD_CLASS, useTouchTargetClass, withTouchTarget } from '../ui/TouchTargets';
 import { hueStyle } from './icon-hue';
 import type { IconProps } from './icons';

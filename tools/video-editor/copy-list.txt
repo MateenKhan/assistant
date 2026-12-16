@@ -879,7 +879,6 @@ packages/video-editor/use-card-drag.ts
 packages/video-editor/use-fold.ts
 packages/video-editor/use-pane-size.ts
 packages/video-editor/use-plan-zoom.ts
-styles/app.module.css
 styles/global.css
 ui/ConfirmHost.tsx
 ui/SuggestPicker.tsx
@@ -908,3 +907,19 @@ video-editor-app/video-film.ts
 video-editor-app/video-share-host.ts
 video-editor-app/video-surface.ts
 video-editor-app/video-tool-rows.ts
+styles/kit.module.css
+unhandled-case.ts
+components/drive-multiplier.ts
+viewer/preview-session.ts
+viewer/focusMode.ts
+viewer/preview-device.ts
+viewer/useScrubFadeEffect.ts
+viewer/scrub-fade.ts
+viewer/chromeStore.ts
+viewer/gestureChrome.ts
+viewer/useFocusAnchor.ts
+search/deferred-rank.tsx
+search/rank.ts
+search/ranked-search.ts
+search/Highlight.tsx
+search/segments.ts

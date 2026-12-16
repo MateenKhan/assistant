@@ -9,7 +9,7 @@ import {
 } from '@jugaaadi/advance-scroll-input';
 import { memo, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from 'react';
 import '@jugaaadi/advance-scroll-input/styles.css';
-import styles from '../styles/app.module.css';
+import styles from '../styles/kit.module.css';
 import { followTouchTap, isFingerPress } from '../ui/touch-tap';
 import { settledCommitMm } from '../units/commit';
 import { detentFor } from '../units/detent';
