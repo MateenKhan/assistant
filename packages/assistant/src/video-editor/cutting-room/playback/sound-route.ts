@@ -11,7 +11,7 @@ const SILENT = 0;
 
 type Route = { readonly context: AudioContext; readonly source: MediaElementAudioSourceNode; readonly gain: GainNode; readonly analyser: AnalyserNode; chain: SoundChain; equaliser: Equaliser | undefined; dipped: boolean; rampEndS: number };
 
-const routes = new WeakMap<HTMLMediaElement, Route>();
+let routes = new WeakMap<HTMLMediaElement, Route>();
 const routeByItem = new Map<string, Route>();
 let sharedContext: AudioContext | null = null;
 let listenedItem: string | null = null;
@@ -54,6 +54,15 @@ function reshape(route: Route, equaliser: Equaliser | undefined): void {
   void ensureFxWorklets(route.context).then((ready) => {
     if (ready && route.equaliser === equaliser) rebuild(route, equaliser);
   });
+}
+
+export function closeSoundRoutes(): void {
+  routes = new WeakMap();
+  routeByItem.clear();
+  listenedItem = null;
+  const closing = sharedContext;
+  sharedContext = null;
+  if (closing && closing.state !== 'closed') void closing.close().catch(() => undefined);
 }
 
 export function listenTo(itemId: string | null): void {

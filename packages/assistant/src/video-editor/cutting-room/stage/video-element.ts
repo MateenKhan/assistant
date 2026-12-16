@@ -43,6 +43,13 @@ function awaitGesture(video: HTMLVideoElement): void {
   document.addEventListener('pointerdown', primeAwaiting, { capture: true, once: true });
 }
 
+export function releaseGestureWait(): void {
+  awaitingGesture.clear();
+  if (!gestureHooked) return;
+  gestureHooked = false;
+  document.removeEventListener('pointerdown', primeAwaiting, { capture: true });
+}
+
 function settleAfterPrime(video: HTMLVideoElement, state: VideoState): void {
   state.priming = false;
   if (state.wantsPlay) return;

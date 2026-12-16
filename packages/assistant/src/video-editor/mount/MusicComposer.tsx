@@ -7,7 +7,9 @@ import { openTutorialForAddress } from '../composer-app/tutorial-address';
 import type { VideoEditorHost } from '../cutting-room/host/contract';
 import { installEditorHost } from '../cutting-room/host/current';
 import { STANDALONE_HOST } from '../cutting-room/host/standalone';
-import { EDITOR_ROOT_CLASS, setLayerTarget } from './editor-root';
+import { claimLayerTarget, EDITOR_ROOT_CLASS } from './editor-root';
+import { holdPage } from './page-lifetime';
+import { PAGE_RELEASES } from './page-releases';
 
 export type MusicComposerSettings = {
   readonly songKeeping: Partial<SongKeeping>;
@@ -24,7 +26,7 @@ export function MusicComposer({ host, settings }: MusicComposerProps) {
   useEffect(() => {
     if (!box) return;
     const chosen = { ...MUSIC_COMPOSER_SETTINGS, ...settings };
-    setLayerTarget(box);
+    const unclaim = claimLayerTarget(box);
     installEditorHost({ ...STANDALONE_HOST, ...host } as VideoEditorHost);
     const stop = startStandaloneComposer(chosen.songKeeping);
     if (chosen.tutorialFromAddress) openTutorialForAddress(location.pathname);
@@ -32,7 +34,7 @@ export function MusicComposer({ host, settings }: MusicComposerProps) {
     return () => {
       setStarted(false);
       stop();
-      setLayerTarget(null);
+      unclaim();
     };
   }, [box]);
   return (
@@ -53,5 +55,9 @@ export function mountMusicComposer(
       <MusicComposer host={host} settings={settings} />
     </StrictMode>,
   );
-  return () => root.unmount();
+  const letGo = holdPage(PAGE_RELEASES);
+  return () => {
+    root.unmount();
+    letGo();
+  };
 }

@@ -5,7 +5,9 @@ import type { VideoEditorHost } from '../cutting-room/host/contract';
 import { STANDALONE_HOST } from '../cutting-room/host/standalone';
 import { startVideoEditor } from '../video-editor-app/start-video-editor';
 import { VideoEditorApp } from '../video-editor-app/VideoEditorApp';
-import { EDITOR_ROOT_CLASS, setLayerTarget } from './editor-root';
+import { claimLayerTarget, EDITOR_ROOT_CLASS } from './editor-root';
+import { holdPage } from './page-lifetime';
+import { PAGE_RELEASES } from './page-releases';
 
 export type VideoEditorProps = { readonly host?: Partial<VideoEditorHost> };
 
@@ -14,13 +16,13 @@ export function VideoEditor({ host }: VideoEditorProps) {
   const [started, setStarted] = useState(false);
   useEffect(() => {
     if (!box) return;
-    setLayerTarget(box);
+    const unclaim = claimLayerTarget(box);
     const stop = startVideoEditor({ ...STANDALONE_HOST, ...host } as VideoEditorHost);
     setStarted(true);
     return () => {
       setStarted(false);
       stop();
-      setLayerTarget(null);
+      unclaim();
     };
   }, [box]);
   return (
@@ -37,5 +39,9 @@ export function mountVideoEditor(element: HTMLElement, host?: Partial<VideoEdito
       <VideoEditor host={host} />
     </StrictMode>,
   );
-  return () => root.unmount();
+  const letGo = holdPage(PAGE_RELEASES);
+  return () => {
+    root.unmount();
+    letGo();
+  };
 }

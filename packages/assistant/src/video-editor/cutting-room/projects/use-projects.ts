@@ -60,8 +60,18 @@ function startSync(): void {
   if (syncing || !PLATFORM_FORMAT_CONFIRMED) return;
   syncing = true;
   onSyncApplied(syncApplied);
-  window.addEventListener('online', () => void syncProjects());
+  window.addEventListener('online', syncWhenOnline);
   void syncProjects();
+}
+
+function syncWhenOnline(): void {
+  void syncProjects();
+}
+
+export function stopProjectSync(): void {
+  if (!syncing) return;
+  syncing = false;
+  window.removeEventListener('online', syncWhenOnline);
 }
 
 function keptEditOf(id: string, saved: unknown): Edit {
