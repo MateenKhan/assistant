@@ -1,4 +1,6 @@
-export type MessageKind = 'user' | 'assistant' | 'note' | 'error';
+import type { ChangesData } from '../changes/change-types';
+
+export type MessageKind = 'user' | 'assistant' | 'note' | 'error' | 'changes';
 
 export type MessageImage = {
   readonly url: string;
@@ -18,6 +20,7 @@ export type ChatMessage = {
   readonly model?: ModelLine;
   readonly code?: string;
   readonly resetsAt?: number | string;
+  readonly changes?: ChangesData;
 };
 
 export type CodeFormatter = (source: string) => Promise<string>;
