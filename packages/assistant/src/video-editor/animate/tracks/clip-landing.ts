@@ -4,15 +4,13 @@ import { useAnimateText } from '../../packages/text';
 import type { ClipDragHost, ClipLanding, DraggedClip } from '../../packages/timeline';
 import { useAnimateAudio } from '../rows/audio-store';
 import { useVideoClips } from '../video-clips';
-import { shotClipId } from './camera-tracks';
-import { placeShot, shotSpanMs } from './shot-landing';
+import { hostTrackRow } from './host-tracks';
 import { composedRowOf } from './sound-rows';
 import { addTrackAbove, addTrackBelow, assignClip, type TrackKind, trackOfClip, useTracks } from './track-store';
 
 const MS_PER_SECOND = 1000;
 
 const LANDS_ON: Readonly<Record<string, readonly TrackKind[]>> = {
-  camera: ['camera'],
   video: ['video'],
   text: ['text'],
   overlay: ['overlay'],
@@ -40,9 +38,25 @@ function rowOfComposedPiece(clipId: string): string {
   return composedRowOf(useTracks.getState().order.audio, pieceSpan(clipId)?.rowId);
 }
 
-function shotClipIdOf(block: HTMLElement): string | null {
-  const key = Number(block.dataset.blockKey ?? Number.NaN);
-  return Number.isInteger(key) && block.dataset.razor !== 'true' ? shotClipId(key) : null;
+function hostClipKind(kind: string): ClipKindRow | undefined {
+  const row = hostTrackRow(kind);
+  if (!row) return undefined;
+  return {
+    home: kind,
+    span: (clipId) => {
+      const span = row.span(clipId);
+      return span ? { startMs: span.startMs, lengthMs: span.endMs - span.startMs } : null;
+    },
+    moveTo: row.place,
+  };
+}
+
+function clipKindOf(kind: string): ClipKindRow | undefined {
+  return CLIP_KINDS[kind] ?? hostClipKind(kind);
+}
+
+function landsOn(clipKind: string): readonly TrackKind[] {
+  return LANDS_ON[clipKind] ?? (hostTrackRow(clipKind) ? [clipKind] : []);
 }
 
 function textSpan(clipId: string): { startMs: number; lengthMs: number } | null {
@@ -63,12 +77,6 @@ function moveText(clipId: string, startMs: number): void {
 const TEXT_ROW = { span: textSpan, moveTo: moveText };
 
 const CLIP_KINDS: Readonly<Record<string, ClipKindRow>> = {
-  camera: {
-    home: 'camera',
-    span: shotSpanMs,
-    clipIdOf: shotClipIdOf,
-    place: placeShot,
-  },
   video: {
     home: 'video',
     span: (clipId) => {
@@ -98,7 +106,7 @@ const CLIP_KINDS: Readonly<Record<string, ClipKindRow>> = {
 
 function find(block: HTMLElement): DraggedClip | null {
   const kind = block.dataset.lane ?? '';
-  const row = CLIP_KINDS[kind];
+  const row = clipKindOf(kind);
   const testId = block.dataset.testid ?? '';
   const prefix = `animate-${kind}-clip-`;
   if (!row || (!row.clipIdOf && !testId.startsWith(prefix))) return null;
@@ -111,7 +119,7 @@ function find(block: HTMLElement): DraggedClip | null {
 }
 
 function land(clip: DraggedClip, landing: ClipLanding): void {
-  const row = CLIP_KINDS[clip.kind];
+  const row = clipKindOf(clip.kind);
   if (!row) return;
   const addTrack = landing.above ? addTrackAbove : addTrackBelow;
   const trackId = landing.trackId ?? addTrack(landing.trackKind as TrackKind, landing.besideTrackId);
@@ -125,6 +133,6 @@ function land(clip: DraggedClip, landing: ClipLanding): void {
 
 export const ANIMATE_CLIP_DRAG: ClipDragHost = {
   find,
-  accepts: (clipKind, trackKind) => (LANDS_ON[clipKind] ?? []).some((kind) => kind === trackKind),
+  accepts: (clipKind, trackKind) => landsOn(clipKind).some((kind) => kind === trackKind),
   land,
 };

@@ -1,8 +1,8 @@
-import { type TrackKind, trackOfClip, useTracks } from './track-store';
+import { rowsOf, type TrackKind, trackOfClip, useTracks } from './track-store';
 
 export function stackedTopFirst<T extends { readonly id: string }>(kind: TrackKind, clips: readonly T[]): readonly T[] {
   const state = useTracks.getState();
-  const order = state.order[kind];
+  const order = rowsOf(state.order, kind);
   const rank = (clip: T): number => order.indexOf(trackOfClip(state, kind, clip.id));
   return clips
     .map((clip, at) => ({ clip, at, rank: rank(clip) }))

@@ -1,11 +1,18 @@
 import { create } from 'zustand';
+import { hostTrackRows } from './host-tracks';
 import { FORMER_MUSIC_HOME_ROW, soundRowsOfOlderFilm } from './sound-rows';
 
-export type TrackKind = 'camera' | 'video' | 'text' | 'overlay' | 'audio';
+export type TrackKind = string;
 
-export const TRACK_KINDS: readonly TrackKind[] = ['camera', 'video', 'text', 'overlay', 'audio'];
+export const BUILT_IN_TRACK_KINDS: readonly TrackKind[] = ['video', 'text', 'overlay', 'audio'];
 
-const ROW_KEY_BEFORE_CAMERA_TRACKS = 'camera';
+export function trackKinds(): readonly TrackKind[] {
+  return [...hostTrackRows().map((row) => row.kind), ...BUILT_IN_TRACK_KINDS];
+}
+
+const ROW_KEY_BEFORE_FIRST_TRACKS = 'camera';
+const FORMER_MUSIC_KEY = 'music';
+const UNSEEN_ROWS = new Map<TrackKind, readonly string[]>();
 const MUSIC_ROWS_OF_A_FILM_WITHOUT_TRACKS: readonly string[] = [FORMER_MUSIC_HOME_ROW];
 
 type TrackOrder = Readonly<Record<TrackKind, readonly string[]>>;
@@ -25,14 +32,16 @@ function firstTrackId(kind: TrackKind): string {
   return `${kind}-1`;
 }
 
+export function rowsOf(order: TrackOrder, kind: TrackKind): readonly string[] {
+  const listed = order[kind];
+  if (listed) return listed;
+  const unseen = UNSEEN_ROWS.get(kind) ?? [firstTrackId(kind)];
+  UNSEEN_ROWS.set(kind, unseen);
+  return unseen;
+}
+
 function freshOrder(): TrackOrder {
-  return {
-    camera: [firstTrackId('camera')],
-    video: [firstTrackId('video')],
-    text: [firstTrackId('text')],
-    overlay: [firstTrackId('overlay')],
-    audio: [firstTrackId('audio')],
-  };
+  return Object.fromEntries(trackKinds().map((kind) => [kind, [firstTrackId(kind)]]));
 }
 
 export const useTracks = create<TracksState>(() => ({
@@ -41,27 +50,28 @@ export const useTracks = create<TracksState>(() => ({
 }));
 
 export function trackIdsOf(kind: TrackKind): readonly string[] {
-  return useTracks.getState().order[kind];
+  return rowsOf(useTracks.getState().order, kind);
 }
 
 export function kindOfTrack(trackId: string): TrackKind | null {
   const { order } = useTracks.getState();
-  return TRACK_KINDS.find((kind) => order[kind].includes(trackId)) ?? null;
+  return trackKinds().find((kind) => rowsOf(order, kind).includes(trackId)) ?? null;
 }
 
 export function trackOfClip(state: TracksState, homeKind: TrackKind, clipId: string): string {
   const assigned = state.assigned[clipId];
-  const known = assigned !== undefined && TRACK_KINDS.some((kind) => state.order[kind].includes(assigned));
-  return known ? assigned : state.order[homeKind][0];
+  const known = assigned !== undefined && Object.values(state.order).some((list) => list.includes(assigned));
+  return known ? assigned : rowsOf(state.order, homeKind)[0];
 }
 
 export function trackIndex(kind: TrackKind, trackId: string): number {
-  return useTracks.getState().order[kind].indexOf(trackId);
+  return rowsOf(useTracks.getState().order, kind).indexOf(trackId);
 }
 
 function unusedId(kind: TrackKind, order: TrackOrder): string {
-  let number = order[kind].length + 1;
-  while (order[kind].includes(`${kind}-${number}`)) number += 1;
+  const list = rowsOf(order, kind);
+  let number = list.length + 1;
+  while (list.includes(`${kind}-${number}`)) number += 1;
   return `${kind}-${number}`;
 }
 
@@ -74,7 +84,7 @@ function addTrackBeside(kind: TrackKind, besideId: string, stepsAfter: number): 
   const { order, rows } = useTracks.getState();
   const id = unusedId(kind, order);
   useTracks.setState({
-    order: { ...order, [kind]: putBeside(order[kind], id, besideId, stepsAfter) },
+    order: { ...order, [kind]: putBeside(rowsOf(order, kind), id, besideId, stepsAfter) },
     ...(rows?.includes(besideId) ? { rows: putBeside(rows, id, besideId, stepsAfter) } : {}),
   });
   return id;
@@ -90,7 +100,7 @@ export function addTrackAbove(kind: TrackKind, beforeId: string): string {
 
 export function removeTrack(kind: TrackKind, trackId: string): string | null {
   const { order, assigned } = useTracks.getState();
-  const list = order[kind];
+  const list = rowsOf(order, kind);
   const at = list.indexOf(trackId);
   if (at < 0 || list.length < 2) return null;
   const heir = list[at === 0 ? 1 : at - 1];
@@ -103,7 +113,7 @@ export function removeTrack(kind: TrackKind, trackId: string): string | null {
 }
 
 export function lastTrackOf(kind: TrackKind): string {
-  const list = useTracks.getState().order[kind];
+  const list = rowsOf(useTracks.getState().order, kind);
   return list[list.length - 1];
 }
 
@@ -132,17 +142,20 @@ function restoredOrder(value: unknown): RestoredOrder {
     const list = given?.[kind];
     return isStringList(list) && list.length > 0 ? list : fresh[kind];
   };
-  const music = given === null ? MUSIC_ROWS_OF_A_FILM_WITHOUT_TRACKS : given.music;
+  const music = given === null ? MUSIC_ROWS_OF_A_FILM_WITHOUT_TRACKS : given[FORMER_MUSIC_KEY];
   const sound = isStringList(music) && music.length > 0 ? soundRowsOfOlderFilm(pick('audio'), music) : { rows: pick('audio'), former: [] };
+  const kept = Object.entries(given ?? {}).filter(
+    (entry): entry is [string, readonly string[]] => entry[0] !== FORMER_MUSIC_KEY && isStringList(entry[1]) && entry[1].length > 0,
+  );
   return {
-    order: { camera: pick('camera'), video: pick('video'), text: pick('text'), overlay: pick('overlay'), audio: sound.rows },
+    order: { ...Object.fromEntries(kept), ...Object.fromEntries(trackKinds().map((kind) => [kind, pick(kind)])), audio: sound.rows },
     former: sound.former,
   };
 }
 
 function restoredRows(value: unknown): readonly string[] | null {
   if (!isStringList(value) || value.length === 0) return null;
-  return value.map((key) => (key === ROW_KEY_BEFORE_CAMERA_TRACKS ? firstTrackId('camera') : key));
+  return value.map((key) => (key === ROW_KEY_BEFORE_FIRST_TRACKS ? firstTrackId(ROW_KEY_BEFORE_FIRST_TRACKS) : key));
 }
 
 function restoredAssigned(value: unknown): Record<string, string> {
@@ -189,17 +202,12 @@ export function moveRow(natural: readonly string[], key: string, beforeKey: stri
   const at = beforeKey === null ? rows.length : rows.indexOf(beforeKey);
   rows.splice(at < 0 ? rows.length : at, 0, key);
   const inRows = (kind: TrackKind): readonly string[] => {
-    const ids = state.order[kind];
+    const ids = rowsOf(state.order, kind);
     const placedIds = rows.filter((one) => ids.includes(one));
     return [...placedIds, ...ids.filter((one) => !placedIds.includes(one))];
   };
-  const order: TrackOrder = {
-    camera: inRows('camera'),
-    video: inRows('video'),
-    text: inRows('text'),
-    overlay: inRows('overlay'),
-    audio: inRows('audio'),
-  };
+  const kinds = new Set([...Object.keys(state.order), ...trackKinds()]);
+  const order: TrackOrder = Object.fromEntries([...kinds].map((kind) => [kind, inRows(kind)]));
   useTracks.setState({ rows, order });
 }
 

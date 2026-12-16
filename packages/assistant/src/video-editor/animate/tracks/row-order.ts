@@ -1,5 +1,5 @@
 import type { RowDragHost } from '../../packages/timeline';
-import { moveRow, orderedRows, TRACK_KINDS, useTracks } from './track-store';
+import { moveRow, orderedRows, rowsOf, trackKinds, useTracks } from './track-store';
 
 type Tracks = ReturnType<typeof useTracks.getState>;
 
@@ -9,7 +9,7 @@ const FIRST_ROW_ORDER = 1;
 let placed: { readonly state: Tracks; readonly at: ReadonlyMap<string, number> } | null = null;
 
 export function naturalRows(state: Tracks): string[] {
-  return [...TRACK_KINDS.flatMap((kind) => state.order[kind]), ...ROWS_BELOW_TRACKS];
+  return [...trackKinds().flatMap((kind) => rowsOf(state.order, kind)), ...ROWS_BELOW_TRACKS];
 }
 
 function rowOrders(state: Tracks): ReadonlyMap<string, number> {

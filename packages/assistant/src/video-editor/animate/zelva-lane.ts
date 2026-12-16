@@ -1,11 +1,10 @@
-import type { EventBlock } from './animate-model';
 import { type LibraryFocus, patchAnimate } from './animate-store';
 
-export const ZELVA_LANE_LABEL = 'Zelva';
+type BlockLane = 'motion' | 'style';
 
 export type ScreenLaneRow = {
   readonly dragLane: string;
-  readonly blockLane: EventBlock['lane'];
+  readonly blockLane: BlockLane;
   readonly screenLane: string;
   readonly menuLabel: string;
   readonly focus: LibraryFocus;

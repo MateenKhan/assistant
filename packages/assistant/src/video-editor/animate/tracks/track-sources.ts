@@ -6,8 +6,8 @@ import { playSeconds } from '../animate-store';
 import { addMediaBlob } from '../media/add-media';
 import { placeSound, useAnimateAudio } from '../rows/audio-store';
 import { useVideoClips } from '../video-clips';
-import { ZELVA_LANE_LABEL } from '../zelva-lane';
-import { addShotsTo, shotClipIds } from './camera-tracks';
+import type { EditorTrackKind } from '../../cutting-room/host/contract';
+import { hostTrackRow } from './host-tracks';
 import { composedRowOf } from './sound-rows';
 import { isOverlayPiece } from './text-pieces';
 import { requestTool } from './tool-request';
@@ -16,6 +16,7 @@ import { addTrackBelow, assignClip, removeTrack, type TrackKind, trackIdsOf } fr
 const MS_PER_SECOND = 1000;
 const PICTURE_ACCEPT = 'video/*,image/*';
 const SOUND_ACCEPT = 'audio/*';
+const HOST_ADD_LABEL = 'Add to';
 
 export type FileFamily = 'picture' | 'sound';
 
@@ -66,13 +67,6 @@ function soundRowFor(clipId: string, trackId: string): string {
 }
 
 export const TRACK_SOURCES: Readonly<Record<TrackKind, TrackSource>> = {
-  camera: {
-    label: ZELVA_LANE_LABEL,
-    accept: null,
-    family: null,
-    clipIds: shotClipIds,
-    own: { label: 'Add a shot', run: (_atS, trackId) => addShotsTo(trackId) },
-  },
   video: {
     label: 'Video',
     accept: PICTURE_ACCEPT,
@@ -105,9 +99,26 @@ export const TRACK_SOURCES: Readonly<Record<TrackKind, TrackSource>> = {
   },
 };
 
+const NO_SOURCE: TrackSource = { label: '', accept: null, family: null, clipIds: () => [], own: null };
+
+function hostSource(row: EditorTrackKind): TrackSource {
+  return {
+    label: row.label,
+    accept: null,
+    family: null,
+    clipIds: row.clipIds,
+    own: { label: `${HOST_ADD_LABEL} ${row.label}`, run: () => row.addRow() },
+  };
+}
+
+export function trackSource(kind: TrackKind): TrackSource {
+  const row = TRACK_SOURCES[kind] ? undefined : hostTrackRow(kind);
+  return TRACK_SOURCES[kind] ?? (row ? hostSource(row) : NO_SOURCE);
+}
+
 export function removeTrackRow(kind: TrackKind, trackId: string): void {
   const heirId = removeTrack(kind, trackId);
-  if (heirId !== null) TRACK_SOURCES[kind].rowRemoved?.(trackId, heirId);
+  if (heirId !== null) trackSource(kind).rowRemoved?.(trackId, heirId);
 }
 
 export const FAMILY_TRACKS: Readonly<Record<FileFamily, readonly TrackKind[]>> = {
@@ -123,7 +134,7 @@ export function familyOf(type: string, name: string): FileFamily | null {
 }
 
 export async function placeInto(kind: TrackKind, trackId: string, run: () => unknown): Promise<void> {
-  const { clipIds, rowFor } = TRACK_SOURCES[kind];
+  const { clipIds, rowFor } = trackSource(kind);
   const before = new Set(clipIds());
   await run();
   for (const id of clipIds()) if (!before.has(id)) assignClip(id, rowFor ? rowFor(id, trackId) : trackId);
@@ -145,7 +156,7 @@ async function placeFiles(family: FileFamily, files: readonly File[], atS: numbe
 }
 
 export function dropFiles(kind: TrackKind, trackId: string, files: readonly File[], atS: number): Promise<void> {
-  const family = TRACK_SOURCES[kind].family;
+  const family = trackSource(kind).family;
   if (family === null) return Promise.resolve();
   const fitting = files.filter((file) => familyOf(file.type, file.name) === family);
   if (fitting.length === 0) return Promise.resolve();
@@ -153,6 +164,6 @@ export function dropFiles(kind: TrackKind, trackId: string, files: readonly File
 }
 
 export function runOwnAction(kind: TrackKind, trackId: string): void {
-  const own = TRACK_SOURCES[kind].own;
+  const own = trackSource(kind).own;
   if (own) void placeInto(kind, trackId, () => own.run(playSeconds(), trackId));
 }
