@@ -1,4 +1,4 @@
-import { useSessionStore } from '../../account/session-store';
+import { useSessionStore } from '../../cutting-room/host/account';
 import { type SaveTarget, saveTarget } from '../../cutting-room/share/save-target';
 import {
   markSharedFilmUnchanged,

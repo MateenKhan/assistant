@@ -16,7 +16,7 @@ export type ClipStorage = PartStorage & {
   readonly storedIds: () => Promise<ReadonlySet<string>>;
 };
 
-const MEDIA_ROOT = '/api/video/media';
+const MEDIA_ROOT = '/media';
 const UPLOADS_ROOT = `${MEDIA_ROOT}/uploads`;
 const STORED_STATE = 'stored';
 const LIST_PAGE_SIZE = 100;

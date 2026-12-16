@@ -38,7 +38,7 @@ type SharedFilmState = {
 
 type Kept = { origin: SharedOrigin; version: number; mark: string };
 
-const SHARED_ROUTE = '/api/video/shared';
+const SHARED_ROUTE = '/shared';
 const CONFLICT_STATUS = 409;
 const LINK_GONE_CODE = 'link_gone';
 const SHARED_LOCAL_ID = 'shared-project';

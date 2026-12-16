@@ -1,5 +1,7 @@
-import { type Prompt, useGateStore } from '../../account/gate';
 import { IconButton } from '../../components/IconButton';
+import { type Prompt as GatePrompt, useGateStore } from '../../cutting-room/host/account';
+import { editorHost } from '../../cutting-room/host/current';
+import type { UpgradePlan } from '../../cutting-room/storage/own-server';
 import { IconClose, IconDownload, IconRetry } from '../../components/icons';
 import { IconCloudSave, IconLocked } from '../../components/panel-icons';
 import {
@@ -35,6 +37,23 @@ export function onSavingNotice(listener: (message: string) => void): () => void 
   return () => {
     noticeListener = () => undefined;
   };
+}
+
+type Prompt = GatePrompt & {
+  readonly message?: string;
+  readonly upgradeUrl?: string | null;
+  readonly upgradePlan?: UpgradePlan | null;
+  readonly title?: string;
+};
+
+const PLAN_OPENERS: Readonly<Record<string, (prompt: Prompt) => void>> = {
+  'sign-in': (prompt) => useGateStore.getState().show(prompt),
+};
+
+const openLocked = (): void => editorHost().plan.onLocked('film-editor');
+
+function openPlan(prompt: Prompt): void {
+  (PLAN_OPENERS[prompt.kind] ?? openLocked)(prompt);
 }
 
 const offerOf = (prompt: Prompt): SavingOffer => prompt as unknown as SavingOffer;
@@ -122,7 +141,7 @@ const INTERIOR_SAVING_HOST: SavingHost = {
   refreshEntitlement: () => {
     if (!onlineAllowed(useCloud.getState().mode)) void syncProjects();
   },
-  openPlan: (offer) => useGateStore.getState().show(promptOf(offer)),
+  openPlan: (offer) => openPlan(promptOf(offer)),
   notice: (message) => noticeListener(message),
   parts: () => ({
     IconButton,

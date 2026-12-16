@@ -1,13 +1,30 @@
-import { readUpgradePlan, type UpgradePlan } from '../../account/upgrade-plan';
-
-export type { UpgradePlan };
+export type UpgradePlan = { readonly name: string; readonly priceLabel: string; readonly checkoutUrl: string };
 
 export type ServerBody = Record<string, unknown>;
 
+export type CloudFetch = (url: string, init: RequestInit) => Promise<Response>;
+
+export type CloudServer = { readonly baseUrl: string; readonly fetch: CloudFetch };
+
 export const SERVER_UNREACHABLE = 'Your saved video work could not be reached. Check the connection and try again.';
+export const NO_CLOUD_WORDS = 'This editor keeps your work on this device.';
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 const FIRST_REFUSAL_STATUS = 300;
+
+let server: CloudServer | null = null;
+
+export function installCloudServer(next: CloudServer | null): void {
+  server = next;
+}
+
+export function cloudServer(): CloudServer | null {
+  return server;
+}
+
+export function hasCloudServer(): boolean {
+  return server !== null;
+}
 
 export class ServerRefusal extends Error {
   readonly status: number;
@@ -38,10 +55,24 @@ function textOf(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
 }
 
+export function readUpgradePlan(value: unknown): UpgradePlan | null {
+  const plan = bodyOf(value);
+  const name = textOf(plan.name);
+  const priceLabel = textOf(plan.priceLabel);
+  const checkoutUrl = textOf(plan.checkoutUrl);
+  return name && priceLabel && checkoutUrl ? { name, priceLabel, checkoutUrl } : null;
+}
+
+export function serverUrl(path: string): string | null {
+  return server === null ? null : `${server.baseUrl}${path}`;
+}
+
 export async function askServer(path: string, method: string, sent?: unknown): Promise<ServerBody> {
+  const current = server;
+  if (current === null) throw new ServerRefusal(0, NO_CLOUD_WORDS);
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await current.fetch(`${current.baseUrl}${path}`, {
       method,
       cache: 'no-store',
       credentials: 'same-origin',
