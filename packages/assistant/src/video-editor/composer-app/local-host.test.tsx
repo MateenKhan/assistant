@@ -32,8 +32,18 @@ describe('standalone composer songs', () => {
     useComposer.setState({ ...useComposer.getState() });
     await new Promise((resolve) => setTimeout(resolve, 10));
     stop();
-    expect(shelf.writes).toContain('composer-music');
+    expect(shelf.writes).toEqual(['airtajal-ve:composer-music']);
     expect(fetches).not.toHaveBeenCalled();
+  });
+
+  it('keeps the old music key exactly with an empty key prefix', async () => {
+    installEditorHost({ name: 'old-keys', storage: { keyPrefix: '' } });
+    const shelf = mapShelf();
+    const stop = startStandaloneComposer({ shelf: () => shelf, search: () => '', saveDelayMs: 0 });
+    useComposer.setState({ ...useComposer.getState() });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    stop();
+    expect(shelf.writes).toEqual(['composer-music']);
   });
 
   it('with host songs shows the host song buttons and listens to the page address', async () => {

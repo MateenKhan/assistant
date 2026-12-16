@@ -9,7 +9,6 @@ import { databaseName, keyOf, LEGACY_KEY_NAMES } from './storage-keys';
 import { useUnitStore } from '../../units/store';
 
 const EDITOR_ROOT = join(__dirname, '..', '..');
-const HELD_BY_OTHER_WORK = ['composer-app/local-host.ts'];
 const BARE_KEYS = [
   'animate-desk-folded',
   'animate-desk-tool',
@@ -90,7 +89,6 @@ describe('storage keys with the default host', () => {
     let seen = 0;
     const bad: string[] = [];
     for (const file of sourceFiles(EDITOR_ROOT)) {
-      if (HELD_BY_OTHER_WORK.some((held) => file.replace(/\\/g, '/').endsWith(held))) continue;
       const text = readFileSync(file, 'utf8');
       for (const match of text.matchAll(call)) {
         seen += 1;
@@ -100,7 +98,36 @@ describe('storage keys with the default host', () => {
     expect(seen).toBeGreaterThan(20);
     expect(bad).toEqual([]);
   });
+
+  it('passes every editor key name through keyOf, directly or by the name that holds it', () => {
+    expect(bareKeyUses("const KEY = 'designs-link'; notify(KEY, 'info', text);")).toEqual(["'designs-link'"]);
+    expect(bareKeyUses("const S = { savedKey: 'composer-music' }; shelf.getItem(S.savedKey);")).toEqual(["'composer-music'"]);
+    expect(bareKeyUses("notify(keyOf('designs-link'), 'info', text);")).toEqual([]);
+    expect(bareKeyUses("const KEY = 'designs-link'; notify(keyOf(KEY), 'info', text);")).toEqual([]);
+    expect(bareKeyUses("const S = { savedKey: 'composer-music' }; shelf.getItem(keyOf(S.savedKey));")).toEqual([]);
+    let seen = 0;
+    const bad = sourceFiles(EDITOR_ROOT).flatMap((file) => {
+      const text = readFileSync(file, 'utf8');
+      seen += BARE_KEYS.filter((name) => text.includes(`'${name}'`)).length;
+      return bareKeyUses(text).map((use) => `${file}: ${use}`);
+    });
+    expect(seen).toBeGreaterThan(10);
+    expect(bad).toEqual([]);
+  });
 });
+
+function heldByKeyOf(text: string, holder: string | undefined): boolean {
+  return holder !== undefined && new RegExp(`keyOf\\(\\s*(?:[\\w.]+\\.)?${holder}\\b`).test(text);
+}
+
+function bareKeyUses(text: string): string[] {
+  return BARE_KEYS.flatMap((name) => {
+    const quoted = new RegExp(`(keyOf\\(\\s*)?(?:(\\w+)\\s*[:=]\\s*)?(['"\`])${name}\\3`, 'g');
+    return [...text.matchAll(quoted)]
+      .filter((match) => match[1] === undefined && !heldByKeyOf(text, match[2]))
+      .map((match) => `${match[3]}${name}${match[3]}`);
+  });
+}
 
 describe('storage keys with an empty prefix', () => {
   it('gives the bare keys unchanged', () => {

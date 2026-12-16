@@ -2,6 +2,7 @@ import { patchAnimate } from '../animate/animate-store';
 import { INTERIOR_COMPOSER_HOST } from '../animate/composer-host';
 import type { EditorSongs } from '../cutting-room/host/contract';
 import { installedHost } from '../cutting-room/host/current';
+import { keyOf } from '../cutting-room/storage/storage-keys';
 import { applyMusic, type ComposerHost, currentMusic, musicEndMs, setComposerHost, useComposer } from '../packages/composer';
 import { toggleComposerPlay } from './play-end';
 import { StandaloneTimeline } from './StandaloneTimeline';
@@ -70,14 +71,15 @@ export function startStandaloneComposer(settings: Partial<SongKeeping> = {}): ()
   const shelf = chosen.shelf();
   installStandaloneTimeline();
   setComposerHost(standaloneComposerHost(songs));
-  const saved = savedMusic(shelf, chosen.savedKey);
+  const key = keyOf(chosen.savedKey);
+  const saved = savedMusic(shelf, key);
   if (saved) applyMusic(saved);
   fitLength();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const stop = useComposer.subscribe(() => {
     fitLength();
     clearTimeout(timer);
-    timer = setTimeout(() => keepMusic(shelf, chosen.savedKey), chosen.saveDelayMs);
+    timer = setTimeout(() => keepMusic(shelf, key), chosen.saveDelayMs);
   });
   if (songs) void listenTo(songs, chosen.search());
   return () => {
