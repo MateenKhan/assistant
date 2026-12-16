@@ -14,6 +14,7 @@ export type ChainRequest = {
   signal: AbortSignal;
   maxRetriesPerProvider: number;
   maxSteps: number;
+  maxOutputTokens?: number;
   log: ChatLogger;
 };
 
@@ -60,6 +61,7 @@ async function* attemptLink(link: ReadyLink, request: ChainRequest): AsyncGenera
       abortSignal: request.signal,
       maxRetries: request.maxRetriesPerProvider,
       stopWhen: isStepCount(request.maxSteps),
+      maxOutputTokens: request.maxOutputTokens,
     });
     for await (const raw of result.fullStream) {
       const part = raw as StreamPart;

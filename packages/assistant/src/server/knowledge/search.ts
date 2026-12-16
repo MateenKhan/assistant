@@ -40,8 +40,24 @@ export interface CardSearchOptions extends KnowledgeSearchOptions {
   entries?: undefined;
 }
 
+export type QueryVector = ArrayLike<number> | PromiseLike<ArrayLike<number>>;
+
+export interface KnowledgeQueryInput {
+  vector?: QueryVector;
+  keywordsOnly?: boolean;
+}
+
 export interface KnowledgeSearch<M extends KnowledgeMatch = KnowledgeMatch> {
-  search(query: string, overrides?: Partial<KnowledgeSearchSettings>): Promise<KnowledgeSearchResult<M>>;
+  search(
+    query: string,
+    overrides?: Partial<KnowledgeSearchSettings>,
+    input?: KnowledgeQueryInput,
+  ): Promise<KnowledgeSearchResult<M>>;
+}
+
+function queryVectorSource(query: string, given: QueryVector | undefined, embedder: Embedder | undefined) {
+  if (given !== undefined) return () => given;
+  return embedder ? () => embedder.embedQuery(query) : undefined;
 }
 
 type VectorAt = (row: number) => ArrayLike<number> | undefined;
@@ -116,13 +132,15 @@ export function createKnowledgeSearch(options: KnowledgeSearchOptions): Knowledg
   const hasVectors = () => rows.some((_, row) => vectorAt(row) !== undefined);
 
   return {
-    async search(query, overrides) {
+    async search(query, overrides, input = {}) {
       const settings = { ...base, ...overrides };
-      if (!options.embedder) return byKeywords(query, settings, 'no_key');
+      if (input.keywordsOnly) return toResult('keyword', keywordHits(query, settings), rows);
+      const source = queryVectorSource(query, input.vector, options.embedder);
+      if (!source) return byKeywords(query, settings, 'no_key');
       if (!hasVectors()) return byKeywords(query, settings, 'no_vectors');
       let vector: Float32Array;
       try {
-        vector = l2Normalise(Float32Array.from(await options.embedder.embedQuery(query)));
+        vector = l2Normalise(Float32Array.from(await source()));
       } catch (error) {
         return byKeywords(query, settings, error instanceof MissingKeyError ? 'no_key' : 'embed_failed');
       }

@@ -1,0 +1,38 @@
+import type { Embedder } from '../../knowledge/embedder';
+import type { KnowledgeSearch } from '../../knowledge/search';
+
+export interface GroundingSettings {
+  maxChars: number;
+  repeatWindowMs: number;
+  burstPerMinute: number;
+  answerTopK: number;
+  offTopicMargin: number;
+  maxOutputTokens: number;
+}
+
+export const GROUNDING_DEFAULTS: Readonly<GroundingSettings> = {
+  maxChars: 2000,
+  repeatWindowMs: 60_000,
+  burstPerMinute: 5,
+  answerTopK: 4,
+  offTopicMargin: 0.05,
+  maxOutputTokens: 600,
+};
+
+export type GroundingMissReason = 'not_found' | 'off_topic';
+
+export interface GroundingMiss {
+  question: string;
+  reason: GroundingMissReason;
+  closest: { id: string; title: string; score: number }[];
+}
+
+export interface GroundingOptions {
+  search: KnowledgeSearch;
+  embedder?: Embedder;
+  appName: string;
+  offTopicExamples?: string[];
+  exampleQuestions?: string[];
+  settings?: Partial<GroundingSettings>;
+  onMiss?: (miss: GroundingMiss) => void;
+}

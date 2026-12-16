@@ -5,7 +5,10 @@ import { readyLinks, type ChainLink, type ReadyLink } from '../providers/chain';
 import { PROVIDER_ROWS, type ProviderRow } from '../providers/registry';
 import { contextBlock, parseChatBody, toModelMessages, type ChatBody } from './body';
 import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatActions } from './chat-actions';
-import { encodeEvent, SSE_HEADERS, type ChatEvent } from './events';
+import { SSE_HEADERS, type ChatEvent } from './events';
+import { createGrounding, lastUserText, type Grounding, type GroundingFinding } from './grounding/create-grounding';
+import type { GroundingOptions } from './grounding/grounding-settings';
+import { eventsResponse, eventStream, jsonResponse } from './responses';
 import { streamAlongChain, type ChainOutcome } from './run-chain';
 import { DEFAULT_LOGGER, safeLine, type ChatLogger } from './safe-log';
 
@@ -41,12 +44,15 @@ export type ChatHandlerOptions = {
   maxTurns?: number;
   anonymousPlanId?: string;
   log?: ChatLogger;
+  grounding?: GroundingOptions;
 };
 
 export type ChatHandler = (request: Request) => Promise<Response>;
 
-type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions'>> &
+type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions' | 'grounding'>> &
   Pick<ChatHandlerOptions, 'authorize' | 'tools' | 'actions'>;
+
+type Parts = { actions: ResolvedChatActions | null; grounding: Grounding | null };
 
 const DEFAULTS = {
   systemPrompt: '',
@@ -61,10 +67,6 @@ const DEFAULTS = {
   anonymousPlanId: 'anonymous',
   log: DEFAULT_LOGGER,
 } as const satisfies Omit<Settings, 'chain' | 'authorize' | 'tools' | 'actions'>;
-
-function jsonResponse(status: number, body: Record<string, string>): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-}
 
 type AccessRule = { asksIdentity: boolean; refuse: (identity: ChatIdentity | null) => Response | null };
 
@@ -133,21 +135,6 @@ async function chargeCall(
   }
 }
 
-function eventStream(events: AsyncGenerator<ChatEvent, void>, controller: AbortController): ReadableStream<Uint8Array> {
-  const encoder = new TextEncoder();
-  return new ReadableStream<Uint8Array>({
-    async pull(stream) {
-      const step = await events.next();
-      if (step.done) stream.close();
-      else stream.enqueue(encoder.encode(encodeEvent(step.value)));
-    },
-    async cancel() {
-      controller.abort();
-      await events.return();
-    },
-  });
-}
-
 type Started = {
   buffered: ChatEvent[];
   rest: AsyncGenerator<ChatEvent, ChainOutcome>;
@@ -195,7 +182,18 @@ async function askGate(settings: Settings, context: CallContext, secrets: readon
   }
 }
 
-async function handle(settings: Settings, actions: ResolvedChatActions | null, request: Request): Promise<Response> {
+function groundingRefusal(grounding: Grounding | null, identity: ChatIdentity | null, question: string): Response | null {
+  const admission = grounding?.admit(identity, question, Date.now());
+  if (admission?.kind === 'notice') return eventsResponse(admission.events);
+  return admission?.kind === 'burst' ? jsonResponse(429, { code: 'burst' }) : null;
+}
+
+function withGrounding(system: string, finding: GroundingFinding | null): string {
+  return finding?.kind === 'answer' ? `${system}\n\n${finding.system}` : system;
+}
+
+async function handle(settings: Settings, parts: Parts, request: Request): Promise<Response> {
+  const { actions, grounding } = parts;
   if (request.method !== 'POST') return jsonResponse(405, { code: 'method_not_allowed' });
   const access = ACCESS_RULES[settings.chatAccess];
   const identity = access.asksIdentity && settings.authorize ? await settings.authorize(request) : null;
@@ -207,24 +205,31 @@ async function handle(settings: Settings, actions: ResolvedChatActions | null, r
   const first = links[0];
   if (!first) return jsonResponse(503, { code: 'not_configured' });
   const secrets = links.map((link) => link.key);
+  const question = lastUserText(body.messages);
+  const shaped = groundingRefusal(grounding, identity, question);
+  if (shaped) return shaped;
   const decision = await askGate(settings, callContext(settings, identity, first), secrets);
   if (!decision.allowed) {
     const limited: Record<string, string> = { code: decision.code };
     if (decision.resetsAt) limited.resetsAt = decision.resetsAt;
     return jsonResponse(429, limited);
   }
+  const finding = grounding ? await grounding.find(question) : null;
+  if (finding?.kind === 'notice') return eventsResponse(finding.events);
   const controller = linkAbort(request);
   const chain = streamAlongChain({
     links,
-    system: await buildSystem(settings, actions, identity, body),
+    system: withGrounding(await buildSystem(settings, actions, identity, body), finding),
     messages: toModelMessages(body, settings.fenceUserText),
     tools: actions ? { ...settings.tools, ...actions.tools } : settings.tools,
     signal: controller.signal,
     maxRetriesPerProvider: settings.maxRetriesPerProvider,
     maxSteps: settings.maxSteps,
+    maxOutputTokens: finding ? grounding?.maxOutputTokens : undefined,
     log: settings.log,
   });
   const started = await startChain(chain);
+  if (finding?.kind === 'answer') started.buffered.unshift({ type: 'sources', sources: finding.sources });
   if (started.outcome?.kind === 'failed') return jsonResponse(502, { code: 'provider_error' });
   if (started.outcome?.kind === 'aborted') return jsonResponse(499, { code: 'client_closed' });
   return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets), controller), {
@@ -235,10 +240,13 @@ async function handle(settings: Settings, actions: ResolvedChatActions | null, r
 
 export function createChatHandler(options: ChatHandlerOptions): ChatHandler {
   const settings: Settings = { ...DEFAULTS, ...options };
-  const actions = resolveChatActions(options.actions);
+  const parts: Parts = {
+    actions: resolveChatActions(options.actions),
+    grounding: options.grounding ? createGrounding(options.grounding, (line) => settings.log(line)) : null,
+  };
   return async (request) => {
     try {
-      return await handle(settings, actions, request);
+      return await handle(settings, parts, request);
     } catch (error) {
       const secrets = readyLinks(settings.chain, settings.providers).map((link) => link.key);
       settings.log(safeLine(`assistant chat: request failed ${String(error)}`, secrets));

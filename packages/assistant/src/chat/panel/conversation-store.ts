@@ -104,6 +104,8 @@ const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { t
   },
   proposal: (event, set, get) => appendAfterText(set, get, { content: '', proposal: event.proposal }),
   refused: (event, set, get) => appendAfterText(set, get, { content: event.refusals.join('\n'), refusals: event.refusals }),
+  sources: () => undefined,
+  notice: () => undefined,
   done: (_event, set, get) => settle(set, get, { status: 'idle' }),
 };
 

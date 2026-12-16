@@ -74,3 +74,13 @@ export type {
   SyncTimers,
 } from './knowledge/sync';
 export { startKnowledgeSync } from './knowledge/sync';
+
+export type { ChatNoticeReason, ChatSource } from '../chat-events';
+export type {
+  GroundingMiss,
+  GroundingMissReason,
+  GroundingOptions,
+  GroundingSettings,
+} from './chat/grounding/grounding-settings';
+export { GROUNDING_DEFAULTS } from './chat/grounding/grounding-settings';
+export type { KnowledgeQueryInput, QueryVector } from './knowledge/search';

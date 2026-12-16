@@ -23,9 +23,16 @@ export type FakeProviderRow = ProviderRow & {
   readonly aborted: boolean;
   readonly sentChunks: number;
   readonly keysSeen: readonly string[];
+  readonly callOptions: readonly LanguageModelV4CallOptions[];
 };
 
-type FakeState = { calls: number; aborted: boolean; sentChunks: number; keysSeen: string[] };
+type FakeState = {
+  calls: number;
+  aborted: boolean;
+  sentChunks: number;
+  keysSeen: string[];
+  callOptions: LanguageModelV4CallOptions[];
+};
 
 function wait(ms: number, signal: AbortSignal | undefined): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -112,10 +119,11 @@ function failure(script: Extract<FakeScript, { kind: 'fail' }>): APICallError {
 }
 
 export function createFakeProvider(options: FakeProviderOptions): FakeProviderRow {
-  const state: FakeState = { calls: 0, aborted: false, sentChunks: 0, keysSeen: [] };
+  const state: FakeState = { calls: 0, aborted: false, sentChunks: 0, keysSeen: [], callOptions: [] };
   const { script } = options;
   const doStream = async (call: LanguageModelV4CallOptions) => {
     state.calls++;
+    state.callOptions.push(call);
     if (script.kind === 'fail') throw failure(script);
     if (script.kind === 'tools') {
       return { stream: textStream({ kind: 'text', chunks: script.chunks ?? [] }, state, call.abortSignal, toolParts(script)) };
@@ -141,6 +149,9 @@ export function createFakeProvider(options: FakeProviderOptions): FakeProviderRo
     },
     get keysSeen() {
       return state.keysSeen;
+    },
+    get callOptions() {
+      return state.callOptions;
     },
   };
 }

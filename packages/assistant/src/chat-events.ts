@@ -13,7 +13,12 @@ export type ChatErrorCode =
   | 'not_signed_in'
   | 'chat_disabled'
   | 'not_configured'
-  | 'offline';
+  | 'offline'
+  | 'burst';
+
+export type ChatSource = { id: string; title: string; link?: string; kind: string };
+
+export type ChatNoticeReason = 'empty' | 'too_long' | 'repeat' | 'off_topic' | 'not_found';
 
 export type ChatEvent =
   | { type: 'model'; provider: string; model: string }
@@ -23,4 +28,6 @@ export type ChatEvent =
   | { type: 'error'; code: ChatErrorCode; resetsAt?: string }
   | { type: 'proposal'; proposal: Proposal }
   | { type: 'refused'; refusals: string[] }
+  | { type: 'sources'; sources: ChatSource[] }
+  | { type: 'notice'; reason: ChatNoticeReason; text: string; suggestions?: string[] }
   | { type: 'done' };

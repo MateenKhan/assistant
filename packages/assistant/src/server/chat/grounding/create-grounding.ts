@@ -1,0 +1,140 @@
+import type { ChatEvent, ChatSource } from '../../../chat-events';
+import { fenceAsData } from '../../fence';
+import type { KnowledgeEntry } from '../../knowledge/entry';
+import type { KnowledgeMatch, KnowledgeSearchResult, QueryVector } from '../../knowledge/search';
+import { l2Normalise } from '../../knowledge/vector-math';
+import type { ChatTurn } from '../body';
+import { GROUNDING_DEFAULTS, type GroundingMiss, type GroundingOptions, type GroundingSettings } from './grounding-settings';
+import { MAX_SUGGESTIONS, noticeEvents, toSource, type NoticeContext } from './notices';
+import { createOffTopicCheck } from './off-topic';
+import { createQuestionMemory, identityKey, type IdentityFields } from './question-memory';
+import { repeatKey, shapeReason } from './shape-check';
+
+export const ANSWER_RULES = [
+  'Answer only from the knowledge entries below.',
+  'If they do not cover the question, say so plainly and do not guess.',
+  'Never state a price, a rate or a cost.',
+].join(' ');
+
+export type GroundingAdmission = { kind: 'ok' } | { kind: 'burst' } | { kind: 'notice'; events: ChatEvent[] };
+
+export type GroundingFinding = { kind: 'answer'; sources: ChatSource[]; system: string } | { kind: 'notice'; events: ChatEvent[] };
+
+export interface Grounding {
+  readonly maxOutputTokens: number;
+  admit(identity: IdentityFields | null, question: string, now: number): GroundingAdmission;
+  find(question: string): Promise<GroundingFinding>;
+}
+
+const EMPTY_RESULT: KnowledgeSearchResult = { mode: 'keyword', matches: [], reason: 'no_match' };
+
+export function lastUserText(messages: readonly ChatTurn[]): string {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const turn = messages[index];
+    if (turn?.role === 'user') return turn.content;
+  }
+  return '';
+}
+
+function entryBlock(entry: KnowledgeEntry): string {
+  const link = entry.link === undefined ? '' : `\nLink: ${entry.link}`;
+  return `## ${entry.title} (${entry.id})\n${entry.text}${link}`;
+}
+
+export function groundedSection(appName: string, entries: readonly KnowledgeEntry[]): string {
+  return `Knowledge entries for ${appName}. ${ANSWER_RULES}\n${fenceAsData(entries.map(entryBlock).join('\n\n'))}`;
+}
+
+function closestOf(matches: readonly KnowledgeMatch[]): GroundingMiss['closest'] {
+  return matches.map((match) => ({ id: match.entry.id, title: match.entry.title, score: match.score }));
+}
+
+function embedOnce(options: GroundingOptions, question: string): QueryVector | undefined {
+  const { embedder } = options;
+  if (!embedder) return undefined;
+  const pending = Promise.resolve().then(() => embedder.embedQuery(question));
+  pending.catch(() => undefined);
+  return pending;
+}
+
+async function unitOf(vector: QueryVector | undefined): Promise<Float32Array | null> {
+  if (vector === undefined) return null;
+  try {
+    return l2Normalise(Float32Array.from(await vector));
+  } catch {
+    return null;
+  }
+}
+
+export function createGrounding(options: GroundingOptions, log: (line: string) => void): Grounding {
+  const settings: GroundingSettings = { ...GROUNDING_DEFAULTS, ...options.settings };
+  const memory = createQuestionMemory(settings);
+  const offTopic = createOffTopicCheck(options.offTopicExamples ?? [], options.embedder);
+  const context: NoticeContext = { appName: options.appName, maxChars: settings.maxChars };
+  const suggestions = (options.exampleQuestions ?? []).slice(0, MAX_SUGGESTIONS);
+
+  const tell = (miss: GroundingMiss): void => {
+    try {
+      options.onMiss?.(miss);
+    } catch (error) {
+      log(`assistant chat: onMiss failed ${error instanceof Error ? error.name : 'error'}`);
+    }
+  };
+
+  const searchSafely = async (question: string, run: () => Promise<KnowledgeSearchResult>): Promise<KnowledgeSearchResult> => {
+    try {
+      return await run();
+    } catch (error) {
+      log(`assistant chat: grounding search failed ${error instanceof Error ? error.name : 'error'} for ${question.length} chars`);
+      return EMPTY_RESULT;
+    }
+  };
+
+  const rawBest = async (question: string, vector: QueryVector): Promise<number> => {
+    const unfloored = { topK: 1, minScore: -1, relativeFloor: 0, keywordMinScore: 0 };
+    const closest = await searchSafely(question, () => options.search.search(question, unfloored, { vector }));
+    return closest.matches[0]?.score ?? 0;
+  };
+
+  const isOffTopic = async (question: string, result: KnowledgeSearchResult, vector: QueryVector | undefined): Promise<boolean> => {
+    if (result.mode !== 'meaning' || vector === undefined) return false;
+    const unit = await unitOf(vector);
+    const score = unit ? await offTopic.bestScore(unit) : null;
+    if (score === null) return false;
+    const best = result.matches[0]?.score ?? (await rawBest(question, vector));
+    return score - best > settings.offTopicMargin;
+  };
+
+  const notFound = async (question: string): Promise<GroundingFinding> => {
+    const floors = { topK: settings.answerTopK, keywordMinScore: 0, relativeFloor: 0 };
+    const closest = await searchSafely(question, () => options.search.search(question, floors, { keywordsOnly: true }));
+    tell({ question, reason: 'not_found', closest: closestOf(closest.matches) });
+    return { kind: 'notice', events: noticeEvents('not_found', context, closest.matches.map((match) => toSource(match.entry))) };
+  };
+
+  return {
+    maxOutputTokens: settings.maxOutputTokens,
+    admit(identity, question, now) {
+      const shape = shapeReason(question, settings.maxChars);
+      if (shape) return { kind: 'notice', events: noticeEvents(shape, context) };
+      const key = identityKey(identity);
+      const verdict = key === null ? 'ok' : memory.admit(key, repeatKey(question), now);
+      if (verdict === 'repeat') return { kind: 'notice', events: noticeEvents('repeat', context) };
+      return verdict === 'burst' ? { kind: 'burst' } : { kind: 'ok' };
+    },
+    async find(question) {
+      const vector = embedOnce(options, question);
+      const input = vector === undefined ? {} : { vector };
+      const result = await searchSafely(question, () =>
+        options.search.search(question, { topK: settings.answerTopK }, input),
+      );
+      if (await isOffTopic(question, result, vector)) {
+        tell({ question, reason: 'off_topic', closest: closestOf(result.matches) });
+        return { kind: 'notice', events: noticeEvents('off_topic', context, [], suggestions) };
+      }
+      if (result.matches.length === 0) return notFound(question);
+      const top = result.matches.slice(0, settings.answerTopK).map((match) => match.entry);
+      return { kind: 'answer', sources: top.map(toSource), system: groundedSection(options.appName, top) };
+    },
+  };
+}
