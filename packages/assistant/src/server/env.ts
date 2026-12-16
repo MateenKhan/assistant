@@ -7,20 +7,22 @@ export const PROVIDER_KEY_NAMES = [
 
 export type ProviderKeyName = (typeof PROVIDER_KEY_NAMES)[number];
 
-function isPresent(value: string | undefined): boolean {
+const KEY_READERS: Readonly<Record<ProviderKeyName, () => string | undefined>> = {
+  GOOGLE_GENERATIVE_AI_API_KEY: () => process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+  ANTHROPIC_API_KEY: () => process.env.ANTHROPIC_API_KEY,
+  OPENAI_API_KEY: () => process.env.OPENAI_API_KEY,
+  DEEPSEEK_API_KEY: () => process.env.DEEPSEEK_API_KEY,
+};
+
+function isPresent(value: string | undefined): value is string {
   return typeof value === 'string' && value.trim() !== '';
 }
 
-function presence(): Record<ProviderKeyName, boolean> {
-  return {
-    GOOGLE_GENERATIVE_AI_API_KEY: isPresent(process.env.GOOGLE_GENERATIVE_AI_API_KEY),
-    ANTHROPIC_API_KEY: isPresent(process.env.ANTHROPIC_API_KEY),
-    OPENAI_API_KEY: isPresent(process.env.OPENAI_API_KEY),
-    DEEPSEEK_API_KEY: isPresent(process.env.DEEPSEEK_API_KEY),
-  };
+export function readProviderKey(name: ProviderKeyName): string | undefined {
+  const value = KEY_READERS[name]();
+  return isPresent(value) ? value : undefined;
 }
 
 export function providerKeysSet(): ProviderKeyName[] {
-  const set = presence();
-  return PROVIDER_KEY_NAMES.filter((name) => set[name]);
+  return PROVIDER_KEY_NAMES.filter((name) => readProviderKey(name) !== undefined);
 }
