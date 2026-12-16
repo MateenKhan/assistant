@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { tileDrawing } from '../legacy/cutting-room/equaliser/eq-drawing';
-import type { Equaliser } from '../legacy/cutting-room/equaliser/equaliser';
-import { EqualiserGraph } from '../legacy/cutting-room/equaliser/equaliser-graph';
-import styles from '../legacy/cutting-room/equaliser/equaliser-styles';
-import { FAMILY_ICONS } from '../legacy/cutting-room/equaliser/family-icons';
+import { tileDrawing } from '../../cutting-room/equaliser/eq-drawing';
+import type { Equaliser } from '../../cutting-room/equaliser/equaliser';
+import { EqualiserGraph } from '../../cutting-room/equaliser/EqualiserGraph';
+import styles from '../../cutting-room/equaliser/Equaliser.module.css';
+import { FAMILY_ICONS } from '../../cutting-room/equaliser/family-icons';
 import {
   equaliserOf,
   FLAT_SOUND_ID,
@@ -13,8 +13,8 @@ import {
   type SoundFamily,
   soundOf,
   soundsIn,
-} from '../legacy/cutting-room/equaliser/sounds';
-import { GraphTile, GraphTiles, TILE_DRAWING } from '../legacy/cutting-room/host/curve-graph';
+} from '../../cutting-room/equaliser/sounds';
+import { GraphTile, GraphTiles, TILE_DRAWING } from '../../cutting-room/host/curve-graph';
 import rows from '../rows/audio-rows.module.css';
 
 export const FLAT_SOUND = equaliserOf(READY_SOUNDS[0]);

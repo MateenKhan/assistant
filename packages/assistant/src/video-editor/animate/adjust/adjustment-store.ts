@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { addHistoryPart } from '../history-parts';
-import { makePieceEffect, type PieceEffect } from '../legacy/cutting-room/effects/piece-effects';
-import { clampLook, LOOK_KEYS, type Look, NEUTRAL_LOOK } from '../legacy/cutting-room/look/look';
-import { readPieceEffects } from '../legacy/cutting-room/model/piece-effects';
+import { makePieceEffect, type PieceEffect } from '../../cutting-room/effects/piece-effects';
+import { clampLook, LOOK_KEYS, type Look, NEUTRAL_LOOK } from '../../cutting-room/look/look';
+import { readPieceEffects } from '../../cutting-room/model/piece-effects';
 
 /**
  * Adjustment layers, as in Premiere: a clip with no picture of its own whose colour and effects change everything on

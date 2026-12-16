@@ -1,7 +1,7 @@
-import { type MediaEntry, sameMedia } from '../legacy/cutting-room/cloud/media-manifest';
-import { probePhoto, videoFacts } from '../legacy/cutting-room/storage/take-probe';
-import type { TakeKind } from '../legacy/cutting-room/storage/take-store';
-import { addTake, deleteTake, loadTakes, newTakeId, type Take, useTakes } from '../legacy/cutting-room/storage/takes';
+import { type MediaEntry, sameMedia } from '../../cutting-room/cloud/media-manifest';
+import { probePhoto, videoFacts } from '../../cutting-room/storage/probe-take';
+import type { TakeKind } from '../../cutting-room/storage/take-store';
+import { addTake, deleteTake, loadTakes, newTakeId, type Take, useTakes } from '../../cutting-room/storage/takes';
 
 export async function keepMedia(blob: Blob, name: string, kind: TakeKind, wantedId?: string): Promise<string | null> {
   try {

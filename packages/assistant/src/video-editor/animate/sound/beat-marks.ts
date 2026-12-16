@@ -1,8 +1,8 @@
-import { tempoFromBeats } from '../legacy/cutting-room/beatmaker/beat-pattern';
-import type { Rhythm } from '../legacy/cutting-room/beats/hyperframes/rhythm';
-import { beatGridOf } from '../legacy/cutting-room/drums/sound-beats';
-import type { AudioClip } from '../legacy/cutting-room/model/timeline';
-import { addBeatAtPlayLine, findBeatsAgain, markAtPlayLine, removeBeatAtPlayLine } from '../legacy/cutting-room/tools/beat-tools';
+import { tempoFromBeats } from '../../cutting-room/beatmaker/beat-pattern';
+import type { Rhythm } from '../../cutting-room/beats/hyperframes/rhythm';
+import { beatGridOf } from '../../cutting-room/drums/sound-beats';
+import type { AudioClip } from '../../cutting-room/model/timeline';
+import { addBeatAtPlayLine, findBeatsAgain, markAtPlayLine, removeBeatAtPlayLine } from '../../cutting-room/tools/beat-tools';
 import { soundSheetNow } from './sound-film';
 
 export function addBeatHere(): void {

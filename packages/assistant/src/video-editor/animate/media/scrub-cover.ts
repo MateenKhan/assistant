@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
-import { createFrameFiller, type FrameFiller } from '../legacy/cutting-room/scrub-frames/frame-filler';
-import { newScrubCover, paintScrubCover, type ScrubCover } from '../legacy/cutting-room/scrub-frames/scrub-cover';
-import { markScrubbed, SCRUB_HOLD_MS, scrubbingAt } from '../legacy/cutting-room/scrub-frames/scrub-signal';
+import { createFrameFiller, type FrameFiller } from '../../cutting-room/scrub-frames/frame-filler';
+import { newScrubCover, paintScrubCover, type ScrubCover } from '../../cutting-room/scrub-frames/scrub-cover';
+import { markScrubbed, SCRUB_HOLD_MS, scrubbingAt } from '../../cutting-room/scrub-frames/scrub-signal';
 import { isPlayable, kindOf, useVideoClips, type VideoClip } from '../video-clips';
 
 let filler: FrameFiller | null = null;

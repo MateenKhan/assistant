@@ -4,8 +4,8 @@ import { SHARE_EMPTY_WORDS, useProjectSharing } from '../../cutting-room/share/s
 import { keyOf } from '../../cutting-room/storage/storage-keys';
 import { useNotify } from '../../notify/store';
 import { pressCloud, uploadQueue } from '../../packages/saving';
-import { useCloud } from '../legacy/cutting-room/cloud/cloud-state';
-import { cloudDocIdOf, syncProjects } from '../legacy/cutting-room/cloud/project-sync';
+import { useCloud } from '../../cutting-room/cloud/cloud-state';
+import { cloudDocIdOf, syncProjects } from '../../cutting-room/cloud/project-sync';
 import { installDefaultSaving } from '../saving/default-saving-host';
 import { type ShareStep, shareStep } from './share-step';
 

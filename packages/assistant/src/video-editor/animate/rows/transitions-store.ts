@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Transition } from '../legacy/cutting-room/model/transition-types';
-import { DEFAULT_TRANSITION_MS, NO_TRANSITION } from '../legacy/cutting-room/transitions/transition-table';
+import type { Transition } from '../../cutting-room/model/transition-types';
+import { DEFAULT_TRANSITION_MS, NO_TRANSITION } from '../../cutting-room/transitions/transition-table';
 
 export const ANIMATE_CAMERA_PIECE_ID = 'animate-camera';
 

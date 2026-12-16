@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { AudioClip } from '../legacy/cutting-room/model/timeline';
+import type { AudioClip } from '../../cutting-room/model/timeline';
 import { heardClip } from './noise';
 import { isFlatLine, type VolumeLine } from './volume-line';
 

@@ -1,7 +1,7 @@
 import type { ImportedKey, ImportedMotion } from '../../packages/preset-import/import-model';
 import { localMsOf } from '../../packages/preset-import/motion-body';
-import { keyframesOf, withKeyframeAt, withKeyframeEase } from '../legacy/cutting-room/model/piece-keyframes';
-import { NEUTRAL_PLACEMENT, type Placement } from '../legacy/cutting-room/placement/placement';
+import { keyframesOf, withKeyframeAt, withKeyframeEase } from '../../cutting-room/model/piece-keyframes';
+import { NEUTRAL_PLACEMENT, type Placement } from '../../cutting-room/placement/placement';
 import type { VideoClip } from '../video-clips';
 import { asPiece } from './clip-piece';
 import { filmFrameSize } from './film-frame';

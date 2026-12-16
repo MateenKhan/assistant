@@ -1,8 +1,8 @@
 import { lazy } from 'react';
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
-import { IconDrums, IconPunch } from '../legacy/cutting-room/drums/drum-icons';
-import { IconEqualiser } from '../legacy/cutting-room/tools/tool-icons';
-import { IconSound } from '../legacy/cutting-room/ui/icons';
+import { IconDrums, IconPunch } from '../../cutting-room/drums/drum-icons';
+import { IconEqualiser } from '../../cutting-room/tools/tool-icons';
+import { IconSound } from '../../cutting-room/ui/icons';
 import { IconNoise } from '../sound/sound-icons';
 import type { AnimateToolRow } from './animate-tool-row';
 

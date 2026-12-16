@@ -1,8 +1,8 @@
 import { lazy } from 'react';
 import { IconAdd, IconFrameRate } from '../../components/icons';
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
-import { IconEffects, IconTransform } from '../legacy/cutting-room/tools/tool-icons';
-import { IconFilmStrip } from '../legacy/cutting-room/ui/icons';
+import { IconEffects, IconTransform } from '../../cutting-room/tools/tool-icons';
+import { IconFilmStrip } from '../../cutting-room/ui/icons';
 import { placeBinItem } from '../media/add-media';
 import { useAnimateMedia } from '../media/media-store';
 import { MEDIA_TOOL_ID } from '../media/media-tool-id';

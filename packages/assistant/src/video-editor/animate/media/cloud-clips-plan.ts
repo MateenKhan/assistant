@@ -1,4 +1,4 @@
-import type { SharedRef } from '../legacy/cutting-room/host/share-address';
+import type { SharedRef } from '../../cutting-room/host/share-address';
 import type { VideoClip } from '../video-clips';
 
 export const READ_IDS_MOST = 100;

@@ -1,7 +1,7 @@
 import { useAnimate } from '../animate-store';
-import { type Edit, EMPTY_EDIT } from '../legacy/cutting-room/model/timeline';
-import { type Selected, selectedIn } from '../legacy/cutting-room/tools/selected';
-import { NOTHING_SELECTED, type ToolsInput } from '../legacy/cutting-room/tools/tool-input';
+import { type Edit, EMPTY_EDIT } from '../../cutting-room/model/timeline';
+import { type Selected, selectedIn } from '../../cutting-room/tools/selected';
+import { NOTHING_SELECTED, type ToolsInput } from '../../cutting-room/tools/tool-input';
 import { selectAudioClip, selectedAudioClip, useAnimateAudio } from '../rows/audio-store';
 
 let nextPieceId = 0;

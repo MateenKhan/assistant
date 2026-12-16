@@ -1,4 +1,4 @@
-import { type AudioClip, audioDurationMs, MIN_CLIP_MS, NO_FADE_MS, withFadesFitted } from '../../legacy/cutting-room/model/timeline';
+import { type AudioClip, audioDurationMs, MIN_CLIP_MS, NO_FADE_MS, withFadesFitted } from '../../../cutting-room/model/timeline';
 import { useAnimateAudio } from '../../rows/audio-store';
 import { assignClip, trackOfClip, useTracks } from '../../tracks/track-store';
 import { setNoise, useSoundSettings } from '../sound-settings';

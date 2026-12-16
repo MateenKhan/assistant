@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import { shownBeats } from '../legacy/cutting-room/beats/beat-marks';
-import type { AudioClip } from '../legacy/cutting-room/model/timeline';
-import { waveBeats } from '../legacy/cutting-room/waves/wave-cache';
-import { soundKey } from '../legacy/cutting-room/waves/wave-sources';
+import { shownBeats } from '../../cutting-room/beats/beat-marks';
+import type { AudioClip } from '../../cutting-room/model/timeline';
+import { waveBeats } from '../../cutting-room/waves/wave-cache';
+import { soundKey } from '../../cutting-room/waves/wave-sources';
 
 type BeatsState = { readonly shown: boolean; readonly snap: boolean };
 

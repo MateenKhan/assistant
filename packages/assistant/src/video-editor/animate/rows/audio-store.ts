@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { type AudioClip, audioClip, audioDurationMs, fittedFadeMs } from '../legacy/cutting-room/model/timeline';
+import { type AudioClip, audioClip, audioDurationMs, fittedFadeMs } from '../../cutting-room/model/timeline';
 
 export type KeptSound = {
   readonly fileId: string;

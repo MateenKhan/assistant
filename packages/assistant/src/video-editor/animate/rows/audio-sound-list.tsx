@@ -2,7 +2,7 @@ import { type PointerEvent, useRef } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { timelineSecondsAt } from '../../packages/timeline';
 import { useAnimate } from '../animate-store';
-import { IconAdd } from '../legacy/cutting-room/host/icons';
+import { IconAdd } from '../../cutting-room/host/icons';
 import { clockWords } from './audio-field';
 import styles from './audio-rows.module.css';
 

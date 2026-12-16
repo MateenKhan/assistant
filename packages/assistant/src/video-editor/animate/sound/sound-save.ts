@@ -1,5 +1,5 @@
-import { restoredEdit } from '../legacy/cutting-room/model/restore';
-import type { AudioClip } from '../legacy/cutting-room/model/timeline';
+import { restoredEdit } from '../../cutting-room/model/restore';
+import type { AudioClip } from '../../cutting-room/model/timeline';
 import { useAnimateAudio } from '../rows/audio-store';
 import { useSoundSettings } from './sound-settings';
 import { readVolumeLine, type VolumeLine } from './volume-line';

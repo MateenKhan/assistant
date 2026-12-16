@@ -1,6 +1,6 @@
-import { equaliserChain, needsWorklets, type SoundChain } from '../legacy/cutting-room/equaliser/eq-chain';
-import type { Equaliser } from '../legacy/cutting-room/equaliser/equaliser';
-import { ensureFxWorklets, fxWorkletsReady } from '../legacy/cutting-room/equaliser/hyperframes/fx-worklet-loader';
+import { equaliserChain, needsWorklets, type SoundChain } from '../../cutting-room/equaliser/eq-chain';
+import type { Equaliser } from '../../cutting-room/equaliser/equaliser';
+import { ensureFxWorklets, fxWorkletsReady } from '../../cutting-room/equaliser/hyperframes/fx-worklet-loader';
 import { plainGate } from './plain-gate';
 
 const GATE_TYPE = 'gate';

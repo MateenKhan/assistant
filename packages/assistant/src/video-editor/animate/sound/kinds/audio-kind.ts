@@ -1,4 +1,4 @@
-import { type AudioClip, audioDurationMs, fadeLimitMs } from '../../legacy/cutting-room/model/timeline';
+import { type AudioClip, audioDurationMs, fadeLimitMs } from '../../../cutting-room/model/timeline';
 import {
   changeAudioClip,
   removeAudioClip,

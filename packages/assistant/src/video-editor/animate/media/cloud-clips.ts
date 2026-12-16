@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { type SharedRef, sharedFilmRefOf } from '../legacy/cutting-room/host/share-address';
-import { askServer } from '../legacy/cutting-room/storage/own-server';
+import { type SharedRef, sharedFilmRefOf } from '../../cutting-room/host/share-address';
+import { askServer } from '../../cutting-room/storage/own-server';
 import { kindOf, useVideoClips, type VideoClip } from '../video-clips';
 import { batchesOf, cloudPlan, READ_IDS_MOST, type ReadLink, readLinksOf, readRouteOf } from './cloud-clips-plan';
 import { keepMedia } from './media-takes';

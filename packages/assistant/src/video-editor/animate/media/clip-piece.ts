@@ -1,5 +1,5 @@
-import { type MotionAt, pieceMotionAt } from '../legacy/cutting-room/model/piece-keyframes';
-import { FULL_VOLUME, type StillClip, stillClip, type TakeClip, takeClip } from '../legacy/cutting-room/model/timeline';
+import { type MotionAt, pieceMotionAt } from '../../cutting-room/model/piece-keyframes';
+import { FULL_VOLUME, type StillClip, stillClip, type TakeClip, takeClip } from '../../cutting-room/model/timeline';
 import { inMsOf, kindOf, outMsOf, sourceMsOf, speedOf, type VideoClip, volumeOf } from '../video-clips';
 
 const MS_PER_SECOND = 1000;

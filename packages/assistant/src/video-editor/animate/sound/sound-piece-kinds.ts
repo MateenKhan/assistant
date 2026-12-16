@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { Equaliser } from '../legacy/cutting-room/equaliser/equaliser';
+import type { Equaliser } from '../../cutting-room/equaliser/equaliser';
 
 export type FadeEdge = 'in' | 'out';
 

@@ -1,6 +1,6 @@
-import { STILL_DEFAULT_MS } from '../legacy/cutting-room/model/timeline';
-import { mediaKindOf } from '../legacy/cutting-room/storage/import-media';
-import { elementFacts } from '../legacy/cutting-room/storage/take-probe';
+import { STILL_DEFAULT_MS } from '../../cutting-room/model/timeline';
+import { mediaKindOf } from '../../cutting-room/storage/import-media';
+import { elementFacts } from '../../cutting-room/storage/probe-take';
 import { appendClip, type VideoClipKind } from '../video-clips';
 import { addToBin, type BinItem, setMediaProblem } from './media-store';
 import { keepMedia } from './media-takes';

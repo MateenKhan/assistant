@@ -1,5 +1,5 @@
 import type { ByteProgress, PartUploadFailure, PartUploadResult } from '../../packages/saving';
-import { QUOTA_CODE, SAVING_NEEDS_PLAN } from '../legacy/cutting-room/cloud/cloud-state';
+import { QUOTA_CODE, SAVING_NEEDS_PLAN } from '../../cutting-room/cloud/cloud-state';
 import type { StorageRefusal } from './media-upload-api';
 
 export type ClipRef = { readonly id: string; readonly takeId?: string; readonly mediaId?: string };

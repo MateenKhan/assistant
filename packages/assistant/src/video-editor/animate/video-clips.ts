@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import type { PieceEffects } from './legacy/cutting-room/model/piece-effects';
-import type { PieceKeyframe } from './legacy/cutting-room/model/piece-keyframes';
-import type { Speed } from './legacy/cutting-room/model/timeline';
-import type { Placement } from './legacy/cutting-room/placement/placement';
-import type { FitMode } from './legacy/cutting-room/plain/framing';
+import type { PieceEffects } from '../cutting-room/model/piece-effects';
+import type { PieceKeyframe } from '../cutting-room/model/piece-keyframes';
+import type { Speed } from '../cutting-room/model/timeline';
+import type { Placement } from '../cutting-room/placement/placement';
+import type { FitMode } from '../cutting-room/plain/framing';
 import type { ClipMask } from './media/mask-model';
 
 const MS_PER_SECOND = 1000;

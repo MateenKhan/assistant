@@ -1,10 +1,10 @@
 import { ToggleChip, ToggleRow } from '../components/ToggleChip';
 import { type ComposerTrack, changeTrack, MAX_TRACK_VOLUME } from '../packages/composer';
-import { tileDrawing } from './legacy/cutting-room/equaliser/eq-drawing';
-import { type Equaliser, FLAT } from './legacy/cutting-room/equaliser/equaliser';
-import { EqualiserGraph } from './legacy/cutting-room/equaliser/equaliser-graph';
-import { equaliserOf, READY_SOUNDS, soundsIn } from './legacy/cutting-room/equaliser/sounds';
-import { GraphTile, GraphTiles, TILE_DRAWING } from './legacy/cutting-room/host/curve-graph';
+import { tileDrawing } from '../cutting-room/equaliser/eq-drawing';
+import { type Equaliser, FLAT } from '../cutting-room/equaliser/equaliser';
+import { EqualiserGraph } from '../cutting-room/equaliser/EqualiserGraph';
+import { equaliserOf, READY_SOUNDS, soundsIn } from '../cutting-room/equaliser/sounds';
+import { GraphTile, GraphTiles, TILE_DRAWING } from '../cutting-room/host/curve-graph';
 import { SliderField } from './rows/audio-field';
 import { decibelsOf, decibelsOfVolume, volumeOfDecibels } from './sound/decibels';
 import { NOISE_DEFAULT_STRENGTH } from './sound/noise';

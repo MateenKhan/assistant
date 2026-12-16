@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Equaliser } from '../legacy/cutting-room/equaliser/equaliser';
+import type { Equaliser } from '../../cutting-room/equaliser/equaliser';
 import './kinds';
 import { type SoundPieceFacts, type SoundPieceFeatures, type SoundPieceKind, soundPieceKinds } from './sound-piece-kinds';
 

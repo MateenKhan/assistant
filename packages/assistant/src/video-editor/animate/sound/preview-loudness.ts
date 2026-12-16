@@ -1,5 +1,5 @@
-import { cameraClip, EMPTY_EDIT } from '../legacy/cutting-room/model/timeline';
-import { forgetLoudness, measureLoudness, useFilmLoudness } from '../legacy/cutting-room/plain/film-loudness';
+import { cameraClip, EMPTY_EDIT } from '../../cutting-room/model/timeline';
+import { forgetLoudness, measureLoudness, useFilmLoudness } from '../../cutting-room/plain/film-loudness';
 import { audioClipsEndMs, useAnimateAudio } from '../rows/audio-store';
 import { heardClips, useSoundSettings } from './sound-settings';
 
@@ -14,7 +14,7 @@ async function measureNow(): Promise<void> {
     clips: [cameraClip(LOUDNESS_PIECE_ID, audioClipsEndMs(clips))],
     audio: clips,
   };
-  const { soundTrack } = await import('../legacy/cutting-room/export/prepare-job');
+  const { soundTrack } = await import('../../cutting-room/export/prepare-job');
   await measureLoudness(() => soundTrack(edit, new Map()));
 }
 

@@ -1,6 +1,6 @@
 import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
-import { normalisedDegrees, type Placement } from '../legacy/cutting-room/placement/placement';
-import type { FitMode } from '../legacy/cutting-room/plain/framing';
+import { normalisedDegrees, type Placement } from '../../cutting-room/placement/placement';
+import type { FitMode } from '../../cutting-room/plain/framing';
 import { useVideoClips, type VideoClip } from '../video-clips';
 import { CropEdges } from './CropEdges';
 import { placeClip } from './clip-edits';

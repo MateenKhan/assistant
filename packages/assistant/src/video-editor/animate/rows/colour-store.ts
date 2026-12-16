@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { cssFilterFor, NO_FILTER, warmthSvgFilterMarkup } from '../legacy/cutting-room/look/css-filter';
-import { clampLook, type Look, NEUTRAL_LOOK } from '../legacy/cutting-room/look/look';
+import { cssFilterFor, NO_FILTER, warmthSvgFilterMarkup } from '../../cutting-room/look/css-filter';
+import { clampLook, type Look, NEUTRAL_LOOK } from '../../cutting-room/look/look';
 
 type ColourState = { readonly look: Look };
 

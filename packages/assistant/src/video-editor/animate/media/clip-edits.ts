@@ -1,12 +1,12 @@
-import type { EaseName } from '../legacy/cutting-room/model/keyframe-eases';
+import type { EaseName } from '../../cutting-room/model/keyframe-eases';
 import {
   keyframeIndexNear,
   keyframesOf,
   withKeyframeAt,
   withKeyframeEase,
   withoutKeyframeAt,
-} from '../legacy/cutting-room/model/piece-keyframes';
-import { clampPlacement, type Placement } from '../legacy/cutting-room/placement/placement';
+} from '../../cutting-room/model/piece-keyframes';
+import { clampPlacement, type Placement } from '../../cutting-room/placement/placement';
 import { updateVideoClip, type VideoClip } from '../video-clips';
 import { asPiece, motionOf } from './clip-piece';
 

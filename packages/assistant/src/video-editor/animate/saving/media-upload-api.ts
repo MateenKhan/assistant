@@ -1,5 +1,5 @@
 import type { PartLink, PartReceipt, PartStorage, UploadStartAnswer, UploadStartRequest } from '../../packages/saving';
-import { askServer, type ServerBody, ServerRefusal, type UpgradePlan } from '../legacy/cutting-room/storage/own-server';
+import { askServer, type ServerBody, ServerRefusal, type UpgradePlan } from '../../cutting-room/storage/own-server';
 
 export type AskServer = (path: string, method: string, sent?: unknown) => Promise<ServerBody>;
 

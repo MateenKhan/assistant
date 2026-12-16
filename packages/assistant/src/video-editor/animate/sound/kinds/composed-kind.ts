@@ -16,7 +16,7 @@ import {
   useComposer,
   useComposerUi,
 } from '../../../packages/composer';
-import type { Equaliser } from '../../legacy/cutting-room/equaliser/equaliser';
+import type { Equaliser } from '../../../cutting-room/equaliser/equaliser';
 import type { SoundPieceKind } from '../sound-piece-kinds';
 import { setNoise } from '../sound-settings';
 import { ComposedPieceBars } from './ComposedPieceBars';

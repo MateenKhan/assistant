@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { ToggleChip, ToggleRow } from '../../components/ToggleChip';
-import { IconRemoveSilences } from '../legacy/cutting-room/host/icons';
-import { audioDurationMs } from '../legacy/cutting-room/model/timeline';
+import { IconRemoveSilences } from '../../cutting-room/host/icons';
+import { audioDurationMs } from '../../cutting-room/model/timeline';
 import rows from '../rows/audio-rows.module.css';
 import { useAnimateAudio } from '../rows/audio-store';
 import { usePickedSoundPiece } from './selected-piece';

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
-import { IconExport } from '../legacy/cutting-room/ui/icons';
+import { IconExport } from '../../cutting-room/ui/icons';
 import styles from './animate-export.module.css';
 
 const AnimateExportPanel = lazy(() =>

@@ -7,8 +7,8 @@ import {
   useComposer,
 } from '../packages/composer';
 import { trackEqualiser } from './composer-host';
-import { type AudioClip, audioClip } from './legacy/cutting-room/model/timeline';
-import { keptStore } from './legacy/cutting-room/storage/take-store';
+import { type AudioClip, audioClip } from '../cutting-room/model/timeline';
+import { keptStore } from '../cutting-room/storage/take-store';
 import { useSoundSettings } from './sound/sound-settings';
 import { shapedByLine } from './sound/volume-bake';
 

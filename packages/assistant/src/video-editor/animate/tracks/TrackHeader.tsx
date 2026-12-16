@@ -5,7 +5,7 @@ import { IconHidden, IconLocked, IconUnlocked } from '../../components/panel-ico
 import { laneHue } from '../../packages/video-editor/tool-hues';
 import laneStyles from '../Animate.module.css';
 import { playSeconds } from '../animate-store';
-import { IconMuted, IconSound } from '../legacy/cutting-room/ui/icons';
+import { IconMuted, IconSound } from '../../cutting-room/ui/icons';
 import { TrackMenu, type TrackMenuItem } from './TrackMenu';
 import { useTrackScope } from './track-scope';
 import { dropFiles, removeTrackRow, runOwnAction, trackSource } from './track-sources';

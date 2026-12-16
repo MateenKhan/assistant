@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { barsOf, loudestOf, type Peaks } from '../legacy/cutting-room/waves/peaks';
+import { barsOf, loudestOf, type Peaks } from '../../cutting-room/waves/peaks';
 import styles from './sound-bars.module.css';
 import { lineGainAt, type VolumeLine } from './volume-line';
 

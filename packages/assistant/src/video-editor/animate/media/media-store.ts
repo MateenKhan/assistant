@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ShapeId } from '../legacy/cutting-room/plain/film-shapes';
+import type { ShapeId } from '../../cutting-room/plain/film-shapes';
 import type { VideoClipKind } from '../video-clips';
 
 export type BinItem = {
