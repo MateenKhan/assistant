@@ -1,0 +1,78 @@
+name: Deploy docs site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/demo/**'
+      - 'packages/assistant/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build library and demo
+        run: pnpm build
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh
+
+          HOST="$(printf '%s' "$SSH_HOST" | tr -d '[:space:]')"
+          USER_="$(printf '%s' "$SSH_USER" | tr -d '[:space:]')"
+          PORT="$(printf '%s' "$SSH_PORT" | tr -d '[:space:]')"
+          {
+            echo "SSH_HOST_CLEAN=$HOST"
+            echo "SSH_USER_CLEAN=$USER_"
+            echo "SSH_PORT_CLEAN=$PORT"
+          } >> "$GITHUB_ENV"
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          if [ ! -s ~/.ssh/known_hosts ]; then
+            echo "::error::Could not reach $HOST:$PORT. Check the SSH_HOST secret and the firewall."
+            exit 1
+          fi
+
+      - name: Deploy to VPS
+        env:
+          SITE_DOMAIN: assistant.jugaaadi.com
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p $SSH_PORT_CLEAN"
+          TARGET="$SSH_USER_CLEAN@$SSH_HOST_CLEAN"
+          WEB_ROOT="/var/www/sites/$SITE_DOMAIN"
+
+          $SSH "$TARGET" "mkdir -p '$WEB_ROOT'"
+
+          rsync -az --delete -e "$SSH" apps/demo/dist/ "$TARGET:$WEB_ROOT/"
+
+      - name: Summary
+        run: echo "Deployed to https://assistant.jugaaadi.com" >> "$GITHUB_STEP_SUMMARY"
