@@ -6,7 +6,10 @@ import type { ProviderRow } from '../providers/registry';
 
 export type FakeScript =
   | { kind: 'text'; chunks: readonly string[]; delayMs?: number; inputTokens?: number; outputTokens?: number }
-  | { kind: 'fail'; status: number; message?: string; body?: string };
+  | { kind: 'fail'; status: number; message?: string; body?: string }
+  | { kind: 'tools'; calls: readonly FakeToolCall[]; chunks?: readonly string[] };
+
+export type FakeToolCall = { toolName: string; input: unknown; toolCallId?: string };
 
 export type FakeProviderOptions = {
   id: string;
@@ -39,10 +42,12 @@ function wait(ms: number, signal: AbortSignal | undefined): Promise<void> {
   });
 }
 
-function usagePart(script: Extract<FakeScript, { kind: 'text' }>): LanguageModelV4StreamPart {
+type Streamed = Extract<FakeScript, { kind: 'text' }>;
+
+function usagePart(script: Streamed, reason: 'stop' | 'tool-calls' = 'stop'): LanguageModelV4StreamPart {
   return {
     type: 'finish',
-    finishReason: { unified: 'stop', raw: 'stop' },
+    finishReason: { unified: reason, raw: reason },
     usage: {
       inputTokens: { total: script.inputTokens ?? 0, noCache: undefined, cacheRead: undefined, cacheWrite: undefined },
       outputTokens: { total: script.outputTokens ?? 0, text: undefined, reasoning: undefined },
@@ -50,17 +55,28 @@ function usagePart(script: Extract<FakeScript, { kind: 'text' }>): LanguageModel
   };
 }
 
+function toolParts(script: Extract<FakeScript, { kind: 'tools' }>): LanguageModelV4StreamPart[] {
+  return script.calls.map((call, index) => ({
+    type: 'tool-call',
+    toolCallId: call.toolCallId ?? `call-${index + 1}`,
+    toolName: call.toolName,
+    input: JSON.stringify(call.input),
+  }));
+}
+
 function textStream(
-  script: Extract<FakeScript, { kind: 'text' }>,
+  script: Streamed,
   state: FakeState,
   signal: AbortSignal | undefined,
+  calls: readonly LanguageModelV4StreamPart[] = [],
 ): ReadableStream<LanguageModelV4StreamPart> {
   const parts: LanguageModelV4StreamPart[] = [
     { type: 'stream-start', warnings: [] },
     { type: 'text-start', id: 't' },
     ...script.chunks.map((delta): LanguageModelV4StreamPart => ({ type: 'text-delta', id: 't', delta })),
     { type: 'text-end', id: 't' },
-    usagePart(script),
+    ...calls,
+    usagePart(script, calls.length > 0 ? 'tool-calls' : 'stop'),
   ];
   let index = 0;
   return new ReadableStream<LanguageModelV4StreamPart>({
@@ -101,6 +117,9 @@ export function createFakeProvider(options: FakeProviderOptions): FakeProviderRo
   const doStream = async (call: LanguageModelV4CallOptions) => {
     state.calls++;
     if (script.kind === 'fail') throw failure(script);
+    if (script.kind === 'tools') {
+      return { stream: textStream({ kind: 'text', chunks: script.chunks ?? [] }, state, call.abortSignal, toolParts(script)) };
+    }
     return { stream: textStream(script, state, call.abortSignal) };
   };
   return {

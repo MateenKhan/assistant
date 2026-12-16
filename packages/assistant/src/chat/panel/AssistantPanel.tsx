@@ -1,4 +1,5 @@
-import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
 import type { ChatTransport } from '../../browser/keys/chat-transport';
 import type { ColourRole, ThemeMode } from '../../config/assistant-config';
@@ -9,13 +10,21 @@ import { COMPOSER_DEFAULTS, type ComposerSettings, type MentionItem, type ModelI
 import { useAttachments } from '../composer/use-attachments';
 import { SearchResults } from '../search/SearchResults';
 import { usePanelSearch, type PanelSearch } from '../search/use-panel-search';
-import { createConversationStore, type ConversationState } from './conversation-store';
+import type { ChangeCardsSettingsInput } from '../changes/change-cards-settings';
+import type { ChangeFocus } from '../changes/change-types';
+import type { AiSettingsProps } from '../settings/AiSettings';
+import { createConversationStore, type ConversationState, type ParseWithoutAI } from './conversation-store';
 import { PanelNotice } from './PanelNotice';
+import { resolvePanelSettings, type PanelSettingsInput } from './panel-settings';
 import { stateFor, type PanelStateName } from './panel-states';
+import { SettingsSheet } from './SettingsSheet';
+import { usePanelChanges, type RenderChanges } from './PanelChanges';
 import { useOnline } from './use-online';
 import './panel.css';
 
-export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 'status' | 'model'>;
+export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 'status' | 'model'> & {
+  renderChanges: RenderChanges;
+};
 
 export type AssistantPanelProps = {
   transport: ChatTransport;
@@ -27,6 +36,12 @@ export type AssistantPanelProps = {
   colours?: Partial<Record<ColourRole, string>>;
   onSignIn?: () => void;
   search?: PanelSearch;
+  actionHost?: ActionHost;
+  onFocusChange?: ChangeFocus;
+  changeCards?: ChangeCardsSettingsInput;
+  parseWithoutAI?: ParseWithoutAI;
+  aiSettings?: AiSettingsProps;
+  panel?: PanelSettingsInput;
   className?: string;
   'data-testid'?: string;
 };
@@ -56,10 +71,21 @@ export function AssistantPanel({
   colours,
   onSignIn,
   search,
+  actionHost,
+  onFocusChange,
+  changeCards,
+  parseWithoutAI,
+  aiSettings,
+  panel,
   className,
   'data-testid': testId = 'assistant-panel',
 }: AssistantPanelProps) {
-  const store = useMemo(() => createConversationStore(transport), [transport]);
+  const store = useMemo(() => createConversationStore(transport, { parseWithoutAI }), [transport, parseWithoutAI]);
+  const panelSettings = useMemo(() => resolvePanelSettings(panel), [panel]);
+  const { labels } = panelSettings;
+  const renderChanges = usePanelChanges({ actionHost, onFocusChange, changeCards, labels });
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const settingsButton = useRef<HTMLSpanElement>(null);
   const messages = useStore(store, (state) => state.messages);
   const streaming = useStore(store, (state) => state.streaming);
   const status = useStore(store, (state) => state.status);
@@ -86,8 +112,8 @@ export function AssistantPanel({
     return last?.role === 'assistant' ? { id: last.id, text: last.content, done: true } : undefined;
   }, [messages, streaming]);
   const view = useMemo<MessagesView>(
-    () => ({ messages, streaming, status, model: chosenModel }),
-    [messages, streaming, status, chosenModel],
+    () => ({ messages, streaming, status, model: chosenModel, renderChanges }),
+    [messages, streaming, status, chosenModel, renderChanges],
   );
 
   const onDrop = (event: DragEvent<HTMLDivElement>): void => {
@@ -122,6 +148,11 @@ export function AssistantPanel({
     />
   ) : null;
   const searchQuery = finder?.query ?? fallbackQuery;
+  const showSettings = panelSettings.showSettings && aiSettings !== undefined;
+  const closeSheet = (): void => {
+    setSheetOpen(false);
+    requestAnimationFrame(() => settingsButton.current?.querySelector('button')?.focus());
+  };
 
   return (
     <ThemeScope data-testid={testId} mode={mode} colours={colours} className={className ? `assistant-panel ${className}` : 'assistant-panel'}>
@@ -133,6 +164,19 @@ export function AssistantPanel({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
       >
+        {showSettings ? (
+          <div className="assistant-panel-header" data-testid={`${testId}-header`}>
+            <span ref={settingsButton} className="assistant-panel-header-slot">
+              <IconButton
+                icon="settings"
+                aria-label={labels.openSettings}
+                pressed={sheetOpen}
+                data-testid={`${testId}-settings`}
+                onPress={() => setSheetOpen(true)}
+              />
+            </span>
+          </div>
+        ) : null}
         <div className="assistant-panel-messages" data-testid={`${testId}-messages`} aria-live="polite">
           {renderMessages(view)}
           {fallbackQuery && !finder?.query ? noticeElement : null}
@@ -176,6 +220,9 @@ export function AssistantPanel({
           data-testid={`${testId}-composer`}
         />
       </div>
+      {showSettings && sheetOpen && aiSettings ? (
+        <SettingsSheet settings={aiSettings} labels={labels} onClose={closeSheet} data-testid={`${testId}-sheet`} />
+      ) : null}
     </ThemeScope>
   );
 }

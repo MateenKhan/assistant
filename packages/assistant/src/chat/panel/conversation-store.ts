@@ -1,4 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import type { Proposal } from '../../actions/action-types';
 import type { ChatErrorCode, ChatEvent } from '../../chat-events';
 import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transport';
 
@@ -10,6 +11,14 @@ export type PanelMessage = {
   content: string;
   attachments?: readonly string[];
   mentions?: readonly string[];
+  proposal?: Proposal;
+  refusals?: readonly string[];
+};
+
+export type ParseWithoutAI = (text: string) => Proposal | null;
+
+export type ConversationOptions = {
+  parseWithoutAI?: ParseWithoutAI;
 };
 
 export type ConversationProblem = { code: ChatErrorCode; resetsAt?: string };
@@ -54,7 +63,9 @@ function nextId(): string {
 }
 
 function toWire(messages: readonly PanelMessage[]): ChatMessage[] {
-  return messages.map((message) => ({ role: message.role, content: message.content }));
+  return messages
+    .filter((message) => message.content !== '' && message.proposal === undefined)
+    .map((message) => ({ role: message.role, content: message.content }));
 }
 
 type Setter = StoreApi<ConversationState>['setState'];
@@ -64,6 +75,15 @@ function settle(set: Setter, get: Getter, patch: Partial<ConversationState>): vo
   const { streaming, messages } = get();
   const kept = streaming && streaming.content !== '' ? [...messages, streaming] : messages;
   set({ ...patch, messages: kept, streaming: null });
+}
+
+function appendAfterText(set: Setter, get: Getter, extra: Omit<PanelMessage, 'id' | 'role'>): void {
+  const { streaming, messages } = get();
+  const kept = streaming && streaming.content !== '' ? [...messages, streaming] : messages;
+  set({
+    messages: [...kept, { id: nextId(), role: 'assistant', ...extra }],
+    streaming: streaming ? { id: nextId(), role: 'assistant', content: '' } : null,
+  });
 }
 
 type EventHandler = (event: never, set: Setter, get: Getter) => void;
@@ -82,6 +102,8 @@ const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { t
     const problem = event.resetsAt === undefined ? { code: event.code } : { code: event.code, resetsAt: event.resetsAt };
     settle(set, get, { status: statusFor(event.code), problem });
   },
+  proposal: (event, set, get) => appendAfterText(set, get, { content: '', proposal: event.proposal }),
+  refused: (event, set, get) => appendAfterText(set, get, { content: event.refusals.join('\n'), refusals: event.refusals }),
   done: (_event, set, get) => settle(set, get, { status: 'idle' }),
 };
 
@@ -89,7 +111,7 @@ function handle(event: ChatEvent, set: Setter, get: Getter): void {
   (EVENT_HANDLERS[event.type] as EventHandler)(event as never, set, get);
 }
 
-export function createConversationStore(transport: ChatTransport): StoreApi<ConversationState> {
+export function createConversationStore(transport: ChatTransport, options: ConversationOptions = {}): StoreApi<ConversationState> {
   let running: AbortController | null = null;
 
   return createStore<ConversationState>()((set, get) => {
@@ -126,7 +148,14 @@ export function createConversationStore(transport: ChatTransport): StoreApi<Conv
           ...(outgoing.attachments?.length ? { attachments: outgoing.attachments } : {}),
           ...(outgoing.mentions?.length ? { mentions: outgoing.mentions } : {}),
         };
-        return run([...get().messages, message]);
+        const understood = options.parseWithoutAI?.(outgoing.text) ?? null;
+        if (!understood) return run([...get().messages, message]);
+        running?.abort();
+        running = null;
+        const proposal: Proposal = { ...understood, understoodWithoutAI: true };
+        const answer: PanelMessage = { id: nextId(), role: 'assistant', content: '', proposal };
+        set({ messages: [...get().messages, message, answer], streaming: null, status: 'idle', problem: null });
+        return Promise.resolve();
       },
       stop: () => {
         const controller = running;

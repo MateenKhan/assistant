@@ -1,4 +1,5 @@
 import { isStepCount, streamText, type ModelMessage, type ToolSet } from 'ai';
+import type { ToolCall } from '../../actions/action-types';
 import type { CallUsage } from '../call-gate';
 import { classifyProviderError, type ClassifiedError } from '../errors/classify';
 import type { ReadyLink } from '../providers/chain';
@@ -17,13 +18,28 @@ export type ChainRequest = {
 };
 
 export type ChainOutcome =
-  | { kind: 'ok'; link: ReadyLink; usage: CallUsage }
+  | { kind: 'ok'; link: ReadyLink; usage: CallUsage; toolCalls: ToolCall[] }
   | { kind: 'failed'; error: ClassifiedError }
   | { kind: 'aborted' };
 
-type Attempt = { failure?: unknown; sentText: boolean; usage: CallUsage };
+type Attempt = { failure?: unknown; sentText: boolean; usage: CallUsage; toolCalls: ToolCall[] };
 
-type StreamPart = { type: string; text?: unknown; error?: unknown; totalUsage?: unknown };
+type StreamPart = {
+  type: string;
+  text?: unknown;
+  error?: unknown;
+  totalUsage?: unknown;
+  toolCallId?: unknown;
+  toolName?: unknown;
+  input?: unknown;
+};
+
+function toolCallOf(part: StreamPart): ToolCall | null {
+  if (typeof part.toolName !== 'string') return null;
+  const call: ToolCall = { toolName: part.toolName, input: part.input };
+  if (typeof part.toolCallId === 'string') call.toolCallId = part.toolCallId;
+  return call;
+}
 
 function readUsage(value: unknown): CallUsage {
   const usage = (value ?? {}) as { inputTokens?: unknown; outputTokens?: unknown };
@@ -34,7 +50,7 @@ function readUsage(value: unknown): CallUsage {
 }
 
 async function* attemptLink(link: ReadyLink, request: ChainRequest): AsyncGenerator<ChatEvent, Attempt> {
-  const attempt: Attempt = { sentText: false, usage: { inputTokens: 0, outputTokens: 0 } };
+  const attempt: Attempt = { sentText: false, usage: { inputTokens: 0, outputTokens: 0 }, toolCalls: [] };
   try {
     const result = streamText({
       model: link.row.create(link.modelId, link.key),
@@ -53,6 +69,9 @@ async function* attemptLink(link: ReadyLink, request: ChainRequest): AsyncGenera
       } else if (part.type === 'error') {
         attempt.failure = part.error ?? new Error('stream error');
         break;
+      } else if (part.type === 'tool-call') {
+        const call = toolCallOf(part);
+        if (call) attempt.toolCalls.push(call);
       } else if (part.type === 'finish') {
         attempt.usage = readUsage(part.totalUsage);
       }
@@ -75,7 +94,7 @@ export async function* streamAlongChain(request: ChainRequest): AsyncGenerator<C
     yield { type: 'model', provider: link.row.id, model: link.modelId };
     const attempt = yield* attemptLink(link, request);
     if (request.signal.aborted) return { kind: 'aborted' };
-    if (attempt.failure === undefined) return { kind: 'ok', link, usage: attempt.usage };
+    if (attempt.failure === undefined) return { kind: 'ok', link, usage: attempt.usage, toolCalls: attempt.toolCalls };
     const classified = classifyProviderError(attempt.failure);
     request.log(safeLine(describeFailure(link, classified, attempt.failure), secrets));
     const next = request.links[index + 1];
