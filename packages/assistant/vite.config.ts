@@ -5,13 +5,14 @@ import { defineConfig } from 'vitest/config';
 const ENTRIES: Record<string, string> = {
   index: 'src/index.ts',
   'server/index': 'src/server/index.ts',
+  'server/embed-bin': 'src/server/knowledge/embed-bin.ts',
   'files/index': 'src/files/index.ts',
   'compare/index': 'src/compare/index.ts',
   'pictures/index': 'src/pictures/index.ts',
   'video-editor/index': 'src/video-editor/index.ts',
 };
 
-const EXTERNAL = /^(react|react-dom|zustand)(\/|$)/;
+const EXTERNAL = /^(react|react-dom|zustand|ai|@ai-sdk\/[^/]+)(\/|$)/;
 
 function fromHere(relative: string): string {
   return fileURLToPath(new URL(relative, import.meta.url));
