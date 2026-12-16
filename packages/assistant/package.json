@@ -67,6 +67,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "ai": "^7.1.5",
     "zustand": "^4.5.5"
   },
   "peerDependencies": {
