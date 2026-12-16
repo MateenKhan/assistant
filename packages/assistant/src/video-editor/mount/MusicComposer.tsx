@@ -7,7 +7,9 @@ import { openTutorialForAddress } from '../composer-app/tutorial-address';
 import type { VideoEditorHost } from '../cutting-room/host/contract';
 import { installEditorHost } from '../cutting-room/host/current';
 import { STANDALONE_HOST } from '../cutting-room/host/standalone';
+import { type AppHosts, captureHosts, followHosts } from './active-hosts';
 import { claimLayerTarget, EDITOR_ROOT_CLASS } from './editor-root';
+import { HostScope } from './HostScope';
 import { holdPage } from './page-lifetime';
 import { PAGE_RELEASES } from './page-releases';
 
@@ -22,7 +24,7 @@ export type MusicComposerProps = { readonly host?: Partial<VideoEditorHost>; rea
 
 export function MusicComposer({ host, settings }: MusicComposerProps) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const [started, setStarted] = useState(false);
+  const [hosts, setHosts] = useState<AppHosts | null>(null);
   useEffect(() => {
     if (!box) return;
     const chosen = { ...MUSIC_COMPOSER_SETTINGS, ...settings };
@@ -30,16 +32,23 @@ export function MusicComposer({ host, settings }: MusicComposerProps) {
     installEditorHost({ ...STANDALONE_HOST, ...host } as VideoEditorHost);
     const stop = startStandaloneComposer(chosen.songKeeping);
     if (chosen.tutorialFromAddress) openTutorialForAddress(location.pathname);
-    setStarted(true);
+    const made = captureHosts(box);
+    const leave = followHosts(made);
+    setHosts(made);
     return () => {
-      setStarted(false);
+      setHosts(null);
       stop();
+      leave();
       unclaim();
     };
   }, [box]);
   return (
     <div ref={setBox} className={EDITOR_ROOT_CLASS}>
-      {started ? <StandaloneComposer /> : null}
+      {hosts ? (
+        <HostScope hosts={hosts}>
+          <StandaloneComposer />
+        </HostScope>
+      ) : null}
     </div>
   );
 }

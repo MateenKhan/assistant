@@ -1,5 +1,5 @@
 import { type RefObject, useEffect } from 'react';
-import { timelineHost } from './host-port';
+import { useTimelineHost } from './host-scope';
 import { LANE_HEADER_PX } from './timeline-size';
 
 const MS_PER_SECOND = 1000;
@@ -24,8 +24,8 @@ export function followScrollLeft({ linePx, lengthPx, scrollLeftPx, viewWidthPx, 
 }
 
 export function usePlayFollow(scrollRef: RefObject<HTMLDivElement>): void {
+  const { view } = useTimelineHost();
   useEffect(() => {
-    const { view } = timelineHost();
     return view.subscribe((state, before) => {
       const scroller = scrollRef.current;
       if (!scroller || !state.playing || state.playMs === before.playMs) return;

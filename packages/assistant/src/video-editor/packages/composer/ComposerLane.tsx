@@ -15,6 +15,7 @@ import {
 import { changeTrack, nextNoteId, type PieceTrimGrip, splitTrack, type TrimEdge, trimGripOf, useComposer } from './composer-store';
 import { patchComposerUi, useComposerUi } from './composer-ui';
 import { composerHost } from './host-port';
+import { useComposerHost } from './host-scope';
 import { FAVOURITES_INSTRUMENT, familyColour, type InstrumentRow, instrumentRow, padShade } from './instruments';
 
 const DOUBLE_TAP_MS = 320;
@@ -101,7 +102,7 @@ function TrackStrip({
   const customs = useComposer((state) => state.customs);
   const row = instrumentRow(track.instrument, customs.find((one) => one.id === track.instrument)?.name);
   const colours = useMemo(() => noteColours(track.instrument, track.kit, customs), [track.instrument, track.kit, customs]);
-  const LaneArt = composerHost().TrackLaneArt;
+  const LaneArt = useComposerHost().TrackLaneArt;
   const grab = useRef<Grab | null>(null);
   const [levelling, setLevelling] = useState<number | null>(null);
   const levelled = levelling === null ? undefined : track.notes.find((one) => one.id === levelling);

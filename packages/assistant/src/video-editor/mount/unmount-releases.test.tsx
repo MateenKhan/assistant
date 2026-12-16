@@ -6,55 +6,10 @@ import { createVideoElement } from '../cutting-room/stage/video-element';
 import { sharedAudioContext } from '../packages/composer/audio-unlock';
 import { audioReady, toggleJam } from '../packages/composer/composer-engine';
 import { layerTarget } from './editor-root';
+import { fakeContexts as contexts, FakeAudioContext, QuietObserver } from './fake-audio';
 import { MUSIC_COMPOSER_SETTINGS, mountMusicComposer } from './MusicComposer';
 import { pageHolders } from './page-lifetime';
 import { mountVideoEditor } from './VideoEditor';
-
-class QuietObserver {
-  observe(): void {}
-  unobserve(): void {}
-  disconnect(): void {}
-}
-
-function fakeNode(): unknown {
-  const stored = new Map<PropertyKey, unknown>();
-  const proxy: unknown = new Proxy(function node() {}, {
-    get: (_target, key) => {
-      if (key === 'then') return undefined;
-      if (key === 'value' && !stored.has(key)) return 0;
-      if (!stored.has(key)) stored.set(key, fakeNode());
-      return stored.get(key);
-    },
-    set: (_target, key, value) => {
-      stored.set(key, value);
-      return true;
-    },
-    apply: () => fakeNode(),
-  });
-  return proxy;
-}
-
-const contexts: FakeAudioContext[] = [];
-
-class FakeAudioContext {
-  state: AudioContextState = 'running';
-  currentTime = 0;
-  sampleRate = 48000;
-  destination = fakeNode();
-  constructor() {
-    contexts.push(this);
-    return new Proxy(this, {
-      get: (target, key) => (key in target ? Reflect.get(target, key) : fakeNode()),
-    });
-  }
-  resume(): Promise<void> {
-    return Promise.resolve();
-  }
-  close(): Promise<void> {
-    this.state = 'closed';
-    return Promise.resolve();
-  }
-}
 
 const intervals = new Set<unknown>();
 const realSetInterval = globalThis.setInterval;

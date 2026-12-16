@@ -10,6 +10,13 @@ export function claimLayerTarget(element: HTMLElement): () => void {
   };
 }
 
+export function raiseLayerTarget(element: HTMLElement): void {
+  const at = claimed.lastIndexOf(element);
+  if (at < 0 || at === claimed.length - 1) return;
+  claimed.splice(at, 1);
+  claimed.push(element);
+}
+
 export function layerTarget(): HTMLElement {
   return claimed.at(-1) ?? document.body;
 }

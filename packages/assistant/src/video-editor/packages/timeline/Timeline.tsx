@@ -9,7 +9,8 @@ import {
 } from 'react';
 import { BeatLines } from './BeatLines';
 import { useClipDrag } from './clip-drag';
-import { type TimelineHost, timelineHost } from './host-port';
+import { type TimelineHost } from './host-port';
+import { useTimelineHost } from './host-scope';
 import { type Box, boxSelection, itemsInBox, type MarqueeItem, useMarqueePicks } from './marquee';
 import { usePlayFollow } from './play-follow';
 import { useRowDrag } from './row-drag';
@@ -44,7 +45,7 @@ function boxOf(press: MarqueePress, x: number, y: number): Box {
 const OWN_DRAG = 'button, input, select, textarea, a, [data-edge], [data-scrub-stop], [data-lane]';
 
 function Ruler({ seconds, px }: Readonly<{ seconds: number; px: number }>): JSX.Element {
-  const { classes } = timelineHost();
+  const { classes } = useTimelineHost();
   const step = px < 40 ? 2 : 1;
   const marks = [];
   for (let s = 0; s <= seconds; s += step) marks.push(s);
@@ -60,8 +61,8 @@ function Ruler({ seconds, px }: Readonly<{ seconds: number; px: number }>): JSX.
 }
 
 function usePlayLine(ref: RefObject<HTMLDivElement>): void {
+  const { view } = useTimelineHost();
   useLayoutEffect(() => {
-    const { view } = timelineHost();
     const place = (): void => {
       const line = ref.current;
       const { playMs, pxPerSecond } = view.get();
@@ -75,10 +76,10 @@ function usePlayLine(ref: RefObject<HTMLDivElement>): void {
 }
 
 function useViewWidth(ref: RefObject<HTMLDivElement>): void {
+  const { view } = useTimelineHost();
   useEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
-    const { view } = timelineHost();
     const observer = new ResizeObserver(() => view.patch({ viewWidth: element.clientWidth }));
     observer.observe(element);
     view.patch({ viewWidth: element.clientWidth });
@@ -123,7 +124,7 @@ function onScrollBar(event: ReactPointerEvent<HTMLDivElement>): boolean {
 }
 
 export function Timeline({ lanes }: Readonly<{ lanes?: readonly string[] }>): JSX.Element {
-  const host = timelineHost();
+  const host = useTimelineHost();
   const { view, moves, classes, Rows, RulerArt, Overlay } = host;
   const shows = (lane: string): CSSProperties | undefined => (!lanes || lanes.includes(lane) ? undefined : HIDDEN_ROW);
   const px = view.use((state) => state.pxPerSecond);

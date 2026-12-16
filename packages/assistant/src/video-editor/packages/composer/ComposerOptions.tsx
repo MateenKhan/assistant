@@ -19,6 +19,7 @@ import {
   useComposerUi,
 } from './composer-ui';
 import { composerHost, type ToolGridClasses } from './host-port';
+import { useComposerHost } from './host-scope';
 import {
   IconAllNotes,
   IconChords,
@@ -98,7 +99,7 @@ function TrackRow({ track, picked }: Readonly<{ track: ComposerTrack; picked: bo
   const customs = useComposer((state) => state.customs);
   const row = instrumentRow(track.instrument, customs.find((one) => one.id === track.instrument)?.name);
   const Icon = instrumentIcon(track.instrument);
-  const TrackSoundPanel = composerHost().TrackSoundPanel;
+  const TrackSoundPanel = useComposerHost().TrackSoundPanel;
   const pick = (): void => {
     sharedAudioContext();
     if (stopRunningLesson()) return;
