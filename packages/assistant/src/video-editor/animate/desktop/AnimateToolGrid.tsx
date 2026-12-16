@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
-import { asGateId, pressPaid } from '../../account/paid-mark';
+import type { EditorGateId } from '../../cutting-room/host/contract';
+import { useGateMark } from '../../cutting-room/host/account';
 import { IconButton } from '../../components/IconButton';
 import type { IconProps } from '../../components/icons';
-import { PAID_BADGE_HOST, PaidBadge } from '../../components/PaidBadge';
+import { asGateId, PAID_BADGE_HOST, PaidBadge, pressGate, withLockWords } from '../../components/PaidBadge';
 import styles from '../Animate.module.css';
 import toolStyles from '../legacy/cutting-room/tools/tool-row-styles';
 import type { AnimateToolRow } from '../tools/animate-tool-row';
@@ -19,32 +20,59 @@ type Props = {
   readonly onSelect: (id: string) => void;
 };
 
+type ToolProps = {
+  readonly row: AnimateToolRow;
+  readonly selected: boolean;
+  readonly onSelect: (id: string) => void;
+};
+
+function PlainTool({ row, selected, onSelect }: Readonly<ToolProps>): JSX.Element {
+  return (
+    <IconButton
+      icon={row.icon as (props: IconProps) => JSX.Element}
+      label={row.label}
+      caption={row.caption}
+      pressed={selected}
+      hue={row.tone}
+      data={{ 'data-kind': row.tone }}
+      testId={`animate-tool-${row.id}`}
+      onClick={() => onSelect(row.id)}
+    />
+  );
+}
+
+function GatedTool({ row, selected, onSelect, gate }: Readonly<ToolProps & { readonly gate: EditorGateId }>): JSX.Element {
+  const mark = useGateMark(gate);
+  return (
+    <span className={PAID_BADGE_HOST} data-locked={mark.locked ? 'true' : undefined}>
+      <IconButton
+        icon={row.icon as (props: IconProps) => JSX.Element}
+        label={withLockWords(row.label, mark)}
+        caption={row.caption}
+        pressed={selected}
+        hue={row.tone}
+        data={{ 'data-kind': row.tone }}
+        testId={`animate-tool-${row.id}`}
+        disabled={mark.locked}
+        explainOnPress
+        onClick={() => pressGate(gate, () => onSelect(row.id))}
+      />
+      <PaidBadge gate={gate} testId={`animate-tool-${row.id}-paid`} />
+    </span>
+  );
+}
+
 export function AnimateToolGrid({ rows, selectedId, onSelect }: Readonly<Props>): JSX.Element {
   return (
     <div className={`${toolStyles.tools} ${styles.toolGrid}`} style={GRID_LOOK} data-testid="animate-tools">
       <div className={toolStyles.row} role="toolbar" aria-label="Animate tools">
         {rows.map((row) => {
           const gate = asGateId(row.gate);
-          const button = (
-            <IconButton
-              key={row.id}
-              icon={row.icon as (props: IconProps) => JSX.Element}
-              label={row.label}
-              caption={row.caption}
-              pressed={row.id === selectedId}
-              hue={row.tone}
-              data={{ 'data-kind': row.tone }}
-              testId={`animate-tool-${row.id}`}
-              onClick={() => (gate ? pressPaid(gate, () => onSelect(row.id)) : onSelect(row.id))}
-            />
-          );
+          const selected = row.id === selectedId;
           return gate ? (
-            <span key={row.id} className={PAID_BADGE_HOST}>
-              {button}
-              <PaidBadge gate={gate} testId={`animate-tool-${row.id}-paid`} />
-            </span>
+            <GatedTool key={row.id} row={row} selected={selected} onSelect={onSelect} gate={gate} />
           ) : (
-            button
+            <PlainTool key={row.id} row={row} selected={selected} onSelect={onSelect} />
           );
         })}
       </div>

@@ -1,5 +1,5 @@
+import { HostColourPicker } from '../components/DefaultColourPicker';
 import type { TextKitParts } from '../packages/text';
-import { ColorPicker } from '../visualise/color/ColorPicker';
 import { EventsSheet } from './legacy/cutting-room/event-kinds/events-sheet';
 import { OverlaysSheet } from './legacy/cutting-room/overlays/overlays-sheet';
 import { clampPlacement, type Placement } from './legacy/cutting-room/placement/placement';
@@ -57,7 +57,7 @@ export const INTERIOR_TEXT_PARTS: TextKitParts = {
   AlignRow,
   CaptionStyleTile: CaptionStyleTile as unknown as TextKitParts['CaptionStyleTile'],
   PlacementControls,
-  ColourPicker: ColorPicker,
+  ColourPicker: HostColourPicker,
   classes: {
     words: sheet.words,
     label: sheet.label,
