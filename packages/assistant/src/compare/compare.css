@@ -27,6 +27,7 @@
 }
 
 .assistant-compare-card[data-leader='true'] {
+  order: -1;
   border-color: var(--assistant-accent);
 }
 
@@ -97,7 +98,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .assistant-compare-card[data-leader='true'] {
-    order: -1;
+  .assistant-compare .assistant-icon-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .assistant-compare .assistant-toggle {
+    height: 2.75rem;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .assistant-compare .assistant-toggle::before {
+    position: absolute;
+    inset: 0.625rem -1px;
+    border: 1px solid var(--assistant-line);
+    border-radius: 999px;
+    background: var(--assistant-line);
+    content: '';
+  }
+
+  .assistant-compare .assistant-toggle[aria-checked='true']::before {
+    border-color: var(--assistant-accent);
+    background: var(--assistant-accent);
+  }
+
+  .assistant-compare .assistant-toggle-knob {
+    top: 0.8125rem;
+    z-index: 1;
   }
 }

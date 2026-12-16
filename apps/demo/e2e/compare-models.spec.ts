@@ -41,8 +41,7 @@ test('several models answer at once and the reader picks the leader', async ({ p
   }
 });
 
-test('on a narrow screen the cards stack with the leader first', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone', 'stacking is the phone layout');
+test('the leader card comes first: one row on a desktop, stacked on a phone', async ({ page, isMobile }) => {
   await page.goto('/compare');
   await ask(page, 'How many doors for a 2 m wardrobe?');
   await expect(page.getByTestId('compare-combined')).toHaveAttribute('data-status', 'done');
@@ -51,11 +50,22 @@ test('on a narrow screen the cards stack with the leader first', async ({ page }
     ['steady-model', 'swift-model', 'deep-model', 'capped-model'].map(async (model) => page.getByTestId(`compare-card-${model}`).boundingBox()),
   );
   const [first, ...rest] = boxes.map((box) => box ?? { x: -1, y: -1, width: 0, height: 0 });
+  expect(rest).toHaveLength(3);
   for (const box of rest) {
-    expect(Math.round(box.x)).toBe(Math.round(first?.x ?? 0));
-    expect(box.y).toBeGreaterThan(first?.y ?? 0);
+    if (isMobile) {
+      expect(Math.round(box.x)).toBe(Math.round(first?.x ?? 0));
+      expect(box.y).toBeGreaterThan(first?.y ?? 0);
+    } else {
+      expect(Math.round(box.y)).toBe(Math.round(first?.y ?? 0));
+      expect(box.x).toBeGreaterThan(first?.x ?? 0);
+    }
   }
-  for (const button of await page.getByTestId('compare-view').locator('button').all()) {
+  const buttons = await page.getByTestId('compare-view').locator('button').all();
+  expect(buttons.length).toBeGreaterThan(8);
+  for (const button of buttons) {
+    expect((await button.getAttribute('aria-label'))?.trim()).toBeTruthy();
+    expect((await button.innerText()).trim()).toBe('');
+    if (!isMobile) continue;
     const box = await button.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
   }
