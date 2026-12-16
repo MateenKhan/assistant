@@ -7,6 +7,7 @@ import { releaseChain, type SoundChain } from '../../cutting-room/equaliser/eq-c
 import { type Equaliser, isFlat } from '../../cutting-room/equaliser/equaliser';
 import { type AudioClip, audioDurationMs, audioGainAt } from '../../cutting-room/model/timeline';
 import { useFilmLoudness } from '../../cutting-room/plain/film-loudness';
+import { makeMediaLink } from '../../cutting-room/storage/media-links';
 import { keptStore } from '../../cutting-room/storage/take-store';
 import { heardClip } from '../sound/noise';
 import { followPreviewLoudness, previewLoudnessGain } from '../sound/preview-loudness';
@@ -42,7 +43,7 @@ function urlOf(fileId: string): Promise<string | null> {
   if (!url) {
     url = keptStore()
       .then((store) => store.file(fileId))
-      .then((file) => (file ? URL.createObjectURL(file.blob) : null))
+      .then((file) => (file ? makeMediaLink(file.blob) : null))
       .catch(() => null);
     urls.set(fileId, url);
   }
@@ -113,6 +114,14 @@ function drop(id: string, voice: Voice): void {
   }
   silenceBeatSound(id);
   voices.delete(id);
+}
+
+export function forgetAudioLinks(): void {
+  for (const [id, voice] of voices) {
+    drop(id, voice);
+    voice.element.removeAttribute('src');
+  }
+  urls.clear();
 }
 
 function followPattern(clip: AudioClip, playing: boolean, playMs: number): void {

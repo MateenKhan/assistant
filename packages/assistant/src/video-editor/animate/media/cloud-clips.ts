@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { type SharedRef, sharedFilmRefOf } from '../../cutting-room/host/share-address';
+import { makeMediaLink } from '../../cutting-room/storage/media-links';
 import { askServer } from '../../cutting-room/storage/own-server';
 import { kindOf, useVideoClips, type VideoClip } from '../video-clips';
 import { batchesOf, cloudPlan, READ_IDS_MOST, type ReadLink, readLinksOf, readRouteOf } from './cloud-clips-plan';
@@ -50,7 +51,7 @@ const BROWSER_PORTS: CloudPorts = {
   keep: (blob, clip) => keepMedia(blob, clip.name, kindOf(clip), clip.takeId),
   shareRef: () => (typeof window === 'undefined' ? null : sharedFilmRefOf(window.location.search)),
   now: () => Date.now(),
-  addressOf: (blob) => URL.createObjectURL(blob),
+  addressOf: makeMediaLink,
 };
 
 let running: AbortController | null = null;

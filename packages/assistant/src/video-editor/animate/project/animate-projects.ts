@@ -20,6 +20,7 @@ let film: FilmCodec | null = null;
 let starting: Promise<void> | null = null;
 let opening: unknown;
 let keeper: FilmKeeper | null = null;
+let lastSave: Promise<void> = Promise.resolve();
 
 export function projectsReady(): boolean {
   return currentProjectId() !== null;
@@ -156,11 +157,12 @@ function follow(): () => void {
   return () => {
     for (const stop of stops) stop();
     window.removeEventListener('beforeunload', warnWhileSaving);
-    flushAnimateSave().catch(() => undefined);
+    lastSave = flushAnimateSave().catch(() => undefined);
   };
 }
 
 async function start(): Promise<void> {
+  await lastSave;
   const surface = animateSurface();
   film = await surface.film();
   keeper ??= keepFilm(film, changed);
@@ -178,6 +180,13 @@ function ready(): Promise<void> {
     throw error;
   });
   return starting;
+}
+
+export function forgetOpenedFilm(): void {
+  keeper?.stop();
+  keeper = null;
+  starting = null;
+  opening = undefined;
 }
 
 export function prepareAnimateProjects(): void {

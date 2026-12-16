@@ -4,6 +4,7 @@ import type { PieceKeyframe } from '../cutting-room/model/piece-keyframes';
 import type { Speed } from '../cutting-room/model/timeline';
 import type { Placement } from '../cutting-room/placement/placement';
 import type { FitMode } from '../cutting-room/plain/framing';
+import { freeMediaLink, makeMediaLink } from '../cutting-room/storage/media-links';
 import type { ClipMask } from './media/mask-model';
 
 const MS_PER_SECOND = 1000;
@@ -140,7 +141,7 @@ export function appendClip(
 }
 
 export function addVideoClip(blob: Blob, name: string, durationMs: number): VideoClip {
-  const clip = appendClip(URL.createObjectURL(blob), name, 'video', durationMs);
+  const clip = appendClip(makeMediaLink(blob), name, 'video', durationMs);
   useVideoClips.setState((state) => ({
     clips: state.clips.map((each) => (each.id === clip.id ? { ...each, recorded: true } : each)),
     previewId: clip.id,
@@ -175,7 +176,7 @@ export function removeVideoClip(id: string): void {
   const { clips, selectedId, previewId } = useVideoClips.getState();
   const gone = clips.find((clip) => clip.id === id);
   const rest = clips.filter((clip) => clip.id !== id);
-  if (gone?.url && !rest.some((clip) => clip.url === gone.url)) URL.revokeObjectURL(gone.url);
+  if (gone?.url && !rest.some((clip) => clip.url === gone.url)) freeMediaLink(gone.url);
   useVideoClips.setState({
     clips: rest,
     selectedId: selectedId === id ? null : selectedId,
