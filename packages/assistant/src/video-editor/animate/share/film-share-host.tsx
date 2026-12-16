@@ -1,59 +1,61 @@
-import { useMemo } from 'react';
-import { useSessionStore, visit } from '../../account/session-store';
+import { createElement, useMemo } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { IconClose, IconPlay, IconPlus, type IconProps, IconTick } from '../../components/icons';
 import { IconDelete, IconLink } from '../../components/panel-icons';
+import type { EditorGateId, EditorShare, ShareLink as HostLink } from '../../cutting-room/host/contract';
+import { editorHost, installedHost } from '../../cutting-room/host/current';
 import { stopSharing, useProjectSharing } from '../../cutting-room/share/share-project';
-import { sharedAnimatePage, sharedPlayPage } from '../../designs/film-link';
-import { showRefusal } from '../../designs/refusal';
-import type { Answer, Refusal } from '../../designs/request';
-import { sharedLinkOf } from '../../designs/share-address';
-import { readShareLink, revokeShareLink, type ShareLink, setShareLink } from '../../designs/share-link-api';
 import {
-  type LinkPage,
   type ShareAnchor,
   type ShareAnswer,
   type ShareButtonProps,
+  type SharedItem,
   type SharedLink,
   type ShareHost,
   type ShareIcon,
   type ShareLinkCalls,
-  type ShareLinkEntry,
-  type ShareLinkListCalls,
-  type ShareLinkRef,
-  type ShareOffer,
   type SharePickerProps,
   SharePop,
   type ShareRefusal,
 } from '../../packages/share';
 import { SuggestPicker } from '../../ui/SuggestPicker';
-import { changeFilmLink, createFilmLink, type FilmLink, listFilmLinks, removeFilmLink } from './film-links-api';
 
 type IconComponent = (props: IconProps) => JSX.Element;
 
-const SHARE_BUTTON_SELECTOR = '[data-testid="editor-share"]';
-const EDIT_NEEDS_PLAN_WORDS = 'Letting people edit needs a plan.';
-const EDIT_NEEDS_PLAN: Refusal = { ok: false, kind: 'private-needs-plan', message: EDIT_NEEDS_PLAN_WORDS, upgradeUrl: null };
+export type FilmShareWords = { readonly failed: string; readonly watchOnly: string };
 
-const PAGE_MAKERS: { readonly [P in LinkPage]: (ref: ShareLinkRef) => string } = { editor: sharedAnimatePage, player: sharedPlayPage };
+export type FilmShareSettings = {
+  readonly shareOf: () => EditorShare | null;
+  readonly copy: (text: string) => Promise<boolean>;
+  readonly words: FilmShareWords;
+  readonly lockedGate: EditorGateId;
+  readonly anchorSelector: string;
+};
+
+export const FILM_SHARE_WORDS: FilmShareWords = {
+  failed: 'The link could not be made. Check the connection and try again.',
+  watchOnly: 'People with the link can watch this film.',
+};
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const FILM_SHARE_SETTINGS: FilmShareSettings = {
+  shareOf: () => installedHost()?.share ?? null,
+  copy: copyText,
+  words: FILM_SHARE_WORDS,
+  lockedGate: 'film-editor',
+  anchorSelector: '[data-testid="editor-share"]',
+};
 
 const iconOf = (component: IconComponent): ShareIcon => component as unknown as ShareIcon;
 const componentOf = (icon: ShareIcon): IconComponent => icon as unknown as IconComponent;
-const offerOf = (refusal: Refusal): ShareOffer => refusal as unknown as ShareOffer;
-
-function refusalOf(refusal: Refusal): ShareRefusal {
-  if (refusal.kind === 'quota' || refusal.kind === 'private-needs-plan') {
-    return { kind: 'needs-plan', message: refusal.message, offer: offerOf(refusal) };
-  }
-  if (refusal.kind === 'username-needed') return { kind: 'needs-username', message: refusal.message };
-  return { kind: 'failed', message: refusal.message };
-}
-
-function shareAnswer<T, U>(answer: Answer<T>, map: (value: T) => U): ShareAnswer<U> {
-  return answer.ok ? { ok: true, value: map(answer.value) } : { ok: false, refusal: refusalOf(answer) };
-}
-
-const shownOf = (link: ShareLink): SharedLink => ({ role: link.role, address: sharedLinkOf(link) });
 
 function HostButton({ icon, ...rest }: ShareButtonProps): JSX.Element {
   return <IconButton icon={componentOf(icon)} {...rest} />;
@@ -78,67 +80,72 @@ const PARTS = {
   },
 };
 
-async function copyText(text: string): Promise<boolean> {
+const failedOf = (message: string): ShareAnswer<never> => ({ ok: false, refusal: { kind: 'failed', message } });
+
+const messageOf = (error: unknown, fallback: string): string => (error instanceof Error && error.message !== '' ? error.message : fallback);
+
+async function asked<T>(call: () => Promise<T | null>, fallback: string): Promise<ShareAnswer<T>> {
   try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
+    const value = await call();
+    return value === null ? failedOf(fallback) : { ok: true, value };
+  } catch (error) {
+    return failedOf(messageOf(error, fallback));
   }
 }
 
-const editRefusalOf = (mayEdit: boolean): ShareRefusal | null =>
-  mayEdit ? null : { kind: 'needs-plan', message: EDIT_NEEDS_PLAN_WORDS, offer: offerOf(EDIT_NEEDS_PLAN) };
+const shownOf = (link: HostLink): SharedLink => ({ role: 'view', address: link.url });
 
-const entryOf = (link: FilmLink): ShareLinkEntry => ({
-  id: link.id,
-  role: link.role,
-  ref: { username: link.username, slug: link.slug, code: link.code },
-});
-
-const linkListCalls: ShareLinkListCalls = {
-  list: async (item) =>
-    shareAnswer(await listFilmLinks(item.id), (value) => ({ links: value.links.map(entryOf), editRefusal: editRefusalOf(value.mayEdit) })),
-  create: async (item, role) => shareAnswer(await createFilmLink(item.id, role), entryOf),
-  change: async (item, id, role) => shareAnswer(await changeFilmLink(item.id, id, role), entryOf),
-  remove: async (item, id) => shareAnswer(await removeFilmLink(item.id, id), () => true as const),
-  address: (ref, page) => `${window.location.origin}${PAGE_MAKERS[page](ref)}`,
-};
-
-const linkCalls: ShareLinkCalls = {
-  read: async (item) =>
-    shareAnswer(await readShareLink(item.id), (value) => ({
-      link: value.link ? shownOf(value.link) : null,
-      editRefusal: value.mayEdit ? null : { kind: 'needs-plan', message: EDIT_NEEDS_PLAN_WORDS, offer: offerOf(EDIT_NEEDS_PLAN) },
-    })),
-  setRole: async (item, role) => shareAnswer(await setShareLink(item.id, role), shownOf),
-  switchOff: async (item) => shareAnswer(await revokeShareLink(item.id), () => true as const),
-};
-
-export function filmShareHost(notice: (message: string) => void): ShareHost {
+function linkCallsOf(shareOf: () => EditorShare | null, words: FilmShareWords): ShareLinkCalls {
+  const made = new Map<string, HostLink>();
+  const watchOnly: ShareRefusal = { kind: 'failed', message: words.watchOnly };
+  const makeLink = async (item: SharedItem): Promise<SharedLink | null> => {
+    const link = (await shareOf()?.createLink(item.id, item.name)) ?? null;
+    if (link === null) return null;
+    made.set(item.id, link);
+    return shownOf(link);
+  };
+  const dropLink = async (item: SharedItem): Promise<true | null> => {
+    const link = made.get(item.id);
+    if (link === undefined) return true;
+    if (!(await shareOf()?.revokeLink(link.ref))) return null;
+    made.delete(item.id);
+    return true;
+  };
   return {
-    links: linkCalls,
-    linkList: linkListCalls,
-    copy: copyText,
-    notice,
-    openPlan: (offer) => showRefusal(offer as unknown as Refusal),
-    usernameSetup: () => {
-      const profileUrl = useSessionStore.getState().account?.links.profileUrl ?? null;
-      return profileUrl ? () => visit(profileUrl) : null;
+    read: async (item) => {
+      const link = made.get(item.id);
+      return { ok: true, value: { link: link ? shownOf(link) : null, editRefusal: watchOnly } };
     },
+    setRole: (item) => asked(() => makeLink(item), words.failed),
+    switchOff: (item) => asked(() => dropLink(item), words.failed),
+  };
+}
+
+const noNotice = (): void => undefined;
+
+export function filmShareHost(notice: (message: string) => void = noNotice, settings: Partial<FilmShareSettings> = {}): ShareHost {
+  const chosen = { ...FILM_SHARE_SETTINGS, ...settings };
+  return {
+    links: linkCallsOf(chosen.shareOf, chosen.words),
+    copy: chosen.copy,
+    notice,
+    openPlan: () => editorHost().plan.onLocked(chosen.lockedGate),
+    usernameSetup: () => null,
     parts: () => PARTS,
   };
 }
 
-function shareButtonAnchor(): ShareAnchor | null {
-  const rect = document.querySelector(SHARE_BUTTON_SELECTOR)?.getBoundingClientRect();
+function shareButtonAnchor(selector: string): ShareAnchor | null {
+  const rect = document.querySelector(selector)?.getBoundingClientRect();
   return rect ? { top: rect.top, bottom: rect.bottom, right: rect.right } : null;
 }
 
 export function FilmSharePopMount(): JSX.Element | null {
   const sharing = useProjectSharing((state) => state.sharing);
+  const share = installedHost()?.share;
   const item = useMemo(() => (sharing ? { id: sharing.id, name: sharing.title } : null), [sharing]);
-  const anchor = useMemo(() => (item ? shareButtonAnchor() : null), [item]);
-  if (!item) return null;
+  const anchor = useMemo(() => (item ? shareButtonAnchor(FILM_SHARE_SETTINGS.anchorSelector) : null), [item]);
+  if (!item || !share) return null;
+  if (share.Pop) return createElement(share.Pop, { design: { id: item.id, title: item.name }, onClose: stopSharing });
   return <SharePop item={item} anchor={anchor} onClose={stopSharing} />;
 }
