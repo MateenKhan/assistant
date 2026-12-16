@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import { LockMark } from '../../components/LockMark';
+import { LockSpot } from '../../components/LockSpot';
+import { LockWords } from '../../components/LockWords';
 import { ToggleChip, ToggleRow } from '../../components/ToggleChip';
 import { cancelFilmExport, exportFilm, useFilmExport } from '../../cutting-room/export/export-film';
 import { limitLine, rateNeedsPlan } from '../../cutting-room/export/film-limits';
@@ -12,6 +14,7 @@ import {
   HEIGHT_WORDS,
   isFilmRate,
 } from '../../cutting-room/export/film-size';
+import { lengthMark, useGateMark } from '../../cutting-room/host/account';
 import { editorHost } from '../../cutting-room/host/current';
 import { IconClose } from '../../cutting-room/host/icons';
 import { ShareCurrentButton } from '../../cutting-room/share/ShareButtons';
@@ -94,6 +97,8 @@ export function AnimateExportPanel(): JSX.Element {
   const account = editorHost().account;
   const rateLocked = account.useGateLocked(HFR_GATE);
   const limitSeconds = account.useFilmSecondsLimit();
+  const rateMark = useGateMark(HFR_GATE);
+  const lengthLock = lengthMark(limitSeconds);
   const [fps, setFps] = useState<FilmRate>(startRate);
   const [height, setHeight] = useState<FilmHeight>(DESKTOP_HEIGHT);
   const busy = useFilmExport((state) => state.status === 'running' || state.status === 'preparing');
@@ -106,7 +111,8 @@ export function AnimateExportPanel(): JSX.Element {
     <div className={styles.panel} data-testid="animate-export-panel" data-fps={String(chosen)} data-limit-seconds={String(limitSeconds)}>
       <span className={styles.heading}>Export MP4</span>
       <ToggleRow testId="animate-export-fps">
-        {RATES.map((rate) => (
+        {RATES.map((rate) => {
+          const chip = (
           <ToggleChip
             key={rate}
             pressed={chosen === rate}
@@ -119,7 +125,15 @@ export function AnimateExportPanel(): JSX.Element {
             }
             onClick={() => pick(rate)}
           />
-        ))}
+          );
+          return rateNeedsPlan(rate) ? (
+            <LockSpot key={rate} mark={rateMark} testId={`animate-export-fps-${rate}-spot`}>
+              {chip}
+            </LockSpot>
+          ) : (
+            chip
+          );
+        })}
       </ToggleRow>
       <ToggleRow testId="animate-export-height">
         {FILM_HEIGHTS.map((each) => (
@@ -132,8 +146,13 @@ export function AnimateExportPanel(): JSX.Element {
           />
         ))}
       </ToggleRow>
-      <span className={styles.words} data-testid="animate-export-limit">
+      <span className={styles.words} data-testid="animate-export-limit" data-locked={lengthLock.locked ? 'true' : undefined}>
         {limitLine(limitSeconds)}
+        {lengthLock.locked && (
+          <span className={styles.words} data-testid="animate-export-limit-lock">
+            <LockMark testId="animate-export-limit-lock-mark" /> <LockWords mark={lengthLock} testId="animate-export-limit-lock" />
+          </span>
+        )}
       </span>
       <FilmLimitNote limitSeconds={limitSeconds} />
       <div className={styles.row}>

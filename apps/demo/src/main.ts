@@ -7,15 +7,17 @@ import { ChangesSection } from './ChangesSection';
 import { CompareSection } from './CompareSection';
 import { DemoPage } from './DemoPage';
 import { MessagesSection } from './MessagesSection';
+import { MusicComposerPage } from './MusicComposerPage';
 import { PanelSection } from './PanelSection';
 import { SearchSection } from './SearchSection';
 import { SettingsSection } from './SettingsSection';
+import { VideoEditorPage } from './VideoEditorPage';
 import { VoiceSection } from './VoiceSection';
 
 const BUILD_PROBE_PATH = '/build-probe';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('The demo page has no #root element.');
-const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection };
+const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection, '/video-editor': VideoEditorPage, '/music-composer': MusicComposerPage };
 const page = PAGES[window.location.pathname] ?? DemoPage;
 createRoot(container).render(createElement(page));

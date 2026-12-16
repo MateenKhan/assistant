@@ -171,3 +171,25 @@ div.phoneRoot.phoneRoot {
   user-select: text;
   -webkit-user-select: text;
 }
+
+.locked {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+}
+
+.lockedWords {
+  max-width: 320px;
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.lockedMark {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
