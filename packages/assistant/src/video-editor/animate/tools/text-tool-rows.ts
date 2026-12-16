@@ -1,5 +1,5 @@
 import { TOOL_HUE } from '../../packages/video-editor/tool-hues';
-import '../text-host';
+import { installAnimateTextHost } from '../text-host';
 import { type ComponentType, lazy } from 'react';
 import {
   addEventAt,
@@ -14,6 +14,8 @@ import { IconObjects, IconPresets } from '../../cutting-room/host/icons';
 import { OVERLAY_ROWS } from '../../cutting-room/overlays/overlay-rows';
 import { IconCaption } from '../../cutting-room/tools/ToolIcons';
 import type { AnimateDraggable, AnimateToolRow } from './animate-tool-row';
+
+installAnimateTextHost();
 
 const TEXT_SECONDS = 3;
 

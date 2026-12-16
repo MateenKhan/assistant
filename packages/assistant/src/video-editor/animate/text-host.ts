@@ -1,5 +1,5 @@
 import { applyGesture, bindGestures } from '../packages/gestures';
-import { installTextGestures, installTextHost, type TextKitParts } from '../packages/text';
+import { installTextGestures, installTextHost, type TextHost, type TextKitParts } from '../packages/text';
 import styles from './animate-view.module.css';
 import { patchAnimate, playSeconds, useAnimate } from './animate-store';
 import { INTERIOR_TEXT_KIT } from './text-kit';
@@ -9,9 +9,7 @@ import { useInTrack } from './tracks/TrackScope';
 
 let parts: TextKitParts | null = null;
 
-installTextGestures({ bind: bindGestures, apply: applyGesture });
-
-installTextHost({
+const ANIMATE_TEXT_HOST: TextHost = {
   tracks: {
     useInTrack,
     snapTargets: snapTargetsMs,
@@ -40,4 +38,10 @@ installTextHost({
     if (!parts) throw new Error('The text tool parts load with prepare()');
     return parts;
   },
-});
+};
+
+export function installAnimateTextHost(): TextHost {
+  installTextGestures({ bind: bindGestures, apply: applyGesture });
+  installTextHost(ANIMATE_TEXT_HOST);
+  return ANIMATE_TEXT_HOST;
+}

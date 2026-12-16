@@ -228,6 +228,7 @@ export interface EditorHost {
   readonly soundKindsFirst?: readonly string[];
   readonly camera?: () => Promise<EditorCamera>;
   readonly scene?: EditorSceneBridge;
+  readonly reportError?: (error: unknown) => void;
 }
 
 export interface VideoEditorHost extends Partial<Omit<EditorHost, 'name' | 'account' | 'plan' | 'lockedLink' | 'storage'>> {

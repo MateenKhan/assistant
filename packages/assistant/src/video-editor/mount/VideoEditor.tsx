@@ -7,6 +7,7 @@ import { startVideoEditor } from '../video-editor-app/start-video-editor';
 import { VideoEditorApp } from '../video-editor-app/VideoEditorApp';
 import { type AppHosts, captureHosts, followHosts } from './active-hosts';
 import { claimLayerTarget, EDITOR_ROOT_CLASS } from './editor-root';
+import { EditorBoundary } from './EditorBoundary';
 import { HostScope } from './HostScope';
 import { holdPage } from './page-lifetime';
 import { PAGE_RELEASES } from './page-releases';
@@ -32,11 +33,13 @@ export function VideoEditor({ host }: VideoEditorProps) {
   }, [box]);
   return (
     <div ref={setBox} className={EDITOR_ROOT_CLASS}>
-      {hosts ? (
-        <HostScope hosts={hosts}>
-          <VideoEditorApp />
-        </HostScope>
-      ) : null}
+      <EditorBoundary onError={host?.reportError}>
+        {hosts ? (
+          <HostScope hosts={hosts}>
+            <VideoEditorApp />
+          </HostScope>
+        ) : null}
+      </EditorBoundary>
     </div>
   );
 }

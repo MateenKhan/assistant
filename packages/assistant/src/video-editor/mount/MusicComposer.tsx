@@ -9,6 +9,7 @@ import { installEditorHost } from '../cutting-room/host/current';
 import { STANDALONE_HOST } from '../cutting-room/host/standalone';
 import { type AppHosts, captureHosts, followHosts } from './active-hosts';
 import { claimLayerTarget, EDITOR_ROOT_CLASS } from './editor-root';
+import { EditorBoundary } from './EditorBoundary';
 import { HostScope } from './HostScope';
 import { holdPage } from './page-lifetime';
 import { PAGE_RELEASES } from './page-releases';
@@ -44,11 +45,13 @@ export function MusicComposer({ host, settings }: MusicComposerProps) {
   }, [box]);
   return (
     <div ref={setBox} className={EDITOR_ROOT_CLASS}>
-      {hosts ? (
-        <HostScope hosts={hosts}>
-          <StandaloneComposer />
-        </HostScope>
-      ) : null}
+      <EditorBoundary onError={host?.reportError}>
+        {hosts ? (
+          <HostScope hosts={hosts}>
+            <StandaloneComposer />
+          </HostScope>
+        ) : null}
+      </EditorBoundary>
     </div>
   );
 }
