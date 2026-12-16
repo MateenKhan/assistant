@@ -1,0 +1,8 @@
+body:has(.demo-editor-page) {
+  margin: 12px;
+  font-family: Georgia, serif;
+}
+
+.demo-editor-page {
+  min-height: 100vh;
+}
