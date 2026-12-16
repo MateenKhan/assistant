@@ -1,4 +1,4 @@
-import { useSessionStore } from '../../account/session-store';
+import { useSessionStore } from '../../cutting-room/host/account';
 import { useGateStore, VIDEO_FEATURE } from '../../cutting-room/host/account';
 import { SHARE_EMPTY_WORDS, useProjectSharing } from '../../cutting-room/share/share-project';
 import { useNotify } from '../../notify/store';

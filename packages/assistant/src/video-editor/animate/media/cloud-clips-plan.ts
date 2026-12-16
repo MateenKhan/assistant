@@ -2,8 +2,8 @@ import type { SharedRef } from '../legacy/cutting-room/host/share-address';
 import type { VideoClip } from '../video-clips';
 
 export const READ_IDS_MOST = 100;
-export const OWNER_READ_PATH = '/api/video/media/read';
-export const SHARED_READ_PATH = '/api/video/shared/media/read';
+export const OWNER_READ_PATH = '/media/read';
+export const SHARED_READ_PATH = '/shared/media/read';
 
 export type CloudPlan = {
   readonly mediaIds: readonly string[];
