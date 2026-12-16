@@ -13,6 +13,9 @@
   "license": "MIT",
   "author": "jugaaadi",
   "homepage": "https://assistant.jugaaadi.com",
+  "bugs": {
+    "url": "https://github.com/MateenKhan/assistant/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MateenKhan/assistant.git"
