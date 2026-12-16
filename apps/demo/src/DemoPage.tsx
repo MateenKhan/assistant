@@ -1,4 +1,5 @@
 import { ASSISTANT_ENTRY, DEFAULT_ASSISTANT_CONFIG } from '@airtajal/assistant';
+import { PrimitivesSection } from './PrimitivesSection';
 
 export function DemoPage() {
   return (
@@ -10,6 +11,7 @@ export function DemoPage() {
       <p className="demo-quiet" data-testid="assistant-chat-access">
         {DEFAULT_ASSISTANT_CONFIG.chatAccess}
       </p>
+      <PrimitivesSection />
     </main>
   );
 }
