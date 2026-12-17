@@ -31,8 +31,8 @@ export type OwnKeyTransportSettings = {
   ground?: Ground;
 };
 
-export const PROVIDER_CALL_OPTIONS: Readonly<Partial<Record<ProviderId, CallOptions>>> = {
-  anthropic: { anthropic: { thinking: { type: 'disabled' }, effort: 'low' } },
+export const MODEL_CALL_OPTIONS: Readonly<Record<string, CallOptions>> = {
+  'claude-haiku-5-5': { anthropic: { thinking: { type: 'disabled' }, effort: 'low' } },
 };
 
 type Grounded = Extract<GroundingReply, { kind: 'answer' }>;
@@ -105,7 +105,7 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
       const system = joinSystem(options.system ?? settings.system, reply);
       const cap = reply ? reply.maxOutputTokens : settings.maxOutputTokens;
-      const callOptions = PROVIDER_CALL_OPTIONS[chosen.provider];
+      const callOptions = Object.hasOwn(MODEL_CALL_OPTIONS, chosen.modelId) ? MODEL_CALL_OPTIONS[chosen.modelId] : undefined;
       const parts = run({
         model: chosen.model,
         messages,

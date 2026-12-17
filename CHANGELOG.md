@@ -8,7 +8,7 @@
 - `createHttpEmbedder` calls any OpenAI-compatible `/v1/embeddings` service: a 3 second limit for questions, clear error codes, and keys only from `EMBEDDINGS_API_KEY` and `EMBEDDINGS_REBUILD_API_KEY`.
 - Vectors are kept in PostgreSQL with pgvector (`createPgVectorStore`, with your own query function, so the library adds no database package). `startKnowledgeSync` embeds only new or changed entries in the background, saves after every batch and retries after a failure.
 - The chat panel shows sources under an answer, and each suggestion as a row with its own ask button. Notes and the question they answered are never sent back to the model.
-- Bring your own key, answered from your entries: `createGroundingHandler` on the server only checks and matches the question, `createServerGrounding` passes the result to `createOwnKeyTransport`, and the person's key pays for the answer. If grounding fails the chat shows `grounding_unavailable` and never answers without your entries; with a Claude key, thinking is off so the answer fits the cap.
+- Bring your own key, answered from your entries: `createGroundingHandler` on the server only checks and matches the question, `createServerGrounding` passes the result to `createOwnKeyTransport`, and the person's key pays for the answer. If grounding fails the chat shows `grounding_unavailable` and never answers without your entries; with Claude Haiku 5.5, the default for a Claude key, thinking is off so the answer fits the cap; other Claude models keep their own thinking.
 
 ## 0.1.1 (2026-12-17)
 

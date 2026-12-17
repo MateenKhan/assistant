@@ -134,7 +134,7 @@ const models = createBrowserModels(createKeyVault({ databaseName: 'my-app-keys' 
 const transport = createOwnKeyTransport(models, { ground: createServerGrounding({ url: '/api/assistant/ground' }) });
 ```
 
-The server answers with the matching entries and sources, or with a note for an off-topic or unknown question, which the browser shows with no model call. If the server cannot be reached, the chat shows an error and never answers without your entries. Junk and bursts are refused on the server as in the chat handler. With a Claude key, thinking is turned off so the whole answer fits the output cap.
+The server answers with the matching entries and sources, or with a note for an off-topic or unknown question, which the browser shows with no model call. If the server cannot be reached, the chat shows an error and never answers without your entries. Junk and bursts are refused on the server as in the chat handler. With Claude Haiku 5.5, the default for a Claude key, thinking is turned off so the whole answer fits the output cap. Other Claude models keep their own thinking.
 
 ### 3. The video editor and music composer
 

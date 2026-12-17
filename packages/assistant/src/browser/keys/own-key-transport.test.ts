@@ -123,6 +123,23 @@ describe('own-key transport with grounding', () => {
     expect(requests[0]?.providerOptions).toEqual({ anthropic: { thinking: { type: 'disabled' }, effort: 'low' } });
   });
 
+  it.each(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2'])(
+    'leaves thinking alone for %s, a Claude model that refuses thinking turned off',
+    async (modelId) => {
+      const requests: StreamRequest[] = [];
+      const run: StreamRunner = async function* (request) {
+        requests.push(request);
+        yield { type: 'text', delta: 'Use hinges' };
+      };
+      const vault = createKeyVault({ indexedDB: new IDBFactory(), databaseName: `grounded-${modelId}` });
+      await vault.setKey('anthropic', PLANTED);
+      const transport = createOwnKeyTransport(createBrowserModels(vault), { run, ground: async () => GROUNDED });
+      for await (const event of transport.send([{ role: 'user', content: 'hello' }], { provider: 'anthropic', model: modelId })) void event;
+      expect(requests).toHaveLength(1);
+      expect(requests[0]?.providerOptions).toBeUndefined();
+    },
+  );
+
   it('shows a notice with no model call and exactly one done', async () => {
     const notice: ChatEvent = { type: 'notice', reason: 'off_topic', text: 'Only Zelva.', suggestions: ['Add a shelf'] };
     const { requests, events } = await grounded(async () => ({ kind: 'notice', events: [notice, { type: 'done' }] }));
