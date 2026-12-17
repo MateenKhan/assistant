@@ -55,6 +55,6 @@ An in-app AI assistant library for React 18: a chat panel, a Node server part, a
 - Default branch `main`.
 - Never: `git checkout --`, `git restore`, `git reset --hard`, `git stash`, `git checkout-index`, `git rm`, `git clean`, `git add -A`, a bare `git commit`, `git rebase`, force push.
 - Commit with explicit paths: `git commit <paths> -m "..."`.
-- Releases: bump the version, add a `CHANGELOG.md` entry, tag `v<version>`; the publish workflow builds, tests and publishes with provenance.
+- Releases: bump the version and add a `CHANGELOG.md` entry; when that reaches `main`, the publish workflow builds, tests and publishes any version not already on npm, with provenance. Ordinary pushes publish nothing.
 - Never rename a file to a name equal to the old one ignoring letter case (icons.tsx to Icons.tsx): on Windows git keeps both spellings. Pick a name that differs in more than case.
 - The package marks only CSS as having side effects: an import kept only for what it does when loaded is dropped from the build without a word. Install through an exported call instead.

@@ -2,31 +2,52 @@ name: Publish to npm
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths:
+      - 'packages/assistant/package.json'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: publish-npm
   cancel-in-progress: false
 
 jobs:
-  publish:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check the tag matches the package version
+      - name: Is this version already on npm
+        id: version
         run: |
+          NAME="$(node -p "require('./packages/assistant/package.json').name")"
           VERSION="$(node -p "require('./packages/assistant/package.json').version")"
-          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match packages/assistant/package.json version $VERSION. Tag v$VERSION instead."
-            exit 1
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "$NAME@$VERSION" version 2>/dev/null | grep -qxF "$VERSION"; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "$NAME $VERSION is already on npm, nothing to publish." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+
+  publish:
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
 
@@ -55,4 +76,4 @@ jobs:
         run: npm publish --provenance --access public
 
       - name: Summary
-        run: echo "Published @jugaaadi/assistant ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Published @jugaaadi/assistant ${{ needs.check.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
