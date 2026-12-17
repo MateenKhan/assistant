@@ -14,7 +14,8 @@ export type ChatErrorCode =
   | 'chat_disabled'
   | 'not_configured'
   | 'offline'
-  | 'burst';
+  | 'burst'
+  | 'grounding_unavailable';
 
 export type ChatSource = { id: string; title: string; link?: string; kind: string };
 

@@ -114,6 +114,28 @@ export function OwnKeyHelp() {
 
 The key is sealed in the browser's IndexedDB and the browser calls the provider directly. Nothing goes through your server. The default Claude model is `claude-haiku-5-5`.
 
+#### Bring your own key, answered from your entries
+
+Your server matches the question to your entries and pays for nothing else. The person's key pays for the answer, and their browser calls the provider directly.
+
+```ts
+import { createGroundingHandler } from '@jugaaadi/assistant/server';
+
+export const ground = createGroundingHandler({
+  grounding: { search, embedder: questions, appName: 'My App', exampleQuestions: ['How do I add a shelf?'] },
+  authorize: async () => ({ userId: 'u1', planId: 'free' }),
+});
+```
+
+```ts
+import { createBrowserModels, createKeyVault, createOwnKeyTransport, createServerGrounding } from '@jugaaadi/assistant';
+
+const models = createBrowserModels(createKeyVault({ databaseName: 'my-app-keys' }));
+const transport = createOwnKeyTransport(models, { ground: createServerGrounding({ url: '/api/assistant/ground' }) });
+```
+
+The server answers with the matching entries and sources, or with a note for an off-topic or unknown question, which the browser shows with no model call. If the server cannot be reached, the chat shows an error and never answers without your entries. Junk and bursts are refused on the server as in the chat handler. With a Claude key, thinking is turned off so the whole answer fits the output cap.
+
 ### 3. The video editor and music composer
 
 ```tsx

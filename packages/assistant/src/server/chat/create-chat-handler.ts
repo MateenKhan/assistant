@@ -3,7 +3,8 @@ import { OPEN_GATE, type CallContext, type CallGate, type CallUsage, type LimitD
 import { withOffTopicRule } from '../fence';
 import { readyLinks, type ChainLink, type ReadyLink } from '../providers/chain';
 import { PROVIDER_ROWS, type ProviderRow } from '../providers/registry';
-import { contextBlock, parseChatBody, toModelMessages, type ChatBody } from './body';
+import { admitChatRequest, type Authorize, type ChatAccess, type ChatIdentity } from './access';
+import { contextBlock, toModelMessages, type ChatBody } from './body';
 import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatActions } from './chat-actions';
 import { SSE_HEADERS, type ChatEvent } from './events';
 import { createGrounding, lastUserText, type Grounding, type GroundingFinding } from './grounding/create-grounding';
@@ -12,14 +13,7 @@ import { eventsResponse, eventStream, jsonResponse } from './responses';
 import { streamAlongChain, type ChainOutcome } from './run-chain';
 import { DEFAULT_LOGGER, safeLine, type ChatLogger } from './safe-log';
 
-export type ChatIdentity = {
-  userId: string;
-  planId: string;
-  deviceId?: string;
-  ipPrefix?: string;
-};
-
-export type ChatAccess = 'everyone' | 'signed-in' | 'nobody';
+export type { ChatAccess, ChatIdentity } from './access';
 
 export type SystemPromptInput = {
   identity: ChatIdentity | null;
@@ -31,7 +25,7 @@ export type SystemPromptBuilder = (input: SystemPromptInput) => string | Promise
 export type ChatHandlerOptions = {
   chain: readonly ChainLink[];
   systemPrompt?: string | SystemPromptBuilder;
-  authorize?: (request: Request) => ChatIdentity | null | Promise<ChatIdentity | null>;
+  authorize?: Authorize;
   chatAccess?: ChatAccess;
   gate?: CallGate;
   tools?: ToolSet;
@@ -67,25 +61,6 @@ const DEFAULTS = {
   anonymousPlanId: 'anonymous',
   log: DEFAULT_LOGGER,
 } as const satisfies Omit<Settings, 'chain' | 'authorize' | 'tools' | 'actions'>;
-
-type AccessRule = { asksIdentity: boolean; refuse: (identity: ChatIdentity | null) => Response | null };
-
-const ACCESS_RULES: Readonly<Record<ChatAccess, AccessRule>> = {
-  everyone: { asksIdentity: true, refuse: () => null },
-  'signed-in': {
-    asksIdentity: true,
-    refuse: (identity) => (identity ? null : jsonResponse(401, { code: 'not_signed_in' })),
-  },
-  nobody: { asksIdentity: false, refuse: () => jsonResponse(403, { code: 'chat_disabled' }) },
-};
-
-async function readJson(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch {
-    return null;
-  }
-}
 
 async function buildSystem(
   settings: Settings,
@@ -194,13 +169,9 @@ function withGrounding(system: string, finding: GroundingFinding | null): string
 
 async function handle(settings: Settings, parts: Parts, request: Request): Promise<Response> {
   const { actions, grounding } = parts;
-  if (request.method !== 'POST') return jsonResponse(405, { code: 'method_not_allowed' });
-  const access = ACCESS_RULES[settings.chatAccess];
-  const identity = access.asksIdentity && settings.authorize ? await settings.authorize(request) : null;
-  const refusal = access.refuse(identity);
-  if (refusal) return refusal;
-  const body = parseChatBody(await readJson(request), settings.maxTurns);
-  if (!body) return jsonResponse(400, { code: 'bad_request' });
+  const admission = await admitChatRequest(settings, request);
+  if (admission.kind === 'refused') return admission.response;
+  const { identity, body } = admission;
   const links = readyLinks(settings.chain, settings.providers);
   const first = links[0];
   if (!first) return jsonResponse(503, { code: 'not_configured' });

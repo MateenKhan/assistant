@@ -53,6 +53,8 @@ export type { KeyCheck, KeyCheckResult, KeyVerdict } from './browser/keys/key-ch
 export { createKeyCheck } from './browser/keys/key-check';
 export type { OwnKeyTransportSettings } from './browser/keys/own-key-transport';
 export { createOwnKeyTransport } from './browser/keys/own-key-transport';
+export type { Ground, GroundingReply, ServerGroundingSettings } from './browser/transport/server-grounding';
+export { createServerGrounding } from './browser/transport/server-grounding';
 export type { BrowserModel, BrowserModelFactory, BrowserModelSettings } from './browser/keys/browser-models';
 export { createBrowserModels } from './browser/keys/browser-models';
 export { PROVIDER_IDS } from './browser/keys/providers';

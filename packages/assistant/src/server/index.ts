@@ -84,3 +84,6 @@ export type {
 } from './chat/grounding/grounding-settings';
 export { GROUNDING_DEFAULTS } from './chat/grounding/grounding-settings';
 export type { KnowledgeQueryInput, QueryVector } from './knowledge/search';
+
+export type { GroundingHandlerOptions, GroundingReplyBody } from './chat/grounding/create-grounding-handler';
+export { createGroundingHandler } from './chat/grounding/create-grounding-handler';

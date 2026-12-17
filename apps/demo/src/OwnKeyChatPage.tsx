@@ -6,18 +6,30 @@ import {
   createKeyCheck,
   createKeyVault,
   createOwnKeyTransport,
+  createServerGrounding,
   type AiSettingsInput,
   type MessagesView,
 } from '@jugaaadi/assistant';
 
-function Messages({ messages, streaming }: MessagesView) {
+const GROUND_URL = '/api/assistant/ground';
+
+type Shown = MessagesView['messages'][number];
+
+function kindOf(message: Shown): 'user' | 'assistant' | 'notice' {
+  if (message.role === 'user') return 'user';
+  return message.notice ? 'notice' : 'assistant';
+}
+
+function Messages({ messages, streaming, ask }: MessagesView) {
   const all = streaming ? [...messages, streaming] : messages;
-  return (
-    <MessageList
-      messages={all.map((message) => ({ id: message.id, kind: message.role, text: message.content }))}
-      streamingId={streaming?.id}
-    />
-  );
+  const shown = all.map((message) => ({
+    id: message.id,
+    kind: kindOf(message),
+    text: message.content,
+    ...(message.sources ? { sources: message.sources } : {}),
+    ...(message.notice ? { notice: message.notice } : {}),
+  }));
+  return <MessageList messages={shown} streamingId={streaming?.id} onAsk={ask} />;
 }
 
 export function OwnKeyChatPage() {
@@ -25,7 +37,8 @@ export function OwnKeyChatPage() {
   const parts = useMemo(() => {
     const vault = createKeyVault({ databaseName: 'assistant-demo-own-key' });
     const models = createBrowserModels(vault);
-    return { vault, transport: createOwnKeyTransport(models), keyCheck: createKeyCheck(vault, models) };
+    const ground = createServerGrounding({ url: GROUND_URL });
+    return { vault, transport: createOwnKeyTransport(models, { ground }), keyCheck: createKeyCheck(vault, models) };
   }, []);
   const aiSettings = useMemo(
     () => ({ settings, vault: parts.vault, keyCheck: parts.keyCheck, onChange: setSettings, 'data-testid': 'own-key-settings' }),

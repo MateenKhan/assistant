@@ -1,6 +1,6 @@
 import { encodeEvent, SSE_HEADERS, type ChatEvent } from './events';
 
-export function jsonResponse(status: number, body: Record<string, string>): Response {
+export function jsonResponse(status: number, body: Readonly<Record<string, unknown>>): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 

@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createBrowserModels } from './browser-models';
 import type { ChatEvent, ChatTransport } from './chat-transport';
 import { createKeyVault } from './key-vault';
-import { createOwnKeyTransport, type StreamPart, type StreamRunner } from './own-key-transport';
+import type { GroundingReply } from '../transport/server-grounding';
+import { createOwnKeyTransport, type StreamPart, type StreamRequest, type StreamRunner } from './own-key-transport';
 
 const PLANTED = 'planted-stream-value-P2vN';
 
@@ -83,5 +84,60 @@ describe('own-key transport', () => {
     await vault.setKey('deepseek', PLANTED);
     const events = await collect(transport, 'deepseek');
     expect(events.slice(-2)).toEqual([{ type: 'error', code: 'blocked' }, { type: 'done' }]);
+  });
+});
+
+describe('own-key transport with grounding', () => {
+  const GROUNDED = { kind: 'answer' as const, sources: [{ id: 'door-hinge', title: 'Change a door hinge', kind: 'guide' }], system: 'ENTRIES-BLOCK', maxOutputTokens: 600 };
+
+  async function grounded(reply: () => Promise<GroundingReply>, withKey = true) {
+    const ground = vi.fn(reply);
+    const requests: StreamRequest[] = [];
+    const run: StreamRunner = async function* (request) {
+      requests.push(request);
+      yield { type: 'text', delta: 'Use hinges' };
+    };
+    const vault = createKeyVault({ indexedDB: new IDBFactory(), databaseName: 'grounded-test' });
+    if (withKey) await vault.setKey('anthropic', PLANTED);
+    const transport = createOwnKeyTransport(createBrowserModels(vault), { run, ground, system: 'BASE' });
+    return { ground, requests, events: await collect(transport) };
+  }
+
+  it('checks the key before grounding, so a missing key costs no grounding call', async () => {
+    const { ground, events } = await grounded(async () => GROUNDED, false);
+    expect(ground).not.toHaveBeenCalled();
+    expect(events).toEqual([{ type: 'error', code: 'no_key' }, { type: 'done' }]);
+  });
+
+  it('sends the sources, then streams with the entries added to the system text, the cap and thinking off', async () => {
+    const { ground, requests, events } = await grounded(async () => GROUNDED);
+    expect(ground).toHaveBeenCalledTimes(1);
+    expect(events).toEqual([
+      { type: 'sources', sources: GROUNDED.sources },
+      { type: 'model', provider: 'anthropic', model: 'claude-haiku-5-5' },
+      { type: 'text', delta: 'Use hinges' },
+      { type: 'done' },
+    ]);
+    expect(requests[0]?.system).toBe('BASE\n\nENTRIES-BLOCK');
+    expect(requests[0]?.maxOutputTokens).toBe(600);
+    expect(requests[0]?.providerOptions).toEqual({ anthropic: { thinking: { type: 'disabled' }, effort: 'low' } });
+  });
+
+  it('shows a notice with no model call and exactly one done', async () => {
+    const notice: ChatEvent = { type: 'notice', reason: 'off_topic', text: 'Only Zelva.', suggestions: ['Add a shelf'] };
+    const { requests, events } = await grounded(async () => ({ kind: 'notice', events: [notice, { type: 'done' }] }));
+    expect(requests).toHaveLength(0);
+    expect(events).toEqual([notice, { type: 'done' }]);
+  });
+
+  it('never answers ungrounded when grounding fails or throws', async () => {
+    const refused = await grounded(async () => ({ kind: 'error', code: 'burst' }));
+    expect(refused.requests).toHaveLength(0);
+    expect(refused.events).toEqual([{ type: 'error', code: 'burst' }, { type: 'done' }]);
+    const thrown = await grounded(async () => {
+      throw new Error('down');
+    });
+    expect(thrown.requests).toHaveLength(0);
+    expect(thrown.events).toEqual([{ type: 'error', code: 'grounding_unavailable' }, { type: 'done' }]);
   });
 });

@@ -40,7 +40,7 @@ export async function refusalEvent(response: Response): Promise<ChatEvent> {
   return typeof body.resetsAt === 'string' ? { type: 'error', code, resetsAt: body.resetsAt } : { type: 'error', code };
 }
 
-async function resolveHeaders(source: HeaderSource | undefined): Promise<Record<string, string>> {
+export async function resolveHeaders(source: HeaderSource | undefined): Promise<Record<string, string>> {
   if (source === undefined) return {};
   return typeof source === 'function' ? source() : source;
 }

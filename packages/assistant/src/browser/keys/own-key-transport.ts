@@ -1,4 +1,6 @@
+import type { SharedV4ProviderOptions } from '@ai-sdk/provider';
 import type { LanguageModel } from 'ai';
+import type { Ground, GroundingReply } from '../transport/server-grounding';
 import type { BrowserModelFactory } from './browser-models';
 import type { ChatErrorCode, ChatEvent, ChatMessage, ChatTransport, SendOptions } from './chat-transport';
 import { failureKind } from './failure-kind';
@@ -9,11 +11,14 @@ export type StreamPart =
   | { type: 'usage'; inputTokens: number; outputTokens: number }
   | { type: 'error'; error: unknown };
 
+export type CallOptions = SharedV4ProviderOptions;
+
 export type StreamRequest = {
   model: LanguageModel;
   messages: ChatMessage[];
   system?: string;
   maxOutputTokens?: number;
+  providerOptions?: CallOptions;
   abortSignal?: AbortSignal;
 };
 
@@ -23,7 +28,14 @@ export type OwnKeyTransportSettings = {
   system?: string;
   maxOutputTokens?: number;
   run?: StreamRunner;
+  ground?: Ground;
 };
+
+export const PROVIDER_CALL_OPTIONS: Readonly<Partial<Record<ProviderId, CallOptions>>> = {
+  anthropic: { anthropic: { thinking: { type: 'disabled' }, effort: 'low' } },
+};
+
+type Grounded = Extract<GroundingReply, { kind: 'answer' }>;
 
 async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPart> {
   const { streamText } = await import('ai');
@@ -32,6 +44,7 @@ async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPar
     messages: request.messages,
     ...(request.system ? { system: request.system } : {}),
     ...(request.maxOutputTokens ? { maxOutputTokens: request.maxOutputTokens } : {}),
+    ...(request.providerOptions ? { providerOptions: request.providerOptions } : {}),
     ...(request.abortSignal ? { abortSignal: request.abortSignal } : {}),
     maxRetries: 0,
     onError: () => undefined,
@@ -56,6 +69,19 @@ function chosenProvider(options: SendOptions): ProviderId | undefined {
   return options.provider === undefined ? undefined : assertProviderId(options.provider);
 }
 
+async function groundSafely(ground: Ground, messages: ChatMessage[], signal: AbortSignal | undefined): Promise<GroundingReply> {
+  try {
+    return await ground(messages, signal);
+  } catch {
+    return { kind: 'error', code: signal?.aborted ? 'aborted' : 'grounding_unavailable' };
+  }
+}
+
+function joinSystem(base: string | undefined, grounded: Grounded | null): string | undefined {
+  if (!grounded) return base;
+  return base ? `${base}\n\n${grounded.system}` : grounded.system;
+}
+
 export function createOwnKeyTransport(models: BrowserModelFactory, settings: OwnKeyTransportSettings = {}): ChatTransport {
   const run = settings.run ?? streamWithAiSdk;
 
@@ -66,13 +92,26 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
         yield { type: 'error', code: 'no_key' };
         return;
       }
+      const reply = settings.ground ? await groundSafely(settings.ground, messages, options.signal) : null;
+      if (reply?.kind === 'error') {
+        yield { type: 'error', code: reply.code };
+        return;
+      }
+      if (reply?.kind === 'notice') {
+        yield* reply.events.filter((event) => event.type === 'notice' || event.type === 'sources');
+        return;
+      }
+      if (reply) yield { type: 'sources', sources: reply.sources };
       yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
-      const system = options.system ?? settings.system;
+      const system = joinSystem(options.system ?? settings.system, reply);
+      const cap = reply ? reply.maxOutputTokens : settings.maxOutputTokens;
+      const callOptions = PROVIDER_CALL_OPTIONS[chosen.provider];
       const parts = run({
         model: chosen.model,
         messages,
         ...(system ? { system } : {}),
-        ...(settings.maxOutputTokens ? { maxOutputTokens: settings.maxOutputTokens } : {}),
+        ...(cap ? { maxOutputTokens: cap } : {}),
+        ...(callOptions ? { providerOptions: callOptions } : {}),
         ...(options.signal ? { abortSignal: options.signal } : {}),
       });
       for await (const part of parts) {
