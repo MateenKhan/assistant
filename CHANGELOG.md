@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (2026-12-18)
+
+- With your own key and none saved yet, the chat now says "Add your own AI key" with a button that opens the AI settings, instead of telling the person to contact the site owner.
+- When the provider refuses a person's own key, the own-key transport sends `key_refused` (was `auth`), and the chat says the key was refused with the same settings button, instead of asking them to sign in.
+
 ## 0.1.2 (2026-12-17)
 
 - The chat can answer only from your own entries: how-tos, guide sections and FAQ answers (`grounding` on `createChatHandler`). The entries it used come first as sources, and the model is told never to state a price.

@@ -57,11 +57,11 @@ describe('own-key transport', () => {
     ]));
     await vault.setKey('openai', PLANTED);
     const events = await collect(transport, 'openai');
-    expect(events.slice(-2)).toEqual([{ type: 'error', code: 'auth' }, { type: 'done' }]);
+    expect(events.slice(-2)).toEqual([{ type: 'error', code: 'key_refused' }, { type: 'done' }]);
     expect(JSON.stringify(events)).not.toContain(PLANTED);
   });
 
-  it('reports a real provider 401 through the AI SDK as auth', async () => {
+  it('reports a real provider 401 through the AI SDK as a refused key', async () => {
     const fetch = vi.fn(async () => new Response(
       JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }),
       { status: 401, headers: { 'content-type': 'application/json' } },
@@ -71,7 +71,7 @@ describe('own-key transport', () => {
     const events = await collect(transport, 'anthropic');
     expect(events).toEqual([
       { type: 'model', provider: 'anthropic', model: 'claude-haiku-5-5' },
-      { type: 'error', code: 'auth' },
+      { type: 'error', code: 'key_refused' },
       { type: 'done' },
     ]);
   });

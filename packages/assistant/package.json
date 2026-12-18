@@ -1,6 +1,6 @@
 {
   "name": "@jugaaadi/assistant",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "An in-app AI assistant for React apps: a chat panel, a Node server part, and add-ons that load only when imported.",
   "keywords": [
     "react",

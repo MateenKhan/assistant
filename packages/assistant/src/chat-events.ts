@@ -9,6 +9,7 @@ export type ChatErrorCode =
   | FailureKind
   | 'provider_error'
   | 'no_key'
+  | 'key_refused'
   | 'aborted'
   | 'not_signed_in'
   | 'chat_disabled'

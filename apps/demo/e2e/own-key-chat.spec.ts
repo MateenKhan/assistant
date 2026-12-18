@@ -128,3 +128,31 @@ test('when the app cannot ground the question, an error shows and Claude is neve
   expect(chatRequests(wire)).toHaveLength(0);
   await expect(page.getByTestId('assistant-panel-messages')).not.toContainText(ANSWER);
 });
+
+test('with no key saved, the notice asks for a key and opens the AI settings', async ({ page }) => {
+  await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.abort());
+  await page.goto('/own-key');
+  await ask(page, 'How do I add a shelf?');
+  const notice = page.getByTestId('assistant-panel-notice');
+  await expect(notice).toHaveAttribute('data-state', 'noKey');
+  await expect(page.getByTestId('assistant-panel-notice-title')).toHaveText('Add your own AI key');
+  await expect(page.getByTestId('assistant-panel-notice-body')).not.toContainText('site owner');
+  await page.getByTestId('assistant-panel-notice-openSettings').click();
+  await expect(page.getByTestId('own-key-settings-keys-anthropic')).toBeVisible();
+});
+
+test('a key the provider refuses gets its own notice, not a sign-in request', async ({ page }) => {
+  await openWithKey(page, 'answer');
+  await page.route('https://api.anthropic.com/**', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    return route.fulfill({
+      status: 401,
+      headers: { ...CORS, 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }),
+    });
+  });
+  await ask(page, 'How many doors for a two metre wardrobe?');
+  await expect(page.getByTestId('assistant-panel-notice')).toHaveAttribute('data-state', 'keyRefused');
+  await expect(page.getByTestId('assistant-panel-notice-signIn')).toHaveCount(0);
+  await expect(page.getByTestId('assistant-panel-notice-openSettings')).toBeVisible();
+});
