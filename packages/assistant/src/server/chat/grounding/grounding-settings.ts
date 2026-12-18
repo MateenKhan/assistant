@@ -7,6 +7,7 @@ export interface GroundingSettings {
   burstPerMinute: number;
   answerTopK: number;
   offTopicMargin: number;
+  offTopicFloor: number;
   maxOutputTokens: number;
 }
 
@@ -16,6 +17,7 @@ export const GROUNDING_DEFAULTS: Readonly<GroundingSettings> = {
   burstPerMinute: 5,
   answerTopK: 4,
   offTopicMargin: 0.05,
+  offTopicFloor: 0,
   maxOutputTokens: 600,
 };
 
@@ -32,6 +34,7 @@ export interface GroundingOptions {
   embedder?: Embedder;
   appName: string;
   offTopicExamples?: string[];
+  offTopicExamplesAs?: 'document' | 'query';
   exampleQuestions?: string[];
   settings?: Partial<GroundingSettings>;
   onMiss?: (miss: GroundingMiss) => void;

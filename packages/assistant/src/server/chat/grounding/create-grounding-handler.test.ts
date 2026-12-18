@@ -7,8 +7,17 @@ import type { ChatAccess } from '../access';
 import { createGroundingHandler } from './create-grounding-handler';
 import { GROUNDING_DEFAULTS } from './grounding-settings';
 
+const SHELF_CARD = {
+  id: 'add-shelf-card',
+  title: 'Add a shelf card',
+  summary: 'Put a new shelf inside a cupboard bay.',
+  keywords: ['shelf'],
+  steps: { desktop: [{ text: 'Click the bay.' }, { text: 'Press Add shelf.' }], phone: [{ text: 'Tap the bay.' }] },
+};
+
 const ENTRIES: KnowledgeEntry[] = [
   { id: 'door-hinge', kind: 'guide', title: 'Change a door hinge', text: 'Open the door panel and pick soft close hinges.', link: '/help/hinges' },
+  { id: SHELF_CARD.id, kind: 'how-to', title: SHELF_CARD.title, text: 'Click the bay and press add shelf card.', card: SHELF_CARD },
   { id: 'shelf-add', kind: 'faq', title: 'Add a shelf', text: 'Press the plus on a cupboard bay to add a shelf.' },
 ];
 
@@ -56,6 +65,25 @@ describe('grounding handler', () => {
     expect(body.system).toContain(DATA_OPEN);
     expect(body.system).toContain('Open the door panel and pick soft close hinges.');
     expect(body.maxOutputTokens).toBe(GROUNDING_DEFAULTS.maxOutputTokens);
+    expect(body.cards[0]).toEqual({
+      id: 'door-hinge',
+      title: 'Change a door hinge',
+      kind: 'guide',
+      link: '/help/hinges',
+      text: 'Open the door panel and pick soft close hinges.',
+    });
+  });
+
+  it('gives a how-to card its summary and its desktop and phone steps', async () => {
+    const handler = await handlerFor();
+    const body = await (await handler(ask('add shelf card'))).json();
+    expect(body.cards[0]).toEqual({
+      id: 'add-shelf-card',
+      title: 'Add a shelf card',
+      kind: 'how-to',
+      text: 'Put a new shelf inside a cupboard bay.',
+      steps: { desktop: ['Click the bay.', 'Press Add shelf.'], phone: ['Tap the bay.'] },
+    });
   });
 
   it('gives an off-topic notice with suggestions', async () => {

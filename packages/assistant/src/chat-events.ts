@@ -9,6 +9,7 @@ export type ChatErrorCode =
   | FailureKind
   | 'provider_error'
   | 'no_key'
+  | 'cards_only'
   | 'key_refused'
   | 'aborted'
   | 'not_signed_in'
@@ -19,6 +20,8 @@ export type ChatErrorCode =
   | 'grounding_unavailable';
 
 export type ChatSource = { id: string; title: string; link?: string; kind: string };
+
+export type ChatCard = ChatSource & { text: string; steps?: { desktop: string[]; phone: string[] } };
 
 export type ChatNoticeReason = 'empty' | 'too_long' | 'repeat' | 'off_topic' | 'not_found';
 

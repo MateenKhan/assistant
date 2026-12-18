@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-18)
+
+- Search by meaning now also runs the keyword search over every entry and merges the two rankings (reciprocal rank fusion), so a question with the right words is found even when its meaning score is low, and a question in another language is found by meaning. Each match carries `meaningScore` and `keywordScore`, and `score` is now the merged score. The result carries `bestMeaning`, the closest entry's meaning score before any floor. New settings: `fusionK`, `fusionDepth`, `keywordWeight`.
+- The off-topic check uses `bestMeaning`, and a new `offTopicFloor` (off by default) calls a question off-topic when even the closest entry is that far from it. `offTopicExamplesAs: 'query'` embeds the off-topic examples as questions. A search can set `onTopic` on its result to skip the check.
+- The model is told to reply in the same language and script as the question.
+- A grounded answer now carries `cards`: each entry's title, text and, for a how-to, its desktop and phone steps. With `withoutKey: 'cards'`, `createOwnKeyTransport` shows the best card to a person with no key saved, with no model call, then a `cards_only` note that offers the AI settings.
+
 ## 0.1.3 (2026-12-18)
 
 - With your own key and none saved yet, the chat now says "Add your own AI key" with a button that opens the AI settings, instead of telling the person to contact the site owner.

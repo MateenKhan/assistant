@@ -218,7 +218,7 @@ describe('grounding misses', () => {
 
   it('answers not_found with the closest keyword entries as sources, no model call, no charge, no daily question used, and tells onMiss', async () => {
     const { handler, provider, beforeCall, afterCall, misses } = await rig();
-    const events = await eventsOf(await handler(ask('print shelf invoices quarterly')));
+    const events = await eventsOf(await handler(ask('print shelf invoices quarterly yearly')));
     expect(events.map((event) => event.type)).toEqual(['notice', 'sources', 'done']);
     expect(events[0]).toMatchObject({ type: 'notice', reason: 'not_found' });
     expect(events[1]).toEqual({ type: 'sources', sources: [{ id: 'shelf-add', title: 'Add a shelf', kind: 'faq' }] });
@@ -290,3 +290,37 @@ describe('grounded answers', () => {
     expect(embedder.queries).toEqual([ANSWERABLE]);
   });
 });
+
+describe('off-topic by meaning', () => {
+  it('calls a question off-topic when even the closest entry is under the off-topic floor', async () => {
+    const { handler, provider, misses } = await rig({ offTopicExamples: [], settings: { offTopicFloor: 0.99 } });
+    const events = await eventsOf(await handler(ask(ANSWERABLE)));
+    expect(events[0]).toMatchObject({ type: 'notice', reason: 'off_topic' });
+    expect(provider.calls).toBe(0);
+    expect(misses).toEqual([expect.objectContaining({ reason: 'off_topic' })]);
+  });
+
+  it('trusts a search that marks its result as on topic', async () => {
+    const embedder = countingEmbedder();
+    const inner = createKnowledgeSearch({ entries: ENTRIES, vectors: await entryVectors(), embedder });
+    const search = { search: async (...args: Parameters<typeof inner.search>) => ({ ...(await inner.search(...args)), onTopic: true }) };
+    const { handler, provider } = await rig({ search, embedder, settings: { offTopicFloor: 0.99 } });
+    const events = await eventsOf(await handler(ask(ANSWERABLE)));
+    expect(events.find((event) => event.type === 'notice')).toBeUndefined();
+    expect(provider.calls).toBe(1);
+  });
+
+  it('embeds the off-topic examples as questions when asked to', async () => {
+    const { handler, embedder } = await rig({ offTopicExamplesAs: 'query' });
+    await eventsOf(await handler(ask('weather forecast tomorrow')));
+    expect(embedder.documents).toEqual([]);
+    expect(embedder.queries).toEqual(expect.arrayContaining(['weather forecast tomorrow', ...OFF_TOPIC]));
+  });
+
+  it('tells the model to answer in the language and script of the question', async () => {
+    const { handler, provider } = await rig();
+    await eventsOf(await handler(ask(ANSWERABLE)));
+    expect(systemOf(provider.callOptions[0]!)).toMatch(/same language and script/i);
+  });
+});
+

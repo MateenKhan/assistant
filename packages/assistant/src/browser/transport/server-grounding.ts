@@ -1,10 +1,10 @@
-import type { ChatErrorCode, ChatEvent, ChatSource } from '../../chat-events';
+import type { ChatCard, ChatErrorCode, ChatEvent, ChatSource } from '../../chat-events';
 import type { ChatMessage } from '../keys/chat-transport';
 import { resolveHeaders, type HeaderSource } from './server-transport';
 
 export type GroundingReply =
   | { kind: 'notice'; events: ChatEvent[] }
-  | { kind: 'answer'; sources: ChatSource[]; system: string; maxOutputTokens: number }
+  | { kind: 'answer'; sources: ChatSource[]; cards?: ChatCard[]; system: string; maxOutputTokens: number }
   | { kind: 'error'; code: ChatErrorCode };
 
 export type Ground = (messages: ChatMessage[], signal?: AbortSignal) => Promise<GroundingReply>;
@@ -39,6 +39,18 @@ function isSources(value: unknown): value is ChatSource[] {
   return Array.isArray(value) && value.every(isSource);
 }
 
+function isTextList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isSteps(value: unknown): boolean {
+  return value === undefined || (isObject(value) && isTextList(value.desktop) && isTextList(value.phone));
+}
+
+function isCards(value: unknown): value is ChatCard[] {
+  return Array.isArray(value) && value.every((card) => isSource(card) && typeof (card as Loose).text === 'string' && isSteps((card as Loose).steps));
+}
+
 function noticeEvents(value: unknown): ChatEvent[] | null {
   if (!Array.isArray(value)) return null;
   const events = value.filter((event): event is ChatEvent => isObject(event) && NOTICE_EVENTS.has(String(event.type)));
@@ -51,10 +63,10 @@ export function parseGroundingReply(value: unknown): GroundingReply {
     const events = noticeEvents(value.events);
     return events ? { kind: 'notice', events } : UNAVAILABLE;
   }
-  const { sources, system, maxOutputTokens } = value;
+  const { sources, system, maxOutputTokens, cards } = value;
   const capped = typeof maxOutputTokens === 'number' && Number.isFinite(maxOutputTokens) && maxOutputTokens > 0;
   if (value.kind !== 'answer' || !isSources(sources) || typeof system !== 'string' || system === '' || !capped) return UNAVAILABLE;
-  return { kind: 'answer', sources, system, maxOutputTokens };
+  return isCards(cards) ? { kind: 'answer', sources, cards, system, maxOutputTokens } : { kind: 'answer', sources, system, maxOutputTokens };
 }
 
 async function readReply(response: Response): Promise<GroundingReply> {

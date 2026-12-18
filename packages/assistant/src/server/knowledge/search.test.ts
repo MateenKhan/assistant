@@ -45,20 +45,23 @@ describe('knowledge search by meaning', () => {
   it('drops every hit under the absolute floor and says no_match', async () => {
     const search = await searchWith(createFakeEmbedder(), { minScore: 0.35 });
     const result = await search.search('weather forecast tomorrow');
-    expect(result).toEqual({ mode: 'meaning', matches: [], reason: 'no_match' });
+    expect(result).toEqual({ mode: 'meaning', matches: [], reason: 'no_match', bestMeaning: expect.any(Number) });
     const strict = await searchWith(createFakeEmbedder(), { minScore: 0.99 });
-    expect((await strict.search('add a shelf')).reason).toBe('no_match');
+    const found = await strict.search('add a shelf');
+    expect(found.matches.length).toBeGreaterThan(0);
+    for (const match of found.matches) expect(match.meaningScore).toBeUndefined();
   });
 
   it('drops hits below the relative floor of the best hit', async () => {
     const loose = await searchWith(createFakeEmbedder(), { minScore: 0, relativeFloor: 0 });
     const all = await loose.search('add a shelf');
     expect(all.matches.length).toBeGreaterThan(1);
-    const best = all.matches[0]?.score ?? 0;
+    const best = all.bestMeaning ?? 0;
     const floored = await searchWith(createFakeEmbedder(), { minScore: 0, relativeFloor: 0.6 });
     const kept = await floored.search('add a shelf');
-    expect(kept.matches.length).toBeLessThan(all.matches.length);
-    for (const match of kept.matches) expect(match.score).toBeGreaterThanOrEqual(best * 0.6);
+    const byMeaning = (matches: typeof kept.matches) => matches.filter((match) => match.meaningScore !== undefined);
+    expect(byMeaning(kept.matches).length).toBeLessThan(byMeaning(all.matches).length);
+    for (const match of byMeaning(kept.matches)) expect(match.meaningScore).toBeGreaterThanOrEqual(best * 0.6);
   });
 });
 

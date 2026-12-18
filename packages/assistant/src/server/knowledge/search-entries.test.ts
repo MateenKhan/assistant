@@ -82,3 +82,39 @@ describe('search over mixed entries', () => {
     expect(result.matches[0]?.entry).toMatchObject({ id: 'change-colour', kind: 'how-to' });
   });
 });
+
+describe('merged search by meaning and keywords', () => {
+  it('finds an entry by its keywords even when its vector is far from the question', async () => {
+    const vectors = await vectorsFor(ENTRIES);
+    const search = createKnowledgeSearch({ entries: ENTRIES, vectors, embedder: createFakeEmbedder() });
+    const result = await search.search('courier');
+    expect(result.mode).toBe('meaning');
+    expect(result.matches.map((match) => match.entry.id)).toContain('faq-delivery');
+  });
+
+  it('gives each match its meaning and keyword scores and the best meaning score of all', async () => {
+    const vectors = await vectorsFor(ENTRIES);
+    const search = createKnowledgeSearch({ entries: ENTRIES, vectors, embedder: createFakeEmbedder() });
+    const result = await search.search('soft close hinges');
+    const top = result.matches[0];
+    expect(top?.entry.id).toBe('guide-hinges');
+    expect(top?.meaningScore).toBeGreaterThan(0.35);
+    expect(top?.keywordScore).toBeGreaterThan(0);
+    expect(result.bestMeaning).toBeCloseTo(top?.meaningScore ?? 0);
+  });
+
+  it('reports the best meaning score even when every hit is under the floor', async () => {
+    const vectors = await vectorsFor(ENTRIES);
+    const search = createKnowledgeSearch({ entries: ENTRIES, vectors, embedder: createFakeEmbedder(), settings: { minScore: 0.99 } });
+    const result = await search.search('zzqq hinges');
+    expect(result.bestMeaning).toBeGreaterThan(0);
+    expect(result.bestMeaning).toBeLessThan(0.99);
+  });
+
+  it('ranks a row both searches agree on above a row only one of them found', async () => {
+    const vectors = await vectorsFor(ENTRIES);
+    const search = createKnowledgeSearch({ entries: ENTRIES, vectors, embedder: createFakeEmbedder(), settings: { topK: 5 } });
+    const result = await search.search('delivery courier arrive');
+    expect(result.matches[0]?.entry.id).toBe('faq-delivery');
+  });
+});

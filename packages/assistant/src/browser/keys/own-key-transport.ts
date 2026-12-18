@@ -1,5 +1,6 @@
 import type { SharedV4ProviderOptions } from '@ai-sdk/provider';
 import type { LanguageModel } from 'ai';
+import type { ChatCard } from '../../chat-events';
 import type { Ground, GroundingReply } from '../transport/server-grounding';
 import type { BrowserModelFactory } from './browser-models';
 import type { ChatErrorCode, ChatEvent, ChatMessage, ChatTransport, SendOptions } from './chat-transport';
@@ -24,12 +25,26 @@ export type StreamRequest = {
 
 export type StreamRunner = (request: StreamRequest) => AsyncIterable<StreamPart>;
 
+export type CardDevice = 'desktop' | 'phone';
+
 export type OwnKeyTransportSettings = {
   system?: string;
   maxOutputTokens?: number;
   run?: StreamRunner;
   ground?: Ground;
+  withoutKey?: 'ask' | 'cards';
+  device?: () => CardDevice;
 };
+
+function deviceByPointer(): CardDevice {
+  return globalThis.matchMedia?.('(pointer: coarse)').matches ? 'phone' : 'desktop';
+}
+
+export function cardMarkdown(card: ChatCard, device: CardDevice): string {
+  const steps = card.steps?.[device] ?? [];
+  const list = steps.map((step, at) => `${at + 1}. ${step}`).join('\n');
+  return [`**${card.title}**`, card.text, ...(list ? [list] : [])].join('\n\n');
+}
 
 export const MODEL_CALL_OPTIONS: Readonly<Record<string, CallOptions>> = {
   'claude-haiku-5-5': { anthropic: { thinking: { type: 'disabled' }, effort: 'low' } },
@@ -86,12 +101,34 @@ function joinSystem(base: string | undefined, grounded: Grounded | null): string
 
 export function createOwnKeyTransport(models: BrowserModelFactory, settings: OwnKeyTransportSettings = {}): ChatTransport {
   const run = settings.run ?? streamWithAiSdk;
+  const device = settings.device ?? deviceByPointer;
+
+  async function* cardsWithoutKey(ground: Ground, messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
+    const reply = await groundSafely(ground, messages, options.signal);
+    if (reply.kind === 'error' && reply.code === 'aborted') {
+      yield { type: 'error', code: 'aborted' };
+      return;
+    }
+    if (reply.kind === 'notice') {
+      yield* reply.events.filter((event) => event.type === 'notice' || event.type === 'sources');
+      return;
+    }
+    const best = reply.kind === 'answer' ? reply.cards?.[0] : undefined;
+    if (reply.kind !== 'answer' || !best) {
+      yield { type: 'error', code: 'no_key' };
+      return;
+    }
+    yield { type: 'sources', sources: reply.sources };
+    yield { type: 'text', delta: cardMarkdown(best, device()) };
+    yield { type: 'error', code: 'cards_only' };
+  }
 
   async function* answer(messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
     try {
       const chosen = await models.fromVault(chosenProvider(options), options.model);
       if (!chosen) {
-        yield { type: 'error', code: 'no_key' };
+        if (settings.withoutKey === 'cards' && settings.ground) yield* cardsWithoutKey(settings.ground, messages, options);
+        else yield { type: 'error', code: 'no_key' };
         return;
       }
       const reply = settings.ground ? await groundSafely(settings.ground, messages, options.signal) : null;
