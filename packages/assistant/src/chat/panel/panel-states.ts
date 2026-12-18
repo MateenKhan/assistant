@@ -1,9 +1,9 @@
 import type { ChatErrorCode } from '../../chat-events';
 import type { IconName } from '../../ui/icon-paths';
 
-export type PanelStateName = 'signedOut' | 'limit' | 'notConfigured' | 'providersDown' | 'offline';
+export type PanelStateName = 'signedOut' | 'limit' | 'notConfigured' | 'noKey' | 'keyRefused' | 'providersDown' | 'offline';
 
-export type PanelNextStep = 'signIn' | 'retry' | 'dismiss';
+export type PanelNextStep = 'signIn' | 'openSettings' | 'retry' | 'dismiss';
 
 export type PanelState = {
   icon: IconName;
@@ -41,6 +41,18 @@ export const PANEL_STATES: Readonly<Record<PanelStateName, PanelState>> = {
     body: () => 'This site has not connected a model yet. Tell the site owner.',
     steps: ['dismiss'],
   },
+  noKey: {
+    icon: 'settings',
+    title: 'Add your own AI key',
+    body: () => 'Open the AI settings, add a key, then send your message again. Your message is kept.',
+    steps: ['openSettings', 'retry', 'dismiss'],
+  },
+  keyRefused: {
+    icon: 'settings',
+    title: 'Your AI key was refused',
+    body: () => 'Check the key in the AI settings or add another, then send your message again. Your message is kept.',
+    steps: ['openSettings', 'retry', 'dismiss'],
+  },
   providersDown: {
     icon: 'info',
     title: 'Every model is down right now',
@@ -64,7 +76,8 @@ const CODE_STATES: Readonly<Partial<Record<ChatErrorCode, PanelStateName>>> = {
   quota: 'limit',
   not_configured: 'notConfigured',
   chat_disabled: 'notConfigured',
-  no_key: 'notConfigured',
+  no_key: 'noKey',
+  key_refused: 'keyRefused',
   offline: 'offline',
   network: 'offline',
 };

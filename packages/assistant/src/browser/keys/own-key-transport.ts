@@ -62,7 +62,9 @@ async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPar
 }
 
 function codeFor(error: unknown, signal: AbortSignal | undefined): ChatErrorCode {
-  return signal?.aborted ? 'aborted' : failureKind(error);
+  if (signal?.aborted) return 'aborted';
+  const kind = failureKind(error);
+  return kind === 'auth' ? 'key_refused' : kind;
 }
 
 function chosenProvider(options: SendOptions): ProviderId | undefined {

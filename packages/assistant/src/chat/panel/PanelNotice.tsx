@@ -6,6 +6,7 @@ export type PanelNoticeProps = {
   state: PanelStateName;
   resetsAt?: string;
   onSignIn?: () => void;
+  onOpenSettings?: () => void;
   onRetry: () => void;
   onDismiss: () => void;
   'data-testid': string;
@@ -15,13 +16,19 @@ type StepButton = Pick<IconButtonProps, 'icon' | 'aria-label' | 'tone'>;
 
 const STEP_BUTTONS: Readonly<Record<PanelNextStep, StepButton>> = {
   signIn: { icon: 'account', 'aria-label': 'Sign in', tone: 'accent' },
+  openSettings: { icon: 'settings', 'aria-label': 'Open AI settings', tone: 'accent' },
   retry: { icon: 'refresh', 'aria-label': 'Try again', tone: 'plain' },
   dismiss: { icon: 'close', 'aria-label': 'Dismiss', tone: 'plain' },
 };
 
-export function PanelNotice({ state, resetsAt, onSignIn, onRetry, onDismiss, 'data-testid': testId }: PanelNoticeProps) {
+export function PanelNotice({ state, resetsAt, onSignIn, onOpenSettings, onRetry, onDismiss, 'data-testid': testId }: PanelNoticeProps) {
   const row = PANEL_STATES[state];
-  const handlers: Readonly<Record<PanelNextStep, (() => void) | undefined>> = { signIn: onSignIn, retry: onRetry, dismiss: onDismiss };
+  const handlers: Readonly<Record<PanelNextStep, (() => void) | undefined>> = {
+    signIn: onSignIn,
+    openSettings: onOpenSettings,
+    retry: onRetry,
+    dismiss: onDismiss,
+  };
   return (
     <div className="assistant-panel-notice" role="alert" data-testid={testId} data-state={state}>
       <Icon name={row.icon} />

@@ -139,18 +139,19 @@ export function AssistantPanel({
     void store.getState().send(describe(message));
   };
 
+  const showSettings = panelSettings.showSettings && aiSettings !== undefined;
   const noticeElement = notice ? (
     <PanelNotice
       state={notice}
       resetsAt={shownProblem?.resetsAt}
       onSignIn={onSignIn}
+      onOpenSettings={showSettings ? () => setSheetOpen(true) : undefined}
       onRetry={() => void store.getState().retryLast()}
       onDismiss={() => setDismissed(problem)}
       data-testid={`${testId}-notice`}
     />
   ) : null;
   const searchQuery = finder?.query ?? fallbackQuery;
-  const showSettings = panelSettings.showSettings && aiSettings !== undefined;
   const closeSheet = (): void => {
     setSheetOpen(false);
     requestAnimationFrame(() => settingsButton.current?.querySelector('button')?.focus());
