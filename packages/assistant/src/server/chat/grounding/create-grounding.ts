@@ -1,4 +1,4 @@
-import type { ChatEvent, ChatSource } from '../../../chat-events';
+import type { ChatCard, ChatEvent, ChatSource } from '../../../chat-events';
 import { fenceAsData } from '../../fence';
 import type { KnowledgeEntry } from '../../knowledge/entry';
 import type { KnowledgeMatch, KnowledgeSearchResult, QueryVector } from '../../knowledge/search';
@@ -14,11 +14,12 @@ export const ANSWER_RULES = [
   'Answer only from the knowledge entries below.',
   'If they do not cover the question, say so plainly and do not guess.',
   'Never state a price, a rate or a cost.',
+  'Reply in the same language and script as the question, even when the entries are in another language.',
 ].join(' ');
 
 export type GroundingAdmission = { kind: 'ok' } | { kind: 'burst' } | { kind: 'notice'; events: ChatEvent[] };
 
-export type GroundingFinding = { kind: 'answer'; sources: ChatSource[]; system: string } | { kind: 'notice'; events: ChatEvent[] };
+export type GroundingFinding = { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; system: string } | { kind: 'notice'; events: ChatEvent[] };
 
 export interface Grounding {
   readonly maxOutputTokens: number;
@@ -45,6 +46,13 @@ export function groundedSection(appName: string, entries: readonly KnowledgeEntr
   return `Knowledge entries for ${appName}. ${ANSWER_RULES}\n${fenceAsData(entries.map(entryBlock).join('\n\n'))}`;
 }
 
+export function toCard(entry: KnowledgeEntry): ChatCard {
+  const card = entry.card;
+  if (!card) return { ...toSource(entry), text: entry.text };
+  const texts = (steps: readonly { text: string }[]) => steps.map((step) => step.text);
+  return { ...toSource(entry), text: card.summary, steps: { desktop: texts(card.steps.desktop), phone: texts(card.steps.phone) } };
+}
+
 function closestOf(matches: readonly KnowledgeMatch[]): GroundingMiss['closest'] {
   return matches.map((match) => ({ id: match.entry.id, title: match.entry.title, score: match.score }));
 }
@@ -69,7 +77,7 @@ async function unitOf(vector: QueryVector | undefined): Promise<Float32Array | n
 export function createGrounding(options: GroundingOptions, log: (line: string) => void): Grounding {
   const settings: GroundingSettings = { ...GROUNDING_DEFAULTS, ...options.settings };
   const memory = createQuestionMemory(settings);
-  const offTopic = createOffTopicCheck(options.offTopicExamples ?? [], options.embedder);
+  const offTopic = createOffTopicCheck(options.offTopicExamples ?? [], options.embedder, options.offTopicExamplesAs);
   const context: NoticeContext = { appName: options.appName, maxChars: settings.maxChars };
   const suggestions = (options.exampleQuestions ?? []).slice(0, MAX_SUGGESTIONS);
 
@@ -97,11 +105,12 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
   };
 
   const isOffTopic = async (question: string, result: KnowledgeSearchResult, vector: QueryVector | undefined): Promise<boolean> => {
-    if (result.mode !== 'meaning' || vector === undefined) return false;
+    if (result.mode !== 'meaning' || vector === undefined || result.onTopic) return false;
+    const best = result.bestMeaning ?? result.matches[0]?.score ?? (await rawBest(question, vector));
+    if (best < settings.offTopicFloor) return true;
     const unit = await unitOf(vector);
     const score = unit ? await offTopic.bestScore(unit) : null;
     if (score === null) return false;
-    const best = result.matches[0]?.score ?? (await rawBest(question, vector));
     return score - best > settings.offTopicMargin;
   };
 
@@ -134,7 +143,7 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
       }
       if (result.matches.length === 0) return notFound(question);
       const top = result.matches.slice(0, settings.answerTopK).map((match) => match.entry);
-      return { kind: 'answer', sources: top.map(toSource), system: groundedSection(options.appName, top) };
+      return { kind: 'answer', sources: top.map(toSource), cards: top.map(toCard), system: groundedSection(options.appName, top) };
     },
   };
 }

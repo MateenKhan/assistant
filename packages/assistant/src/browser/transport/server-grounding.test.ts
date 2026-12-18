@@ -22,6 +22,13 @@ describe('server grounding', () => {
     expect((init?.headers as Record<string, string>)['x-app']).toBe('1');
   });
 
+  it('keeps the cards of an answer and drops a malformed card list', async () => {
+    const cards = [{ id: 's', title: 'Add a shelf', kind: 'faq', text: 'Press plus.', steps: { desktop: ['a'], phone: ['b'] } }];
+    expect(await createServerGrounding({ url: '/g', fetch: replying(200, { ...ANSWER, cards }) })(MESSAGES)).toEqual({ ...ANSWER, cards });
+    const broken = await createServerGrounding({ url: '/g', fetch: replying(200, { ...ANSWER, cards: [{ id: 's' }] }) })(MESSAGES);
+    expect(broken).toEqual(ANSWER);
+  });
+
   it('keeps only notice and sources events from a notice', async () => {
     const notice = { type: 'notice', reason: 'off_topic', text: 'Only Zelva.' };
     const fetch = replying(200, { kind: 'notice', events: [notice, { type: 'proposal' }, { type: 'done' }] });

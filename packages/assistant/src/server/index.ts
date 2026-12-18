@@ -75,7 +75,7 @@ export type {
 } from './knowledge/sync';
 export { startKnowledgeSync } from './knowledge/sync';
 
-export type { ChatNoticeReason, ChatSource } from '../chat-events';
+export type { ChatCard, ChatNoticeReason, ChatSource } from '../chat-events';
 export type {
   GroundingMiss,
   GroundingMissReason,

@@ -1,7 +1,15 @@
 import type { ChatErrorCode } from '../../chat-events';
 import type { IconName } from '../../ui/icon-paths';
 
-export type PanelStateName = 'signedOut' | 'limit' | 'notConfigured' | 'noKey' | 'keyRefused' | 'providersDown' | 'offline';
+export type PanelStateName =
+  | 'signedOut'
+  | 'limit'
+  | 'notConfigured'
+  | 'noKey'
+  | 'cardsOnly'
+  | 'keyRefused'
+  | 'providersDown'
+  | 'offline';
 
 export type PanelNextStep = 'signIn' | 'openSettings' | 'retry' | 'dismiss';
 
@@ -47,6 +55,12 @@ export const PANEL_STATES: Readonly<Record<PanelStateName, PanelState>> = {
     body: () => 'Open the AI settings, add a key, then send your message again. Your message is kept.',
     steps: ['openSettings', 'retry', 'dismiss'],
   },
+  cardsOnly: {
+    icon: 'settings',
+    title: 'Want a written answer?',
+    body: () => 'This is the closest help card. Add your own AI key in the AI settings to get an answer written for you, in your language.',
+    steps: ['openSettings', 'dismiss'],
+  },
   keyRefused: {
     icon: 'settings',
     title: 'Your AI key was refused',
@@ -77,6 +91,7 @@ const CODE_STATES: Readonly<Partial<Record<ChatErrorCode, PanelStateName>>> = {
   not_configured: 'notConfigured',
   chat_disabled: 'notConfigured',
   no_key: 'noKey',
+  cards_only: 'cardsOnly',
   key_refused: 'keyRefused',
   offline: 'offline',
   network: 'offline',

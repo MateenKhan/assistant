@@ -62,7 +62,7 @@ const chat = createChatHandler({
 });
 ```
 
-The embedding service address and keys are environment variables: `EMBEDDINGS_BASE_URL`, `EMBEDDINGS_API_KEY` for questions, and `EMBEDDINGS_REBUILD_API_KEY` for the background rebuild. `sync.status()` reports how many entries are embedded; until they are, the chat answers by keywords. The panel shows sources under each answer, and a suggestion row for each example question.
+The embedding service address and keys are environment variables: `EMBEDDINGS_BASE_URL`, `EMBEDDINGS_API_KEY` for questions, and `EMBEDDINGS_REBUILD_API_KEY` for the background rebuild. `sync.status()` reports how many entries are embedded; until they are, the chat answers by keywords. Once they are, every question runs both searches, by meaning and by keywords, and the two rankings are merged, so a question in another language and one that shares the right words both find their entry. A question counts as off-topic when even the closest entry is far from it in meaning (`offTopicFloor`) or an off-topic example is clearly closer (`offTopicMargin`); with `offTopicExamplesAs: 'query'` the examples are embedded as questions, which suits models that take a question instruction. A search can mark its result `onTopic` to skip that check. The panel shows sources under each answer, and a suggestion row for each example question.
 
 ### 2. The chat panel
 
@@ -134,7 +134,7 @@ const models = createBrowserModels(createKeyVault({ databaseName: 'my-app-keys' 
 const transport = createOwnKeyTransport(models, { ground: createServerGrounding({ url: '/api/assistant/ground' }) });
 ```
 
-The server answers with the matching entries and sources, or with a note for an off-topic or unknown question, which the browser shows with no model call. If the server cannot be reached, the chat shows an error and never answers without your entries. Junk and bursts are refused on the server as in the chat handler. With Claude Haiku 5.5, the default for a Claude key, thinking is turned off so the whole answer fits the output cap. Other Claude models keep their own thinking.
+With `withoutKey: 'cards'`, a person with no key saved still gets the best matching entry, as its title, text and the steps for their device, with no model call, and a note offering a key for a written answer. The server answers with the matching entries and sources, or with a note for an off-topic or unknown question, which the browser shows with no model call. If the server cannot be reached, the chat shows an error and never answers without your entries. Junk and bursts are refused on the server as in the chat handler. With Claude Haiku 5.5, the default for a Claude key, thinking is turned off so the whole answer fits the output cap. Other Claude models keep their own thinking.
 
 ### 3. The video editor and music composer
 

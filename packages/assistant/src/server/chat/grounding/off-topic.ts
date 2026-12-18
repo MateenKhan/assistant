@@ -5,11 +5,18 @@ export interface OffTopicCheck {
   bestScore(question: Float32Array): Promise<number | null>;
 }
 
-export function createOffTopicCheck(examples: readonly string[], embedder: Embedder | undefined): OffTopicCheck {
+export type ExampleKind = 'document' | 'query';
+
+function embedExamples(model: Embedder, examples: readonly string[], kind: ExampleKind): Promise<ArrayLike<number>[]> {
+  if (kind === 'document') return model.embedDocuments(examples);
+  return Promise.all(examples.map((example) => model.embedQuery(example)));
+}
+
+export function createOffTopicCheck(examples: readonly string[], embedder: Embedder | undefined, kind: ExampleKind = 'document'): OffTopicCheck {
   let cached: Promise<ArrayLike<number>[]> | null = null;
   const vectors = (model: Embedder): Promise<ArrayLike<number>[]> => {
     if (!cached) {
-      const pending = Promise.resolve().then(() => model.embedDocuments(examples));
+      const pending = Promise.resolve().then(() => embedExamples(model, examples, kind));
       cached = pending;
       pending.catch(() => {
         if (cached === pending) cached = null;

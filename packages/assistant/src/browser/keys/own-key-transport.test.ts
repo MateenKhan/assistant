@@ -158,3 +158,59 @@ describe('own-key transport with grounding', () => {
     expect(thrown.events).toEqual([{ type: 'error', code: 'grounding_unavailable' }, { type: 'done' }]);
   });
 });
+
+describe('own-key transport without a key, showing cards', () => {
+  const CARDS = [
+    {
+      id: 'add-shelf',
+      title: 'Add a shelf',
+      kind: 'how-to',
+      text: 'Put a new shelf in a bay.',
+      steps: { desktop: ['Click the bay.', 'Press Add shelf.'], phone: ['Tap the bay.', 'Tap Add shelf.'] },
+    },
+    { id: 'faq-hinge', title: 'Which hinges?', kind: 'faq', text: 'Soft close hinges.', link: '/help/hinges' },
+  ];
+  const ANSWER = {
+    kind: 'answer' as const,
+    sources: CARDS.map(({ id, title, kind }) => ({ id, title, kind })),
+    cards: CARDS,
+    system: 'ENTRIES',
+    maxOutputTokens: 600,
+  };
+
+  async function cardsOnly(reply: () => Promise<GroundingReply>, device: 'desktop' | 'phone' = 'desktop') {
+    const ground = vi.fn(reply);
+    const run = vi.fn(scripted([{ type: 'text', delta: 'never' }]));
+    const vault = createKeyVault({ indexedDB: new IDBFactory(), databaseName: `cards-${device}` });
+    const transport = createOwnKeyTransport(createBrowserModels(vault), { run, ground, withoutKey: 'cards', device: () => device });
+    return { ground, run, events: await collect(transport) };
+  }
+
+  it('shows the best card with its steps for the device, calls no model and asks for a key after', async () => {
+    const { ground, run, events } = await cardsOnly(async () => ANSWER, 'phone');
+    expect(ground).toHaveBeenCalledTimes(1);
+    expect(run).not.toHaveBeenCalled();
+    expect(events).toEqual([
+      { type: 'sources', sources: ANSWER.sources },
+      { type: 'text', delta: '**Add a shelf**\n\nPut a new shelf in a bay.\n\n1. Tap the bay.\n2. Tap Add shelf.' },
+      { type: 'error', code: 'cards_only' },
+      { type: 'done' },
+    ]);
+  });
+
+  it('shows a help answer as its title and text', async () => {
+    const { events } = await cardsOnly(async () => ({ ...ANSWER, cards: [CARDS[1]!] }));
+    expect(events[1]).toEqual({ type: 'text', delta: '**Which hinges?**\n\nSoft close hinges.' });
+  });
+
+  it('passes an off-topic notice through and says no_key when there is nothing to show', async () => {
+    const notice: ChatEvent = { type: 'notice', reason: 'off_topic', text: 'Only Zelva.' };
+    const off = await cardsOnly(async () => ({ kind: 'notice', events: [notice] }));
+    expect(off.events).toEqual([notice, { type: 'done' }]);
+    const empty = await cardsOnly(async () => ({ ...ANSWER, cards: [] }));
+    expect(empty.events).toEqual([{ type: 'error', code: 'no_key' }, { type: 'done' }]);
+    const failed = await cardsOnly(async () => ({ kind: 'error', code: 'grounding_unavailable' }));
+    expect(failed.events).toEqual([{ type: 'error', code: 'no_key' }, { type: 'done' }]);
+  });
+});
+

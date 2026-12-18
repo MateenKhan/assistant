@@ -2,6 +2,7 @@ import type { KnowledgeVectors } from './build-index';
 import type { KnowledgeCard } from './card';
 import { MissingKeyError, type Embedder } from './embedder';
 import { cardToEntry, type KnowledgeEntry } from './entry';
+import { fuseRankings, type FusedHit } from './fusion';
 import { entryWords, rankByKeywords } from './keyword-search';
 import { KNOWLEDGE_SEARCH_DEFAULTS, type KnowledgeSearchSettings } from './settings';
 import { applyFloors, pushTopK, type Hit } from './top-k';
@@ -11,6 +12,8 @@ export interface KnowledgeMatch {
   entry: KnowledgeEntry;
   card?: KnowledgeCard;
   score: number;
+  meaningScore?: number;
+  keywordScore?: number;
 }
 
 export interface CardMatch extends KnowledgeMatch {
@@ -24,6 +27,8 @@ export interface KnowledgeSearchResult<M extends KnowledgeMatch = KnowledgeMatch
   matches: M[];
   reason?: 'no_match';
   fallback?: KeywordFallbackReason;
+  bestMeaning?: number;
+  onTopic?: boolean;
 }
 
 export interface KnowledgeSearchOptions {
@@ -105,8 +110,20 @@ function toResult(mode: KnowledgeSearchResult['mode'], hits: Hit[], rows: readon
   return matches.length > 0 ? { mode, matches } : { mode, matches, reason: 'no_match' };
 }
 
-function mergeHits(first: readonly Hit[], second: readonly Hit[], topK: number): Hit[] {
-  return [...first, ...second].sort((a, b) => b.score - a.score).slice(0, Math.max(0, topK));
+function fusedResult(fused: readonly FusedHit[], rows: readonly KnowledgeEntry[], topK: number, bestMeaning: number): KnowledgeSearchResult {
+  const matches = fused.slice(0, Math.max(0, topK)).flatMap((hit) => {
+    const entry = rows[hit.row];
+    if (!entry) return [];
+    const [meaningScore, keywordScore] = hit.parts;
+    return [
+      {
+        ...toMatch(entry, hit.score),
+        ...(meaningScore === undefined ? {} : { meaningScore }),
+        ...(keywordScore === undefined ? {} : { keywordScore }),
+      },
+    ];
+  });
+  return matches.length > 0 ? { mode: 'meaning', matches, bestMeaning } : { mode: 'meaning', matches, reason: 'no_match', bestMeaning };
 }
 
 export function createKnowledgeSearch(options: CardSearchOptions): KnowledgeSearch<CardMatch>;
@@ -121,8 +138,8 @@ export function createKnowledgeSearch(options: KnowledgeSearchOptions): Knowledg
     return (entry && options.vectors?.get(entry.id)) ?? fromFile[row];
   };
 
-  const keywordHits = (query: string, settings: KnowledgeSearchSettings, include?: (row: number) => boolean) =>
-    applyFloors(rankByKeywords(query, keywordIndex, settings.topK, include), settings.keywordMinScore, settings.relativeFloor);
+  const keywordHits = (query: string, settings: KnowledgeSearchSettings, depth = settings.topK) =>
+    applyFloors(rankByKeywords(query, keywordIndex, depth), settings.keywordMinScore, settings.relativeFloor);
 
   const byKeywords = (query: string, settings: KnowledgeSearchSettings, fallback: KeywordFallbackReason) => ({
     ...toResult('keyword', keywordHits(query, settings), rows),
@@ -144,11 +161,19 @@ export function createKnowledgeSearch(options: KnowledgeSearchOptions): Knowledg
       } catch (error) {
         return byKeywords(query, settings, error instanceof MissingKeyError ? 'no_key' : 'embed_failed');
       }
-      const meaning = rankByMeaning(rows.length, vectorAt, vector, settings.topK);
+      const depth = Math.max(settings.topK, settings.fusionDepth);
+      const meaning = rankByMeaning(rows.length, vectorAt, vector, depth);
       if (!meaning.ranked.includes(true)) return byKeywords(query, settings, 'embed_failed');
       const byMeaning = applyFloors(meaning.hits, settings.minScore, settings.relativeFloor);
-      const byWords = keywordHits(query, settings, (row) => !meaning.ranked[row]);
-      return toResult('meaning', mergeHits(byMeaning, byWords, settings.topK), rows);
+      const byWords = keywordHits(query, settings, depth);
+      const fused = fuseRankings(
+        [
+          { hits: byMeaning, weight: 1 },
+          { hits: byWords, weight: settings.keywordWeight },
+        ],
+        settings.fusionK,
+      );
+      return fusedResult(fused, rows, settings.topK, meaning.hits[0]?.score ?? 0);
     },
   };
 }

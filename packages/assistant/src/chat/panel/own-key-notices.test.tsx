@@ -79,6 +79,15 @@ describe('notices for people who bring their own key', () => {
     expect(must('assistant-panel-notice-body').textContent).not.toContain('site owner');
   });
 
+  it('offers a key for a written answer after showing a help card, with no retry', async () => {
+    mount('cards_only', aiSettings());
+    await send('How do I add a shelf?');
+    expect(must('assistant-panel-notice').dataset.state).toBe('cardsOnly');
+    expect(must('assistant-panel-notice-title').textContent).toBe('Want a written answer?');
+    expect(find('assistant-panel-notice-openSettings')).not.toBeNull();
+    expect(find('assistant-panel-notice-retry')).toBeNull();
+  });
+
   it('says the key was refused instead of asking to sign in', async () => {
     mount('key_refused', aiSettings());
     await send('How do I add a shelf?');
