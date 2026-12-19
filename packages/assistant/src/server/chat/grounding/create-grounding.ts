@@ -114,11 +114,24 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
     return score - best > settings.offTopicMargin;
   };
 
+  const suggestionsFor = async (question: string, closest: readonly KnowledgeMatch[]): Promise<string[]> => {
+    if (!options.suggest) return [];
+    try {
+      const given = await options.suggest(question, closest);
+      return given.filter((text) => typeof text === 'string' && text.trim() !== '').slice(0, MAX_SUGGESTIONS);
+    } catch (error) {
+      log(`assistant chat: suggest failed ${error instanceof Error ? error.name : 'error'}`);
+      return [];
+    }
+  };
+
   const notFound = async (question: string): Promise<GroundingFinding> => {
     const floors = { topK: settings.answerTopK, keywordMinScore: 0, relativeFloor: 0 };
     const closest = await searchSafely(question, () => options.search.search(question, floors, { keywordsOnly: true }));
     tell({ question, reason: 'not_found', closest: closestOf(closest.matches) });
-    return { kind: 'notice', events: noticeEvents('not_found', context, closest.matches.map((match) => toSource(match.entry))) };
+    const suggestions = await suggestionsFor(question, closest.matches);
+    const sources = closest.matches.map((match) => toSource(match.entry));
+    return { kind: 'notice', events: noticeEvents('not_found', context, sources, suggestions) };
   };
 
   return {

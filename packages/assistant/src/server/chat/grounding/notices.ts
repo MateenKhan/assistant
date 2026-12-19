@@ -11,8 +11,10 @@ const NOTICE_TEXTS: Readonly<Record<ChatNoticeReason, (input: NoticeInput) => st
   repeat: () => 'You asked the same question a moment ago. Please rephrase it or ask something else.',
   off_topic: ({ appName, suggestions }) =>
     `I can only help with questions about ${appName}.${suggestions > 0 ? ' Try one of these:' : ''}`,
-  not_found: ({ appName, sources }) =>
-    `I could not find that in the ${appName} help.${sources > 0 ? ' These are the closest pages:' : ''}`,
+  not_found: ({ appName, sources, suggestions }) => {
+    if (suggestions > 0) return `I could not find that in the ${appName} help. Did you mean one of these?`;
+    return `I could not find that in the ${appName} help.${sources > 0 ? ' These are the closest pages:' : ''}`;
+  },
 };
 
 export type NoticeContext = { appName: string; maxChars: number };
