@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (2026-12-19)
+
+- A question the help does not cover can now get "Did you mean" buttons: a new `suggest` option on the grounding is given the question and the closest entries and returns up to three questions to offer. The not-found note then says "Did you mean one of these?" and shows them as questions the person can send with one tap. With no `suggest`, or when it returns nothing or fails, the note is unchanged.
+
 ## 0.2.0 (2026-12-18)
 
 - Search by meaning now also runs the keyword search over every entry and merges the two rankings (reciprocal rank fusion), so a question with the right words is found even when its meaning score is low, and a question in another language is found by meaning. Each match carries `meaningScore` and `keywordScore`, and `score` is now the merged score. The result carries `bestMeaning`, the closest entry's meaning score before any floor. New settings: `fusionK`, `fusionDepth`, `keywordWeight`.

@@ -1,5 +1,5 @@
 import type { Embedder } from '../../knowledge/embedder';
-import type { KnowledgeSearch } from '../../knowledge/search';
+import type { KnowledgeMatch, KnowledgeSearch } from '../../knowledge/search';
 
 export interface GroundingSettings {
   maxChars: number;
@@ -38,4 +38,5 @@ export interface GroundingOptions {
   exampleQuestions?: string[];
   settings?: Partial<GroundingSettings>;
   onMiss?: (miss: GroundingMiss) => void;
+  suggest?: (question: string, closest: readonly KnowledgeMatch[]) => Promise<readonly string[]> | readonly string[];
 }

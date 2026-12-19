@@ -229,6 +229,36 @@ describe('grounding misses', () => {
     expect(misses[0]).toMatchObject({ reason: 'not_found', closest: [{ id: 'shelf-add', title: 'Add a shelf' }] });
   });
 
+  it('offers "Did you mean" questions on not_found when the site suggests some, given the question and the closest entries', async () => {
+    const asked: { question: string; closest: string[] }[] = [];
+    const suggest = async (question: string, closest: readonly { entry: KnowledgeEntry }[]) => {
+      asked.push({ question, closest: closest.map((match) => match.entry.id) });
+      return ['What can Add a shelf do?', 'How do I save a design file?', 'Third', 'Fourth'];
+    };
+    const { handler, provider, beforeCall } = await rig({ suggest });
+    const events = await eventsOf(await handler(ask('print shelf invoices quarterly yearly')));
+    const notice = events[0];
+    expect(notice).toMatchObject({
+      type: 'notice',
+      reason: 'not_found',
+      suggestions: ['What can Add a shelf do?', 'How do I save a design file?', 'Third'],
+    });
+    expect(notice?.type === 'notice' && notice.text).toContain('Did you mean');
+    expect(asked).toEqual([{ question: 'print shelf invoices quarterly yearly', closest: ['shelf-add'] }]);
+    expect(provider.calls).toBe(0);
+    expect(beforeCall).not.toHaveBeenCalled();
+  });
+
+  it('keeps the plain not_found note when the site suggests nothing or its suggest fails', async () => {
+    for (const suggest of [async () => [], async () => Promise.reject(new Error('down'))]) {
+      const { handler } = await rig({ suggest });
+      const events = await eventsOf(await handler(ask('print shelf invoices quarterly yearly')));
+      expect(events[0]).toMatchObject({ type: 'notice', reason: 'not_found' });
+      expect(events[0]).not.toHaveProperty('suggestions');
+      expect(events[0]?.type === 'notice' && events[0].text).not.toContain('Did you mean');
+    }
+  });
+
   it('does not call a question off-topic when the best entry is as close as the off-topic example', async () => {
     const hinge = ENTRIES[0]!;
     const { handler, provider, misses } = await rig({ offTopicExamples: [`${hinge.title} ${hinge.text}`] });
