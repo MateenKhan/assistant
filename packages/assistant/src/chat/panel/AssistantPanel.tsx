@@ -49,6 +49,12 @@ export type PanelWindowInput = {
   onFeedback?: (messageId: string, helpful: boolean | null) => void;
 };
 
+const SAVING_LABEL: Readonly<Record<string, 'storageFull' | 'storageUnavailable' | 'picturesLeftOut' | undefined>> = {
+  full: 'storageFull',
+  unavailable: 'storageUnavailable',
+  'no-pictures': 'picturesLeftOut',
+};
+
 const WINDOW_COMPOSER: Partial<ComposerSettings> = { look: 'window', showAttach: true, showMention: true, enterOnTouch: 'newline' };
 
 export type AssistantPanelProps = {
@@ -217,7 +223,7 @@ export function AssistantPanel({
               {windowInput.banner}
               {windowed.saving === 'saved' ? null : (
                 <p className="assistant-panel-saving" role="status" data-testid={`${testId}-saving`} data-state={windowed.saving}>
-                  {windowed.saving === 'full' ? labels.storageFull : labels.storageUnavailable}
+                  {SAVING_LABEL[windowed.saving] ? labels[SAVING_LABEL[windowed.saving]!] : null}
                 </p>
               )}
             </>

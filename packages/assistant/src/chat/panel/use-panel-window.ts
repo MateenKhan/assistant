@@ -19,7 +19,7 @@ export type PanelWindowParts = {
   readonly drafts: DraftKeeper | undefined;
   readonly actions: MessageActions;
   readonly context: number | undefined;
-  readonly saving: PanelSaving['state'];
+  readonly saving: PanelSaving['state'] | 'no-pictures';
 };
 
 type InfoLabels = Pick<WindowLabels, 'infoTokens' | 'infoCost'>;
@@ -70,7 +70,10 @@ export function usePanelWindow(
   const activeId = useStore(chats, (state) => state.activeId);
   const active = useStore(chats, (state) => state.active);
   const busyIds = useStore(chats, (state) => state.busyIds);
-  const saving = useStore(chats, (state) => state.saving?.state ?? 'saved');
+  const saving = useStore(chats, (state) => {
+    const now = state.saving?.state ?? 'saved';
+    return now === 'saved' && state.saving?.previewsLeftOut ? 'no-pictures' : now;
+  });
   const store = active ?? fallback;
   const status = useStore(store, (state) => state.status);
   const [info, setInfo] = useState<{ id: string; info: PanelChatInfo } | null>(null);

@@ -17,7 +17,7 @@ export type PanelChatInfo = {
   readonly context?: { readonly share: number } | null;
 };
 
-export type PanelSaving = { readonly state: 'saved' | 'full' | 'unavailable' };
+export type PanelSaving = { readonly state: 'saved' | 'full' | 'unavailable'; readonly previewsLeftOut?: boolean };
 
 export type PanelChatsState = {
   readonly chats: readonly ChatEntry[];

@@ -51,7 +51,10 @@ function Messages({ messages, streaming, actions, waiting, ask }: MessagesView) 
     at: message.at,
     helpful: message.helpful,
     stopped: message.stopped,
-    images: message.files?.flatMap((file) => (file.previewUrl ? [{ url: file.previewUrl, name: file.name }] : [])),
+    images: message.files?.flatMap((file) => {
+      const url = file.previewUrl ?? file.preview;
+      return url ? [{ url, name: file.name }] : [];
+    }),
   }));
   return (
     <MessageList
@@ -67,7 +70,7 @@ function Messages({ messages, streaming, actions, waiting, ask }: MessagesView) 
 }
 
 export function ChatPanelPage() {
-  const chats = useMemo(() => createChatsStore(transport, { backend: 'memory' }), []);
+  const chats = useMemo(() => createChatsStore(transport, { backend: 'memory', keepPreviews: true }), []);
   const windowInput = useMemo<PanelWindowInput>(
     () => ({
       chats,
