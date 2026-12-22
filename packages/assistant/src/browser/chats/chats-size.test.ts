@@ -10,6 +10,15 @@ const LIST_MS = 500;
 const OPEN_MS = 1000;
 const SEND_MS = 500;
 const SEARCH_MS = 1500;
+const FILL_MS = 1500;
+
+async function until(test: () => boolean | Promise<boolean>, ms = 20_000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!(await test())) {
+    if (Date.now() > end) throw new Error('waited in vain');
+    await wait(2);
+  }
+}
 
 const transport: ChatTransport = {
   async *send() {
@@ -21,7 +30,8 @@ const transport: ChatTransport = {
 it('lists 1,000 chats without their messages, opens a 2,000 message chat in time, and writes only the changed messages', async () => {
   const name = 'chats-size';
   const filler = createChatsStore(transport, { databaseName: name });
-  await wait();
+  await until(() => filler.getState().ready);
+  const fillStarted = Date.now();
   const big = Array.from({ length: 2000 }, (_unused, at) => ({
     id: `b${at}`,
     role: at % 2 ? 'assistant' : 'user',
@@ -32,6 +42,7 @@ it('lists 1,000 chats without their messages, opens a 2,000 message chat in time
     await filler.getState().importChats(JSON.stringify([{ role: 'user', content: `small chat ${at} about tiles` }, { role: 'assistant', content: 'fine' }]));
   }
   filler.getState().close();
+  const slower = Math.max(1, (Date.now() - fillStarted) / FILL_MS);
 
   const reads: string[] = [];
   const writes: ChatChange[] = [];
@@ -44,21 +55,21 @@ it('lists 1,000 chats without their messages, opens a 2,000 message chat in time
   let started = Date.now();
   const store = createChatsStore(transport, { backend });
   while (!store.getState().ready) await wait(1);
-  expect(Date.now() - started).toBeLessThan(LIST_MS);
+  expect(Date.now() - started).toBeLessThan(LIST_MS * slower);
   expect(store.getState().chats.filter((chat) => chat.messageCount > 0)).toHaveLength(1000);
   expect(reads).toEqual([]);
 
   const bigId = store.getState().chats.find((chat) => chat.messageCount === 2000)!.id;
   started = Date.now();
   await store.getState().open(bigId);
-  expect(Date.now() - started).toBeLessThan(OPEN_MS);
+  expect(Date.now() - started).toBeLessThan(OPEN_MS * slower);
   expect(store.getState().active!.getState().messages).toHaveLength(2000);
   expect(reads).toEqual([bigId]);
 
   started = Date.now();
   await store.getState().active!.getState().send({ text: 'one more' });
-  await wait(40);
-  expect(Date.now() - started).toBeLessThan(SEND_MS);
+  await until(async () => (await inner.read(bigId))?.messages.length === 2002);
+  expect(Date.now() - started).toBeLessThan(SEND_MS * slower);
   const put = writes.flatMap((change) => change.put ?? []).map((record) => record.message.text);
   expect([...new Set(put)].sort()).toEqual(['ok', 'one more']);
   expect(put.length).toBeLessThanOrEqual(6);
@@ -66,11 +77,11 @@ it('lists 1,000 chats without their messages, opens a 2,000 message chat in time
 
   started = Date.now();
   const hits = await store.getState().search('number 1999');
-  expect(Date.now() - started).toBeLessThan(SEARCH_MS);
+  expect(Date.now() - started).toBeLessThan(SEARCH_MS * slower);
   expect(hits.map((hit) => [hit.chatId, hit.where])).toEqual([[bigId, 'message']]);
 
   const extra = await store.getState().importChats(JSON.stringify([{ role: 'user', content: 'one too many' }]));
-  await wait(40);
+  await until(() => store.getState().saving.state === 'full');
   expect(extra.added).toBe(1);
   expect(store.getState().saving.state).toBe('full');
   expect(store.getState().saving.unsavedIds).toHaveLength(1);

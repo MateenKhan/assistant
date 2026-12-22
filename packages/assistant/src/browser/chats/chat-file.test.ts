@@ -10,6 +10,22 @@ import { readChatFile } from './lift-format';
 import { schemaProblems } from './schema-read';
 
 const wait = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function until(test: () => boolean | Promise<boolean>, ms = 20_000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!(await test())) {
+    if (Date.now() > end) throw new Error('waited in vain');
+    await wait(2);
+  }
+}
+
+function stopOf(signal: AbortSignal | undefined): Promise<void> {
+  if (!signal) throw new Error('a slow answer needs a signal to stop it');
+  return new Promise((resolve) => {
+    if (signal.aborted) resolve();
+    else signal.addEventListener('abort', () => resolve(), { once: true });
+  });
+}
 const CONTEXT = { now: 5, newId: () => 'lifted', libraryVersion: '0.0.0' };
 const SECRETS = ['sk-test-SECRETKEY', 'acct-778899', '203.0.113.77', 'device-4f4f4f', 'person@example.test'];
 
@@ -26,7 +42,7 @@ function scripted(): ChatTransport {
               { type: 'sources', sources: [{ id: 's1', title: 'Worktops', link: '/guides/worktops', kind: 'guide', score: 0.81, sent: 'whole', ip: SECRETS[2] }] },
               { type: 'text', delta: 'Answer to ' },
               { type: 'text', delta: question },
-              ...(question.includes('slow') ? [{ type: 'pause' }, { type: 'pause' }, { type: 'pause' }, { type: 'pause' }, { type: 'pause' }, { type: 'pause' }] : []),
+              ...(question.includes('slow') ? [{ type: 'hold' }] : []),
               {
                 type: 'turn',
                 topic: 'kitchen worktop',
@@ -41,7 +57,11 @@ function scripted(): ChatTransport {
               { type: 'done' },
             ];
       for (const event of events) {
-        await wait((event as { type: string }).type === 'pause' ? 25 : 1);
+        if ((event as { type: string }).type === 'hold') {
+          await stopOf(options?.signal);
+          return;
+        }
+        await wait(1);
         if (options?.signal?.aborted) return;
         yield event as ChatEvent;
       }
@@ -63,11 +83,12 @@ async function fullChat(): Promise<{ json: string; md: string; file: ChatFile }>
   await chat().send({ text: 'nothing like this exists' });
   await chat().send({ text: 'this will fail' });
   const stopping = chat().send({ text: 'slow answer please' });
-  await wait(40);
+  await until(() => chat().streaming?.content === 'Answer to slow answer please');
   chat().stop();
   await stopping;
-  await wait(40);
-  const json = (await store.getState().exportChat(id, 'json'))!.text;
+  const exported = async (): Promise<string> => (await store.getState().exportChat(id, 'json'))!.text;
+  await until(async () => (JSON.parse(await exported()) as ChatFile).chats[0]!.messages.some((message) => message.stopped));
+  const json = await exported();
   const md = (await store.getState().exportChat(id, 'md'))!.text;
   return { json, md, file: JSON.parse(json) as ChatFile };
 }

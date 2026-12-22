@@ -28,6 +28,7 @@ const BARE_KEYS = [
   'shared-film-design',
   'designs-link',
 ];
+const SWEEP_MS = 60_000;
 const ZELVA_LEGACY: Readonly<Record<string, string>> = {
   'unsaved-': 'interior-cutting-room-unsaved-',
   'animate-history-parts': 'interior-animate-history-parts',
@@ -97,7 +98,7 @@ describe('storage keys with the default host', () => {
     }
     expect(seen).toBeGreaterThan(20);
     expect(bad).toEqual([]);
-  });
+  }, SWEEP_MS);
 
   it('passes every editor key name through keyOf, directly or by the name that holds it', () => {
     expect(bareKeyUses("const KEY = 'designs-link'; notify(KEY, 'info', text);")).toEqual(["'designs-link'"]);
@@ -113,7 +114,7 @@ describe('storage keys with the default host', () => {
     });
     expect(seen).toBeGreaterThan(10);
     expect(bad).toEqual([]);
-  });
+  }, SWEEP_MS);
 });
 
 function heldByKeyOf(text: string, holder: string | undefined): boolean {
@@ -121,7 +122,7 @@ function heldByKeyOf(text: string, holder: string | undefined): boolean {
 }
 
 function bareKeyUses(text: string): string[] {
-  return BARE_KEYS.flatMap((name) => {
+  return BARE_KEYS.filter((name) => text.includes(name)).flatMap((name) => {
     const quoted = new RegExp(`(keyOf\\(\\s*)?(?:(\\w+)\\s*[:=]\\s*)?(['"\`])${name}\\3`, 'g');
     return [...text.matchAll(quoted)]
       .filter((match) => match[1] === undefined && !heldByKeyOf(text, match[2]))

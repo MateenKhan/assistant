@@ -146,7 +146,7 @@ describe('the list of chats', () => {
 
   it('offers undo for delete and clear, ends the offer after undoMs, and a second delete settles the first', async () => {
     const { backend } = recorder();
-    const store = await make(transport(), { backend, undoMs: 150 });
+    const store = await make(transport(), { backend, undoMs: 1000 });
     const a = store.getState().activeId!;
     await ask(store, 'first chat question');
     const b = store.getState().newChat();
@@ -166,24 +166,27 @@ describe('the list of chats', () => {
     expect(store.getState().chats.find((chat) => chat.id === a)).toMatchObject({ messageCount: 0, questionCount: 0, bytes: 0 });
     expect(store.getState().undo).toMatchObject({ kind: 'clear', chatId: a });
     store.getState().undoLast();
-    await wait(40);
+    await until(() => texts(store).length === 2);
     expect(texts(store)).toEqual(['first chat question', 'Answer to first chat question']);
     expect(store.getState().chats.find((chat) => chat.id === a)).toMatchObject({ messageCount: 2, questionCount: 1 });
+    await until(async () => (await backend.read(a))?.messages.length === 2);
     expect((await backend.read(a))?.messages).toHaveLength(2);
 
     store.getState().remove(a);
     store.getState().remove(b);
     expect(store.getState().undo).toMatchObject({ kind: 'delete', chatId: b });
-    await until(async () => (await backend.read(a)) === undefined, 100);
+    await until(async () => (await backend.read(a)) === undefined, 500);
     store.getState().undoLast();
     await until(() => store.getState().activeId === b);
     expect(ids(store)).toEqual([b]);
 
+    const removedAt = Date.now();
     store.getState().remove(b);
-    await wait(260);
-    expect(store.getState().undo).toBeNull();
+    expect(store.getState().undo).toMatchObject({ kind: 'delete', chatId: b });
+    await until(() => store.getState().undo === null);
+    expect(Date.now() - removedAt).toBeGreaterThanOrEqual(990);
     store.getState().undoLast();
-    await wait(30);
+    await until(async () => (await backend.read(b)) === undefined);
     expect(ids(store)).not.toContain(b);
     expect(await backend.read(b)).toBeUndefined();
   });
@@ -196,14 +199,14 @@ describe('the list of chats', () => {
     const b = first.getState().newChat();
     await ask(first, 'chat to keep');
     first.getState().remove(a);
-    await wait(60);
+    const raw = createIdbBackend({ name });
+    await until(async () => typeof (await raw.read(a))?.head.deletedAt === 'number');
 
     const reloaded = await make(transport(), { databaseName: name, undoMs: 60_000 });
     expect(ids(reloaded)).toContain(b);
     expect(ids(reloaded)).not.toContain(a);
     expect(await reloaded.getState().search('delete')).toEqual([]);
     expect((await reloaded.getState().search('keep')).map((hit) => hit.chatId)).toEqual([b]);
-    const raw = createIdbBackend({ name });
     expect((await raw.read(a))?.head.deletedAt).not.toBeNull();
 
     const later = await make(transport(), { databaseName: name, undoMs: 60_000, now: () => Date.now() + 200_000 });
