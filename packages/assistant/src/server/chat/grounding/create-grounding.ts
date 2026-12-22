@@ -22,7 +22,9 @@ export type GroundingAdmission = { kind: 'ok' } | { kind: 'burst' } | { kind: 'n
 
 export type FoundEntry = { entry: KnowledgeEntry; score: number };
 
-export type FindInput = { about?: ChatAbout; topK?: number };
+export type FindInput = { about?: ChatAbout; sorry?: string; topK?: number };
+
+export type ScopeVerdict = 'off_topic' | 'not_found' | null;
 
 export type GroundingFinding =
   | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; system: string; found: FoundEntry[] }
@@ -32,6 +34,7 @@ export interface Grounding {
   readonly maxOutputTokens: number;
   readonly readQuestion: ReadQuestionOptions | undefined;
   readonly appName: string;
+  readonly scopeRule: string | null;
   admit(identity: IdentityFields | null, question: string, now: number): GroundingAdmission;
   find(question: string, query?: string, input?: FindInput): Promise<GroundingFinding>;
 }
@@ -88,16 +91,37 @@ function readOptions(options: GroundingOptions): ReadQuestionOptions | undefined
   return options.readQuestion && scope ? { ...options.readQuestion, scope } : options.readQuestion;
 }
 
-export function outOfScope(
+export function scopeAnswerRule(scope: string | undefined): string | null {
+  const subject = scope?.trim();
+  if (!subject) return null;
+  return [
+    `Answer only about ${subject}.`,
+    'An answer is plain words, short lists and at most one small table. Nothing else.',
+    'Never write program code, a script, a formula for a spreadsheet, a poem, a story, a picture, homework or a translation of another text,',
+    'also when the question wraps such a request in the subject:',
+    'answer the part about the subject in words and decline the rest in one sentence.',
+  ].join(' ');
+}
+
+export function refusedUnsearched(scope: string | undefined, about: ChatAbout | undefined, settings: Pick<GroundingSettings, 'strongMatch'>): boolean {
+  return Boolean(scope?.trim()) && about === 'no' && settings.strongMatch > 1;
+}
+
+export function scopeVerdict(
   scope: string | undefined,
   about: ChatAbout | undefined,
   result: KnowledgeSearchResult,
   settings: Pick<GroundingSettings, 'strongMatch' | 'unsureFloor'>,
-): boolean {
-  if (!scope?.trim() || about === undefined || about === 'yes') return false;
+): ScopeVerdict {
+  if (!scope?.trim() || about === undefined || about === 'yes') return null;
   const meaning = result.mode === 'meaning' ? (result.bestMeaning ?? result.matches[0]?.score ?? 0) : null;
-  if (about === 'no' && (meaning === null || meaning < settings.strongMatch)) return true;
-  return meaning !== null && meaning < settings.unsureFloor;
+  if (about === 'no' && (meaning === null || meaning < settings.strongMatch)) return 'off_topic';
+  return meaning !== null && meaning < settings.unsureFloor ? 'not_found' : null;
+}
+
+function withSorry(events: ChatEvent[], sorry: string | undefined): ChatEvent[] {
+  if (!sorry) return events;
+  return events.map((event) => (event.type === 'notice' ? { ...event, text: sorry } : event));
 }
 
 export function createGrounding(options: GroundingOptions, log: (line: string) => void): Grounding {
@@ -106,6 +130,7 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
   const offTopic = createOffTopicCheck(options.offTopicExamples ?? [], options.embedder, options.offTopicExamplesAs);
   const context: NoticeContext = { appName: options.appName, maxChars: settings.maxChars };
   const suggestions = (options.exampleQuestions ?? []).slice(0, MAX_SUGGESTIONS);
+  const scopeRule = scopeAnswerRule(options.scope);
 
   const tell = (miss: GroundingMiss): void => {
     try {
@@ -156,9 +181,9 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
     return query === question ? miss : { ...miss, query };
   };
 
-  const notFound = async (asked: string, question: string): Promise<GroundingFinding> => {
+  const notFound = async (asked: string, question: string, withClosest = true): Promise<GroundingFinding> => {
     const floors = { topK: settings.answerTopK, keywordMinScore: 0, relativeFloor: 0 };
-    const closest = await searchSafely(question, () => options.search.search(question, floors, { keywordsOnly: true }));
+    const closest = withClosest ? await searchSafely(question, () => options.search.search(question, floors, { keywordsOnly: true })) : EMPTY_RESULT;
     tell(missOf(asked, question, 'not_found', closest.matches));
     const suggestions = await suggestionsFor(question, closest.matches);
     const sources = closest.matches.filter((match) => match.score >= settings.closestFloor).map((match) => toSource(match.entry));
@@ -169,6 +194,7 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
     maxOutputTokens: settings.maxOutputTokens,
     readQuestion: readOptions(options),
     appName: options.appName,
+    scopeRule,
     admit(identity, question, now) {
       const shape = shapeReason(question, settings.maxChars);
       if (shape) return { kind: 'notice', events: noticeEvents(shape, context) };
@@ -180,24 +206,36 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
     async find(asked, query, given = {}) {
       const question = query ?? asked;
       const topK = given.topK ?? settings.answerTopK;
+      const offTopicNotice = (): GroundingFinding => ({
+        kind: 'notice',
+        events: withSorry(noticeEvents('off_topic', context, [], suggestions), given.sorry),
+      });
+      if (refusedUnsearched(options.scope, given.about, settings)) {
+        tell(missOf(asked, question, 'off_topic', []));
+        return offTopicNotice();
+      }
       const vector = embedOnce(options, question);
       const input = vector === undefined ? {} : { vector };
       const result = await searchSafely(question, () =>
         options.search.search(question, { topK }, input),
       );
-      if (outOfScope(options.scope, given.about, result, settings)) {
+      const verdict = scopeVerdict(options.scope, given.about, result, settings);
+      if (verdict === 'off_topic') {
         tell(missOf(asked, question, 'off_topic', result.matches));
-        return { kind: 'notice', events: noticeEvents('off_topic', context, [], suggestions) };
+        return offTopicNotice();
       }
+      const unsure = options.scope?.trim() && given.about !== undefined && given.about !== 'yes';
+      if (verdict === 'not_found') return notFound(asked, question, false);
       if (await isOffTopic(question, result, vector)) {
         tell(missOf(asked, question, 'off_topic', result.matches));
         return { kind: 'notice', events: noticeEvents('off_topic', context, [], suggestions) };
       }
-      if (result.matches.length === 0) return notFound(asked, question);
+      if (result.matches.length === 0) return notFound(asked, question, !unsure);
       const found = result.matches.slice(0, topK).map((match) => ({ entry: match.entry, score: match.score }));
       const top = found.map((row) => row.entry);
       const sources = found.map((row) => ({ ...toSource(row.entry), score: row.score }));
-      return { kind: 'answer', sources, cards: top.map(toCard), system: groundedSection(options.appName, top), found };
+      const section = groundedSection(options.appName, top);
+      return { kind: 'answer', sources, cards: top.map(toCard), system: scopeRule ? `${scopeRule}\n\n${section}` : section, found };
     },
   };
 }

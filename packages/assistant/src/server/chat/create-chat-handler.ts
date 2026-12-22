@@ -89,7 +89,7 @@ async function buildSystem(settings: Settings, parts: Parts, identity: ChatIdent
   const ruled = settings.offTopicRule ? withOffTopicRule(base) : base;
   const withActions = actions ? `${ruled}\n\n${actions.prompt}` : ruled;
   if (!memory) return withActions + contextBlock(body.context);
-  return `${withActions}\n\n${memoryRules(grounding?.appName ?? null, ANSWER_RULES)}`.trim();
+  return `${withActions}\n\n${memoryRules(grounding?.appName ?? null, ANSWER_RULES, grounding?.scopeRule ?? null)}`.trim();
 }
 
 function callContext(settings: Settings, identity: ChatIdentity | null, link: ReadyLink): CallContext {
@@ -327,7 +327,7 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
   const key = memory && reads ? await readingKey(memory, reads, body, notes) : null;
   const recalled = memory ? await recallReading(memory, key, startedAt) : null;
   const reading = recalled ?? (reads && step ? await readQuestionWith(step, reads, body.messages, memory?.readNotes(notes)) : null);
-  const finding = grounding ? await grounding.find(question, reading?.query, { about: reading?.about, topK: memory?.cardCount }) : null;
+  const finding = grounding ? await grounding.find(question, reading?.query, { about: reading?.about, sorry: reading?.sorry, topK: memory?.cardCount }) : null;
   if (finding?.kind === 'notice') {
     const events = reads && step ? await noticeInLanguage(step, reads, finding.events, reading) : finding.events;
     await settle(settings, identity, meter, secrets);

@@ -1,6 +1,7 @@
 import type { ModelMessage } from 'ai';
 import type { ChatNotePage } from '../../chat-events';
-import { givenQuery } from '../../question/read-question';
+import type { ChatAbout } from '../../chat-events';
+import { givenAbout, givenQuery, givenSorry } from '../../question/read-question';
 import { fenceAsData } from '../fence';
 
 export type ChatRole = 'user' | 'assistant';
@@ -19,6 +20,8 @@ export type ChatBody = {
   lastAnswerAt?: number;
   summary?: true;
   language?: string;
+  about?: ChatAbout;
+  sorry?: string;
 };
 
 const MAX_RAW_NOTES = 200;
@@ -46,6 +49,10 @@ export function parseChatBody(value: unknown, maxTurns: number): ChatBody | null
   if (typeof body.lastAnswerAt === 'number' && Number.isFinite(body.lastAnswerAt)) parsed.lastAnswerAt = body.lastAnswerAt;
   if (body.summary === true) parsed.summary = true;
   if (typeof body.language === 'string') parsed.language = body.language;
+  const about = givenAbout(body.about);
+  if (about) parsed.about = about;
+  const sorry = givenSorry(body.sorry);
+  if (sorry) parsed.sorry = sorry;
   return parsed;
 }
 

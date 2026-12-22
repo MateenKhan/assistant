@@ -23,7 +23,7 @@ export const GROUNDING_DEFAULTS: Readonly<GroundingSettings> = {
   offTopicMargin: 0.05,
   offTopicFloor: 0,
   maxOutputTokens: 600,
-  strongMatch: 0.6,
+  strongMatch: 2,
   unsureFloor: 0.5,
   closestFloor: 0,
 };

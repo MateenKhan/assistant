@@ -36,9 +36,9 @@ export type PreparedTurn = {
   rulesVersion: string;
 };
 
-export function memoryRules(appName: string | null, answerRules: string): string {
+export function memoryRules(appName: string | null, answerRules: string, scopeRule: string | null = null): string {
   const knowledge = appName === null ? [] : [`Knowledge entries for ${appName} come with each question. ${answerRules}`];
-  return [FENCE_RULE, NOTES_RULE, ...knowledge].join('\n');
+  return [...(scopeRule ? [scopeRule] : []), FENCE_RULE, NOTES_RULE, ...knowledge].join('\n');
 }
 
 function firstQuestion(body: ChatBody, notes: readonly ChatNote[]): boolean {

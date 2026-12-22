@@ -110,7 +110,7 @@ export async function noticeInLanguage(
   reading: QuestionReading | null,
 ): Promise<ChatEvent[]> {
   const lines = noticeLines(events);
-  if (!reading || isEnglish(reading.language) || !lines) return events;
+  if (!reading || isEnglish(reading.language) || !lines || reading.about === 'no') return events;
   const text = await step(translatePrompt(reading.language, lines), timeoutOf(options));
   const translated = text === null ? null : parseTranslation(text, lines.length);
   return translated ? withNoticeLines(events, translated) : events;
