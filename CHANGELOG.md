@@ -3,6 +3,11 @@
 ## 0.3.0 (2026-12-19)
 
 - A question the help does not cover can now get "Did you mean" buttons: a new `suggest` option on the grounding is given the question and the closest entries and returns up to three questions to offer. The not-found note then says "Did you mean one of these?" and shows them as questions the person can send with one tap. With no `suggest`, or when it returns nothing or fails, the note is unchanged.
+- The chat can read the question first: a new `readQuestion` option on the grounding (`about`, `featureNames`, `earlierTurns`, `timeoutMs`). The model turns the question, in any language, with typos or as a follow-up, into a short plain English search query. The embedding, the search and the off-topic check use the query, and the answer is still written for the question itself, in its own language. If the step fails or takes over 5 seconds, the question itself is searched.
+- A note for an off-topic or unknown question that follows a read question is shown in the person's language, with its suggestions. Page titles and links stay as they are. An English question makes no extra call.
+- With `readQuestion`, the gate is asked once before the first model call and `afterCall` runs once with the tokens of every step, also for a note or a failed answer. Without it, the order and the counting are unchanged.
+- `createOwnKeyTransport` takes the same `readQuestion` and runs the step in the browser with the person's own key. The grounding request can carry a `query` of at most 300 characters; `createGroundingHandler` searches with it and still calls no model. A `Ground` function now gets the query as an optional third argument.
+- `onMiss` now also carries the `query` that was searched when it differs from the question. `ReadQuestionOptions` is exported from the main and the server entry.
 
 ## 0.2.0 (2026-12-18)
 

@@ -1,4 +1,5 @@
 import type { ChatCard, ChatErrorCode, ChatEvent, ChatSource } from '../../chat-events';
+import { givenQuery } from '../../question/read-question';
 import type { ChatMessage } from '../keys/chat-transport';
 import { resolveHeaders, type HeaderSource } from './server-transport';
 
@@ -7,7 +8,7 @@ export type GroundingReply =
   | { kind: 'answer'; sources: ChatSource[]; cards?: ChatCard[]; system: string; maxOutputTokens: number }
   | { kind: 'error'; code: ChatErrorCode };
 
-export type Ground = (messages: ChatMessage[], signal?: AbortSignal) => Promise<GroundingReply>;
+export type Ground = (messages: ChatMessage[], signal?: AbortSignal, query?: string) => Promise<GroundingReply>;
 
 export type ServerGroundingSettings = {
   url: string;
@@ -82,13 +83,14 @@ async function readReply(response: Response): Promise<GroundingReply> {
 
 export function createServerGrounding(settings: ServerGroundingSettings): Ground {
   const doFetch = settings.fetch ?? ((input, init) => globalThis.fetch(input, init));
-  return async (messages, signal) => {
+  return async (messages, signal, query) => {
+    const asked = givenQuery(query);
     try {
       const response = await doFetch(settings.url, {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json', accept: 'application/json', ...(await resolveHeaders(settings.headers)) },
-        body: JSON.stringify({ messages }),
+        body: JSON.stringify(asked === null ? { messages } : { messages, query: asked }),
         ...(signal ? { signal } : {}),
       });
       return await readReply(response);

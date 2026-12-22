@@ -1,4 +1,5 @@
 import type { ChatCard, ChatEvent, ChatSource } from '../../../chat-events';
+import type { ReadQuestionOptions } from '../../../question/read-question';
 import { fenceAsData } from '../../fence';
 import type { KnowledgeEntry } from '../../knowledge/entry';
 import type { KnowledgeMatch, KnowledgeSearchResult, QueryVector } from '../../knowledge/search';
@@ -23,8 +24,9 @@ export type GroundingFinding = { kind: 'answer'; sources: ChatSource[]; cards: C
 
 export interface Grounding {
   readonly maxOutputTokens: number;
+  readonly readQuestion: ReadQuestionOptions | undefined;
   admit(identity: IdentityFields | null, question: string, now: number): GroundingAdmission;
-  find(question: string): Promise<GroundingFinding>;
+  find(question: string, query?: string): Promise<GroundingFinding>;
 }
 
 const EMPTY_RESULT: KnowledgeSearchResult = { mode: 'keyword', matches: [], reason: 'no_match' };
@@ -125,10 +127,15 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
     }
   };
 
-  const notFound = async (question: string): Promise<GroundingFinding> => {
+  const missOf = (question: string, query: string, reason: GroundingMiss['reason'], matches: readonly KnowledgeMatch[]): GroundingMiss => {
+    const miss: GroundingMiss = { question, reason, closest: closestOf(matches) };
+    return query === question ? miss : { ...miss, query };
+  };
+
+  const notFound = async (asked: string, question: string): Promise<GroundingFinding> => {
     const floors = { topK: settings.answerTopK, keywordMinScore: 0, relativeFloor: 0 };
     const closest = await searchSafely(question, () => options.search.search(question, floors, { keywordsOnly: true }));
-    tell({ question, reason: 'not_found', closest: closestOf(closest.matches) });
+    tell(missOf(asked, question, 'not_found', closest.matches));
     const suggestions = await suggestionsFor(question, closest.matches);
     const sources = closest.matches.map((match) => toSource(match.entry));
     return { kind: 'notice', events: noticeEvents('not_found', context, sources, suggestions) };
@@ -136,6 +143,7 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
 
   return {
     maxOutputTokens: settings.maxOutputTokens,
+    readQuestion: options.readQuestion,
     admit(identity, question, now) {
       const shape = shapeReason(question, settings.maxChars);
       if (shape) return { kind: 'notice', events: noticeEvents(shape, context) };
@@ -144,17 +152,18 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
       if (verdict === 'repeat') return { kind: 'notice', events: noticeEvents('repeat', context) };
       return verdict === 'burst' ? { kind: 'burst' } : { kind: 'ok' };
     },
-    async find(question) {
+    async find(asked, query) {
+      const question = query ?? asked;
       const vector = embedOnce(options, question);
       const input = vector === undefined ? {} : { vector };
       const result = await searchSafely(question, () =>
         options.search.search(question, { topK: settings.answerTopK }, input),
       );
       if (await isOffTopic(question, result, vector)) {
-        tell({ question, reason: 'off_topic', closest: closestOf(result.matches) });
+        tell(missOf(asked, question, 'off_topic', result.matches));
         return { kind: 'notice', events: noticeEvents('off_topic', context, [], suggestions) };
       }
-      if (result.matches.length === 0) return notFound(question);
+      if (result.matches.length === 0) return notFound(asked, question);
       const top = result.matches.slice(0, settings.answerTopK).map((match) => match.entry);
       return { kind: 'answer', sources: top.map(toSource), cards: top.map(toCard), system: groundedSection(options.appName, top) };
     },

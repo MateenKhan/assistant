@@ -83,6 +83,7 @@ export { COMPOSER_DEFAULTS } from './chat/composer/composer-settings';
 export type { HeaderSource, ServerTransportSettings } from './browser/transport/server-transport';
 export { createServerTransport } from './browser/transport/server-transport';
 export type { ChatCard, ChatErrorCode, ChatEvent } from './chat-events';
+export type { ReadQuestionOptions } from './question/read-question';
 export type { LastAnswer } from './chat/composer/Composer';
 export type { SearchEntry, SearchKind, SearchOutcome } from './search/search-entry';
 export { SEARCH_KINDS, buildSearchIndex, searchEntries } from './search/search-entry';

@@ -1,4 +1,5 @@
 import type { ModelMessage } from 'ai';
+import { givenQuery } from '../../question/read-question';
 import { fenceAsData } from '../fence';
 
 export type ChatRole = 'user' | 'assistant';
@@ -11,6 +12,7 @@ export type ChatTurn = {
 export type ChatBody = {
   messages: ChatTurn[];
   context?: string;
+  query?: string;
 };
 
 const ROLES: ReadonlySet<string> = new Set<ChatRole>(['user', 'assistant']);
@@ -27,7 +29,8 @@ export function parseChatBody(value: unknown, maxTurns: number): ChatBody | null
   if (!Array.isArray(body.messages) || body.messages.length === 0) return null;
   if (body.messages.length > maxTurns || !body.messages.every(isTurn)) return null;
   if (body.context !== undefined && typeof body.context !== 'string') return null;
-  return { messages: body.messages, context: body.context };
+  const query = givenQuery(body.query);
+  return query === null ? { messages: body.messages, context: body.context } : { messages: body.messages, context: body.context, query };
 }
 
 export function toModelMessages(body: ChatBody, fenceUserText: boolean): ModelMessage[] {

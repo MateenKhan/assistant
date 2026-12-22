@@ -30,7 +30,7 @@ export function createGroundingHandler(options: GroundingHandlerOptions): (reque
     const admitted = grounding.admit(admission.identity, question, Date.now());
     if (admitted.kind === 'burst') return jsonResponse(429, { code: 'burst' });
     if (admitted.kind === 'notice') return jsonResponse(200, { kind: 'notice', events: admitted.events });
-    const finding = await grounding.find(question);
+    const finding = await grounding.find(question, admission.body.query);
     const reply: GroundingReplyBody =
       finding.kind === 'notice'
         ? { kind: 'notice', events: finding.events }

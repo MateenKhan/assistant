@@ -1,3 +1,4 @@
+import type { ReadQuestionOptions } from '../../../question/read-question';
 import type { Embedder } from '../../knowledge/embedder';
 import type { KnowledgeMatch, KnowledgeSearch } from '../../knowledge/search';
 
@@ -27,6 +28,7 @@ export interface GroundingMiss {
   question: string;
   reason: GroundingMissReason;
   closest: { id: string; title: string; score: number }[];
+  query?: string;
 }
 
 export interface GroundingOptions {
@@ -39,4 +41,5 @@ export interface GroundingOptions {
   settings?: Partial<GroundingSettings>;
   onMiss?: (miss: GroundingMiss) => void;
   suggest?: (question: string, closest: readonly KnowledgeMatch[]) => Promise<readonly string[]> | readonly string[];
+  readQuestion?: ReadQuestionOptions;
 }
