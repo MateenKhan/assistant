@@ -10,7 +10,7 @@ export function useBackCloses(on: boolean, onClose: (() => void) | undefined): v
     let ours = true;
     window.history.pushState({ ...(window.history.state as object | null), [STATE_KEY]: true }, '');
     const onPop = (): void => {
-      if (!ours) return;
+      if (!ours || (window.history.state as Record<string, unknown> | null)?.[STATE_KEY]) return;
       ours = false;
       close.current?.();
     };
