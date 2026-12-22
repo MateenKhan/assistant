@@ -188,7 +188,17 @@ describe('reading the question first', () => {
     expect(beforeCall).toHaveBeenCalledTimes(1);
     expect(afterCall).toHaveBeenCalledTimes(1);
     expect(afterCall.mock.calls[0]?.[1]).toEqual({ inputTokens: 340, outputTokens: 29 });
-    expect(events.find((event) => event.type === 'usage')).toEqual({ type: 'usage', inputTokens: 340, outputTokens: 29, credits: 2 });
+    expect(events.find((event) => event.type === 'usage')).toEqual({
+      type: 'usage',
+      inputTokens: 340,
+      outputTokens: 29,
+      credits: 2,
+      provider: 'a',
+      model: 'claude-haiku-5-5',
+      maxOutputTokens: 600,
+      firstWordMs: expect.any(Number),
+      totalMs: expect.any(Number),
+    });
   });
 
   it('makes no model call for a refused person', async () => {

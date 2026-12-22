@@ -76,13 +76,60 @@ export type { AssistantPanelProps, MessagesView } from './chat/panel/AssistantPa
 export { AssistantPanel } from './chat/panel/AssistantPanel';
 export type { ConversationProblem, ConversationState, ConversationStatus, PanelMessage } from './chat/panel/conversation-store';
 export { createConversationStore } from './chat/panel/conversation-store';
+export type { AskReason, ConversationOptions, ConversationStep, OutgoingMessage, SentFile } from './chat/panel/conversation-store';
+export type {
+  ChatFile,
+  ChatHead,
+  SavedAnswer,
+  SavedAttachment,
+  SavedChat,
+  SavedHistory,
+  SavedMessage,
+  SavedNote,
+  SavedSource,
+  SavedSummary,
+} from './browser/chats/chat-format';
+export { CHAT_FORMAT, CHAT_FORMAT_VERSION } from './browser/chats/chat-format';
+export { CHAT_FILE_SCHEMA } from './browser/chats/chat-schema';
+export type { ChatBackend, ChatChange, SaveProblem, StoredChat, StoredMessage } from './browser/chats/chat-backend';
+export { ChatSaveError, createMemoryBackend } from './browser/chats/chat-backend';
+export type { IdbBackendSettings } from './browser/chats/idb-backend';
+export { createIdbBackend } from './browser/chats/idb-backend';
+export type { ChatInfo, ModelPrice, ModelUse, PriceTable } from './browser/chats/chat-info';
+export { chatInfo, plainSummary } from './browser/chats/chat-info';
+export type { ExportedFile, ExportKind } from './browser/chats/chat-export';
+export { chatMarkdown, exportChats, importChats } from './browser/chats/chat-export';
+export type { ReadResult } from './browser/chats/lift-format';
+export { readChatFile } from './browser/chats/lift-format';
+export type { NamingSettings } from './browser/chats/chat-words';
+export { NAMING_DEFAULTS, nameFrom, titleFrom } from './browser/chats/chat-words';
+export { safeFileName } from './browser/chats/file-name';
+export type { MakePreview, PreviewLimits } from './browser/chats/picture-preview';
+export { browserPreview } from './browser/chats/picture-preview';
+export type { ChatsSettings, ChatsSettingsInput, Summarise, SummaryRequest } from './browser/chats/chats-settings';
+export { CHATS_DEFAULTS, resolveChatsSettings, summaryThrough } from './browser/chats/chats-settings';
+export type { Saving } from './browser/chats/save-queue';
+export type { ChatHit, SearchOptions } from './browser/chats/chat-search';
+export type { ChatsState, ChatUndo, ImportReport } from './browser/chats/chats-store';
+export { createChatsStore } from './browser/chats/chats-store';
+export { LIBRARY_VERSION } from './library-version';
 export type { ComposerMessage, ComposerProps } from './chat/composer/Composer';
 export { Composer } from './chat/composer/Composer';
 export type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './chat/composer/composer-settings';
 export { COMPOSER_DEFAULTS } from './chat/composer/composer-settings';
 export type { HeaderSource, ServerTransportSettings } from './browser/transport/server-transport';
 export { createServerTransport } from './browser/transport/server-transport';
-export type { ChatCard, ChatErrorCode, ChatEvent } from './chat-events';
+export type {
+  ChatAbout,
+  ChatCard,
+  ChatErrorCode,
+  ChatEvent,
+  ChatHistorySent,
+  ChatNote,
+  ChatNotePage,
+  ChatTurnEvent,
+  ChatUsageDetails,
+} from './chat-events';
 export type { ReadQuestionOptions } from './question/read-question';
 export type { LastAnswer } from './chat/composer/Composer';
 export type { SearchEntry, SearchKind, SearchOutcome } from './search/search-entry';
@@ -119,4 +166,37 @@ export type { PanelLabels, PanelSettings, PanelSettingsInput } from './chat/pane
 export { PANEL_DEFAULTS, PANEL_LABELS, resolvePanelSettings } from './chat/panel/panel-settings';
 export type { PanelChangesInput, RenderChanges } from './chat/panel/PanelChanges';
 
+export type { ChatWindowProps, UndoAction } from './chat/window/ChatWindow';
+export { ChatWindow } from './chat/window/ChatWindow';
+export type { ChatEntry, ChatGroup, ChatGroupName } from './chat/window/chat-entry';
+export { groupChats } from './chat/window/chat-entry';
+export type { ContextRingProps } from './chat/window/ContextRing';
+export { ContextRing } from './chat/window/ContextRing';
+export type { WindowInfo } from './chat/window/InfoSheet';
+export type { WindowSize } from './chat/window/WindowHeader';
+export type {
+  ContextRingMode,
+  ExportFormat,
+  WindowLabels,
+  WindowMenuItem,
+  WindowSettings,
+  WindowSettingsInput,
+  WindowWidth,
+} from './chat/window/window-settings';
+export { WINDOW_DEFAULTS, WINDOW_LABELS, resolveWindowSettings } from './chat/window/window-settings';
+export type { SavedFile } from './chat/window/save-file';
+export { saveFile } from './chat/window/save-file';
+export type { PanelWindowInput } from './chat/panel/AssistantPanel';
+export type { PanelChatInfo, PanelChatsState, PanelSaving } from './chat/panel/panel-chats';
+export type { MessageActions } from './chat/messages/message-actions';
+export type { AnswerActionsProps } from './chat/messages/AnswerActions';
+export { AnswerActions } from './chat/messages/AnswerActions';
+export type { AnswerAllows, MessageLook } from './chat/messages/message-types';
+export { ANSWER_ALLOWS_ALL } from './chat/messages/message-list-settings';
+export type { DraftKeeper, LoadMentions } from './chat/composer/composer-settings';
+export type { AttachmentsApi, AttachmentSettings } from './chat/composer/use-attachments';
+export { useAttachments } from './chat/composer/use-attachments';
+
 export const ASSISTANT_ENTRY = '@jugaaadi/assistant' as const;
+export type { ChatFileLimits } from './server/chat/chat-files';
+export { CHAT_FILE_DEFAULTS } from './server/chat/chat-files';

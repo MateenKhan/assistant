@@ -11,6 +11,8 @@ const NOTICE_TEXTS: Readonly<Record<ChatNoticeReason, (input: NoticeInput) => st
   repeat: () => 'You asked the same question a moment ago. Please rephrase it or ask something else.',
   off_topic: ({ appName, suggestions }) =>
     `I can only help with questions about ${appName}.${suggestions > 0 ? ' Try one of these:' : ''}`,
+  ask_back: () => 'Which of these do you mean?',
+  bad_file: () => 'That file could not be read. Please send JPG, PNG, WebP or PDF files, only a few and not too large.',
   not_found: ({ appName, sources, suggestions }) => {
     if (suggestions > 0) return `I could not find that in the ${appName} help. Did you mean one of these?`;
     return `I could not find that in the ${appName} help.${sources > 0 ? ' These are the closest pages:' : ''}`;

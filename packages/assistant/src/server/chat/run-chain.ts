@@ -1,4 +1,4 @@
-import { isStepCount, streamText, type ModelMessage, type ToolSet } from 'ai';
+import { isStepCount, streamText, type ModelMessage, type SystemModelMessage, type ToolSet } from 'ai';
 import type { ToolCall } from '../../actions/action-types';
 import type { CallUsage } from '../call-gate';
 import { classifyProviderError, type ClassifiedError } from '../errors/classify';
@@ -8,7 +8,7 @@ import { safeLine, type ChatLogger } from './safe-log';
 
 export type ChainRequest = {
   links: readonly ReadyLink[];
-  system: string;
+  system: string | SystemModelMessage;
   messages: ModelMessage[];
   tools?: ToolSet;
   signal: AbortSignal;
@@ -42,12 +42,16 @@ function toolCallOf(part: StreamPart): ToolCall | null {
   return call;
 }
 
-function readUsage(value: unknown): CallUsage {
-  const usage = (value ?? {}) as { inputTokens?: unknown; outputTokens?: unknown };
-  return {
+export function readUsage(value: unknown): CallUsage {
+  const usage = (value ?? {}) as { inputTokens?: unknown; outputTokens?: unknown; inputTokenDetails?: { cacheReadTokens?: unknown; cacheWriteTokens?: unknown } };
+  const read: CallUsage = {
     inputTokens: typeof usage.inputTokens === 'number' ? usage.inputTokens : 0,
     outputTokens: typeof usage.outputTokens === 'number' ? usage.outputTokens : 0,
   };
+  const details = usage.inputTokenDetails;
+  if (typeof details?.cacheReadTokens === 'number') read.cacheReadTokens = details.cacheReadTokens;
+  if (typeof details?.cacheWriteTokens === 'number') read.cacheWriteTokens = details.cacheWriteTokens;
+  return read;
 }
 
 async function* attemptLink(link: ReadyLink, request: ChainRequest): AsyncGenerator<ChatEvent, Attempt> {

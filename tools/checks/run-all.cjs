@@ -7,4 +7,5 @@ reportAll([
   require('./env-keys.cjs'),
   require('./file-naming.cjs'),
   require('./editor-boundary.cjs'),
+  require('./library-version.cjs'),
 ]);

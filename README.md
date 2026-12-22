@@ -74,6 +74,37 @@ The model first reads the question and the last four messages (`earlierTurns`) a
 
 With `readQuestion`, the gate is asked once, before the first model call, so a refused person costs nothing. `afterCall` runs once for each admitted question, with the tokens of every step added together, also when the result is a note, the answer fails or the person leaves in the middle of it. A step that was sent and then timed out or was stopped reports no tokens, so its input tokens are counted as an estimate: one token for every four bytes of the prompt. After a failover the one `afterCall` names the provider and model that answered, and the reading tokens of the first model are counted under it. Without `readQuestion` nothing changes.
 
+### Chat memory
+
+Long chats cost tokens because every question carries the whole transcript again. With `memory` the model gets short notes instead, and the server still keeps no conversation.
+
+```ts
+import { createChatHandler } from '@jugaaadi/assistant/server';
+
+export const chat = createChatHandler({
+  chain: [{ provider: 'anthropic' }],
+  systemPrompt: 'You help people use Acme Notes.',
+  grounding: {
+    search,
+    appName: 'Acme Notes',
+    scope: 'note taking, notebooks, sharing and export in Acme Notes',
+    readQuestion: { about: 'Acme Notes' },
+  },
+  memory: {
+    settings: { cardsWhole: 2, cardsAsSummary: 3, notesPerTopic: 3 },
+  },
+});
+```
+
+- After each answer the server sends a `turn` event: the topic, the question in English, a note of at most two lines and the pages shown. Store the note in the browser and send all notes back as `notes` with the next question, with `lastAnswerAt`. When the event carries `notes`, replace your list with it: older notes were joined.
+- The prompt is ordered so that a provider can cache it: fixed rules first, then earlier turns or notes, then the entries beside the question. `decide` is a pure function of time, topic, sizes and prices; pass your own to change the choice.
+- `scope` says in one line what your chat is about. The reading step then answers yes, no or unsure, and a plain no gets a polite note instead of the closest page. Leave it out and nothing changes.
+- A first question that was answered before gets the saved answer without a model call. Pass `answerStore: false` to switch that off, or your own store to share it between servers.
+- `summary: true` with `notes` returns a summary of at most 50 words.
+- Notes and turns from the browser are data: they are cut to size, fenced and never trusted as instructions or for limits.
+- `askBack: true` on the grounding asks one short question back when a question has two meanings, misses a piece or contradicts itself, with full questions to tap. `files: true` on the handler takes pictures and PDF files with a question. `pinned` in the request puts chosen pages first.
+- Replace any part: `topicOf`, `summaryOf`, `noteOf`, `decide`, `answerStore`, `cacheRows`. All numbers are in `MEMORY_DEFAULTS`.
+
 ### 2. The chat panel
 
 ```tsx
@@ -147,6 +178,70 @@ const transport = createOwnKeyTransport(models, { ground: createServerGrounding(
 With `withoutKey: 'cards'`, a person with no key saved still gets the best matching entry, as its title, text and the steps for their device, with no model call, and a note offering a key for a written answer. The server answers with the matching entries and sources, or with a note for an off-topic or unknown question, which the browser shows with no model call. If the server cannot be reached, the chat shows an error and never answers without your entries. Junk and bursts are refused on the server as in the chat handler. With Claude Haiku 5.5, the default for a Claude key, thinking is turned off so the whole answer fits the output cap. Other Claude models keep their own thinking.
 
 Pass the same `readQuestion` to `createOwnKeyTransport` to read the question in the browser with the person's own key and chosen model: `createOwnKeyTransport(models, { ground, readQuestion: { about: 'My App' } })`. The query is sent to your grounding route as `query` beside the messages. The route checks it (one line, at most 300 characters) and searches the question itself when it is missing or not valid. `createGroundingHandler` holds no key and never calls a model, so it ignores `readQuestion`. A person with no key saved costs no call at all. For this short step Claude Haiku 5.5 runs with thinking off. Claude Haiku 4.5 and older Claude models do not think unless asked, so they get the same small output limit and no effort setting. Every other current Claude model keeps its own thinking, which on Claude Opus 5.5, Claude Sonnet 5.5 and later cannot be turned off, so those get low effort and a larger output limit that the thinking fits in.
+
+#### Many chats, kept on the person's device
+
+Nothing here runs unless you create the store. Without it the panel keeps one conversation in memory, as before.
+
+```ts
+import { createChatsStore, createServerTransport, summaryThrough } from '@jugaaadi/assistant';
+
+const transport = createServerTransport({ url: '/api/assistant' });
+
+export const chats = createChatsStore(transport, {
+  app: 'My App',
+  appVersion: '2.4.0',
+  summarise: summaryThrough(transport),
+});
+
+const state = chats.getState();
+await state.active?.getState().send({ text: 'How do I add a shelf?' });
+state.rename(state.activeId!, 'Shelves');
+const hits = await state.search('shelf');
+const details = await state.info(state.activeId!);
+const file = await state.exportChat(state.activeId!, 'json');
+```
+
+`createChatsStore` returns a zustand store. `chats` is the list, pinned first and then by last use, and it never holds messages. `active` is the conversation store of the open chat, the same shape the panel uses today. `busyIds` names the chats whose answer is still being written: an answer goes on when the person opens another chat.
+
+- **Actions:** `newChat`, `open`, `rename`, `pin`, `remove`, `clear`, `undoLast`, `search`, `info`, `exportChat`, `exportAll`, `importChats`, `getDraft`, `setDraft`, `close`. `remove` and `clear` can be undone for `undoMs` (7 seconds); `undo` in the state says what and until when.
+- **Names:** a chat is named from the server's `turn` event (one to three words) and gets a title from it. Without that event the name is the first two meaningful words of the first question and the title its first ten words, in any script, also scripts written without spaces. A name the person typed is never changed. A new name comes only when the topic changes. `naming` sets the word counts, the lengths and the words to skip.
+- **Where chats are kept:** in their own IndexedDB database (`databaseName`, default `assistant-chats`), never in the key store. `backend: 'memory'` keeps nothing after a reload. `backend` also takes your own object with `heads`, `read`, `write`, `remove`, `scan`, `watch` and `close`, for example one that talks to your server. Two windows of one site write field by field and message by message, so neither overwrites the other, and each shows the other's changes.
+- **Limits:** `maxChats` (1,000) and `maxBytes` (50 MB). When the limit is reached, or the browser does not allow saving, chatting goes on, `saving.state` turns to `'full'` or `'unavailable'` and `saving.unsavedIds` names the chats that are not saved. Nothing is deleted to make room; the unsaved chats are written as soon as there is room.
+- **Picture previews:** off by default. With `keepPreviews: true` each attached picture is kept as a small redrawn copy (`previewMaxSide` 320 px, `previewMaxBytes` 30 KB) on the file of its question, so a reloaded chat still shows it, and the `.json` export carries it as an optional `preview`. The full picture and the content of any other file are never kept, the redrawn copy holds no camera data, and a preview is never sent to a model. When storage is full, previews are left out first and the words are kept; `saving.previewsLeftOut` says so. `makePreview` replaces how the copy is made.
+- **Summary:** `info(id)` returns name, title, summary, topics, start, last use, questions, models, tokens in, from cache, to cache and out, the cost when you give `prices`, and how full the context is. The summary is renewed only when the info is asked for and an answer is newer than it: by one model call through `summarise`, or, with `summaryByModel: false` or no `summarise`, as plain text from the notes with no call.
+- **Export and import:** `exportChat(id, 'md' | 'json')` and `exportAll(kind)` return `{ fileName, mime, text }` with a file name that is safe on every system. The `.json` holds everything and `importChats(text)` reads it back, lifting older versions of the format to the current one.
+
+The saved format has a version and a JSON schema, exported as `CHAT_FORMAT_VERSION` and `CHAT_FILE_SCHEMA`. A message holds its text, time, the names and sizes of attached files, whether it was edited, stopped or replaced. An answer also holds provider, model, settings, tokens, seconds to the first word and in all, the sources shown, the search question in English, topic, notice or error code, and whether the person marked it helpful. Times are milliseconds since 1970, UTC. Every object refuses unknown fields: a saved chat never holds a key, an account, an address or a device number.
+
+#### The chat window
+
+The panel also comes as a full chat window: a header, tabs, a list of chats, a quiet question box, plain answers and a composer in one row. It is off until you pass `window`, so existing panels do not change.
+
+```tsx
+import { AssistantPanel, MessageList, createChatsStore } from '@jugaaadi/assistant';
+
+const chats = createChatsStore(transport);
+
+<AssistantPanel
+  transport={transport}
+  window={{ chats, settings: { examples: ['How wide should a walkway be?'] }, onClose: close }}
+  renderMessages={(view) => (
+    <MessageList messages={toListMessages(view)} settings={{ look: 'window' }} actions={view.actions} waiting={view.waiting} />
+  )}
+/>
+```
+
+- **Parts, each a setting** (`window.settings`): `header`, `tabs`, `list`, `newChat`, `menu` (rename, info, export, clear, delete, settings), `close`, `wider`, `taller`, `emptyChat` with up to `maxExamples` example questions, `contextRing` (`'never'`, `'filling'` from `contextRingFrom`, `'always'`), `fullScreenOnPhone`, `backClosesOnPhone`, `shortcuts`. Every text is in `labels`.
+- **Widths:** on a wide window the open chats are tabs with a close cross; they shrink to a least width and then scroll inside their row. From `listBesideFromPx` the list of chats stands beside the chat; below it, and on a phone, it covers the chat. Closing a tab does not delete the chat; delete is in the menu and can be undone.
+- **Chats:** pass the store from `createChatsStore` as `window.chats`. The window draws its list (search, pinned, today, yesterday, earlier), rename, pin, delete and clear with Undo, info and export, and a line when the device is full or does not allow saving. Without `chats` the window shows one chat.
+- **Messages:** `MessageList` with `look: 'window'` draws the question in a soft box and the answer as plain text, with copy, answer again, helpful and not helpful under an answer, and edit and copy under a question. A long question shows its first lines with a fade and opens by one press. `answerAllows` (`lists`, `tables`, `code`, `images`, `links`) says what an answer may hold: a part that is off is never drawn, also when the model sends it. Your own message view works too: `renderMessages` gets `actions` and `waiting`.
+- **Question box** (`settings`): `showAttach` and `allowFiles`, `maxFiles`, `acceptedKinds`, `shrinkPicturesToPx` (a picture is made smaller in the browser before sending), `showMention` and `allowMentions`, `maxMentions`, `voiceOn`, `enterOnTouch`. `window.loadMentions` loads the @ list only when @ is used. Files and chosen pages go to the store as `files` and `pages`.
+- **Context ring:** give `window.context` (0 to 1), or let the store's info give it. Without a value there is no ring. Pressing it opens the info.
+- **Dress it:** every size, space, radius and colour of the window is a CSS variable starting with `--assistant-window-`, set on `.assistant-root`. The colours follow the theme colours, so a themed app needs nothing more.
+- **Keys:** Enter sends and Shift+Enter breaks the line; with `enterOnTouch: 'newline'` Enter breaks the line on a phone. Arrow up in an empty box brings back the last question. Escape closes the list, the info, then the chat. Ctrl+Shift+O starts a new chat.
+
+`ChatWindow`, `ContextRing` and `useAttachments` are exported for apps that build their own panel. `AnswerActions` is the row under an answer (copy, answer again, helpful, not helpful, time) for apps with their own message view: give it the message and the `actions` from `renderMessages`.
 
 ### 3. The video editor and music composer
 

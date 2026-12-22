@@ -61,7 +61,7 @@ describe('grounding handler', () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.kind).toBe('answer');
-    expect(body.sources[0]).toEqual({ id: 'door-hinge', title: 'Change a door hinge', kind: 'guide', link: '/help/hinges' });
+    expect(body.sources[0]).toEqual({ id: 'door-hinge', title: 'Change a door hinge', kind: 'guide', link: '/help/hinges', score: expect.any(Number) });
     expect(body.system).toContain(DATA_OPEN);
     expect(body.system).toContain('Open the door panel and pick soft close hinges.');
     expect(body.maxOutputTokens).toBe(GROUNDING_DEFAULTS.maxOutputTokens);

@@ -1,5 +1,6 @@
 import type { ReadQuestionOptions } from '../../../question/read-question';
 import type { Embedder } from '../../knowledge/embedder';
+import type { KnowledgeEntry } from '../../knowledge/entry';
 import type { KnowledgeMatch, KnowledgeSearch } from '../../knowledge/search';
 
 export interface GroundingSettings {
@@ -10,6 +11,13 @@ export interface GroundingSettings {
   offTopicMargin: number;
   offTopicFloor: number;
   maxOutputTokens: number;
+  strongMatch: number;
+  unsureFloor: number;
+  closestFloor: number;
+  wordFloor: number;
+  pinnedCover: number;
+  maxPinned: number;
+  askBackOptions: number;
 }
 
 export const GROUNDING_DEFAULTS: Readonly<GroundingSettings> = {
@@ -20,6 +28,13 @@ export const GROUNDING_DEFAULTS: Readonly<GroundingSettings> = {
   offTopicMargin: 0.05,
   offTopicFloor: 0,
   maxOutputTokens: 600,
+  strongMatch: 2,
+  unsureFloor: 0.5,
+  closestFloor: 0,
+  wordFloor: 0,
+  pinnedCover: 0.5,
+  maxPinned: 3,
+  askBackOptions: 3,
 };
 
 export type GroundingMissReason = 'not_found' | 'off_topic';
@@ -42,4 +57,8 @@ export interface GroundingOptions {
   onMiss?: (miss: GroundingMiss) => void;
   suggest?: (question: string, closest: readonly KnowledgeMatch[]) => Promise<readonly string[]> | readonly string[];
   readQuestion?: ReadQuestionOptions;
+  scope?: string;
+  askBack?: boolean;
+  pinned?: (ref: string) => readonly KnowledgeEntry[] | Promise<readonly KnowledgeEntry[]>;
+  covers?: (question: string, entries: readonly KnowledgeEntry[]) => boolean;
 }

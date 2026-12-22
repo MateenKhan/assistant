@@ -50,6 +50,24 @@ export const ICON_PATHS = {
   search: { main: [ring(11, 11, 7), 'M21 21l-5-5'] },
   'open-link': { main: ['M7 17 17 7', 'M8 7h9v9'] },
   mic: { main: ['M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0Z', 'M5 11a7 7 0 0 0 14 0'], second: ['M12 18v3', 'M9 21h6'] },
+  more: { main: [ring(5, 12, 1), ring(12, 12, 1), ring(19, 12, 1)] },
+  back: { main: ['M19 12H5', 'M11 6l-6 6 6 6'] },
+  'arrow-up': { main: ['M12 19V5', 'M6 11l6-6 6 6'] },
+  'new-chat': {
+    main: ['M12 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6', 'M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z'],
+  },
+  edit: { main: ['M4 20h4L19 9l-4-4L4 16Z', 'M13 7l4 4'] },
+  pin: { main: ['M9 4h6l-1 6 3 3H7l3-3Z', 'M12 13v7'] },
+  'thumb-up': {
+    main: ['M7 11v9H4v-9Z', 'M7 11l4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1 6a2 2 0 0 1-2 1.7H7'],
+  },
+  'thumb-down': {
+    main: ['M7 13V4H4v9Z', 'M7 13l4 7a2 2 0 0 0 2-2v-4h5a2 2 0 0 0 2-2.3l-1-6A2 2 0 0 0 17 4H7'],
+  },
+  'chat-list': { main: ['M4 5h16v14H4Z', 'M9 5v14'] },
+  taller: { main: ['M12 4v16', 'M8 8l4-4 4 4', 'M8 16l4 4 4-4'] },
+  wider: { main: ['M4 12h16', 'M8 8l-4 4 4 4', 'M16 8l4 4-4 4'] },
+  erase: { main: ['M4 20h16', 'M6.5 16.5l9-9 4 4-6.5 6.5H9Z'] },
 } as const satisfies Record<string, IconShape>;
 
 export type IconName = keyof typeof ICON_PATHS;
