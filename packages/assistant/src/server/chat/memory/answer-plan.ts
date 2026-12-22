@@ -154,7 +154,7 @@ export function planAnswer(input: PlanInput, topic: string): AnswerPlan {
     turns: { count: kept.length, tokens: keptTokens, lastExchangeTokens: tokens.at(-1) ?? 0 },
     notesTokens: notesTokens(fitting, settings),
     cache: input.cacheRow
-      ? { readTimes: input.cacheRow.readTimes, minTokens: input.cacheRow.minTokens(input.modelId), lifetimes: input.cacheRow.lifetimes }
+      ? { readTimes: input.cacheRow.readTimes(input.modelId), minTokens: input.cacheRow.minTokens(input.modelId), lifetimes: input.cacheRow.lifetimes }
       : null,
     limits: { wholeTurns: settings.wholeTurns, turnsTokenLimit: settings.turnsTokenLimit, hotMs: settings.hotMs },
   });

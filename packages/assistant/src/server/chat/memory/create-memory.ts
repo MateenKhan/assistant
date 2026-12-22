@@ -79,7 +79,7 @@ export function createMemory(options: MemoryOptions): ChatMemory {
       return fixedMark({
         fixedTokens: tokensOf(text, settings),
         gapMs: last === undefined ? null : now - last,
-        cache: { readTimes: row.readTimes, minTokens: row.minTokens(modelId), lifetimes: row.lifetimes },
+        cache: { readTimes: row.readTimes(modelId), minTokens: row.minTokens(modelId), lifetimes: row.lifetimes },
       });
     },
     async rulesVersion(text) {
