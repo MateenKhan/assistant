@@ -159,7 +159,16 @@ describe('usage and abort', () => {
       expect.objectContaining({ userId: 'u1', planId: 'free', provider: 'a', model: 'a-model' }),
       { inputTokens: 11, outputTokens: 7 },
     ]);
-    expect(events).toContainEqual({ type: 'usage', inputTokens: 11, outputTokens: 7, credits: 3 });
+    expect(events).toContainEqual({
+      type: 'usage',
+      inputTokens: 11,
+      outputTokens: 7,
+      credits: 3,
+      provider: 'a',
+      model: 'a-model',
+      firstWordMs: expect.any(Number),
+      totalMs: expect.any(Number),
+    });
   });
 
   const SLOW: FakeScript = { kind: 'text', chunks: ['one', 'two', 'three', 'four', 'five', 'six'], delayMs: 40 };

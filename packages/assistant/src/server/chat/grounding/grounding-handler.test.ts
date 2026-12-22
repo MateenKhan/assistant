@@ -275,7 +275,7 @@ describe('grounded answers', () => {
     const events = await eventsOf(await handler(ask(ANSWERABLE)));
     expect(events[0]).toEqual({
       type: 'sources',
-      sources: [{ id: 'door-hinge', title: 'Change a door hinge', link: '/help/hinges', kind: 'guide' }],
+      sources: [{ id: 'door-hinge', title: 'Change a door hinge', link: '/help/hinges', kind: 'guide', score: expect.any(Number) }],
     });
     const firstText = events.findIndex((event) => event.type === 'text');
     expect(firstText).toBeGreaterThan(0);

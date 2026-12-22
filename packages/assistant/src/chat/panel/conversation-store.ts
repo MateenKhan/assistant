@@ -197,6 +197,12 @@ const EVENT_HANDLERS: {
     set({ status: 'streaming', streaming: { ...streaming, content: event.text, notice } });
   },
   done: (_event, set, get) => settle(set, get, { status: 'idle' }),
+  summary: () => undefined,
+  turn: (event, set, get) => {
+    const streaming = get().streaming;
+    const pages = pagesOf(event);
+    if (streaming && pages.length > 0) set({ streaming: { ...streaming, notePages: pages } });
+  },
 };
 
 function pagesOf(event: unknown): readonly AnswerPage[] {
@@ -208,18 +214,8 @@ function pagesOf(event: unknown): readonly AnswerPage[] {
   );
 }
 
-const LATER_HANDLERS: Readonly<Record<string, (event: unknown, set: Setter, get: Getter) => void>> = {
-  turn: (event, set, get) => {
-    const streaming = get().streaming;
-    const pages = pagesOf(event);
-    if (streaming && pages.length > 0) set({ streaming: { ...streaming, notePages: pages } });
-  },
-};
-
 function handle(event: ChatEvent, set: Setter, get: Getter, at: number): void {
-  const known = (EVENT_HANDLERS as Partial<Record<string, EventHandler>>)[event.type];
-  if (known) return known(event as never, set, get, at);
-  LATER_HANDLERS[event.type]?.(event, set, get);
+  (EVENT_HANDLERS as Partial<Record<string, EventHandler>>)[event.type]?.(event as never, set, get, at);
 }
 
 function questionBefore(messages: readonly PanelMessage[], index: number): number {

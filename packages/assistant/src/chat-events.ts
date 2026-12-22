@@ -19,17 +19,58 @@ export type ChatErrorCode =
   | 'burst'
   | 'grounding_unavailable';
 
-export type ChatSource = { id: string; title: string; link?: string; kind: string };
+export type ChatSourceSent = 'whole' | 'summary';
+
+export type ChatSource = { id: string; title: string; link?: string; kind: string; score?: number; sent?: ChatSourceSent };
 
 export type ChatCard = ChatSource & { text: string; steps?: { desktop: string[]; phone: string[] } };
 
-export type ChatNoticeReason = 'empty' | 'too_long' | 'repeat' | 'off_topic' | 'not_found';
+export type ChatNoticeReason = 'empty' | 'too_long' | 'repeat' | 'off_topic' | 'not_found' | 'ask_back' | 'bad_file';
+
+export type ChatNotePage = { address: string; title: string; summary: string };
+
+export type ChatNote = { topic: string; question: string; answer: string; pages: ChatNotePage[]; at: number; joined?: number };
+
+export type ChatAbout = 'yes' | 'no' | 'unsure';
+
+export type ChatHistorySent = 'none' | 'whole' | 'notes';
+
+export type ChatUsageDetails = {
+  provider?: string;
+  model?: string;
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
+  firstWordMs?: number;
+  totalMs?: number;
+  contextTokens?: number;
+  contextLimit?: number;
+  maxOutputTokens?: number;
+  effort?: string;
+  thinking?: string;
+  cached?: boolean;
+  rulesVersion?: string;
+  history?: { sent: ChatHistorySent; turns: number; notes: number };
+};
+
+export type ChatTurnEvent = {
+  type: 'turn';
+  topic: string;
+  question: string;
+  language: string;
+  about: ChatAbout;
+  name?: string;
+  title?: string;
+  note: ChatNote;
+  notes?: ChatNote[];
+};
 
 export type ChatEvent =
   | { type: 'model'; provider: string; model: string }
   | { type: 'text'; delta: string }
   | { type: 'failover'; from: string; to: string; reason: ProviderErrorCode }
-  | { type: 'usage'; inputTokens: number; outputTokens: number; credits?: number }
+  | ({ type: 'usage'; inputTokens: number; outputTokens: number; credits?: number } & ChatUsageDetails)
+  | ChatTurnEvent
+  | { type: 'summary'; text: string }
   | { type: 'error'; code: ChatErrorCode; resetsAt?: string }
   | { type: 'proposal'; proposal: Proposal }
   | { type: 'refused'; refusals: string[] }

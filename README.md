@@ -74,6 +74,37 @@ The model first reads the question and the last four messages (`earlierTurns`) a
 
 With `readQuestion`, the gate is asked once, before the first model call, so a refused person costs nothing. `afterCall` runs once for each admitted question, with the tokens of every step added together, also when the result is a note, the answer fails or the person leaves in the middle of it. A step that was sent and then timed out or was stopped reports no tokens, so its input tokens are counted as an estimate: one token for every four bytes of the prompt. After a failover the one `afterCall` names the provider and model that answered, and the reading tokens of the first model are counted under it. Without `readQuestion` nothing changes.
 
+### Chat memory
+
+Long chats cost tokens because every question carries the whole transcript again. With `memory` the model gets short notes instead, and the server still keeps no conversation.
+
+```ts
+import { createChatHandler } from '@jugaaadi/assistant/server';
+
+export const chat = createChatHandler({
+  chain: [{ provider: 'anthropic' }],
+  systemPrompt: 'You help people use Acme Notes.',
+  grounding: {
+    search,
+    appName: 'Acme Notes',
+    scope: 'note taking, notebooks, sharing and export in Acme Notes',
+    readQuestion: { about: 'Acme Notes' },
+  },
+  memory: {
+    settings: { cardsWhole: 2, cardsAsSummary: 3, notesPerTopic: 3 },
+  },
+});
+```
+
+- After each answer the server sends a `turn` event: the topic, the question in English, a note of at most two lines and the pages shown. Store the note in the browser and send all notes back as `notes` with the next question, with `lastAnswerAt`. When the event carries `notes`, replace your list with it: older notes were joined.
+- The prompt is ordered so that a provider can cache it: fixed rules first, then earlier turns or notes, then the entries beside the question. `decide` is a pure function of time, topic, sizes and prices; pass your own to change the choice.
+- `scope` says in one line what your chat is about. The reading step then answers yes, no or unsure, and a plain no gets a polite note instead of the closest page. Leave it out and nothing changes.
+- A first question that was answered before gets the saved answer without a model call. Pass `answerStore: false` to switch that off, or your own store to share it between servers.
+- `summary: true` with `notes` returns a summary of at most 50 words.
+- Notes and turns from the browser are data: they are cut to size, fenced and never trusted as instructions or for limits.
+- `askBack: true` on the grounding asks one short question back when a question has two meanings, misses a piece or contradicts itself, with full questions to tap. `files: true` on the handler takes pictures and PDF files with a question. `pinned` in the request puts chosen pages first.
+- Replace any part: `topicOf`, `summaryOf`, `noteOf`, `decide`, `answerStore`, `cacheRows`. All numbers are in `MEMORY_DEFAULTS`.
+
 ### 2. The chat panel
 
 ```tsx
@@ -182,6 +213,35 @@ const file = await state.exportChat(state.activeId!, 'json');
 - **Export and import:** `exportChat(id, 'md' | 'json')` and `exportAll(kind)` return `{ fileName, mime, text }` with a file name that is safe on every system. The `.json` holds everything and `importChats(text)` reads it back, lifting older versions of the format to the current one.
 
 The saved format has a version and a JSON schema, exported as `CHAT_FORMAT_VERSION` and `CHAT_FILE_SCHEMA`. A message holds its text, time, the names and sizes of attached files, whether it was edited, stopped or replaced. An answer also holds provider, model, settings, tokens, seconds to the first word and in all, the sources shown, the search question in English, topic, notice or error code, and whether the person marked it helpful. Times are milliseconds since 1970, UTC. Every object refuses unknown fields: a saved chat never holds a key, an account, an address or a device number.
+
+#### The chat window
+
+The panel also comes as a full chat window: a header, tabs, a list of chats, a quiet question box, plain answers and a composer in one row. It is off until you pass `window`, so existing panels do not change.
+
+```tsx
+import { AssistantPanel, MessageList, createChatsStore } from '@jugaaadi/assistant';
+
+const chats = createChatsStore(transport);
+
+<AssistantPanel
+  transport={transport}
+  window={{ chats, settings: { examples: ['How wide should a walkway be?'] }, onClose: close }}
+  renderMessages={(view) => (
+    <MessageList messages={toListMessages(view)} settings={{ look: 'window' }} actions={view.actions} waiting={view.waiting} />
+  )}
+/>
+```
+
+- **Parts, each a setting** (`window.settings`): `header`, `tabs`, `list`, `newChat`, `menu` (rename, info, export, clear, delete, settings), `close`, `wider`, `taller`, `emptyChat` with up to `maxExamples` example questions, `contextRing` (`'never'`, `'filling'` from `contextRingFrom`, `'always'`), `fullScreenOnPhone`, `backClosesOnPhone`, `shortcuts`. Every text is in `labels`.
+- **Widths:** on a wide window the open chats are tabs with a close cross; they shrink to a least width and then scroll inside their row. From `listBesideFromPx` the list of chats stands beside the chat; below it, and on a phone, it covers the chat. Closing a tab does not delete the chat; delete is in the menu and can be undone.
+- **Chats:** pass the store from `createChatsStore` as `window.chats`. The window draws its list (search, pinned, today, yesterday, earlier), rename, pin, delete and clear with Undo, info and export, and a line when the device is full or does not allow saving. Without `chats` the window shows one chat.
+- **Messages:** `MessageList` with `look: 'window'` draws the question in a soft box and the answer as plain text, with copy, answer again, helpful and not helpful under an answer, and edit and copy under a question. A long question shows its first lines with a fade and opens by one press. `answerAllows` (`lists`, `tables`, `code`, `images`, `links`) says what an answer may hold: a part that is off is never drawn, also when the model sends it. Your own message view works too: `renderMessages` gets `actions` and `waiting`.
+- **Question box** (`settings`): `showAttach` and `allowFiles`, `maxFiles`, `acceptedKinds`, `shrinkPicturesToPx` (a picture is made smaller in the browser before sending), `showMention` and `allowMentions`, `maxMentions`, `voiceOn`, `enterOnTouch`. `window.loadMentions` loads the @ list only when @ is used. Files and chosen pages go to the store as `files` and `pages`.
+- **Context ring:** give `window.context` (0 to 1), or let the store's info give it. Without a value there is no ring. Pressing it opens the info.
+- **Dress it:** every size, space, radius and colour of the window is a CSS variable starting with `--assistant-window-`, set on `.assistant-root`. The colours follow the theme colours, so a themed app needs nothing more.
+- **Keys:** Enter sends and Shift+Enter breaks the line; with `enterOnTouch: 'newline'` Enter breaks the line on a phone. Arrow up in an empty box brings back the last question. Escape closes the list, the info, then the chat. Ctrl+Shift+O starts a new chat.
+
+`ChatWindow`, `ContextRing` and `useAttachments` are exported for apps that build their own panel.
 
 ### 3. The video editor and music composer
 

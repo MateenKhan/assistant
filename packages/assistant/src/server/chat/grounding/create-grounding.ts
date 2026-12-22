@@ -1,4 +1,4 @@
-import type { ChatCard, ChatEvent, ChatSource } from '../../../chat-events';
+import type { ChatAbout, ChatCard, ChatEvent, ChatSource } from '../../../chat-events';
 import type { ReadQuestionOptions } from '../../../question/read-question';
 import { fenceAsData } from '../../fence';
 import type { KnowledgeEntry } from '../../knowledge/entry';
@@ -20,13 +20,33 @@ export const ANSWER_RULES = [
 
 export type GroundingAdmission = { kind: 'ok' } | { kind: 'burst' } | { kind: 'notice'; events: ChatEvent[] };
 
-export type GroundingFinding = { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; system: string } | { kind: 'notice'; events: ChatEvent[] };
+export type FoundEntry = { entry: KnowledgeEntry; score: number };
+
+export type Unclear = { ask?: string; meant: readonly string[] };
+
+export type FindInput = {
+  about?: ChatAbout;
+  sorry?: string;
+  didYouMean?: string;
+  unclear?: Unclear;
+  askedBefore?: boolean;
+  pinned?: readonly string[];
+  topK?: number;
+};
+
+export type ScopeVerdict = 'off_topic' | 'not_found' | null;
+
+export type GroundingFinding =
+  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; system: string; found: FoundEntry[] }
+  | { kind: 'notice'; events: ChatEvent[]; asked?: string };
 
 export interface Grounding {
   readonly maxOutputTokens: number;
   readonly readQuestion: ReadQuestionOptions | undefined;
+  readonly appName: string;
+  readonly scopeRule: string | null;
   admit(identity: IdentityFields | null, question: string, now: number): GroundingAdmission;
-  find(question: string, query?: string): Promise<GroundingFinding>;
+  find(question: string, query?: string, input?: FindInput): Promise<GroundingFinding>;
 }
 
 const EMPTY_RESULT: KnowledgeSearchResult = { mode: 'keyword', matches: [], reason: 'no_match' };
@@ -76,12 +96,71 @@ async function unitOf(vector: QueryVector | undefined): Promise<Float32Array | n
   }
 }
 
+function readOptions(options: GroundingOptions): ReadQuestionOptions | undefined {
+  const scope = options.scope?.trim();
+  if (!options.readQuestion) return undefined;
+  return { ...options.readQuestion, ...(scope ? { scope } : {}), ...(options.askBack ? { askBack: true } : {}) };
+}
+
+const COVER_WORD = /[\p{L}\p{N}]{4,}/gu;
+
+export function coveredByWords(question: string, entries: readonly KnowledgeEntry[], share: number): boolean {
+  const asked = [...new Set(question.toLowerCase().match(COVER_WORD) ?? [])];
+  if (asked.length === 0) return entries.length > 0;
+  const text = entries.map((entry) => `${entry.title} ${entry.text} ${(entry.keywords ?? []).join(' ')}`.toLowerCase()).join(' ');
+  return asked.filter((word) => text.includes(word)).length / asked.length >= share;
+}
+
+function uniqueTexts(texts: readonly string[], limit: number): string[] {
+  const seen = new Set<string>();
+  return texts.filter((text) => {
+    const key = text.trim().toLowerCase();
+    if (key === '' || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, Math.max(0, limit));
+}
+
+export function scopeAnswerRule(scope: string | undefined): string | null {
+  const subject = scope?.trim();
+  if (!subject) return null;
+  return [
+    `Answer only about ${subject}.`,
+    'An answer is plain words, short lists, small tables and, where an entry gives one, a picture from the entries. Nothing else.',
+    'Never write program code, a script or a spreadsheet formula, also when the question wraps such a request in the subject:',
+    'answer the part about the subject in words and decline the code in one sentence.',
+    'Decline in one sentence anything else that is not about the subject, such as a poem, homework, news or a translation of another text.',
+  ].join(' ');
+}
+
+export function refusedUnsearched(scope: string | undefined, about: ChatAbout | undefined, settings: Pick<GroundingSettings, 'strongMatch'>): boolean {
+  return Boolean(scope?.trim()) && about === 'no' && settings.strongMatch > 1;
+}
+
+export function scopeVerdict(
+  scope: string | undefined,
+  about: ChatAbout | undefined,
+  result: KnowledgeSearchResult,
+  settings: Pick<GroundingSettings, 'strongMatch' | 'unsureFloor'>,
+): ScopeVerdict {
+  if (!scope?.trim() || about === undefined || about === 'yes') return null;
+  const meaning = result.mode === 'meaning' ? (result.bestMeaning ?? result.matches[0]?.score ?? 0) : null;
+  if (about === 'no' && (meaning === null || meaning < settings.strongMatch)) return 'off_topic';
+  return meaning !== null && meaning < settings.unsureFloor ? 'not_found' : null;
+}
+
+function withSorry(events: ChatEvent[], sorry: string | undefined): ChatEvent[] {
+  if (!sorry) return events;
+  return events.map((event) => (event.type === 'notice' ? { ...event, text: sorry } : event));
+}
+
 export function createGrounding(options: GroundingOptions, log: (line: string) => void): Grounding {
   const settings: GroundingSettings = { ...GROUNDING_DEFAULTS, ...options.settings };
   const memory = createQuestionMemory(settings);
   const offTopic = createOffTopicCheck(options.offTopicExamples ?? [], options.embedder, options.offTopicExamplesAs);
   const context: NoticeContext = { appName: options.appName, maxChars: settings.maxChars };
   const suggestions = (options.exampleQuestions ?? []).slice(0, MAX_SUGGESTIONS);
+  const scopeRule = scopeAnswerRule(options.scope);
 
   const tell = (miss: GroundingMiss): void => {
     try {
@@ -132,18 +211,60 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
     return query === question ? miss : { ...miss, query };
   };
 
-  const notFound = async (asked: string, question: string): Promise<GroundingFinding> => {
+  const notFound = async (asked: string, question: string, withClosest = true): Promise<GroundingFinding> => {
     const floors = { topK: settings.answerTopK, keywordMinScore: 0, relativeFloor: 0 };
-    const closest = await searchSafely(question, () => options.search.search(question, floors, { keywordsOnly: true }));
+    const closest = withClosest ? await searchSafely(question, () => options.search.search(question, floors, { keywordsOnly: true })) : EMPTY_RESULT;
     tell(missOf(asked, question, 'not_found', closest.matches));
-    const suggestions = await suggestionsFor(question, closest.matches);
-    const sources = closest.matches.map((match) => toSource(match.entry));
+    const near = closest.matches.filter((match) => match.score >= settings.closestFloor);
+    const offered = await suggestionsFor(question, closest.matches);
+    const titles = options.askBack && offered.length === 0 ? uniqueTexts(near.map((match) => match.entry.title), MAX_SUGGESTIONS) : [];
+    const suggestions = offered.length > 0 ? offered : titles;
+    const sources = near.map((match) => toSource(match.entry));
     return { kind: 'notice', events: noticeEvents('not_found', context, sources, suggestions) };
+  };
+
+  const pinnedOf = async (refs: readonly string[] | undefined): Promise<FoundEntry[]> => {
+    if (!options.pinned || !refs || refs.length === 0) return [];
+    const found: FoundEntry[] = [];
+    for (const ref of refs.slice(0, settings.maxPinned)) {
+      try {
+        for (const entry of await options.pinned(ref)) {
+          if (!found.some((row) => row.entry.id === entry.id)) found.push({ entry, score: 1 });
+        }
+      } catch (error) {
+        log(`assistant chat: pinned failed ${error instanceof Error ? error.name : 'error'}`);
+      }
+    }
+    return found;
+  };
+
+  const findsSomething = async (text: string): Promise<boolean> => {
+    const vector = embedOnce(options, text);
+    const result = await searchSafely(text, () => options.search.search(text, { topK: 1 }, vector === undefined ? {} : { vector }));
+    return result.matches.length > 0;
+  };
+
+  const askOptions = async (question: string, unclear: Unclear, matches: readonly KnowledgeMatch[]): Promise<string[]> => {
+    const meant = unclear.meant.slice(0, settings.askBackOptions);
+    const kept = (await Promise.all(meant.map(async (option) => ((await findsSomething(option)) ? [option] : [])))).flat();
+    if (kept.length >= settings.askBackOptions) return uniqueTexts(kept, settings.askBackOptions);
+    const offered = await suggestionsFor(question, matches);
+    const titles = matches.map((match) => match.entry.title);
+    return uniqueTexts([...kept, ...offered, ...(kept.length + offered.length < 2 ? titles : [])], settings.askBackOptions);
+  };
+
+  const answerOf = (found: readonly FoundEntry[]): GroundingFinding => {
+    const top = found.map((row) => row.entry);
+    const sources = found.map((row) => ({ ...toSource(row.entry), score: row.score }));
+    const section = groundedSection(options.appName, top);
+    return { kind: 'answer', sources, cards: top.map(toCard), system: scopeRule ? `${scopeRule}\n\n${section}` : section, found: [...found] };
   };
 
   return {
     maxOutputTokens: settings.maxOutputTokens,
-    readQuestion: options.readQuestion,
+    readQuestion: readOptions(options),
+    appName: options.appName,
+    scopeRule,
     admit(identity, question, now) {
       const shape = shapeReason(question, settings.maxChars);
       if (shape) return { kind: 'notice', events: noticeEvents(shape, context) };
@@ -152,20 +273,51 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
       if (verdict === 'repeat') return { kind: 'notice', events: noticeEvents('repeat', context) };
       return verdict === 'burst' ? { kind: 'burst' } : { kind: 'ok' };
     },
-    async find(asked, query) {
+    async find(asked, query, given = {}) {
       const question = query ?? asked;
+      const topK = given.topK ?? settings.answerTopK;
+      const offTopicNotice = (): GroundingFinding => ({
+        kind: 'notice',
+        events: withSorry(noticeEvents('off_topic', context, [], given.didYouMean ? [given.didYouMean] : given.sorry ? [] : suggestions), given.sorry),
+      });
+      if (refusedUnsearched(options.scope, given.about, settings)) {
+        tell(missOf(asked, question, 'off_topic', []));
+        return offTopicNotice();
+      }
+      const pinned = await pinnedOf(given.pinned);
+      const covers = options.covers ?? ((text, entries) => coveredByWords(text, entries, settings.pinnedCover));
+      if (pinned.length > 0 && covers(question, pinned.map((row) => row.entry))) return answerOf(pinned.slice(0, topK));
       const vector = embedOnce(options, question);
       const input = vector === undefined ? {} : { vector };
-      const result = await searchSafely(question, () =>
-        options.search.search(question, { topK: settings.answerTopK }, input),
+      const searched = await searchSafely(question, () =>
+        options.search.search(question, { topK }, input),
       );
+      const byWords = options.embedder !== undefined && searched.mode !== 'meaning';
+      if (byWords) log('assistant chat: the search by meaning did not answer, this question went by words');
+      const result = byWords ? { ...searched, matches: searched.matches.filter((match) => match.score >= settings.wordFloor) } : searched;
+      const verdict = scopeVerdict(options.scope, given.about, result, settings);
+      if (verdict === 'off_topic') {
+        tell(missOf(asked, question, 'off_topic', result.matches));
+        return offTopicNotice();
+      }
+      const unsure = options.scope?.trim() && given.about !== undefined && given.about !== 'yes';
+      if (verdict === 'not_found') return notFound(asked, question, false);
       if (await isOffTopic(question, result, vector)) {
         tell(missOf(asked, question, 'off_topic', result.matches));
         return { kind: 'notice', events: noticeEvents('off_topic', context, [], suggestions) };
       }
-      if (result.matches.length === 0) return notFound(asked, question);
-      const top = result.matches.slice(0, settings.answerTopK).map((match) => match.entry);
-      return { kind: 'answer', sources: top.map(toSource), cards: top.map(toCard), system: groundedSection(options.appName, top) };
+      if (result.matches.length === 0) return notFound(asked, question, !unsure);
+      if (options.askBack && given.unclear && !given.askedBefore) {
+        const offered = await askOptions(question, given.unclear, result.matches);
+        if (offered.length >= 2) {
+          const events = noticeEvents('ask_back', context, [], offered);
+          const ask = given.unclear.ask;
+          return { kind: 'notice', events: ask ? withSorry(events, ask) : events, asked: ask ?? 'which meaning' };
+        }
+      }
+      const searchedRows = result.matches.map((match) => ({ entry: match.entry, score: match.score }));
+      const merged = [...pinned, ...searchedRows.filter((row) => !pinned.some((pin) => pin.entry.id === row.entry.id))];
+      return answerOf(merged.slice(0, topK));
     },
   };
 }

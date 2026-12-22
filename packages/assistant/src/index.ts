@@ -119,7 +119,17 @@ export type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './cha
 export { COMPOSER_DEFAULTS } from './chat/composer/composer-settings';
 export type { HeaderSource, ServerTransportSettings } from './browser/transport/server-transport';
 export { createServerTransport } from './browser/transport/server-transport';
-export type { ChatCard, ChatErrorCode, ChatEvent } from './chat-events';
+export type {
+  ChatAbout,
+  ChatCard,
+  ChatErrorCode,
+  ChatEvent,
+  ChatHistorySent,
+  ChatNote,
+  ChatNotePage,
+  ChatTurnEvent,
+  ChatUsageDetails,
+} from './chat-events';
 export type { ReadQuestionOptions } from './question/read-question';
 export type { LastAnswer } from './chat/composer/Composer';
 export type { SearchEntry, SearchKind, SearchOutcome } from './search/search-entry';
@@ -186,3 +196,5 @@ export type { AttachmentsApi, AttachmentSettings } from './chat/composer/use-att
 export { useAttachments } from './chat/composer/use-attachments';
 
 export const ASSISTANT_ENTRY = '@jugaaadi/assistant' as const;
+export type { ChatFileLimits } from './server/chat/chat-files';
+export { CHAT_FILE_DEFAULTS } from './server/chat/chat-files';

@@ -3,7 +3,7 @@ import type { ChatCard } from '../../chat-events';
 import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
 import { meteredStep, noticeInLanguage, readQuestionWith, type StepEvent, type TextStep } from '../../question/run-steps';
 import { MODEL_CALL_OPTIONS, stepCallSettings, type CallOptions } from '../../question/step-call';
-import type { Ground, GroundingReply } from '../transport/server-grounding';
+import type { Ground, GroundGate, GroundingReply } from '../transport/server-grounding';
 import type { BrowserModelFactory } from './browser-models';
 import type { ChatErrorCode, ChatEvent, ChatMessage, ChatTransport, SendOptions } from './chat-transport';
 import { failureKind } from './failure-kind';
@@ -97,8 +97,10 @@ async function groundSafely(
   messages: ChatMessage[],
   signal: AbortSignal | undefined,
   query?: string,
+  gate?: GroundGate,
 ): Promise<GroundingReply> {
   try {
+    if (gate?.about !== undefined) return await ground(messages, signal, query, gate);
     return query === undefined ? await ground(messages, signal) : await ground(messages, signal, query);
   } catch {
     return { kind: 'error', code: signal?.aborted ? 'aborted' : 'grounding_unavailable' };
@@ -125,6 +127,11 @@ function ownKeyStep(run: StreamRunner, chosen: Chosen, outer: AbortSignal | unde
     outer,
     spent,
   );
+}
+
+function gateOf(reading: QuestionReading | null): GroundGate | undefined {
+  if (!reading?.about) return undefined;
+  return reading.sorry === undefined ? { about: reading.about } : { about: reading.about, sorry: reading.sorry };
 }
 
 function joinSystem(base: string | undefined, grounded: Grounded | null): string | undefined {
@@ -168,7 +175,7 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       const spent: Spent = { inputTokens: 0, outputTokens: 0 };
       const step = reads ? ownKeyStep(run, chosen, options.signal, spent) : null;
       const reading: QuestionReading | null = reads && step ? await readQuestionWith(step, reads, messages) : null;
-      const reply = settings.ground ? await groundSafely(settings.ground, messages, options.signal, reading?.query) : null;
+      const reply = settings.ground ? await groundSafely(settings.ground, messages, options.signal, reading?.query, gateOf(reading)) : null;
       if (reply?.kind === 'error') {
         yield { type: 'error', code: reply.code };
         return;

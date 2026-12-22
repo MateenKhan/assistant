@@ -88,3 +88,25 @@ export type { KnowledgeQueryInput, QueryVector } from './knowledge/search';
 
 export type { GroundingHandlerOptions, GroundingReplyBody } from './chat/grounding/create-grounding-handler';
 export { createGroundingHandler } from './chat/grounding/create-grounding-handler';
+
+export type { ChatAbout, ChatHistorySent, ChatNote, ChatNotePage, ChatTurnEvent, ChatUsageDetails } from '../chat-events';
+export { DATA_CLOSE, DATA_MARK, FENCE_RULE, fenceBriefly } from './fence';
+export type { HistoryRule, MemorySettings } from './chat/memory/memory-settings';
+export { MEMORY_DEFAULTS } from './chat/memory/memory-settings';
+export type { ChatMemory, MemoryOptions, TopicInput, TopicOf } from './chat/memory/create-memory';
+export { createMemory, topicOf } from './chat/memory/create-memory';
+export type { CacheLifetime, CacheRow } from './chat/memory/cache-rows';
+export { CACHE_ROWS, findCacheRow } from './chat/memory/cache-rows';
+export type { CachePrices, Decide, DecideState, Decision, FixedMarkState, HistoryWay } from './chat/memory/decide';
+export { HISTORY_RULES, decide, decideHotTurns, fixedMark } from './chat/memory/decide';
+export type { NoteOf, NoteTurn } from './chat/memory/note';
+export { noteOf } from './chat/memory/note';
+export type { SummaryOf } from './chat/memory/summary';
+export { cutToQuestion, summaryOf } from './chat/memory/summary';
+export { compactNotes } from './chat/memory/compact';
+export type { AnswerStore, SavedAnswer } from './chat/memory/repeat-answers';
+export { createMemoryAnswerStore } from './chat/memory/repeat-answers';
+export type { ChatFile, ChatFileLimits, ChatFileType, FileProblem } from './chat/chat-files';
+export { CHAT_FILE_DEFAULTS, readFiles } from './chat/chat-files';
+export type { QuestionReading, UnclearWhy } from '../question/read-question';
+export { coveredByWords, scopeAnswerRule } from './chat/grounding/create-grounding';

@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.4.0 (2026-12-22)
+
+Three parts. Each is off until you switch it on, so an app that changes nothing keeps the chat it has.
+
+### Many chats, kept on the person's device
+
+- `createChatsStore(transport, options)` holds many chats instead of one: new, open, rename, pin, delete and clear with Undo, search, drafts. The list loads without messages, and an answer goes on while the person opens another chat.
+- A chat gets its name (one to three words) and its title from the server's `turn` event; without that event, from the first meaningful words of the first question, in any script. A name the person typed is never changed.
+- Chats are kept in their own IndexedDB database behind a backend you can replace; `backend: 'memory'` keeps nothing after a reload. `maxChats` and `maxBytes` limit it. When the device is full or does not allow saving, chatting goes on and the state says which chats are not saved; nothing is deleted to make room.
+- `info(id)` gives name, title, summary, topics, times, questions, models, tokens in, from cache, to cache and out, the cost when you give `prices`, and how full the context is. The summary is renewed by one model call only when the info is asked for and an answer is newer than it.
+- `exportChat` and `exportAll` write `.md` or `.json` with safe file names; `importChats` reads the `.json` back and lifts older versions. The saved format has a version and a JSON schema (`CHAT_FORMAT_VERSION`, `CHAT_FILE_SCHEMA`) and keeps, per answer, provider, model, settings, tokens, seconds, the sources shown with their score, topic and note.
+- With `keepPreviews: true` each attached picture is kept as a small redrawn copy, so a reloaded chat still shows it. The full picture and the content of any other file are never kept.
+- The conversation store takes first messages, reports each step, edits a question, answers again, rates an answer, and carries files and chosen pages to the transport.
+
+### The chat window
+
+- `AssistantPanel` takes `window` and then draws a full chat window: a header, tabs, a list of chats, a quiet question box, plain answers and a composer in one row. Every part is a setting in `window.settings`, and every text is in `labels`.
+- On a wide window the open chats are tabs that shrink and then scroll; the list of chats stands beside the chat from `listBesideFromPx` and covers it below that and on a phone. Closing a tab does not delete the chat.
+- With the chats store as `window.chats` the window draws the list (search, pinned, today, yesterday, earlier), rename, pin, delete and clear with Undo, info and export, and a line when the device is full.
+- `MessageList` with `look: 'window'` draws the question in a soft box and the answer as plain text, with copy, answer again, helpful and not helpful, and edit under a question. A long question shows its first lines and opens by one press. `answerAllows` says what an answer may hold (lists, tables, code, images, links); a part that is off is never drawn.
+- The question box can attach files (`allowFiles`, `maxFiles`, `acceptedKinds`, `shrinkPicturesToPx`), choose pages with @ (`allowMentions`, `window.loadMentions`), take voice, and send `files` and `pages` to the store.
+- A context ring shows how full the context is. Sizes, spaces and colours are CSS variables starting with `--assistant-window-`. Keys: Enter sends, Shift+Enter breaks the line, arrow up brings back the last question, Escape closes the list, the info, then the chat. On a phone the window can fill the screen and the back gesture closes it.
+
+### Chat memory, staying on the subject, asking back, files and chosen pages
+
+- Chat memory, off unless you pass `memory` to `createChatHandler`. The server keeps no conversation: after each answer it sends a `turn` event with a short note (topic, the question in English, what was answered in two lines, the pages shown with a one-line summary), and the browser sends its notes back with the next question as `notes`. The model then gets the notes that fit the new question instead of the whole transcript.
+- The prompt has a fixed order: the rules first and always the same, then earlier turns or notes, then the entries for this question beside the question. Providers with a row in `CACHE_ROWS` get cache marks on the fixed part and on unchanged turns. The row knows, per model, the least prompt length that can be cached and the price of a cache read; a model it does not know gets the most careful values. A pure `decide` function picks whole turns or notes: `historyRule: 'cheapest'` by price, `historyRule: 'hot-turns'` whole turns while the last answer is younger than the cache lifetime and notes after a longer gap or a change of topic.
+- Only the best entries go whole, cut to the parts that fit the question (`cardsWhole`, `cardChars`); the next ones go as address, title and summary (`cardsAsSummary`).
+- The same first question again gets the saved answer with no model call (`repeatAnswers`), as long as the entries and the rules are unchanged. It still passes the gate, and `afterCall` gets `cached: true`.
+- A `scope` on the grounding makes the reading step also say whether the question is about your subject (`ABOUT: yes, no or unsure`). A plain no gets the off-topic note with no search result and no answer call. This happens before any search, also on the own-key route, and the note comes in the person's language from the reading step itself, with no second call. Unsure is searched and answered only when an entry covers it; otherwise the chat says it found nothing and shows no closest page. With a scope the answer rules also forbid program code, poems, homework, news and translations of other texts, also when wrapped in the subject. Pictures from the entries stay welcome. New settings `strongMatch`, `unsureFloor` and `closestFloor`.
+- With memory the reading step also returns a topic, the notes it needs and, on a first question or a new topic, a name and a title for the chat.
+- The `usage` event and `CallUsage` carry cache read and cache write tokens; the event also carries provider, model, time to the first word, total time and how the history was sent. Sources carry their score.
+- A request with `summary: true` and `notes` returns one `summary` event of at most 50 words. It passes the gate like any call.
+- With `askBack` on the grounding the chat asks back instead of guessing: when the reading step finds two meanings, a missing piece or a contradiction, the person gets one short question with two or three full questions to tap. Each offered question is checked against the search, so none is invented, and the chat never asks back twice in a row. A question that no entry covers gets the nearest pages as questions. No additional model call.
+- With `files` on the handler a question can carry up to 4 pictures (JPG, PNG, WebP) or PDF files. The server checks count, size and the real content. The reading step sees them too, judges question and picture together and writes one line of what it shows; that line stays in the note, and the picture is never stored or logged.
+- `pinned` in the request names pages the person chose: the app resolves them with `grounding.pinned`, their entries come first, and the search is skipped when they cover the question.
+- When the search by meaning does not answer, the question goes by words, `wordFloor` can ask for a stricter word score, and one log line without the question says so.
+- Every part can be replaced: `topicOf`, `summaryOf`, `noteOf`, `decide`, `answerStore`, `cacheRows`. Every number is in `MEMORY_DEFAULTS`.
+
 ## 0.3.0 (2026-12-19)
 
 - A question the help does not cover can now get "Did you mean" buttons: a new `suggest` option on the grounding is given the question and the closest entries and returns up to three questions to offer. The not-found note then says "Did you mean one of these?" and shows them as questions the person can send with one tap. With no `suggest`, or when it returns nothing or fails, the note is unchanged.

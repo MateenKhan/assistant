@@ -152,7 +152,7 @@ function sourceFrom(source: ChatSource): SavedSource {
 
 function sourceBack(source: SavedSource): ChatSource {
   const base: ChatSource = { id: source.id ?? source.address ?? source.title, title: source.title, kind: source.kind ?? 'page' };
-  const extra: { link?: string; score?: number; sent?: string } = {};
+  const extra: Pick<ChatSource, 'link' | 'score' | 'sent'> = {};
   if (source.address !== null) extra.link = source.address;
   if (source.score !== null) extra.score = source.score;
   if (source.sent !== null) extra.sent = source.sent;
