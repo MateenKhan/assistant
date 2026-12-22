@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Escape = { testId: string; left: number; right: number; top: number; bottom: number };
 
 const PAGES: ReadonlyArray<{ path: string; ready?: (page: Page) => Promise<void> }> = [
-  { path: '/' },
+  { path: '/primitives' },
   { path: '/panel' },
   { path: '/messages' },
   { path: '/search' },

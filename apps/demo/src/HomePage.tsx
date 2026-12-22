@@ -1,0 +1,155 @@
+import { Icon, IconButton, ThemeScope, Toggle } from '@jugaaadi/assistant';
+import { useState } from 'react';
+import {
+  DEMO_PAGES,
+  GITHUB_URL,
+  INSTALL_LINE,
+  NEW_FEATURES,
+  NPM_URL,
+  PARTS,
+  USE_CASES,
+  ZELVA_EDITOR_URL,
+  ZELVA_URL,
+  type Feature,
+} from './home-content';
+import './home.css';
+
+const COPIED_MS = 1500;
+
+function prefersDark(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function Cards({ items, testId }: { items: readonly Feature[]; testId: string }) {
+  return (
+    <ul className="home-cards" data-testid={testId}>
+      {items.map((item) => (
+        <li key={item.title} className="home-card">
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function HomePage() {
+  const [dark, setDark] = useState(prefersDark);
+  const [copied, setCopied] = useState(false);
+
+  const copyInstall = (): void => {
+    void navigator.clipboard?.writeText(INSTALL_LINE).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), COPIED_MS);
+    });
+  };
+
+  return (
+    <ThemeScope mode={dark ? 'dark' : 'light'} className="home" data-testid="home">
+      <header className="home-bar">
+        <span className="home-brand">@jugaaadi/assistant</span>
+        <nav className="home-links" aria-label="Project links">
+          <a href={GITHUB_URL} data-testid="home-github">
+            GitHub
+          </a>
+          <a href={NPM_URL} data-testid="home-npm">
+            npm
+          </a>
+          <label className="home-theme">
+            <span>Dark</span>
+            <Toggle aria-label="Dark theme" data-testid="home-dark" checked={dark} onChange={setDark} />
+          </label>
+        </nav>
+      </header>
+
+      <main className="home-main">
+        <section className="home-hero" data-testid="home-hero">
+          <h1>An AI assistant inside your React app</h1>
+          <p className="home-lead">
+            A chat panel, a Node server part that talks to AI providers, and add-ons that load only when you import them. Almost
+            everything is a setting, colours included.
+          </p>
+          <div className="home-install" data-testid="home-install">
+            <code>{INSTALL_LINE}</code>
+            <IconButton
+              icon={copied ? 'check' : 'copy'}
+              aria-label={copied ? 'Copied' : 'Copy the install line'}
+              data-testid="home-copy-install"
+              onPress={copyInstall}
+            />
+          </div>
+          <div className="home-actions">
+            <a className="home-main-button" href={ZELVA_URL} data-testid="home-try-zelva">
+              <span>Try it in Zelva</span>
+              <Icon name="open-link" />
+            </a>
+            <a className="home-second-button" href={GITHUB_URL} data-testid="home-read-docs">
+              Read the docs
+            </a>
+          </div>
+        </section>
+
+        <section className="home-section" aria-labelledby="home-zelva" data-testid="home-used-in">
+          <h2 id="home-zelva">Used in Zelva</h2>
+          <p>
+            <a href={ZELVA_URL}>Zelva</a> is an interior design site with a 3D designer. This assistant is its chat, on the site and
+            in the designer. It answers from Zelva's own help and guide pages, in the person's language, with the steps for the
+            screen they are on, a link to the page, and a button that points to the control.
+          </p>
+          <table className="home-table">
+            <thead>
+              <tr>
+                <th scope="col">Where in Zelva</th>
+                <th scope="col">What the assistant does there</th>
+              </tr>
+            </thead>
+            <tbody>
+              {USE_CASES.map((row) => (
+                <tr key={row.where}>
+                  <th scope="row">{row.where}</th>
+                  <td>{row.what}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="home-quiet">
+            Try it: open <a href={ZELVA_URL}>zelva.jugaaadi.com</a> and press the chat button. The video editor runs at{' '}
+            <a href={ZELVA_EDITOR_URL}>zelva.jugaaadi.com/video-editor</a>.
+          </p>
+        </section>
+
+        <section className="home-section" aria-labelledby="home-new">
+          <h2 id="home-new">New in 0.4.0</h2>
+          <p className="home-quiet">Each part is off until you switch it on, so an app that changes nothing keeps the chat it has.</p>
+          <Cards items={NEW_FEATURES} testId="home-new-features" />
+        </section>
+
+        <section className="home-section" aria-labelledby="home-parts">
+          <h2 id="home-parts">What you get</h2>
+          <Cards items={PARTS} testId="home-parts-list" />
+        </section>
+
+        <section className="home-section" aria-labelledby="home-demos">
+          <h2 id="home-demos">Demo pages</h2>
+          <ul className="home-demos" data-testid="home-demo-pages">
+            {DEMO_PAGES.map((page) => (
+              <li key={page.path}>
+                <a href={page.path}>
+                  <strong>{page.name}</strong>
+                  <span>{page.text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+
+      <footer className="home-foot">
+        <span>MIT licence</span>
+        <a href={GITHUB_URL}>GitHub</a>
+        <a href={NPM_URL}>npm</a>
+        <a href={ZELVA_URL}>Zelva</a>
+      </footer>
+    </ThemeScope>
+  );
+}

@@ -2,6 +2,20 @@
 
 An in-app AI assistant for React 18 apps: a chat panel, a Node server part that talks to AI providers, and add-ons that load only when you import them. Almost everything is a setting, colours included.
 
+## Used in Zelva
+
+[Zelva](https://zelva.jugaaadi.com) is an interior design site with a 3D designer, and this assistant is its chat, on the site and in the designer. It answers from Zelva's own help and guide pages, in the person's language, with the steps for the screen they are on, a link to the page, and a button that points to the control.
+
+| Where in Zelva | What the assistant does there |
+| --- | --- |
+| Wardrobes and cupboards | Answers questions on shelves, doors, finishes and sizes, with the steps for the screen in use and a button that points to the control. |
+| Floor plans and rooms | Answers questions on floor plans, room walls and lights, kitchens, bathrooms and other furniture, with a link to the page. |
+| Video editor | Answers questions on design videos and the video editor. The video editor of this library runs at [zelva.jugaaadi.com/video-editor](https://zelva.jugaaadi.com/video-editor/). |
+| Cut list and prices | Answers questions on cut lists and the price book. |
+| Guides | Answers from Zelva's own help and guide pages, in the person's language, and links the page it used. |
+
+Try it: open [zelva.jugaaadi.com](https://zelva.jugaaadi.com) and press the chat button.
+
 ## Install & use
 
 ```sh
@@ -256,7 +270,7 @@ export const Composer = () => <MusicComposer />;
 
 Give the editor a container with a height. Without React, `mountVideoEditor(element)` and `mountMusicComposer(element)` do the same and return a function that closes them.
 
-The paid features (60 fps export, films over 10 minutes, the music maker and the event list) are included. By default each shows a lock whose tooltip links to Zelva's online editor; `OPEN_PLAN` unlocks them all.
+The paid features (60 fps export, films over 10 minutes, the music maker and the event list) are included. By default each shows a lock whose tooltip links to [Zelva's online editor](https://zelva.jugaaadi.com/video-editor/); `OPEN_PLAN` unlocks them all.
 
 ## Theming
 
