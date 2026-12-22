@@ -179,6 +179,8 @@ export { saveFile } from './chat/window/save-file';
 export type { PanelWindowInput } from './chat/panel/AssistantPanel';
 export type { PanelChatInfo, PanelChatsState, PanelSaving } from './chat/panel/panel-chats';
 export type { MessageActions } from './chat/messages/message-actions';
+export type { AnswerActionsProps } from './chat/messages/AnswerActions';
+export { AnswerActions } from './chat/messages/AnswerActions';
 export type { AnswerAllows, MessageLook } from './chat/messages/message-types';
 export { ANSWER_ALLOWS_ALL } from './chat/messages/message-list-settings';
 export type { DraftKeeper, LoadMentions } from './chat/composer/composer-settings';
