@@ -78,7 +78,7 @@ export function createChatsStore(transport: ChatTransport, input: ChatsSettingsI
     activeId: null,
     active: null,
     busyIds: [],
-    saving: { state: 'saved', unsavedIds: [] },
+    saving: { state: 'saved', unsavedIds: [], previewsLeftOut: false },
     undo: null,
     newChat,
     open,

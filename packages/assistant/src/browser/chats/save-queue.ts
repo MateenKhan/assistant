@@ -1,7 +1,7 @@
 import { ChatSaveError, saveProblemOf, type ChatBackend, type ChatChange, type HeadCounts, type SaveProblem, type StoredMessage } from './chat-backend';
 import type { ChatHead, SavedNote } from './chat-format';
 
-export type Saving = { state: 'saved' | SaveProblem; unsavedIds: readonly string[] };
+export type Saving = { state: 'saved' | SaveProblem; unsavedIds: readonly string[]; previewsLeftOut: boolean };
 
 export type SaveQueueOptions = {
   backend: ChatBackend;
@@ -54,6 +54,24 @@ function together(older: Draft, newer: Draft | undefined): Draft {
   };
 }
 
+function withoutPreviews(change: ChatChange): ChatChange | null {
+  let spared = 0;
+  const put = (change.put ?? []).map((record) => {
+    if (!record.message.attachments.some((file) => file.preview !== undefined)) return record;
+    const attachments = record.message.attachments.map(({ preview, ...kept }) => {
+      spared += preview?.length ?? 0;
+      return kept;
+    });
+    return { ...record, message: { ...record.message, attachments } };
+  });
+  if (spared === 0) return null;
+  return { ...change, put, add: { ...change.add, bytes: (change.add?.bytes ?? 0) - spared } };
+}
+
+function hasPreviews(change: ChatChange): boolean {
+  return (change.put ?? []).some((record) => record.message.attachments.some((file) => file.preview !== undefined));
+}
+
 export function createSaveQueue(options: SaveQueueOptions): SaveQueue {
   const { backend } = options;
   const drafts = new Map<string, Draft>();
@@ -62,10 +80,11 @@ export function createSaveQueue(options: SaveQueueOptions): SaveQueue {
   const stored = new Map<string, number>();
   const unsaved = new Map<string, SaveProblem>();
   let lastProblem: SaveProblem | null = null;
+  let previewsLeftOut = false;
 
   function tell(): void {
     const state = unsaved.size === 0 && lastProblem === null ? 'saved' : (lastProblem ?? 'unavailable');
-    options.onSaving({ state, unsavedIds: [...unsaved.keys()] });
+    options.onSaving({ state, unsavedIds: [...unsaved.keys()], previewsLeftOut });
   }
 
   function draftOf(id: string): Draft {
@@ -111,13 +130,27 @@ export function createSaveQueue(options: SaveQueueOptions): SaveQueue {
       emptyFirst: draft.emptyFirst,
       ...(draft.notes ? { notes: draft.notes } : {}),
     };
-    try {
-      refuseWhenFull(id, change);
-      const first = stored.has(id) || !fresh ? change : { ...change, create: fresh };
-      const written = (await backend.write(id, first)) ?? (fresh ? await backend.write(id, { ...change, create: fresh }) : undefined);
+    const write = async (wanted: ChatChange): Promise<ChatHead> => {
+      refuseWhenFull(id, wanted);
+      const first = stored.has(id) || !fresh ? wanted : { ...wanted, create: fresh };
+      const written = (await backend.write(id, first)) ?? (fresh ? await backend.write(id, { ...wanted, create: fresh }) : undefined);
       if (!written) throw new ChatSaveError('unavailable', 'The chat no longer exists.');
+      return written;
+    };
+    try {
+      let written: ChatHead;
+      const leftOutBefore = previewsLeftOut;
+      try {
+        written = await write(change);
+        if (hasPreviews(change)) previewsLeftOut = false;
+      } catch (error) {
+        const lean = saveProblemOf(error) === 'full' ? withoutPreviews(change) : null;
+        if (!lean) throw error;
+        written = await write(lean);
+        previewsLeftOut = true;
+      }
       stored.set(id, written.bytes);
-      const hadProblem = lastProblem !== null;
+      const hadProblem = lastProblem !== null || leftOutBefore !== previewsLeftOut;
       unsaved.delete(id);
       if (unsaved.size === 0) lastProblem = null;
       if (hadProblem) tell();

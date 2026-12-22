@@ -50,6 +50,8 @@ export function schemaProblems(root: SchemaRoot, value: unknown, limit = 20): st
     const types = typesOf(node);
     if (types.length > 0 && !types.some((type) => TYPE_TESTS[type]?.(item))) return note(path, `must be ${types.join(' or ')}`);
     if (node.minimum !== undefined && typeof item === 'number' && item < node.minimum) return note(path, `must be at least ${node.minimum}`);
+    if (node.maxLength !== undefined && typeof item === 'string' && item.length > node.maxLength) return note(path, `must be at most ${node.maxLength} characters`);
+    if (node.pattern !== undefined && typeof item === 'string' && !new RegExp(node.pattern).test(item)) return note(path, 'does not have the form it must have');
     if (Array.isArray(item)) {
       if (node.items) item.forEach((child, index) => check(node.items!, child, `${path}[${index}]`));
       return;

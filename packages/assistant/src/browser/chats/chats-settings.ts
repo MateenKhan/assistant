@@ -5,6 +5,7 @@ import type { SavedNote } from './chat-format';
 import type { PriceTable } from './chat-info';
 import { NAMING_DEFAULTS, type NamingSettings } from './chat-words';
 import { CHATS_DATABASE } from './idb-backend';
+import type { MakePreview } from './picture-preview';
 
 export type SummaryRequest = {
   notes: readonly SavedNote[];
@@ -34,6 +35,10 @@ export type ChatsSettings = {
   readonly prices: PriceTable | null;
   readonly contextLimit: number | null;
   readonly parseWithoutAI: ParseWithoutAI | null;
+  readonly keepPreviews: boolean;
+  readonly previewMaxSide: number;
+  readonly previewMaxBytes: number;
+  readonly makePreview: MakePreview | null;
   readonly now: () => number;
   readonly newId: () => string;
 };
@@ -64,6 +69,10 @@ export const CHATS_DEFAULTS: Readonly<ChatsSettings> = {
   prices: null,
   contextLimit: null,
   parseWithoutAI: null,
+  keepPreviews: false,
+  previewMaxSide: 320,
+  previewMaxBytes: 30_000,
+  makePreview: null,
   now: Date.now,
   newId: randomId,
 };

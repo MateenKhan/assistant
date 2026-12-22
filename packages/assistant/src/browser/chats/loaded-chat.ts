@@ -21,6 +21,8 @@ import {
 } from './chat-record';
 import { clampName, clampTitle, hasAllWords, nameFrom, titleFrom } from './chat-words';
 import type { ChatsSettings } from './chats-settings';
+import { browserPreview } from './picture-preview';
+import { isPreview } from './preview-rule';
 
 export type LoadedHooks = {
   head(): ChatHead | undefined;
@@ -144,11 +146,28 @@ export function createLoadedChat(input: LoadedChatInput): LoadedChat {
     hooks.saveNotes(books.notes);
   }
 
+  async function previewOf(file: NonNullable<PanelMessage['files']>[number]): Promise<string | null> {
+    if (file.preview !== undefined || !file.file) return null;
+    try {
+      const made = await (settings.makePreview ?? browserPreview)(file.file, { maxSide: settings.previewMaxSide, maxBytes: settings.previewMaxBytes });
+      return isPreview(made) ? made : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function keepPreviews(question: PanelMessage): Promise<void> {
+    if (!settings.keepPreviews || !question.files?.length) return;
+    const previews = await Promise.all(question.files.map(previewOf));
+    conversation.getState().attachPreviews(question.id, previews);
+  }
+
   const STEPS: { [K in ConversationStep['kind']]: (step: Extract<ConversationStep, { kind: K }>) => void } = {
     asked: (step) => {
       reason = step.reason === 'edit' ? 'edit' : 'retry';
       turn = startTurn(step.question.id, step.at);
       nameFromQuestion(step.question.content);
+      void keepPreviews(step.question);
     },
     event: (step) => {
       if (turn?.questionId === step.questionId) turn = applyEvent(turn, step.event, step.at);

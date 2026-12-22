@@ -11,6 +11,7 @@ import {
   type SavedReplaced,
   type SavedSource,
 } from './chat-format';
+import { isPreview } from './preview-rule';
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -173,7 +174,9 @@ function answerFromPanel(message: PanelMessage, before: SavedAnswer | null): Sav
 }
 
 export function savedFromPanel(message: PanelMessage, at: number, before?: SavedMessage): SavedMessage {
-  const files = message.files?.map((file) => ({ name: file.name, size: file.size }));
+  const files = message.files?.map((file) =>
+    isPreview(file.preview) ? { name: file.name, size: file.size, preview: file.preview } : { name: file.name, size: file.size },
+  );
   return {
     id: message.id,
     who: message.role === 'user' ? 'person' : 'assistant',
@@ -197,7 +200,7 @@ export function isShown(message: SavedMessage): boolean {
 
 export function panelFromSaved(message: SavedMessage): PanelMessage {
   const answer = message.answer;
-  const sized = message.attachments.filter((file): file is { name: string; size: number } => file.size !== null);
+  const sized = message.attachments.filter((file): file is { name: string; size: number; preview?: string } => file.size !== null);
   const notice: PanelNotice | undefined = answer?.notice
     ? {
         reason: answer.notice.reason as PanelNotice['reason'],
