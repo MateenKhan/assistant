@@ -241,7 +241,7 @@ const chats = createChatsStore(transport);
 - **Dress it:** every size, space, radius and colour of the window is a CSS variable starting with `--assistant-window-`, set on `.assistant-root`. The colours follow the theme colours, so a themed app needs nothing more.
 - **Keys:** Enter sends and Shift+Enter breaks the line; with `enterOnTouch: 'newline'` Enter breaks the line on a phone. Arrow up in an empty box brings back the last question. Escape closes the list, the info, then the chat. Ctrl+Shift+O starts a new chat.
 
-`ChatWindow`, `ContextRing` and `useAttachments` are exported for apps that build their own panel.
+`ChatWindow`, `ContextRing` and `useAttachments` are exported for apps that build their own panel. `AnswerActions` is the row under an answer (copy, answer again, helpful, not helpful, time) for apps with their own message view: give it the message and the `actions` from `renderMessages`.
 
 ### 3. The video editor and music composer
 
