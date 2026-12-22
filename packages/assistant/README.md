@@ -148,6 +148,40 @@ With `withoutKey: 'cards'`, a person with no key saved still gets the best match
 
 Pass the same `readQuestion` to `createOwnKeyTransport` to read the question in the browser with the person's own key and chosen model: `createOwnKeyTransport(models, { ground, readQuestion: { about: 'My App' } })`. The query is sent to your grounding route as `query` beside the messages. The route checks it (one line, at most 300 characters) and searches the question itself when it is missing or not valid. `createGroundingHandler` holds no key and never calls a model, so it ignores `readQuestion`. A person with no key saved costs no call at all. For this short step Claude Haiku 5.5 runs with thinking off. Claude Haiku 4.5 and older Claude models do not think unless asked, so they get the same small output limit and no effort setting. Every other current Claude model keeps its own thinking, which on Claude Opus 5.5, Claude Sonnet 5.5 and later cannot be turned off, so those get low effort and a larger output limit that the thinking fits in.
 
+#### Many chats, kept on the person's device
+
+Nothing here runs unless you create the store. Without it the panel keeps one conversation in memory, as before.
+
+```ts
+import { createChatsStore, createServerTransport, summaryThrough } from '@jugaaadi/assistant';
+
+const transport = createServerTransport({ url: '/api/assistant' });
+
+export const chats = createChatsStore(transport, {
+  app: 'My App',
+  appVersion: '2.4.0',
+  summarise: summaryThrough(transport),
+});
+
+const state = chats.getState();
+await state.active?.getState().send({ text: 'How do I add a shelf?' });
+state.rename(state.activeId!, 'Shelves');
+const hits = await state.search('shelf');
+const details = await state.info(state.activeId!);
+const file = await state.exportChat(state.activeId!, 'json');
+```
+
+`createChatsStore` returns a zustand store. `chats` is the list, pinned first and then by last use, and it never holds messages. `active` is the conversation store of the open chat, the same shape the panel uses today. `busyIds` names the chats whose answer is still being written: an answer goes on when the person opens another chat.
+
+- **Actions:** `newChat`, `open`, `rename`, `pin`, `remove`, `clear`, `undoLast`, `search`, `info`, `exportChat`, `exportAll`, `importChats`, `getDraft`, `setDraft`, `close`. `remove` and `clear` can be undone for `undoMs` (7 seconds); `undo` in the state says what and until when.
+- **Names:** a chat is named from the server's `turn` event (one to three words) and gets a title from it. Without that event the name is the first two meaningful words of the first question and the title its first ten words, in any script, also scripts written without spaces. A name the person typed is never changed. A new name comes only when the topic changes. `naming` sets the word counts, the lengths and the words to skip.
+- **Where chats are kept:** in their own IndexedDB database (`databaseName`, default `assistant-chats`), never in the key store. `backend: 'memory'` keeps nothing after a reload. `backend` also takes your own object with `heads`, `read`, `write`, `remove`, `scan`, `watch` and `close`, for example one that talks to your server. Two windows of one site write field by field and message by message, so neither overwrites the other, and each shows the other's changes.
+- **Limits:** `maxChats` (1,000) and `maxBytes` (50 MB). When the limit is reached, or the browser does not allow saving, chatting goes on, `saving.state` turns to `'full'` or `'unavailable'` and `saving.unsavedIds` names the chats that are not saved. Nothing is deleted to make room; the unsaved chats are written as soon as there is room.
+- **Summary:** `info(id)` returns name, title, summary, topics, start, last use, questions, models, tokens in, from cache, to cache and out, the cost when you give `prices`, and how full the context is. The summary is renewed only when the info is asked for and an answer is newer than it: by one model call through `summarise`, or, with `summaryByModel: false` or no `summarise`, as plain text from the notes with no call.
+- **Export and import:** `exportChat(id, 'md' | 'json')` and `exportAll(kind)` return `{ fileName, mime, text }` with a file name that is safe on every system. The `.json` holds everything and `importChats(text)` reads it back, lifting older versions of the format to the current one.
+
+The saved format has a version and a JSON schema, exported as `CHAT_FORMAT_VERSION` and `CHAT_FILE_SCHEMA`. A message holds its text, time, the names and sizes of attached files, whether it was edited, stopped or replaced. An answer also holds provider, model, settings, tokens, seconds to the first word and in all, the sources shown, the search question in English, topic, notice or error code, and whether the person marked it helpful. Times are milliseconds since 1970, UTC. Every object refuses unknown fields: a saved chat never holds a key, an account, an address or a device number.
+
 ### 3. The video editor and music composer
 
 ```tsx

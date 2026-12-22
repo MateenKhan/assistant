@@ -76,6 +76,41 @@ export type { AssistantPanelProps, MessagesView } from './chat/panel/AssistantPa
 export { AssistantPanel } from './chat/panel/AssistantPanel';
 export type { ConversationProblem, ConversationState, ConversationStatus, PanelMessage } from './chat/panel/conversation-store';
 export { createConversationStore } from './chat/panel/conversation-store';
+export type { AskReason, ConversationOptions, ConversationStep, OutgoingMessage, SentFile } from './chat/panel/conversation-store';
+export type {
+  ChatFile,
+  ChatHead,
+  SavedAnswer,
+  SavedAttachment,
+  SavedChat,
+  SavedHistory,
+  SavedMessage,
+  SavedNote,
+  SavedSource,
+  SavedSummary,
+} from './browser/chats/chat-format';
+export { CHAT_FORMAT, CHAT_FORMAT_VERSION } from './browser/chats/chat-format';
+export { CHAT_FILE_SCHEMA } from './browser/chats/chat-schema';
+export type { ChatBackend, ChatChange, SaveProblem, StoredChat, StoredMessage } from './browser/chats/chat-backend';
+export { ChatSaveError, createMemoryBackend } from './browser/chats/chat-backend';
+export type { IdbBackendSettings } from './browser/chats/idb-backend';
+export { createIdbBackend } from './browser/chats/idb-backend';
+export type { ChatInfo, ModelPrice, ModelUse, PriceTable } from './browser/chats/chat-info';
+export { chatInfo, plainSummary } from './browser/chats/chat-info';
+export type { ExportedFile, ExportKind } from './browser/chats/chat-export';
+export { chatMarkdown, exportChats, importChats } from './browser/chats/chat-export';
+export type { ReadResult } from './browser/chats/lift-format';
+export { readChatFile } from './browser/chats/lift-format';
+export type { NamingSettings } from './browser/chats/chat-words';
+export { NAMING_DEFAULTS, nameFrom, titleFrom } from './browser/chats/chat-words';
+export { safeFileName } from './browser/chats/file-name';
+export type { ChatsSettings, ChatsSettingsInput, Summarise, SummaryRequest } from './browser/chats/chats-settings';
+export { CHATS_DEFAULTS, resolveChatsSettings, summaryThrough } from './browser/chats/chats-settings';
+export type { Saving } from './browser/chats/save-queue';
+export type { ChatHit, SearchOptions } from './browser/chats/chat-search';
+export type { ChatsState, ChatUndo, ImportReport } from './browser/chats/chats-store';
+export { createChatsStore } from './browser/chats/chats-store';
+export { LIBRARY_VERSION } from './library-version';
 export type { ComposerMessage, ComposerProps } from './chat/composer/Composer';
 export { Composer } from './chat/composer/Composer';
 export type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './chat/composer/composer-settings';
