@@ -5,6 +5,10 @@ import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transpo
 
 export type ConversationStatus = 'idle' | 'sending' | 'streaming' | 'refused' | 'failed';
 
+export type SentFile = { name: string; size: number; type?: string; file?: Blob; previewUrl?: string };
+
+export type AnswerPage = { address: string; title: string; summary: string };
+
 export type PanelMessage = {
   id: string;
   role: 'user' | 'assistant';
@@ -15,14 +19,33 @@ export type PanelMessage = {
   refusals?: readonly string[];
   sources?: readonly ChatSource[];
   notice?: PanelNotice;
+  at?: number;
+  files?: readonly SentFile[];
+  editedFrom?: string;
+  stopped?: boolean;
+  helpful?: boolean;
+  helpfulNote?: string;
+  pages?: readonly string[];
+  notePages?: readonly AnswerPage[];
 };
 
 export type PanelNotice = { reason: ChatNoticeReason; text: string; suggestions?: readonly string[] };
 
 export type ParseWithoutAI = (text: string) => Proposal | null;
 
+export type AskReason = 'send' | 'retry' | 'edit';
+
+export type ConversationStep =
+  | { kind: 'asked'; question: PanelMessage; reason: AskReason; at: number }
+  | { kind: 'event'; questionId: string; event: ChatEvent; at: number }
+  | { kind: 'settled'; questionId: string; stopped: boolean; withoutModel: boolean; at: number };
+
 export type ConversationOptions = {
   parseWithoutAI?: ParseWithoutAI;
+  initialMessages?: readonly PanelMessage[];
+  observe?: (step: ConversationStep) => void;
+  sendExtras?: () => Record<string, unknown>;
+  now?: () => number;
 };
 
 export type ConversationProblem = { code: ChatErrorCode; resetsAt?: string };
@@ -31,6 +54,8 @@ export type OutgoingMessage = {
   text: string;
   attachments?: readonly string[];
   mentions?: readonly string[];
+  files?: readonly SentFile[];
+  pages?: readonly string[];
 };
 
 export type ConversationState = {
@@ -43,6 +68,10 @@ export type ConversationState = {
   stop: () => void;
   retryLast: () => Promise<void>;
   clear: () => void;
+  editQuestion: (messageId: string, text: string) => Promise<void>;
+  answerAgain: (messageId: string) => Promise<void>;
+  rate: (messageId: string, helpful: boolean | null, note?: string) => void;
+  restore: (messages: readonly PanelMessage[]) => boolean;
 };
 
 const REFUSED_CODES: ReadonlySet<ChatErrorCode> = new Set<ChatErrorCode>([
@@ -59,14 +88,45 @@ export function statusFor(code: ChatErrorCode): ConversationStatus {
   return REFUSED_CODES.has(code) ? 'refused' : 'failed';
 }
 
+const LOAD_TAG = Math.random().toString(36).slice(2, 6);
+
 let counter = 0;
 
 function nextId(): string {
   counter += 1;
-  return `m${Date.now().toString(36)}-${counter}`;
+  return `m${Date.now().toString(36)}${LOAD_TAG}-${counter}`;
 }
 
-function toWire(messages: readonly PanelMessage[]): ChatMessage[] {
+type QuestionExtras = { files?: readonly WireFile[]; pages?: readonly string[] };
+
+type WireFile = { name: string; type: string; size: number; data: string };
+
+const BASE64_STEP = 0x8000;
+
+async function wireFile(file: SentFile): Promise<WireFile | null> {
+  if (!file.file) return null;
+  try {
+    const bytes = new Uint8Array(await file.file.arrayBuffer());
+    let binary = '';
+    for (let at = 0; at < bytes.length; at += BASE64_STEP) binary += String.fromCharCode(...bytes.subarray(at, at + BASE64_STEP));
+    return { name: file.name, type: file.type ?? file.file.type, size: file.size, data: btoa(binary) };
+  } catch {
+    return null;
+  }
+}
+
+function hasFileData(question: PanelMessage): boolean {
+  return question.files?.some((file) => file.file !== undefined) === true;
+}
+
+async function withFiles(question: PanelMessage): Promise<QuestionExtras> {
+  const read = await Promise.all((question.files ?? []).map(wireFile));
+  const files = read.filter((file): file is WireFile => file !== null);
+  return { ...(files.length > 0 ? { files } : {}), ...(question.pages?.length ? { pages: question.pages } : {}) };
+}
+
+function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}): ChatMessage[] {
+  const question = messages[messages.length - 1];
   const wire: ChatMessage[] = [];
   for (const message of messages) {
     if (message.notice !== undefined) {
@@ -74,7 +134,9 @@ function toWire(messages: readonly PanelMessage[]): ChatMessage[] {
       continue;
     }
     if (message.content === '' || message.proposal !== undefined) continue;
-    wire.push({ role: message.role, content: message.content });
+    const turn: ChatMessage = { role: message.role, content: message.content };
+    if (message === question && message.role === 'user') wire.push({ ...turn, ...extras } as ChatMessage);
+    else wire.push(message.notePages?.length ? ({ ...turn, pages: message.notePages } as ChatMessage) : turn);
   }
   return wire;
 }
@@ -92,18 +154,20 @@ function settle(set: Setter, get: Getter, patch: Partial<ConversationState>): vo
   set({ ...patch, messages: kept, streaming: null });
 }
 
-function appendAfterText(set: Setter, get: Getter, extra: Omit<PanelMessage, 'id' | 'role'>): void {
+function appendAfterText(set: Setter, get: Getter, extra: Omit<PanelMessage, 'id' | 'role'>, at: number): void {
   const { streaming, messages } = get();
   const kept = worthKeeping(streaming) ? [...messages, streaming] : messages;
   set({
-    messages: [...kept, { id: nextId(), role: 'assistant', ...extra }],
-    streaming: streaming ? { id: nextId(), role: 'assistant', content: '' } : null,
+    messages: [...kept, { id: nextId(), role: 'assistant', at, ...extra }],
+    streaming: streaming ? { id: nextId(), role: 'assistant', content: '', at } : null,
   });
 }
 
-type EventHandler = (event: never, set: Setter, get: Getter) => void;
+type EventHandler = (event: never, set: Setter, get: Getter, at: number) => void;
 
-const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { type: K }>, set: Setter, get: Getter) => void } = {
+const EVENT_HANDLERS: {
+  [K in ChatEvent['type']]: (event: Extract<ChatEvent, { type: K }>, set: Setter, get: Getter, at: number) => void;
+} = {
   model: (event, set) => set({ model: { provider: event.provider, model: event.model } }),
   text: (event, set, get) => {
     const streaming = get().streaming;
@@ -117,8 +181,8 @@ const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { t
     const problem = event.resetsAt === undefined ? { code: event.code } : { code: event.code, resetsAt: event.resetsAt };
     settle(set, get, { status: statusFor(event.code), problem });
   },
-  proposal: (event, set, get) => appendAfterText(set, get, { content: '', proposal: event.proposal }),
-  refused: (event, set, get) => appendAfterText(set, get, { content: event.refusals.join('\n'), refusals: event.refusals }),
+  proposal: (event, set, get, at) => appendAfterText(set, get, { content: '', proposal: event.proposal }, at),
+  refused: (event, set, get, at) => appendAfterText(set, get, { content: event.refusals.join('\n'), refusals: event.refusals }, at),
   sources: (event, set, get) => {
     const streaming = get().streaming;
     if (streaming) set({ streaming: { ...streaming, sources: event.sources } });
@@ -134,72 +198,159 @@ const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { t
   done: (_event, set, get) => settle(set, get, { status: 'idle' }),
 };
 
-function handle(event: ChatEvent, set: Setter, get: Getter): void {
-  (EVENT_HANDLERS[event.type] as EventHandler)(event as never, set, get);
+function pagesOf(event: unknown): readonly AnswerPage[] {
+  const note = (event as { note?: { pages?: unknown } }).note;
+  if (!Array.isArray(note?.pages)) return [];
+  return note.pages.filter(
+    (page): page is AnswerPage =>
+      typeof page?.address === 'string' && typeof page?.title === 'string' && typeof page?.summary === 'string',
+  );
 }
 
+const LATER_HANDLERS: Readonly<Record<string, (event: unknown, set: Setter, get: Getter) => void>> = {
+  turn: (event, set, get) => {
+    const streaming = get().streaming;
+    const pages = pagesOf(event);
+    if (streaming && pages.length > 0) set({ streaming: { ...streaming, notePages: pages } });
+  },
+};
+
+function handle(event: ChatEvent, set: Setter, get: Getter, at: number): void {
+  const known = (EVENT_HANDLERS as Partial<Record<string, EventHandler>>)[event.type];
+  if (known) return known(event as never, set, get, at);
+  LATER_HANDLERS[event.type]?.(event, set, get);
+}
+
+function questionBefore(messages: readonly PanelMessage[], index: number): number {
+  for (let at = index; at >= 0; at -= 1) if (messages[at]!.role === 'user') return at;
+  return -1;
+}
+
+type Running = { controller: AbortController; questionId: string };
+
 export function createConversationStore(transport: ChatTransport, options: ConversationOptions = {}): StoreApi<ConversationState> {
-  let running: AbortController | null = null;
+  let running: Running | null = null;
+  const now = options.now ?? Date.now;
+
+  function settled(questionId: string, stopped: boolean, withoutModel = false): void {
+    options.observe?.({ kind: 'settled', questionId, stopped, withoutModel, at: now() });
+  }
 
   return createStore<ConversationState>()((set, get) => {
-    async function run(history: readonly PanelMessage[]): Promise<void> {
-      running?.abort();
-      const controller = new AbortController();
-      running = controller;
-      set({ messages: history, status: 'sending', problem: null, streaming: { id: nextId(), role: 'assistant', content: '' } });
+    function halt(): void {
+      const active = running;
+      running = null;
+      active?.controller.abort();
+      if (active) settled(active.questionId, true);
+    }
+
+    async function run(history: readonly PanelMessage[], reason: AskReason): Promise<void> {
+      const question = history[history.length - 1]!;
+      halt();
+      const mine: Running = { controller: new AbortController(), questionId: question.id };
+      running = mine;
+      options.observe?.({ kind: 'asked', question, reason, at: now() });
+      set({ messages: history, status: 'sending', problem: null, streaming: { id: nextId(), role: 'assistant', content: '', at: now() } });
+      const report = (event: ChatEvent): void => options.observe?.({ kind: 'event', questionId: question.id, event, at: now() });
       try {
-        for await (const event of transport.send(toWire(history), { signal: controller.signal })) {
-          if (running !== controller) return;
-          handle(event, set, get);
+        const sendOptions = { ...options.sendExtras?.(), signal: mine.controller.signal };
+        const extras = hasFileData(question) ? await withFiles(question) : question.pages?.length ? { pages: question.pages } : {};
+        if (running !== mine) return;
+        for await (const event of transport.send(toWire(history, extras), sendOptions)) {
+          if (running !== mine) return;
+          handle(event, set, get, now());
+          report(event);
           if (event.type === 'done' || event.type === 'error') break;
         }
-        if (running === controller && get().streaming) settle(set, get, { status: 'idle' });
+        if (running === mine && get().streaming) settle(set, get, { status: 'idle' });
       } catch {
-        if (running === controller) settle(set, get, { status: 'failed', problem: { code: 'network' } });
+        if (running === mine) {
+          settle(set, get, { status: 'failed', problem: { code: 'network' } });
+          report({ type: 'error', code: 'network' });
+        }
       } finally {
-        if (running === controller) running = null;
+        if (running === mine) {
+          running = null;
+          settled(question.id, false);
+        }
       }
     }
 
+    function ask(history: readonly PanelMessage[], message: PanelMessage, reason: AskReason): Promise<void> {
+      const understood = options.parseWithoutAI?.(message.content) ?? null;
+      if (!understood) return run([...history, message], reason);
+      halt();
+      options.observe?.({ kind: 'asked', question: message, reason, at: now() });
+      const proposal: Proposal = { ...understood, understoodWithoutAI: true };
+      const answer: PanelMessage = { id: nextId(), role: 'assistant', content: '', proposal, at: now() };
+      set({ messages: [...history, message, answer], streaming: null, status: 'idle', problem: null });
+      settled(message.id, false, true);
+      return Promise.resolve();
+    }
+
+    function again(index: number): Promise<void> {
+      const messages = get().messages;
+      const question = questionBefore(messages, index);
+      if (question < 0) return Promise.resolve();
+      return run(messages.slice(0, question + 1), 'retry');
+    }
+
     return {
-      messages: [],
+      messages: options.initialMessages ?? [],
       streaming: null,
       status: 'idle',
       problem: null,
       model: null,
       send: (outgoing) => {
+        const names = outgoing.attachments?.length ? outgoing.attachments : outgoing.files?.map((file) => file.name);
         const message: PanelMessage = {
           id: nextId(),
           role: 'user',
           content: outgoing.text,
-          ...(outgoing.attachments?.length ? { attachments: outgoing.attachments } : {}),
+          at: now(),
+          ...(names?.length ? { attachments: names } : {}),
+          ...(outgoing.files?.length ? { files: outgoing.files } : {}),
           ...(outgoing.mentions?.length ? { mentions: outgoing.mentions } : {}),
+          ...(outgoing.pages?.length ? { pages: outgoing.pages } : {}),
         };
-        const understood = options.parseWithoutAI?.(outgoing.text) ?? null;
-        if (!understood) return run([...get().messages, message]);
-        running?.abort();
-        running = null;
-        const proposal: Proposal = { ...understood, understoodWithoutAI: true };
-        const answer: PanelMessage = { id: nextId(), role: 'assistant', content: '', proposal };
-        set({ messages: [...get().messages, message, answer], streaming: null, status: 'idle', problem: null });
-        return Promise.resolve();
+        return ask(get().messages, message, 'send');
       },
       stop: () => {
-        const controller = running;
+        const active = running;
         running = null;
-        controller?.abort();
+        active?.controller.abort();
+        const streaming = get().streaming;
+        if (worthKeeping(streaming)) set({ streaming: { ...streaming, stopped: true } });
         settle(set, get, { status: 'idle' });
+        if (active) settled(active.questionId, true);
       },
-      retryLast: () => {
-        const messages = get().messages;
-        const lastUser = messages.map((message) => message.role).lastIndexOf('user');
-        if (lastUser < 0) return Promise.resolve();
-        return run(messages.slice(0, lastUser + 1));
-      },
+      retryLast: () => again(get().messages.length - 1),
       clear: () => {
-        running?.abort();
-        running = null;
+        halt();
         set({ messages: [], streaming: null, status: 'idle', problem: null });
+      },
+      editQuestion: (messageId, text) => {
+        const messages = get().messages;
+        const index = messages.findIndex((message) => message.id === messageId && message.role === 'user');
+        if (index < 0) return Promise.resolve();
+        const original = messages[index]!;
+        const message: PanelMessage = { ...original, id: nextId(), content: text, at: now(), editedFrom: original.id };
+        return ask(messages.slice(0, index), message, 'edit');
+      },
+      answerAgain: (messageId) => again(get().messages.findIndex((message) => message.id === messageId)),
+      rate: (messageId, helpful, note) => {
+        const messages = get().messages.map((message) => {
+          if (message.id !== messageId || message.role !== 'assistant') return message;
+          const { helpful: _was, helpfulNote: _wasNote, ...rest } = message;
+          if (helpful === null) return rest;
+          return note ? { ...rest, helpful, helpfulNote: note } : { ...rest, helpful };
+        });
+        set({ messages });
+      },
+      restore: (messages) => {
+        if (running) return false;
+        set({ messages, streaming: null, status: 'idle', problem: null });
+        return true;
       },
     };
   });
