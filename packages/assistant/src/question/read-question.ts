@@ -11,7 +11,9 @@ export type QuestionTurn = { role: 'user' | 'assistant'; content: string };
 
 export type QuestionReading = { query: string; language: string };
 
-export type StepPrompt = { system: string; prompt: string };
+export type StepKind = 'read' | 'translate';
+
+export type StepPrompt = { kind: StepKind; system: string; prompt: string };
 
 export const MAX_QUERY_CHARS = 300;
 
@@ -54,7 +56,7 @@ export function readQuestionPrompt(options: ReadQuestionOptions, messages: reado
   if (question.trim() === '') return null;
   const told = earlier.map((turn) => `${turn.role === 'user' ? 'Visitor' : 'Assistant'}:\n${fenceAsData(turn.content.slice(0, MAX_EARLIER_CHARS))}`);
   const before = told.length > 0 ? `Earlier messages, oldest first:\n${told.join('\n')}\n\n` : '';
-  return { system: readSystem(options), prompt: `${before}Latest question:\n${fenceAsData(question.slice(0, MAX_QUESTION_CHARS))}` };
+  return { kind: 'read', system: readSystem(options), prompt: `${before}Latest question:\n${fenceAsData(question.slice(0, MAX_QUESTION_CHARS))}` };
 }
 
 function lineValue(text: string, label: string): string {

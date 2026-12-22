@@ -1,7 +1,7 @@
 import type { LanguageModel } from 'ai';
 import type { ChatCard } from '../../chat-events';
 import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
-import { noticeInLanguage, readQuestionWith, withDeadline, type TextStep } from '../../question/run-steps';
+import { meteredStep, noticeInLanguage, readQuestionWith, type StepEvent, type TextStep } from '../../question/run-steps';
 import { MODEL_CALL_OPTIONS, stepCallSettings, type CallOptions } from '../../question/step-call';
 import type { Ground, GroundingReply } from '../transport/server-grounding';
 import type { BrowserModelFactory } from './browser-models';
@@ -12,6 +12,7 @@ import { assertProviderId, type ProviderId } from './providers';
 export type StreamPart =
   | { type: 'text'; delta: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | { type: 'length' }
   | { type: 'error'; error: unknown };
 
 export type { CallOptions } from '../../question/step-call';
@@ -71,6 +72,7 @@ async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPar
   for await (const part of result.fullStream) {
     if (part.type === 'text-delta') yield { type: 'text', delta: part.text };
     else if (part.type === 'finish') {
+      if (part.finishReason === 'length') yield { type: 'length' };
       yield {
         type: 'usage',
         inputTokens: part.totalUsage.inputTokens ?? 0,
@@ -104,10 +106,9 @@ async function groundSafely(
 }
 
 function ownKeyStep(run: StreamRunner, chosen: Chosen, outer: AbortSignal | undefined, spent: Spent): TextStep {
-  const call = stepCallSettings(chosen.modelId);
-  return (prompt, timeoutMs) =>
-    withDeadline(timeoutMs, outer, async (signal) => {
-      let text = '';
+  return meteredStep(
+    async function* (prompt, signal): AsyncIterable<StepEvent> {
+      const call = stepCallSettings(chosen.modelId, prompt.kind);
       const parts = run({
         model: chosen.model,
         system: prompt.system,
@@ -118,14 +119,12 @@ function ownKeyStep(run: StreamRunner, chosen: Chosen, outer: AbortSignal | unde
       });
       for await (const part of parts) {
         if (part.type === 'error') throw part.error;
-        if (part.type === 'text') text += part.delta;
-        else {
-          spent.inputTokens += part.inputTokens;
-          spent.outputTokens += part.outputTokens;
-        }
+        yield part;
       }
-      return text;
-    });
+    },
+    outer,
+    spent,
+  );
 }
 
 function joinSystem(base: string | undefined, grounded: Grounded | null): string | undefined {
@@ -197,6 +196,7 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
           yield { type: 'error', code: codeFor(part.error, options.signal) };
           return;
         }
+        if (part.type === 'length') continue;
         if (part.type === 'usage') {
           yield { ...part, inputTokens: part.inputTokens + spent.inputTokens, outputTokens: part.outputTokens + spent.outputTokens };
         } else yield part;

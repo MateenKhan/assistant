@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DATA_CLOSE, DATA_OPEN } from '../server/fence';
 import { noticeLines, parseTranslation, translatePrompt, withNoticeLines } from './notice-language';
 import { MAX_QUERY_CHARS, givenQuery, isEnglish, parseReading, pickTurns, readQuestionPrompt } from './read-question';
-import { withDeadline } from './run-steps';
-import { MODEL_CALL_OPTIONS, QUIET_STEP_TOKENS, stepCallSettings } from './step-call';
+import { estimateTokens, withDeadline } from './run-steps';
+import { MODEL_CALL_OPTIONS, QUIET_STEP_TOKENS, TRANSLATION_TOKENS, stepCallSettings } from './step-call';
 import type { ChatEvent } from '../chat-events';
 
 const TALK = [
@@ -104,6 +104,8 @@ describe('a notice in the person language', () => {
     expect(parseTranslation('1. एक', 2)).toBeNull();
     expect(parseTranslation('1. एक\n2. दो\n3. तीन', 2)).toBeNull();
     expect(parseTranslation('sorry', 1)).toBeNull();
+    expect(parseTranslation(`1. ${'அ'.repeat(401)}`, 1)).toBeNull();
+    expect(parseTranslation(`1. ${'அ'.repeat(400)}`, 1)).toHaveLength(1);
   });
 });
 
@@ -124,6 +126,22 @@ describe('model settings for the short steps', () => {
       expect(call.maxOutputTokens).toBeGreaterThanOrEqual(4000);
     },
   );
+
+  it('gives a translation room for a note and three suggestions in a script that uses many tokens', () => {
+    expect(TRANSLATION_TOKENS).toBeGreaterThanOrEqual(3000);
+    expect(stepCallSettings('claude-haiku-5-5', 'translate').maxOutputTokens).toBe(TRANSLATION_TOKENS);
+    expect(stepCallSettings('claude-haiku-5-5', 'read').maxOutputTokens).toBe(QUIET_STEP_TOKENS);
+    expect(stepCallSettings('claude-opus-5-5', 'translate').maxOutputTokens).toBe(stepCallSettings('claude-opus-5-5', 'read').maxOutputTokens + TRANSLATION_TOKENS);
+    expect(stepCallSettings('claude-opus-5-5', 'translate').providerOptions).toEqual({ anthropic: { effort: 'low' } });
+    expect(translatePrompt('Tamil', ['a']).kind).toBe('translate');
+    expect(readQuestionPrompt({}, TALK)?.kind).toBe('read');
+  });
+
+  it('estimates tokens from the bytes of a text, so other scripts count for more', () => {
+    expect(estimateTokens('')).toBe(0);
+    expect(estimateTokens('abcdefgh')).toBe(2);
+    expect(estimateTokens('कब्ज़ा')).toBeGreaterThan(estimateTokens('abcdef'));
+  });
 
   it('sends no effort to a model that does not take it', () => {
     expect(stepCallSettings('claude-haiku-4-5-20251001')).toEqual({ maxOutputTokens: QUIET_STEP_TOKENS });

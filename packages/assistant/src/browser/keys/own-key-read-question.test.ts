@@ -4,6 +4,7 @@ import type { GroundingReply } from '../transport/server-grounding';
 import { createServerGrounding } from '../transport/server-grounding';
 import { createBrowserModels } from './browser-models';
 import type { ChatEvent, ChatMessage } from './chat-transport';
+import { estimateTokens } from '../../question/run-steps';
 import { createKeyVault } from './key-vault';
 import { createOwnKeyTransport, type StreamPart, type StreamRequest, type StreamRunner } from './own-key-transport';
 
@@ -12,7 +13,7 @@ const HINDI = 'दरवाज़े का कब्ज़ा कैसे ब�
 const GROUNDED: GroundingReply = { kind: 'answer', sources: [{ id: 'door-hinge', title: 'Change a door hinge', kind: 'guide' }], system: 'ENTRIES-BLOCK', maxOutputTokens: 600 };
 const NOTICE: ChatEvent = { type: 'notice', reason: 'off_topic', text: 'Only Zelva.', suggestions: ['Add a shelf'] };
 
-type Reply = StreamPart[] | Error;
+type Reply = StreamPart[] | Error | 'hang';
 
 let nextDatabase = 0;
 
@@ -22,6 +23,10 @@ async function rig(replies: Reply[], reply: GroundingReply, options: { withKey?:
     requests.push(request);
     const told = replies.shift() ?? [];
     if (told instanceof Error) throw told;
+    if (told === 'hang') {
+      await new Promise(() => undefined);
+      return;
+    }
     yield* told;
   };
   const ground = vi.fn(async (_messages: ChatMessage[], _signal?: AbortSignal, _query?: string) => reply);
@@ -88,6 +93,38 @@ describe('own key: reading the question first', () => {
     const events = await send([{ role: 'user', content: 'change a door hinge' }]);
     expect(ground.mock.calls[0]).toHaveLength(2);
     expect(events.find((event) => event.type === 'text')).toEqual({ type: 'text', delta: 'Use hinges' });
+  });
+
+  it('grounds with the question itself when the reading takes too long, and counts an estimate for it', async () => {
+    const { requests, ground, send } = await rig(['hang', text('Use hinges', 300, 20)], GROUNDED, { readQuestion: { timeoutMs: 30 } });
+    const events = await send([{ role: 'user', content: 'change a door hinge' }]);
+    expect(ground.mock.calls[0]).toHaveLength(2);
+    expect(requests).toHaveLength(2);
+    const estimate = estimateTokens(`${requests[0]?.system}\n${requests[0]?.messages[0]?.content}`);
+    expect(estimate).toBeGreaterThan(100);
+    expect(events.slice(-3)).toEqual([{ type: 'text', delta: 'Use hinges' }, { type: 'usage', inputTokens: 300 + estimate, outputTokens: 20 }, { type: 'done' }]);
+  });
+
+  it('grounds with the question itself when the reading was stopped for length', async () => {
+    const cut: StreamPart[] = [{ type: 'text', delta: 'QUERY: add a shelf\nLANGUAGE: English' }, { type: 'length' }, { type: 'usage', inputTokens: 10, outputTokens: 200 }];
+    const { ground, send } = await rig([cut, text('Use hinges', 300, 20)], GROUNDED);
+    const events = await send([{ role: 'user', content: 'change a door hinge' }]);
+    expect(ground.mock.calls[0]).toHaveLength(2);
+    expect(events).toContainEqual({ type: 'usage', inputTokens: 310, outputTokens: 220 });
+  });
+
+  it('shows the English notice when the translation was stopped for length, and gives the translation a larger limit', async () => {
+    const cut: StreamPart[] = [{ type: 'text', delta: '1. केवल Zelva।\n2. शेल्' }, { type: 'length' }, { type: 'usage', inputTokens: 10, outputTokens: 200 }];
+    const { requests, send } = await rig([text('QUERY: weather\nLANGUAGE: Tamil'), cut], { kind: 'notice', events: [NOTICE, { type: 'done' }] });
+    expect(await send([{ role: 'user', content: 'நாளை வானிலை' }])).toEqual([NOTICE, { type: 'done' }]);
+    expect(requests[0]?.maxOutputTokens).toBe(200);
+    expect(requests[1]?.maxOutputTokens).toBeGreaterThanOrEqual(3000);
+  });
+
+  it('never shows the length mark of an answer as an event', async () => {
+    const answer: StreamPart[] = [{ type: 'text', delta: 'Use' }, { type: 'length' }, { type: 'usage', inputTokens: 5, outputTokens: 600 }];
+    const { send } = await rig([answer], GROUNDED, { readQuestion: null });
+    expect((await send([{ role: 'user', content: 'change a door hinge' }])).map((event) => event.type)).toEqual(['sources', 'model', 'text', 'usage', 'done']);
   });
 
   it('translates a notice for a Hindi question and leaves an English one alone', async () => {

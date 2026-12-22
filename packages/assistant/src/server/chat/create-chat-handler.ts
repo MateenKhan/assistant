@@ -117,7 +117,7 @@ type Meter = { link: ReadyLink; spent: CallUsage; settled: boolean };
 async function settle(settings: Settings, identity: ChatIdentity | null, meter: Meter | null, secrets: readonly string[]): Promise<void> {
   if (!meter || meter.settled) return;
   meter.settled = true;
-  await chargeCall(settings, identity, meter.link, meter.spent, secrets);
+  await chargeCall(settings, identity, meter.link, { ...meter.spent }, secrets);
 }
 
 function totalOf(usage: CallUsage, meter: Meter | null): CallUsage {

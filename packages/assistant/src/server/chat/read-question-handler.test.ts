@@ -1,7 +1,9 @@
 import type { LanguageModelV4CallOptions, LanguageModelV4StreamPart } from '@ai-sdk/provider';
+import { APICallError } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ReadQuestionOptions } from '../../question/read-question';
+import { readQuestionPrompt, type ReadQuestionOptions } from '../../question/read-question';
+import { estimateTokens } from '../../question/run-steps';
 import type { CallGate, LimitDecision } from '../call-gate';
 import { PROVIDER_KEY_NAMES } from '../env';
 import { DATA_CLOSE, DATA_OPEN } from '../fence';
@@ -27,11 +29,14 @@ const ENTRIES: KnowledgeEntry[] = [
 const OFF_TOPIC = ['weather forecast tomorrow', 'football match score', 'tell me jokes'];
 const EXAMPLES = ['Change a door hinge', 'Add a shelf'];
 
-type Reply = string | Error | { text: string; delayMs?: number; inputTokens?: number; outputTokens?: number };
+type Reply =
+  | string
+  | Error
+  | { text: string; delayMs?: number; inputTokens?: number; outputTokens?: number; finish?: 'length'; laterChunks?: string[]; chunkDelayMs?: number };
 
 type Scripted = ProviderRow & { calls: LanguageModelV4CallOptions[]; order: string[] };
 
-function scripted(replies: Reply[], order: string[] = []): Scripted {
+function scripted(replies: Reply[], order: string[] = [], id = 'a', keyName: ProviderRow['keyName'] = 'ANTHROPIC_API_KEY'): Scripted {
   const calls: LanguageModelV4CallOptions[] = [];
   const doStream = async (call: LanguageModelV4CallOptions) => {
     calls.push(call);
@@ -44,10 +49,11 @@ function scripted(replies: Reply[], order: string[] = []): Scripted {
       { type: 'stream-start', warnings: [] },
       { type: 'text-start', id: 't' },
       { type: 'text-delta', id: 't', delta: told.text },
+      ...(told.laterChunks ?? []).map((delta): LanguageModelV4StreamPart => ({ type: 'text-delta', id: 't', delta })),
       { type: 'text-end', id: 't' },
       {
         type: 'finish',
-        finishReason: { unified: 'stop', raw: 'stop' },
+        finishReason: { unified: told.finish ?? 'stop', raw: told.finish ?? 'stop' },
         usage: {
           inputTokens: { total: told.inputTokens ?? 10, noCache: undefined, cacheRead: undefined, cacheWrite: undefined },
           outputTokens: { total: told.outputTokens ?? 3, text: undefined, reasoning: undefined },
@@ -56,18 +62,20 @@ function scripted(replies: Reply[], order: string[] = []): Scripted {
     ];
     return {
       stream: new ReadableStream<LanguageModelV4StreamPart>({
-        start(controller) {
-          for (const part of parts) controller.enqueue(part);
-          controller.close();
+        async pull(controller) {
+          const part = parts.shift();
+          if (!part) return controller.close();
+          if (part.type === 'text-delta' && part.delta !== told.text && told.chunkDelayMs) await new Promise((resolve) => setTimeout(resolve, told.chunkDelayMs));
+          controller.enqueue(part);
         },
       }),
     };
   };
   return {
-    id: 'a',
-    keyName: 'ANTHROPIC_API_KEY',
-    models: [{ id: 'claude-haiku-5-5', label: 'a', costRank: 1 }],
-    create: (modelId) => new MockLanguageModelV4({ provider: 'a', modelId, doStream }),
+    id,
+    keyName,
+    models: [{ id: id === 'a' ? 'claude-haiku-5-5' : `${id}-model`, label: id, costRank: 1 }],
+    create: (modelId) => new MockLanguageModelV4({ provider: id, modelId, doStream }),
     calls,
     order,
   };
@@ -89,14 +97,20 @@ function countingEmbedder(): Counting {
   };
 }
 
-async function rig(replies: Reply[], readQuestion: ReadQuestionOptions | null = {}, decision?: LimitDecision, more: Partial<GroundingOptions> = {}) {
+async function rig(
+  replies: Reply[],
+  readQuestion: ReadQuestionOptions | null = {},
+  decision?: LimitDecision,
+  more: Partial<GroundingOptions> = {},
+  second?: Scripted,
+) {
   const embedder = countingEmbedder();
   const rows = await createFakeEmbedder().embedDocuments(ENTRIES.map((entry) => `${entry.title} ${entry.text}`));
   const vectors = new Map(ENTRIES.map((entry, index) => [entry.id, rows[index] ?? []]));
   const search = createKnowledgeSearch({ entries: ENTRIES, vectors, embedder });
   const order: string[] = [];
   const provider = scripted(replies, order);
-  const beforeCall = vi.fn(async () => {
+  const beforeCall = vi.fn(async (_context: unknown) => {
     order.push('before');
     return decision ?? ({ allowed: true as const, remaining: 5 });
   });
@@ -116,7 +130,13 @@ async function rig(replies: Reply[], readQuestion: ReadQuestionOptions | null = 
     ...(readQuestion ? { readQuestion } : {}),
     ...more,
   };
-  const handler = createChatHandler({ chain: [{ provider: 'a' }], providers: [provider], authorize: async () => ({ userId: 'u1', planId: 'free' }), gate, log: () => {}, grounding });
+  const handler = createChatHandler({
+    chain: second ? [{ provider: 'a' }, { provider: second.id }] : [{ provider: 'a' }],
+    providers: second ? [provider, second] : [provider],     authorize: async () => ({ userId: 'u1', planId: 'free' }),
+    gate,
+    log: () => {},
+    grounding,
+  });
   return { handler, provider, embedder, beforeCall, afterCall, misses, order, grounding };
 }
 
@@ -208,13 +228,70 @@ describe('reading the question first', () => {
     ['a failed call', new Error('provider down') as Reply, {}],
     ['an empty reply', '' as Reply, {}],
     ['a reply it cannot parse', 'Sorry, I cannot do that.' as Reply, {}],
-    ['a slow reply', { text: READ_HINDI, delayMs: 400 } as Reply, { timeoutMs: 30 }],
+    ['a slow reply', { text: 'QUERY: add a shelf\nLANGUAGE: English', delayMs: 400 } as Reply, { timeoutMs: 30 }],
+    ['a reply stopped for length', { text: 'QUERY: add a shelf\nLANGUAGE: English', finish: 'length' } as Reply, {}],
   ])('falls back to the question itself after %s and still answers', async (_name, reply, options) => {
     const { handler, embedder, afterCall } = await rig([reply, 'Use hinges'], options);
     const events = await eventsOf(await handler(ask('change a door hinge')));
     expect(embedder.queries).toEqual(['change a door hinge']);
     expect(events.find((event) => event.type === 'text')).toEqual({ type: 'text', delta: 'Use hinges' });
     expect(afterCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('records an estimate of the input tokens for a reading that was sent and timed out', async () => {
+    const slow: Reply = { text: 'QUERY: add a shelf\nLANGUAGE: English', delayMs: 400, inputTokens: 999, outputTokens: 999 };
+    const { handler, afterCall } = await rig([slow, { text: 'Use hinges', inputTokens: 300, outputTokens: 20 }], { timeoutMs: 30 });
+    await eventsOf(await handler(ask('change a door hinge')));
+    const prompt = readQuestionPrompt({}, [{ role: 'user', content: 'change a door hinge' }]);
+    const estimate = estimateTokens(`${prompt?.system}\n${prompt?.prompt}`);
+    expect(estimate).toBeGreaterThan(100);
+    expect(afterCall).toHaveBeenCalledTimes(1);
+    expect(afterCall.mock.calls[0]?.[1]).toEqual({ inputTokens: 300 + estimate, outputTokens: 20 });
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(afterCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('records nothing for a reading the provider refused', async () => {
+    const { handler, afterCall } = await rig([new Error('provider down'), { text: 'Use hinges', inputTokens: 300, outputTokens: 20 }]);
+    await eventsOf(await handler(ask('change a door hinge')));
+    expect(afterCall.mock.calls[0]?.[1]).toEqual({ inputTokens: 300, outputTokens: 20 });
+  });
+
+  it('charges once for the steps when the person leaves in the middle of the answer', async () => {
+    const answer: Reply = { text: 'one ', laterChunks: ['two ', 'three'], chunkDelayMs: 150 };
+    const { handler, afterCall, beforeCall } = await rig([{ text: READ_HINDI, inputTokens: 40, outputTokens: 9 }, answer]);
+    const response = await handler(ask(HINDI));
+    const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+    const decoder = new TextDecoder();
+    let seen = '';
+    while (!seen.includes('"text"')) {
+      const step = await reader.read();
+      if (step.done) break;
+      seen += decoder.decode(step.value);
+    }
+    expect(seen).toContain('one ');
+    expect(seen).not.toContain('three');
+    await reader.cancel();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(beforeCall).toHaveBeenCalledTimes(1);
+    expect(afterCall).toHaveBeenCalledTimes(1);
+    expect(afterCall.mock.calls[0]?.[1]).toEqual({ inputTokens: 40, outputTokens: 9 });
+  });
+
+  it('charges once after a failover, under the model that answered, with the reading tokens added', async () => {
+    vi.stubEnv('OPENAI_API_KEY', PLANTED);
+    const down = new APICallError({ message: 'overloaded', url: 'https://fake.invalid', requestBodyValues: {}, statusCode: 503, isRetryable: true });
+    const second = scripted([{ text: 'Use hinges', inputTokens: 300, outputTokens: 20 }], [], 'b', 'OPENAI_API_KEY');
+    const { handler, provider, beforeCall, afterCall } = await rig([{ text: READ_HINDI, inputTokens: 40, outputTokens: 9 }, down], {}, undefined, {}, second);
+    const events = await eventsOf(await handler(ask(HINDI)));
+    expect(events.map((event) => event.type)).toEqual(['sources', 'model', 'failover', 'model', 'text', 'usage', 'done']);
+    expect(provider.calls).toHaveLength(2);
+    expect(second.calls).toHaveLength(1);
+    expect(beforeCall).toHaveBeenCalledTimes(1);
+    expect(beforeCall.mock.calls[0]?.[0]).toMatchObject({ provider: 'a', model: 'claude-haiku-5-5' });
+    expect(afterCall).toHaveBeenCalledTimes(1);
+    expect(afterCall.mock.calls[0]?.[0]).toMatchObject({ provider: 'b', model: 'b-model' });
+    expect(afterCall.mock.calls[0]?.[1]).toEqual({ inputTokens: 340, outputTokens: 29 });
   });
 
   it('charges once for the reading when the answer then fails', async () => {
@@ -239,6 +316,8 @@ describe('a notice after a read question', () => {
       { type: 'done' },
     ]);
     expect(provider.calls).toHaveLength(2);
+    expect(provider.calls[0]?.maxOutputTokens).toBe(200);
+    expect(provider.calls[1]?.maxOutputTokens).toBeGreaterThanOrEqual(3000);
     expect(order).toEqual(['before', 'model', 'model', 'after']);
     expect(beforeCall).toHaveBeenCalledTimes(1);
     expect(afterCall).toHaveBeenCalledTimes(1);
@@ -251,6 +330,14 @@ describe('a notice after a read question', () => {
     const events = await eventsOf(await handler(ask('कल मौसम कैसा रहेगा')));
     expect(events[0]).toMatchObject({ type: 'notice', reason: 'off_topic', text: 'I can only help with questions about Cupboard Studio. Try one of these:', suggestions: EXAMPLES });
     expect(afterCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the English text when the translation was stopped for length, and still counts its tokens', async () => {
+    const cut: Reply = { text: '1. मैं केवल Cupboard Studio के बारे में\n2. दरवाज़े का कब्ज़ा बदलें\n3. शेल्', finish: 'length', inputTokens: 60, outputTokens: 30 };
+    const { handler, afterCall } = await rig([{ text: READ_WEATHER, inputTokens: 40, outputTokens: 9 }, cut]);
+    const events = await eventsOf(await handler(ask('कल मौसम कैसा रहेगा')));
+    expect(events[0]).toMatchObject({ type: 'notice', reason: 'off_topic', text: 'I can only help with questions about Cupboard Studio. Try one of these:', suggestions: EXAMPLES });
+    expect(afterCall.mock.calls[0]?.[1]).toEqual({ inputTokens: 100, outputTokens: 39 });
   });
 
   it('makes no translation call for an English question', async () => {

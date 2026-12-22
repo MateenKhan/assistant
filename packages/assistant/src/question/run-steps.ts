@@ -13,6 +13,18 @@ import {
 
 export type TextStep = (prompt: StepPrompt, timeoutMs: number) => Promise<string | null>;
 
+export type StepEvent = { type: 'text'; delta: string } | { type: 'usage'; inputTokens: number; outputTokens: number } | { type: 'length' };
+
+export type StepCall = (prompt: StepPrompt, signal: AbortSignal) => AsyncIterable<StepEvent>;
+
+export type StepUsage = { inputTokens: number; outputTokens: number };
+
+const BYTES_PER_TOKEN = 4;
+
+export function estimateTokens(text: string): number {
+  return Math.ceil(new TextEncoder().encode(text).length / BYTES_PER_TOKEN);
+}
+
 function timeoutOf(options: ReadQuestionOptions): number {
   const given = options.timeoutMs;
   return typeof given === 'number' && given > 0 ? given : READ_QUESTION_DEFAULTS.timeoutMs;
@@ -40,6 +52,37 @@ export async function withDeadline<T>(
     clearTimeout(timer);
     outer?.removeEventListener('abort', stop);
   }
+}
+
+export function meteredStep(call: StepCall, outer: AbortSignal | undefined, spent: StepUsage): TextStep {
+  return async (prompt, timeoutMs) => {
+    const state = { sent: false, counted: false, refused: false, closed: false };
+    const text = await withDeadline(timeoutMs, outer, async (signal) => {
+      let told = '';
+      let cut = false;
+      state.sent = true;
+      try {
+        for await (const part of call(prompt, signal)) {
+          if (part.type === 'text') told += part.delta;
+          else if (part.type === 'length') cut = true;
+          else if (!state.closed) {
+            state.counted = true;
+            spent.inputTokens += part.inputTokens;
+            spent.outputTokens += part.outputTokens;
+          }
+        }
+      } catch (error) {
+        if (!signal.aborted) state.refused = true;
+        throw error;
+      }
+      return cut ? null : told;
+    });
+    state.closed = true;
+    if (text === null && state.sent && !state.counted && !state.refused) {
+      spent.inputTokens += estimateTokens(`${prompt.system}\n${prompt.prompt}`);
+    }
+    return text;
+  };
 }
 
 export async function readQuestionWith(
