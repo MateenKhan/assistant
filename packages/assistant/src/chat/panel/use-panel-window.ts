@@ -89,9 +89,10 @@ export function usePanelWindow(
     },
     [chats],
   );
+  const head = useMemo(() => list.find((chat) => chat.id === activeId), [list, activeId]);
   useEffect(() => {
-    if (activeId !== null && status === 'idle') loadInfo(activeId);
-  }, [activeId, status, loadInfo]);
+    if (activeId !== null && head !== undefined && status === 'idle') loadInfo(activeId);
+  }, [activeId, status, head, loadInfo]);
 
   const shell = useMemo<PanelWindowParts['shell']>(() => {
     const state = chats.getState();
