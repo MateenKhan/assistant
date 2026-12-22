@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react';
-import type { MessageListLabels, MessageListSettings } from './message-types';
+import type { AnswerAllows, MessageListLabels, MessageListSettings } from './message-types';
+
+export const ANSWER_ALLOWS_ALL: AnswerAllows = { lists: true, tables: true, code: true, images: true, links: true };
 
 export const MESSAGE_LIST_LABELS: MessageListLabels = {
   list: 'Messages',
@@ -43,18 +45,25 @@ export const MESSAGE_LIST_DEFAULTS: MessageListSettings = {
   locale: undefined,
   resetTimeFormat: { dateStyle: 'medium', timeStyle: 'short' },
   look: 'classic',
+  answerAllows: ANSWER_ALLOWS_ALL,
   questionPreviewChars: 1200,
   showTime: false,
   labels: MESSAGE_LIST_LABELS,
 };
 
-export type MessageListSettingsInput = Partial<Omit<MessageListSettings, 'labels'>> & {
+export type MessageListSettingsInput = Partial<Omit<MessageListSettings, 'labels' | 'answerAllows'>> & {
   readonly labels?: Partial<MessageListLabels>;
+  readonly answerAllows?: Partial<AnswerAllows>;
 };
 
 export function resolveMessageListSettings(input: MessageListSettingsInput | undefined): MessageListSettings {
   if (!input) return MESSAGE_LIST_DEFAULTS;
-  return { ...MESSAGE_LIST_DEFAULTS, ...input, labels: { ...MESSAGE_LIST_LABELS, ...input.labels } };
+  return {
+    ...MESSAGE_LIST_DEFAULTS,
+    ...input,
+    labels: { ...MESSAGE_LIST_LABELS, ...input.labels },
+    answerAllows: input.answerAllows ? { ...ANSWER_ALLOWS_ALL, ...input.answerAllows } : ANSWER_ALLOWS_ALL,
+  };
 }
 
 export const MessageSettingsContext = createContext<MessageListSettings>(MESSAGE_LIST_DEFAULTS);

@@ -4,6 +4,7 @@ export type PanelLabels = {
   readonly settingsTitle: string;
   readonly readOnlyNote: string;
   readonly changeList: string;
+  readonly waiting: string;
 };
 
 export type PanelSettings = {
@@ -21,6 +22,7 @@ export const PANEL_LABELS: Readonly<PanelLabels> = {
   settingsTitle: 'AI settings',
   readOnlyNote: 'These changes can be read here but not applied.',
   changeList: 'Proposed changes',
+  waiting: 'Working on your answer',
 };
 
 export const PANEL_DEFAULTS: Readonly<PanelSettings> = {

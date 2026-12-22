@@ -5,22 +5,27 @@ export type WindowMeasure = {
   readonly root: RefObject<HTMLDivElement>;
   readonly width: WindowWidth;
   readonly fullScreen: boolean;
+  readonly beside: boolean;
 };
 
 function screenIsPhone(belowPx: number): boolean {
   return typeof window !== 'undefined' && window.innerWidth < belowPx;
 }
 
-export function useWindowWidth(settings: Pick<WindowSettings, 'phoneBelowPx' | 'tabsFromPx' | 'fullScreenOnPhone'>): WindowMeasure {
+export function useWindowWidth(
+  settings: Pick<WindowSettings, 'phoneBelowPx' | 'tabsFromPx' | 'fullScreenOnPhone' | 'listBesideFromPx'>,
+): WindowMeasure {
   const root = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<WindowWidth>('wide');
   const [fullScreen, setFullScreen] = useState(() => settings.fullScreenOnPhone && screenIsPhone(settings.phoneBelowPx));
+  const [beside, setBeside] = useState(false);
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return undefined;
     const measure = (): void => {
       setWidth(widthKind(element.clientWidth, window.innerWidth, settings));
       setFullScreen(settings.fullScreenOnPhone && screenIsPhone(settings.phoneBelowPx));
+      setBeside(element.clientWidth >= settings.listBesideFromPx && !screenIsPhone(settings.phoneBelowPx));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -30,8 +35,8 @@ export function useWindowWidth(settings: Pick<WindowSettings, 'phoneBelowPx' | '
       window.removeEventListener('resize', measure);
       observer?.disconnect();
     };
-  }, [settings.phoneBelowPx, settings.tabsFromPx, settings.fullScreenOnPhone]);
-  return { root, width, fullScreen };
+  }, [settings.phoneBelowPx, settings.tabsFromPx, settings.fullScreenOnPhone, settings.listBesideFromPx]);
+  return { root, width, fullScreen, beside };
 }
 
 export function useKeyboardSafeHeight(root: RefObject<HTMLElement>, on: boolean): void {

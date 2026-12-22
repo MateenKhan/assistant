@@ -32,19 +32,13 @@ const ANSWER_ONE = `A walkway between two facing counters works well at **105 to
 
 Measure from the front edge of the worktops, not from the cabinet doors. See the [planning guide](https://example.com/guides/walkways) for drawings.`;
 
-const ANSWER_TWO = `Yes. Here is a small script that checks a list of walkways against those numbers:
+const ANSWER_TWO = `Yes. For a walkway that is too narrow, try these in order, cheapest first:
 
-\`\`\`typescript
-type Walkway = { name: string; widthCm: number; cooks: 1 | 2 };
+1. **Swap one side to shallower cabinets.** 45 cm deep units instead of 60 cm give back 15 cm.
+2. **Change a hinged door to a sliding one,** so nothing swings into the walkway.
+3. **Move the appliance** whose open door blocks the way to the end of the run.
 
-const MINIMUM = { 1: 90, 2: 105 } as const;
-
-export function tooNarrow(walkways: Walkway[]): string[] {
-  return walkways.filter((w) => w.widthCm < MINIMUM[w.cooks]).map((w) => w.name);
-}
-\`\`\`
-
-It returns the names of the walkways that are below the minimum, so an empty list means every one passes.`;
+Moving a wall is the last choice: it costs the most and rarely gains more than the first step.`;
 
 export const SAMPLE_MESSAGES: readonly ChatMessage[] = [
   { id: 's1', kind: 'user', text: 'How wide should the walkway between two kitchen counters be?', at: NOW - 9 * 60_000 },
@@ -61,7 +55,7 @@ export const SAMPLE_MESSAGES: readonly ChatMessage[] = [
       { id: 'c', title: 'Accessible homes: turning circles', link: 'https://example.com/guides/turning' },
     ],
   },
-  { id: 's3', kind: 'user', text: 'Can you give me that as a small check I can run on my list of rooms?', at: NOW - 2 * 60_000 },
+  { id: 's3', kind: 'user', text: 'My walkway is only 85 cm. What is the cheapest way to fix it?', at: NOW - 2 * 60_000 },
   { id: 's4', kind: 'assistant', text: ANSWER_TWO, at: NOW - 2 * 60_000 + 6000, model: { name: 'Demo model' } },
 ];
 

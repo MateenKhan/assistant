@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import type { StoreApi } from 'zustand/vanilla';
 import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
 import type { ChatTransport } from '../../browser/keys/chat-transport';
@@ -6,7 +7,12 @@ import type { ColourRole, ThemeMode } from '../../config/assistant-config';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { IconButton } from '../../ui/IconButton';
 import { Composer, type ComposerMessage, type LastAnswer } from '../composer/Composer';
-import { COMPOSER_DEFAULTS, type ComposerSettings, type MentionItem, type ModelInfo } from '../composer/composer-settings';
+import { COMPOSER_DEFAULTS, type ComposerSettings, type LoadMentions, type MentionItem, type ModelInfo } from '../composer/composer-settings';
+import type { MessageActions } from '../messages/message-actions';
+import { ChatWindow } from '../window/ChatWindow';
+import { ContextRing } from '../window/ContextRing';
+import type { WindowSize } from '../window/WindowHeader';
+import { resolveWindowSettings, type WindowSettingsInput } from '../window/window-settings';
 import { useAttachments } from '../composer/use-attachments';
 import { SearchResults } from '../search/SearchResults';
 import { usePanelSearch, type PanelSearch } from '../search/use-panel-search';
@@ -20,12 +26,30 @@ import { stateFor, type PanelStateName } from './panel-states';
 import { SettingsSheet } from './SettingsSheet';
 import { usePanelChanges, type RenderChanges } from './PanelChanges';
 import { useOnline } from './use-online';
+import type { PanelChatsState } from './panel-chats';
+import { usePanelWindow } from './use-panel-window';
 import './panel.css';
 
 export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 'status' | 'model'> & {
   renderChanges: RenderChanges;
   ask: (question: string) => void;
+  window: boolean;
+  actions: MessageActions;
+  waiting: string | undefined;
 };
+
+export type PanelWindowInput = {
+  settings?: WindowSettingsInput;
+  chats?: StoreApi<PanelChatsState>;
+  context?: number;
+  banner?: ReactNode;
+  loadMentions?: LoadMentions;
+  onClose?: () => void;
+  onSize?: (size: WindowSize) => void;
+  onFeedback?: (messageId: string, helpful: boolean | null) => void;
+};
+
+const WINDOW_COMPOSER: Partial<ComposerSettings> = { look: 'window', showAttach: true, showMention: true, enterOnTouch: 'newline' };
 
 export type AssistantPanelProps = {
   transport: ChatTransport;
@@ -43,15 +67,24 @@ export type AssistantPanelProps = {
   parseWithoutAI?: ParseWithoutAI;
   aiSettings?: AiSettingsProps;
   panel?: PanelSettingsInput;
+  window?: PanelWindowInput;
   className?: string;
   'data-testid'?: string;
 };
 
-function describe(message: ComposerMessage): { text: string; attachments: string[]; mentions: string[] } {
+function describe(message: ComposerMessage) {
   return {
     text: message.text,
     attachments: message.attachments.map((item) => item.name),
     mentions: message.mentions.map((item) => item.name),
+    files: message.attachments.map((item) => ({
+      name: item.name,
+      size: item.size ?? item.file.size,
+      type: item.type ?? item.file.type,
+      file: item.file,
+      ...(item.previewUrl ? { previewUrl: item.previewUrl } : {}),
+    })),
+    pages: message.mentions.map((item) => item.id),
   };
 }
 
@@ -78,12 +111,16 @@ export function AssistantPanel({
   parseWithoutAI,
   aiSettings,
   panel,
+  window: windowInput,
   className,
   'data-testid': testId = 'assistant-panel',
 }: AssistantPanelProps) {
-  const store = useMemo(() => createConversationStore(transport, { parseWithoutAI }), [transport, parseWithoutAI]);
+  const ownStore = useMemo(() => createConversationStore(transport, { parseWithoutAI }), [transport, parseWithoutAI]);
   const panelSettings = useMemo(() => resolvePanelSettings(panel), [panel]);
   const { labels } = panelSettings;
+  const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings), [windowInput?.settings]);
+  const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput?.onFeedback);
+  const store = windowed.store;
   const renderChanges = usePanelChanges({ actionHost, onFocusChange, changeCards, labels });
   const [sheetOpen, setSheetOpen] = useState(false);
   const settingsButton = useRef<HTMLSpanElement>(null);
@@ -92,7 +129,11 @@ export function AssistantPanel({
   const status = useStore(store, (state) => state.status);
   const problem = useStore(store, (state) => state.problem);
   const chosenModel = useStore(store, (state) => state.model);
-  const resolved = useMemo<ComposerSettings>(() => ({ ...COMPOSER_DEFAULTS, ...settings }), [settings]);
+  const inWindow = windowInput !== undefined;
+  const resolved = useMemo<ComposerSettings>(
+    () => ({ ...COMPOSER_DEFAULTS, ...(inWindow ? WINDOW_COMPOSER : {}), ...settings }),
+    [settings, inWindow],
+  );
   const attachments = useAttachments(resolved);
   const online = useOnline();
   const [dismissed, setDismissed] = useState<typeof problem>(null);
@@ -113,21 +154,23 @@ export function AssistantPanel({
     return last?.role === 'assistant' ? { id: last.id, text: last.content, done: true } : undefined;
   }, [messages, streaming]);
   const ask = useCallback((question: string) => void store.getState().send({ text: question }), [store]);
+  const waiting = status === 'sending' && (streaming === null || streaming.content === '') ? labels.waiting : undefined;
   const view = useMemo<MessagesView>(
-    () => ({ messages, streaming, status, model: chosenModel, renderChanges, ask }),
-    [messages, streaming, status, chosenModel, renderChanges, ask],
+    () => ({ messages, streaming, status, model: chosenModel, renderChanges, ask, window: inWindow, actions: windowed.actions, waiting }),
+    [messages, streaming, status, chosenModel, renderChanges, ask, inWindow, windowed.actions, waiting],
   );
+  const lastQuestion = useCallback(() => lastUserWords(store.getState().messages), [store]);
 
   const onDrop = (event: DragEvent<HTMLDivElement>): void => {
     event.preventDefault();
     setDragging(false);
-    attachments.add(Array.from(event.dataTransfer.files));
+    if (resolved.allowFiles) attachments.add(Array.from(event.dataTransfer.files));
   };
 
   const onDragOver = (event: DragEvent<HTMLDivElement>): void => {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
-    if (!dragging) setDragging(true);
+    if (!dragging && resolved.allowFiles) setDragging(true);
   };
 
   const onSend = (message: ComposerMessage): void => {
@@ -156,6 +199,88 @@ export function AssistantPanel({
     setSheetOpen(false);
     requestAnimationFrame(() => settingsButton.current?.querySelector('button')?.focus());
   };
+
+  if (windowInput) {
+    const showsResults = fallbackQuery && !finder?.query;
+    return (
+      <ChatWindow
+        {...windowed.shell}
+        settings={windowInput.settings}
+        mode={mode}
+        colours={colours}
+        className={className}
+        data-testid={testId}
+        empty={messages.length === 0 && streaming === null && !searchQuery}
+        banner={windowInput.banner}
+        notice={
+          showsResults && !finder ? null : (
+            <>
+              {showsResults ? null : noticeElement}
+              {finder ? (
+                <div className="assistant-search-toggle" data-testid={`${testId}-search-bar`}>
+                  <IconButton
+                    icon="search"
+                    aria-label={finder.settings.labels.toggle}
+                    pressed={finder.on}
+                    tone={finder.on ? 'accent' : 'plain'}
+                    data-testid={`${testId}-search-toggle`}
+                    onPress={finder.toggle}
+                  />
+                </div>
+              ) : null}
+            </>
+          )
+        }
+        overlay={
+          showSettings && sheetOpen && aiSettings ? (
+            <SettingsSheet settings={aiSettings} labels={labels} onClose={() => setSheetOpen(false)} data-testid={`${testId}-sheet`} />
+          ) : null
+        }
+        onOpenSettings={showSettings ? () => setSheetOpen(true) : undefined}
+        onClose={windowInput.onClose}
+        onSize={windowInput.onSize}
+        onAsk={ask}
+        composer={
+          <Composer
+            settings={composerSettings}
+            busy={BUSY.has(status)}
+            attachments={attachments}
+            mentions={mentions}
+            loadMentions={windowInput.loadMentions}
+            model={model}
+            lastAnswer={lastAnswer}
+            tools={<ContextRing value={windowInput.context ?? windowed.context} />}
+            drafts={windowed.drafts}
+            lastQuestion={lastQuestion}
+            onSend={onSend}
+            onStop={() => store.getState().stop()}
+            data-testid={`${testId}-composer`}
+          />
+        }
+      >
+        <div
+          className="assistant-panel-messages assistant-panel-window-messages"
+          data-testid={`${testId}-messages`}
+          data-dragging={dragging || undefined}
+          aria-live="polite"
+          onDragOver={onDragOver}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+        >
+          {renderMessages(view)}
+          {showsResults ? noticeElement : null}
+          {showsResults ? (
+            <p className="assistant-search-note" data-testid={`${testId}-search-note`}>
+              {finder?.settings.labels.fallbackIntro}
+            </p>
+          ) : null}
+          {finder && searchQuery ? (
+            <SearchResults index={finder.index} query={searchQuery} settings={finder.settings} onOpen={search?.onOpen} data-testid={`${testId}-search`} />
+          ) : null}
+        </div>
+      </ChatWindow>
+    );
+  }
 
   return (
     <ThemeScope data-testid={testId} mode={mode} colours={colours} className={className ? `assistant-panel ${className}` : 'assistant-panel'}>

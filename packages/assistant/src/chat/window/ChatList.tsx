@@ -12,6 +12,7 @@ export type ChatListProps = {
   activeId: string | null;
   busyIds?: readonly string[];
   now?: number;
+  beside?: boolean;
   onOpen: (id: string) => void;
   onNew?: () => void;
   onRename?: (id: string, name: string) => void;
@@ -42,6 +43,7 @@ export function ChatList({
   activeId,
   busyIds,
   now,
+  beside = false,
   onOpen,
   onNew,
   onRename,
@@ -56,7 +58,7 @@ export function ChatList({
   const search = useRef<HTMLInputElement>(null);
   const groups = useMemo(() => groupChats(chats, now ?? Date.now(), query), [chats, now, query]);
   useEffect(() => {
-    if (window.matchMedia?.('(pointer: fine)').matches) search.current?.focus();
+    if (!beside && window.matchMedia?.('(pointer: fine)').matches) search.current?.focus();
   }, []);
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.key !== 'Escape') return;
@@ -68,10 +70,8 @@ export function ChatList({
     rename: (chat) => setRenamingId(chat.id),
     delete: (chat) => onDelete?.(chat.id),
   };
-  return (
-    <div className="assistant-window-list-layer" data-testid={`${testId}-layer`}>
-      <div className="assistant-window-scrim" data-testid={`${testId}-scrim`} onClick={onClose} />
-      <nav className="assistant-window-list" aria-label={labels.chatList} data-testid={testId} onKeyDown={onKeyDown}>
+  const list = (
+      <nav className="assistant-window-list" aria-label={labels.chatList} data-beside={beside || undefined} data-testid={testId} onKeyDown={onKeyDown}>
         <div className="assistant-window-list-bar">
           <h2 className="assistant-window-name">{labels.chatList}</h2>
           <div className="assistant-window-bar-end">
@@ -153,6 +153,12 @@ export function ChatList({
           ))}
         </div>
       </nav>
+  );
+  if (beside) return list;
+  return (
+    <div className="assistant-window-list-layer" data-testid={`${testId}-layer`}>
+      <div className="assistant-window-scrim" data-testid={`${testId}-scrim`} onClick={onClose} />
+      {list}
     </div>
   );
 }

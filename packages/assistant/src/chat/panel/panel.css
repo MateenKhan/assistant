@@ -127,3 +127,19 @@
     min-height: 2.75rem;
   }
 }
+
+.assistant-panel-window-messages {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.assistant-panel-window-messages > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.assistant-panel-window-messages[data-dragging] {
+  outline: 2px dashed var(--assistant-accent);
+  outline-offset: -4px;
+}

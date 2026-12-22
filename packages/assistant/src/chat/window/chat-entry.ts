@@ -1,7 +1,7 @@
 export type ChatEntry = {
   readonly id: string;
   readonly name: string;
-  readonly title?: string;
+  readonly title?: string | null;
   readonly pinned?: boolean;
   readonly lastUsedAt: number;
 };
@@ -51,12 +51,3 @@ export function groupChats(chats: readonly ChatEntry[], now: number, query = '')
   return groups;
 }
 
-export function tabsThatFit(chats: readonly ChatEntry[], activeId: string | null, widthPx: number, tabMinPx: number): ChatEntry[] {
-  const room = Math.max(1, Math.floor(widthPx / tabMinPx));
-  if (chats.length <= room) return [...chats];
-  const shown = chats.slice(0, room);
-  if (activeId === null || shown.some((chat) => chat.id === activeId)) return shown;
-  const active = chats.find((chat) => chat.id === activeId);
-  if (active) shown[shown.length - 1] = active;
-  return shown;
-}

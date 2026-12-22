@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Chip } from '../../ui/Chip';
 import { IconButton } from '../../ui/IconButton';
-import type { Attachment, ComposerSettings, DraftKeeper, MentionItem, ModelInfo } from './composer-settings';
+import { AttachmentPreviews } from './AttachmentPreviews';
+import type { Attachment, ComposerSettings, DraftKeeper, LoadMentions, MentionItem, ModelInfo } from './composer-settings';
 import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
 import { ModelLine } from './ModelLine';
@@ -26,6 +27,7 @@ export type ComposerProps = {
   onSend: (message: ComposerMessage) => void;
   onStop: () => void;
   mentions?: readonly MentionItem[];
+  loadMentions?: LoadMentions;
   model?: ModelInfo;
   lastAnswer?: LastAnswer;
   voiceDevices?: VoiceDevices;
@@ -41,6 +43,10 @@ function touchKeyboard(): boolean {
 
 type Draft = { value: string; caret: number };
 
+const NO_MENTIONS: readonly MentionItem[] = [];
+
+const NO_FILES: readonly Attachment[] = [];
+
 const EMPTY_DRAFT: Draft = { value: '', caret: 0 };
 
 type KeyAction = (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
@@ -51,7 +57,8 @@ export function Composer({
   attachments,
   onSend,
   onStop,
-  mentions = [],
+  mentions: givenMentions = NO_MENTIONS,
+  loadMentions,
   model,
   lastAnswer,
   voiceDevices,
@@ -60,6 +67,10 @@ export function Composer({
   lastQuestion,
   'data-testid': testId,
 }: ComposerProps) {
+  const [loaded, setLoaded] = useState<readonly MentionItem[] | null>(null);
+  const loading = useRef(false);
+  const mentionSource = settings.allowMentions && (givenMentions.length > 0 || loadMentions !== undefined);
+  const mentions = settings.allowMentions ? (loaded ?? givenMentions) : NO_MENTIONS;
   const listId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -84,7 +95,18 @@ export function Composer({
   const [active, setActive] = useState(0);
   const [closedAt, setClosedAt] = useState(-1);
 
-  const query = mentions.length ? mentionAt(draft.value, draft.caret) : null;
+  const query = mentionSource ? mentionAt(draft.value, draft.caret) : null;
+  const wantsList = query !== null;
+  useEffect(() => {
+    if (!wantsList || !loadMentions || loaded !== null || loading.current) return;
+    loading.current = true;
+    loadMentions().then(
+      (items) => setLoaded(items),
+      () => {
+        loading.current = false;
+      },
+    );
+  }, [wantsList, loadMentions, loaded]);
   const open = query !== null && query.start !== closedAt;
   const shown = useMemo(
     () => (open && query ? searchMentions(mentions, query.query, settings.mentionLimit) : []),
@@ -105,7 +127,11 @@ export function Composer({
     const before = draft.value.slice(0, query.start);
     const after = draft.value.slice(draft.caret);
     setDraft({ value: before + after, caret: before.length });
-    setChosen((current) => (current.some((entry) => entry.id === item.id) ? current : [...current, item]));
+    setChosen((current) => {
+      if (current.some((entry) => entry.id === item.id)) return current;
+      const next = [...current, item];
+      return settings.maxMentions > 0 ? next.slice(-settings.maxMentions) : next;
+    });
     setActive(0);
     requestAnimationFrame(() => field.current?.setSelectionRange(before.length, before.length));
   };
@@ -184,15 +210,16 @@ export function Composer({
 
   const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>): void => {
     const files = Array.from(event.clipboardData.files);
-    if (files.length === 0) return;
+    if (files.length === 0 || !settings.allowFiles) return;
     event.preventDefault();
     attachments.add(files);
   };
 
-  const hasChips = chosen.length > 0 || attachments.attachments.length > 0;
+  const hasChips = chosen.length > 0 || (settings.look !== 'window' && attachments.attachments.length > 0);
   const windowLook = settings.look === 'window';
-  const canMention = settings.showMention && mentions.length > 0;
-  const hasTools = settings.showAttach || canMention || (tools !== undefined && tools !== null);
+  const canMention = settings.showMention && mentionSource;
+  const canAttach = settings.showAttach && settings.allowFiles;
+  const hasTools = canAttach || canMention || (tools !== undefined && tools !== null);
   const nothingToSend = draft.value.trim() === '' && attachments.attachments.length === 0;
 
   const startMention = (): void => {
@@ -219,7 +246,7 @@ export function Composer({
     <div className="assistant-composer" data-look={windowLook ? 'window' : undefined} data-testid={testId}>
       {hasChips ? (
         <div className="assistant-composer-chips" data-testid={`${testId}-chips`}>
-          {attachments.attachments.map((item) => (
+          {(windowLook ? NO_FILES : attachments.attachments).map((item) => (
             <Chip
               key={item.id}
               label={item.name}
@@ -252,6 +279,14 @@ export function Composer({
         </ul>
       ) : null}
       <div className="assistant-composer-box">
+        {windowLook && attachments.attachments.length > 0 ? (
+          <AttachmentPreviews
+            items={attachments.attachments}
+            removeLabel={settings.removeFileLabel}
+            data-testid={`${testId}-previews`}
+            onRemove={attachments.remove}
+          />
+        ) : null}
         {listening ? <VoiceBox voice={voice} barEveryMs={settings.barEveryMs} data-testid={`${testId}-voice`} /> : null}
         <div className="assistant-composer-field" hidden={listening}>
           {listOpen ? (
@@ -265,8 +300,8 @@ export function Composer({
             placeholder={settings.placeholder}
             data-testid={`${testId}-input`}
             value={draft.value}
-            role={mentions.length ? 'combobox' : undefined}
-            aria-expanded={mentions.length ? listOpen : undefined}
+            role={mentionSource ? 'combobox' : undefined}
+            aria-expanded={mentionSource ? listOpen : undefined}
             aria-controls={listOpen ? listId : undefined}
             aria-activedescendant={listOpen ? `${listId}-${active}` : undefined}
             onChange={onChange}
@@ -276,7 +311,7 @@ export function Composer({
         </div>
         {hasTools ? (
           <div className="assistant-composer-tools" hidden={listening} data-testid={`${testId}-tools`}>
-            {settings.showAttach ? (
+            {canAttach ? (
               <>
                 <input
                   ref={picker}
@@ -312,7 +347,7 @@ export function Composer({
           )}
         </div>
       </div>
-      {model ? <ModelLine model={model} creditWord={settings.creditWord} data-testid={`${testId}-model`} /> : null}
+      {model && !windowLook ? <ModelLine model={model} creditWord={settings.creditWord} data-testid={`${testId}-model`} /> : null}
     </div>
   );
 }

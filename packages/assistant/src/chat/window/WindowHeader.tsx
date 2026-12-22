@@ -13,6 +13,7 @@ export type WindowHeaderProps = {
   chat: ChatEntry | null;
   tabs: ReactNode;
   renaming: boolean;
+  listOpen?: boolean;
   size: WindowSize;
   menuRows: readonly MenuRow[];
   onRenameDone: (name: string | null) => void;
@@ -30,6 +31,7 @@ export function WindowHeader({
   chat,
   tabs,
   renaming,
+  listOpen,
   size,
   menuRows,
   onRenameDone,
@@ -50,7 +52,8 @@ export function WindowHeader({
         {onOpenList ? (
           <IconButton
             icon={phone ? 'back' : 'chat-list'}
-            aria-label={phone ? labels.back : labels.openList}
+            aria-label={phone ? labels.back : listOpen ? labels.closeList : labels.openList}
+            pressed={phone ? undefined : listOpen}
             data-testid={`${testId}-list`}
             onPress={onOpenList}
           />

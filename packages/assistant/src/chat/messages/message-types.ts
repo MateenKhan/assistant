@@ -41,6 +41,14 @@ export type ChatMessage = {
 
 export type MessageLook = 'classic' | 'window';
 
+export type AnswerAllows = {
+  readonly lists: boolean;
+  readonly tables: boolean;
+  readonly code: boolean;
+  readonly images: boolean;
+  readonly links: boolean;
+};
+
 export type CodeFormatter = (source: string) => Promise<string>;
 
 export type ClipboardWriter = {
@@ -89,6 +97,7 @@ export type MessageListSettings = {
   readonly locale: string | undefined;
   readonly resetTimeFormat: Intl.DateTimeFormatOptions;
   readonly look: MessageLook;
+  readonly answerAllows: AnswerAllows;
   readonly questionPreviewChars: number;
   readonly showTime: boolean;
   readonly labels: MessageListLabels;

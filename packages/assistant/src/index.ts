@@ -119,4 +119,35 @@ export type { PanelLabels, PanelSettings, PanelSettingsInput } from './chat/pane
 export { PANEL_DEFAULTS, PANEL_LABELS, resolvePanelSettings } from './chat/panel/panel-settings';
 export type { PanelChangesInput, RenderChanges } from './chat/panel/PanelChanges';
 
+export type { ChatWindowProps, UndoAction } from './chat/window/ChatWindow';
+export { ChatWindow } from './chat/window/ChatWindow';
+export type { ChatEntry, ChatGroup, ChatGroupName } from './chat/window/chat-entry';
+export { groupChats } from './chat/window/chat-entry';
+export type { ContextRingProps } from './chat/window/ContextRing';
+export { ContextRing } from './chat/window/ContextRing';
+export type { WindowInfo } from './chat/window/InfoSheet';
+export type { WindowSize } from './chat/window/WindowHeader';
+export type {
+  ContextRingMode,
+  ExportFormat,
+  WindowLabels,
+  WindowMenuItem,
+  WindowSettings,
+  WindowSettingsInput,
+  WindowWidth,
+} from './chat/window/window-settings';
+export { WINDOW_DEFAULTS, WINDOW_LABELS, resolveWindowSettings } from './chat/window/window-settings';
+export type { SavedFile } from './chat/window/save-file';
+export { saveFile } from './chat/window/save-file';
+export type { PanelWindowInput } from './chat/panel/AssistantPanel';
+export type { ConversationExtras, PanelChatInfo, PanelChatsState, SentFile } from './chat/panel/panel-chats';
+export type { MemoryChatsOptions } from './chat/panel/memory-chats';
+export { createMemoryChats } from './chat/panel/memory-chats';
+export type { MessageActions } from './chat/messages/message-actions';
+export type { AnswerAllows, MessageLook } from './chat/messages/message-types';
+export { ANSWER_ALLOWS_ALL } from './chat/messages/message-list-settings';
+export type { DraftKeeper, LoadMentions } from './chat/composer/composer-settings';
+export type { AttachmentsApi, AttachmentSettings } from './chat/composer/use-attachments';
+export { useAttachments } from './chat/composer/use-attachments';
+
 export const ASSISTANT_ENTRY = '@jugaaadi/assistant' as const;

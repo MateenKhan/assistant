@@ -9,11 +9,12 @@ import { EmptyChat } from './EmptyChat';
 import { InfoSheet, type WindowInfo } from './InfoSheet';
 import { UndoToast, type UndoNote } from './UndoToast';
 import { useBackCloses } from './use-back-closes';
+import { useOpenTabs } from './use-open-tabs';
 import { useKeyboardSafeHeight, useWindowWidth } from './use-window-width';
 import { WindowContext, type WindowContextValue } from './window-context';
 import { WindowHeader, type WindowSize } from './WindowHeader';
 import type { MenuRow } from './WindowMenu';
-import { resolveWindowSettings, type WindowLabels, type WindowMenuItem, type WindowSettingsInput } from './window-settings';
+import { resolveWindowSettings, type ExportFormat, type WindowLabels, type WindowMenuItem, type WindowSettingsInput } from './window-settings';
 import './window-tokens.css';
 import './window.css';
 
@@ -24,6 +25,7 @@ export type ChatWindowProps = {
   activeId: string | null;
   children: ReactNode;
   composer: ReactNode;
+  banner?: ReactNode;
   notice?: ReactNode;
   overlay?: ReactNode;
   empty?: boolean;
@@ -60,12 +62,12 @@ const MENU_ICONS: Readonly<Record<Exclude<WindowMenuItem, 'export'>, MenuRow['ic
 
 type MenuCan = Readonly<Record<WindowMenuItem, boolean>>;
 
-function menuRows(items: readonly WindowMenuItem[], formats: readonly string[], labels: WindowLabels, can: MenuCan): MenuRow[] {
+function menuRows(items: readonly WindowMenuItem[], formats: readonly ExportFormat[], labels: WindowLabels, can: MenuCan): MenuRow[] {
   const rows: MenuRow[] = [];
   for (const item of items) {
     if (!can[item]) continue;
     if (item === 'export') {
-      for (const format of formats) rows.push({ id: `${EXPORT_PREFIX}${format}`, icon: 'download', label: labels.exportAs(format) });
+      for (const format of formats) rows.push({ id: `${EXPORT_PREFIX}${format.id}`, icon: 'download', label: labels.exportAs(format.label) });
     } else {
       rows.push({ id: item, icon: MENU_ICONS[item], label: labels[item], ...(item === 'delete' ? { tone: 'danger' as const } : {}) });
     }
@@ -78,6 +80,7 @@ export function ChatWindow({
   activeId,
   children,
   composer,
+  banner,
   notice,
   overlay,
   empty = false,
@@ -103,14 +106,15 @@ export function ChatWindow({
 }: ChatWindowProps) {
   const settings = useMemo(() => resolveWindowSettings(settingsInput), [settingsInput]);
   const { labels } = settings;
-  const { root, width, fullScreen } = useWindowWidth(settings);
-  const [listOpen, setListOpen] = useState(false);
+  const { root, width, fullScreen, beside } = useWindowWidth(settings);
+  const [listOpen, setListOpen] = useState(settings.listStartsOpen);
   const [infoOpen, setInfoOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [size, setSize] = useState<WindowSize>({ wider: false, taller: false });
   const [note, setNote] = useState<UndoNote | null>(null);
   const noteKey = useRef(0);
   const active = useMemo(() => chats.find((chat) => chat.id === activeId) ?? null, [chats, activeId]);
+  const openTabs = useOpenTabs(chats, activeId, settings.tabsAtStart);
 
   useEffect(() => {
     if (!root.current) return undefined;
@@ -125,6 +129,10 @@ export function ChatWindow({
     setInfoOpen(true);
   }, [activeId, onOpenInfo]);
   const context = useMemo<WindowContextValue>(() => ({ settings, width, openInfo }), [settings, width, openInfo]);
+  const focusComposer = (): void => {
+    if (width === 'phone') return;
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('.assistant-composer-input')?.focus());
+  };
 
   const withUndo = (text: string, undo: UndoAction): void => {
     if (typeof undo !== 'function') return;
@@ -152,7 +160,7 @@ export function ChatWindow({
   const rows = menuRows(settings.menu, settings.exportFormats, labels, {
     rename: !!onRename && !!active,
     info: !!active,
-    export: !!onExport && !!active,
+    export: !!onExport && !!active && !empty,
     clear: !!onClear && !!active && !empty,
     delete: !!onDelete && !!active,
     settings: !!onOpenSettings,
@@ -162,20 +170,28 @@ export function ChatWindow({
     onSize?.(next);
   };
   const openChat = (id: string): void => {
-    setListOpen(false);
+    if (!beside) setListOpen(false);
     onOpen?.(id);
+    focusComposer();
   };
   const newChat = onNew
     ? (): void => {
-        setListOpen(false);
+        if (!beside) setListOpen(false);
         onNew();
+        focusComposer();
       }
     : undefined;
+  const closeTab = (id: string): void => {
+    const next = openTabs.closeTab(id);
+    if (id !== activeId) return;
+    if (next !== null) onOpen?.(next);
+    else newChat?.();
+  };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!settings.shortcuts || event.defaultPrevented) return;
     if (event.key === 'Escape') {
-      if (listOpen) setListOpen(false);
-      else if (infoOpen) setInfoOpen(false);
+      if (infoOpen) setInfoOpen(false);
+      else if (listOpen && !beside) setListOpen(false);
       else if (onClose) onClose();
       else return;
       event.stopPropagation();
@@ -186,10 +202,35 @@ export function ChatWindow({
   };
   const showList = settings.list && !!onOpen;
   const tabs =
-    settings.tabs && width === 'wide' && onOpen && chats.length > 1 ? (
-      <ChatTabs settings={settings} chats={chats} activeId={activeId} busyIds={busyIds} onOpen={openChat} data-testid={`${testId}-tabs`} />
+    settings.tabs && width === 'wide' && onOpen && openTabs.tabs.length > 1 ? (
+      <ChatTabs
+        settings={settings}
+        tabs={openTabs.tabs}
+        activeId={activeId}
+        busyIds={busyIds}
+        data-testid={`${testId}-tabs`}
+        onOpen={openChat}
+        onCloseTab={closeTab}
+      />
     ) : null;
   const classes = ['assistant-root', 'assistant-window', className].filter(Boolean).join(' ');
+  const list =
+    listOpen && showList ? (
+      <ChatList
+        settings={settings}
+        chats={chats}
+        activeId={activeId}
+        busyIds={busyIds}
+        beside={beside}
+        data-testid={`${testId}-list`}
+        onOpen={openChat}
+        onNew={settings.newChat ? newChat : undefined}
+        onRename={onRename}
+        onPin={onPin}
+        onDelete={onDelete ? removeChat : undefined}
+        onClose={() => setListOpen(false)}
+      />
+    ) : null;
 
   return (
     <WindowContext.Provider value={context}>
@@ -205,67 +246,58 @@ export function ChatWindow({
         data-taller={size.taller || undefined}
         onKeyDown={onKeyDown}
       >
-        {settings.header ? (
-          <WindowHeader
-            settings={settings}
-            width={width}
-            chat={active}
-            tabs={tabs}
-            renaming={renaming}
-            size={size}
-            menuRows={rows}
-            data-testid={`${testId}-header`}
-            onRenameDone={(name) => {
-              setRenaming(false);
-              if (name !== null && active) onRename?.(active.id, name);
-            }}
-            onOpenList={showList ? () => setListOpen(true) : undefined}
-            onNew={newChat}
-            onClose={onClose}
-            onSize={resize}
-            onMenu={onMenu}
-          />
-        ) : null}
-        <div className="assistant-window-body" data-testid={`${testId}-body`}>
-          {empty && settings.emptyChat ? <EmptyChat settings={settings} onAsk={onAsk} data-testid={`${testId}-empty`} /> : children}
-          {note ? (
-            <UndoToast
-              note={note}
-              undoLabel={labels.undo}
-              dismissLabel={labels.dismiss}
-              hideAfterMs={settings.undoMs}
-              data-testid={`${testId}-undo`}
-              onGone={() => setNote(null)}
+        {beside ? list : null}
+        <div className="assistant-window-main">
+          {settings.header ? (
+            <WindowHeader
+              settings={settings}
+              width={width}
+              chat={active}
+              tabs={tabs}
+              renaming={renaming}
+              size={size}
+              menuRows={rows}
+              listOpen={listOpen && beside}
+              data-testid={`${testId}-header`}
+              onRenameDone={(name) => {
+                setRenaming(false);
+                if (name !== null && active) onRename?.(active.id, name);
+              }}
+              onOpenList={showList ? () => setListOpen(beside ? !listOpen : true) : undefined}
+              onNew={newChat}
+              onClose={onClose}
+              onSize={resize}
+              onMenu={onMenu}
+            />
+          ) : null}
+          {banner ? <div className="assistant-window-banner">{banner}</div> : null}
+          <div className="assistant-window-body" data-testid={`${testId}-body`}>
+            {empty && settings.emptyChat ? <EmptyChat settings={settings} onAsk={onAsk} data-testid={`${testId}-empty`} /> : children}
+            {note ? (
+              <UndoToast
+                note={note}
+                undoLabel={labels.undo}
+                dismissLabel={labels.dismiss}
+                hideAfterMs={settings.undoMs}
+                data-testid={`${testId}-undo`}
+                onGone={() => setNote(null)}
+              />
+            ) : null}
+          </div>
+          {notice ? <div className="assistant-window-notice">{notice}</div> : null}
+          <div className="assistant-window-foot" data-testid={`${testId}-foot`}>
+            {composer}
+          </div>
+          {infoOpen ? (
+            <InfoSheet
+              settings={settings}
+              info={info ?? { name: active?.name || labels.unnamed, title: active?.title, lastUsedAt: active?.lastUsedAt }}
+              data-testid={`${testId}-info`}
+              onClose={() => setInfoOpen(false)}
             />
           ) : null}
         </div>
-        {notice ? <div className="assistant-window-notice">{notice}</div> : null}
-        <div className="assistant-window-foot" data-testid={`${testId}-foot`}>
-          {composer}
-        </div>
-        {listOpen && showList ? (
-          <ChatList
-            settings={settings}
-            chats={chats}
-            activeId={activeId}
-            busyIds={busyIds}
-            data-testid={`${testId}-list`}
-            onOpen={openChat}
-            onNew={settings.newChat ? newChat : undefined}
-            onRename={onRename}
-            onPin={onPin}
-            onDelete={onDelete ? removeChat : undefined}
-            onClose={() => setListOpen(false)}
-          />
-        ) : null}
-        {infoOpen ? (
-          <InfoSheet
-            settings={settings}
-            info={info ?? { name: active?.name || labels.unnamed, title: active?.title, lastUsedAt: active?.lastUsedAt }}
-            data-testid={`${testId}-info`}
-            onClose={() => setInfoOpen(false)}
-          />
-        ) : null}
+        {beside ? null : list}
         {overlay}
       </div>
     </WindowContext.Provider>

@@ -1,5 +1,7 @@
 export type WindowMenuItem = 'rename' | 'info' | 'export' | 'clear' | 'delete' | 'settings';
 
+export type ExportFormat = { readonly id: string; readonly label: string };
+
 export type ContextRingMode = 'never' | 'filling' | 'always';
 
 export type WindowWidth = 'phone' | 'narrow' | 'wide';
@@ -19,6 +21,9 @@ export type WindowLabels = {
   readonly info: string;
   readonly closeInfo: string;
   readonly exportAs: (format: string) => string;
+  readonly closeTab: (name: string) => string;
+  readonly infoTokens: string;
+  readonly infoCost: string;
   readonly clear: string;
   readonly delete: string;
   readonly settings: string;
@@ -65,7 +70,10 @@ export type WindowSettings = {
   readonly list: boolean;
   readonly newChat: boolean;
   readonly menu: readonly WindowMenuItem[];
-  readonly exportFormats: readonly string[];
+  readonly exportFormats: readonly ExportFormat[];
+  readonly tabsAtStart: number;
+  readonly listBesideFromPx: number;
+  readonly listStartsOpen: boolean;
   readonly close: boolean;
   readonly wider: boolean;
   readonly taller: boolean;
@@ -78,7 +86,6 @@ export type WindowSettings = {
   readonly maxExamples: number;
   readonly phoneBelowPx: number;
   readonly tabsFromPx: number;
-  readonly tabMinPx: number;
   readonly undoMs: number;
   readonly shortcuts: boolean;
   readonly locale: string | undefined;
@@ -100,6 +107,9 @@ export const WINDOW_LABELS: WindowLabels = {
   info: 'Info',
   closeInfo: 'Close info',
   exportAs: (format) => `Export as ${format}`,
+  closeTab: (name) => `Close the tab ${name}`,
+  infoTokens: 'Tokens in and out',
+  infoCost: 'Cost',
   clear: 'Clear messages',
   delete: 'Delete chat',
   settings: 'Settings',
@@ -146,7 +156,13 @@ export const WINDOW_DEFAULTS: WindowSettings = {
   list: true,
   newChat: true,
   menu: ['rename', 'info', 'export', 'clear', 'delete', 'settings'],
-  exportFormats: ['Markdown', 'JSON'],
+  exportFormats: [
+    { id: 'md', label: 'Markdown' },
+    { id: 'json', label: 'JSON' },
+  ],
+  tabsAtStart: 4,
+  listBesideFromPx: 960,
+  listStartsOpen: false,
   close: true,
   wider: true,
   taller: true,
@@ -159,7 +175,6 @@ export const WINDOW_DEFAULTS: WindowSettings = {
   maxExamples: 4,
   phoneBelowPx: 480,
   tabsFromPx: 640,
-  tabMinPx: 120,
   undoMs: 7000,
   shortcuts: true,
   locale: undefined,

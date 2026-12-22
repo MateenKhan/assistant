@@ -41,12 +41,12 @@
   --assistant-window-control: 2.25rem;
   --assistant-window-control-small: 1.75rem;
   --assistant-window-touch: 2.75rem;
-  --assistant-window-measure: 68ch;
-  --assistant-window-column: 46rem;
+  --assistant-window-measure: 100%;
+  --assistant-window-column: 44rem;
   --assistant-window-question: 80%;
   --assistant-window-question-lines: 3;
   --assistant-window-list: 19rem;
-  --assistant-window-tab-min: 7.5rem;
+  --assistant-window-tab-min: 6.5rem;
   --assistant-window-tab-max: 13rem;
   --assistant-window-menu: 13.5rem;
   --assistant-window-ring: 1.25rem;

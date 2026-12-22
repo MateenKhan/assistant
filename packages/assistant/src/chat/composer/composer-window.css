@@ -1,7 +1,7 @@
 .assistant-composer[data-look='window'] .assistant-composer-box {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'field field' 'tools actions';
+  grid-template-areas: 'previews previews' 'field field' 'tools actions';
   align-items: center;
   gap: 0;
   padding: var(--assistant-window-space-2);
@@ -91,4 +91,94 @@
     width: var(--assistant-window-touch);
     height: var(--assistant-window-touch);
   }
+}
+
+.assistant-composer-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--assistant-window-space-2);
+  grid-area: previews;
+  margin: 0;
+  padding: var(--assistant-window-space-1) var(--assistant-window-space-1) var(--assistant-window-space-2);
+  list-style: none;
+}
+
+.assistant-composer-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: 4rem;
+  overflow: hidden;
+  border: var(--assistant-window-line-width) solid var(--assistant-window-line);
+  border-radius: var(--assistant-window-radius);
+  background: var(--assistant-window-soft);
+}
+
+.assistant-composer-preview-picture {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  object-fit: cover;
+}
+
+.assistant-composer-preview-file {
+  display: flex;
+  align-items: center;
+  gap: var(--assistant-window-space-2);
+  min-width: 0;
+  padding: 0 var(--assistant-window-space-6) 0 var(--assistant-window-space-3);
+  color: var(--assistant-window-text);
+  font-size: var(--assistant-window-text-small);
+}
+
+.assistant-composer-preview-name {
+  min-width: 0;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assistant-composer-preview-remove {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  display: inline-flex;
+  border-radius: var(--assistant-window-radius-round);
+  background: var(--assistant-window-surface);
+}
+
+.assistant-composer-preview-remove .assistant-icon-button[data-size='small'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--assistant-window-radius-round);
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-refusals {
+  padding: 0 var(--assistant-window-space-2);
+  font-size: var(--assistant-window-text-small);
+}
+
+.assistant-composer[data-look='window'] .assistant-mention-list {
+  width: min(100%, 22rem);
+  padding: var(--assistant-window-space-1);
+  border-color: var(--assistant-window-line);
+  border-radius: var(--assistant-window-radius);
+  background: var(--assistant-window-surface);
+  box-shadow: var(--assistant-window-shadow);
+}
+
+.assistant-composer[data-look='window'] .assistant-mention-option {
+  padding: var(--assistant-window-space-2) var(--assistant-window-space-3);
+  border-radius: var(--assistant-window-radius-small);
+  font-size: var(--assistant-window-text-body);
+  line-height: var(--assistant-window-leading-tight);
+}
+
+.assistant-composer[data-look='window'] .assistant-mention-option[aria-selected='true'] {
+  background: var(--assistant-window-hover);
+  color: var(--assistant-window-text);
 }

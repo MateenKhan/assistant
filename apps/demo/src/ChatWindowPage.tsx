@@ -31,6 +31,10 @@ const SETTINGS: ComposerSettings = {
   showAttach: true,
   showMention: true,
   enterOnTouch: 'newline',
+  maxFiles: 4,
+  acceptedKinds: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+  acceptedLabel: 'JPG, PNG, WebP pictures and PDF files',
+  shrinkPicturesToPx: 1500,
   voiceOn: true,
   hideMicWhenUnsupported: false,
   placeholder: 'Ask anything',
@@ -45,7 +49,7 @@ const WINDOW_SETTINGS = {
   ],
 };
 
-const MESSAGE_SETTINGS = { look: 'window', showTime: true } as const;
+const MESSAGE_SETTINGS = { look: 'window', showTime: true, answerAllows: { code: params.get('code') !== 'off' } } as const;
 
 function startMessages(): Record<string, readonly ChatMessage[]> {
   const first = SAMPLE_CHATS[0]!.id;
@@ -148,7 +152,7 @@ export function ChatWindowPage() {
     return {
       name: chat.name || 'New chat',
       title: chat.title,
-      summary: messages.length > 0 ? 'Asked how wide a walkway should be and how to plan shelves; got sizes, a comparison table and a short script.' : null,
+      summary: messages.length > 0 ? 'Asked how wide a walkway should be and how to fix a narrow one; got sizes, a small table and three fixes in order of cost.' : null,
       models: ['Demo model'],
       messages: messages.length,
       startedAt: chat.lastUsedAt - 3_600_000,
