@@ -83,6 +83,7 @@ export type {
   GroundingSettings,
 } from './chat/grounding/grounding-settings';
 export { GROUNDING_DEFAULTS } from './chat/grounding/grounding-settings';
+export type { ReadQuestionOptions } from '../question/read-question';
 export type { KnowledgeQueryInput, QueryVector } from './knowledge/search';
 
 export type { GroundingHandlerOptions, GroundingReplyBody } from './chat/grounding/create-grounding-handler';

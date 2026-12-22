@@ -1,6 +1,8 @@
-import type { SharedV4ProviderOptions } from '@ai-sdk/provider';
 import type { LanguageModel } from 'ai';
 import type { ChatCard } from '../../chat-events';
+import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
+import { meteredStep, noticeInLanguage, readQuestionWith, type StepEvent, type TextStep } from '../../question/run-steps';
+import { MODEL_CALL_OPTIONS, stepCallSettings, type CallOptions } from '../../question/step-call';
 import type { Ground, GroundingReply } from '../transport/server-grounding';
 import type { BrowserModelFactory } from './browser-models';
 import type { ChatErrorCode, ChatEvent, ChatMessage, ChatTransport, SendOptions } from './chat-transport';
@@ -10,9 +12,11 @@ import { assertProviderId, type ProviderId } from './providers';
 export type StreamPart =
   | { type: 'text'; delta: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | { type: 'length' }
   | { type: 'error'; error: unknown };
 
-export type CallOptions = SharedV4ProviderOptions;
+export type { CallOptions } from '../../question/step-call';
+export { MODEL_CALL_OPTIONS } from '../../question/step-call';
 
 export type StreamRequest = {
   model: LanguageModel;
@@ -34,7 +38,12 @@ export type OwnKeyTransportSettings = {
   ground?: Ground;
   withoutKey?: 'ask' | 'cards';
   device?: () => CardDevice;
+  readQuestion?: ReadQuestionOptions;
 };
+
+type Spent = { inputTokens: number; outputTokens: number };
+
+type Chosen = { model: LanguageModel; modelId: string };
 
 function deviceByPointer(): CardDevice {
   return globalThis.matchMedia?.('(pointer: coarse)').matches ? 'phone' : 'desktop';
@@ -45,10 +54,6 @@ export function cardMarkdown(card: ChatCard, device: CardDevice): string {
   const list = steps.map((step, at) => `${at + 1}. ${step}`).join('\n');
   return [`**${card.title}**`, card.text, ...(list ? [list] : [])].join('\n\n');
 }
-
-export const MODEL_CALL_OPTIONS: Readonly<Record<string, CallOptions>> = {
-  'claude-haiku-5-5': { anthropic: { thinking: { type: 'disabled' }, effort: 'low' } },
-};
 
 type Grounded = Extract<GroundingReply, { kind: 'answer' }>;
 
@@ -67,6 +72,7 @@ async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPar
   for await (const part of result.fullStream) {
     if (part.type === 'text-delta') yield { type: 'text', delta: part.text };
     else if (part.type === 'finish') {
+      if (part.finishReason === 'length') yield { type: 'length' };
       yield {
         type: 'usage',
         inputTokens: part.totalUsage.inputTokens ?? 0,
@@ -86,12 +92,39 @@ function chosenProvider(options: SendOptions): ProviderId | undefined {
   return options.provider === undefined ? undefined : assertProviderId(options.provider);
 }
 
-async function groundSafely(ground: Ground, messages: ChatMessage[], signal: AbortSignal | undefined): Promise<GroundingReply> {
+async function groundSafely(
+  ground: Ground,
+  messages: ChatMessage[],
+  signal: AbortSignal | undefined,
+  query?: string,
+): Promise<GroundingReply> {
   try {
-    return await ground(messages, signal);
+    return query === undefined ? await ground(messages, signal) : await ground(messages, signal, query);
   } catch {
     return { kind: 'error', code: signal?.aborted ? 'aborted' : 'grounding_unavailable' };
   }
+}
+
+function ownKeyStep(run: StreamRunner, chosen: Chosen, outer: AbortSignal | undefined, spent: Spent): TextStep {
+  return meteredStep(
+    async function* (prompt, signal): AsyncIterable<StepEvent> {
+      const call = stepCallSettings(chosen.modelId, prompt.kind);
+      const parts = run({
+        model: chosen.model,
+        system: prompt.system,
+        messages: [{ role: 'user', content: prompt.prompt }],
+        maxOutputTokens: call.maxOutputTokens,
+        ...(call.providerOptions ? { providerOptions: call.providerOptions } : {}),
+        abortSignal: signal,
+      });
+      for await (const part of parts) {
+        if (part.type === 'error') throw part.error;
+        yield part;
+      }
+    },
+    outer,
+    spent,
+  );
 }
 
 function joinSystem(base: string | undefined, grounded: Grounded | null): string | undefined {
@@ -131,13 +164,18 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
         else yield { type: 'error', code: 'no_key' };
         return;
       }
-      const reply = settings.ground ? await groundSafely(settings.ground, messages, options.signal) : null;
+      const reads = settings.ground ? settings.readQuestion : undefined;
+      const spent: Spent = { inputTokens: 0, outputTokens: 0 };
+      const step = reads ? ownKeyStep(run, chosen, options.signal, spent) : null;
+      const reading: QuestionReading | null = reads && step ? await readQuestionWith(step, reads, messages) : null;
+      const reply = settings.ground ? await groundSafely(settings.ground, messages, options.signal, reading?.query) : null;
       if (reply?.kind === 'error') {
         yield { type: 'error', code: reply.code };
         return;
       }
       if (reply?.kind === 'notice') {
-        yield* reply.events.filter((event) => event.type === 'notice' || event.type === 'sources');
+        const shown = reads && step ? await noticeInLanguage(step, reads, reply.events, reading) : reply.events;
+        yield* shown.filter((event) => event.type === 'notice' || event.type === 'sources');
         return;
       }
       if (reply) yield { type: 'sources', sources: reply.sources };
@@ -158,7 +196,10 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
           yield { type: 'error', code: codeFor(part.error, options.signal) };
           return;
         }
-        yield part;
+        if (part.type === 'length') continue;
+        if (part.type === 'usage') {
+          yield { ...part, inputTokens: part.inputTokens + spent.inputTokens, outputTokens: part.outputTokens + spent.outputTokens };
+        } else yield part;
       }
     } catch (error) {
       yield { type: 'error', code: codeFor(error, options.signal) };

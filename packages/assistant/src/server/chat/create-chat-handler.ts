@@ -1,4 +1,5 @@
 import type { ToolSet } from 'ai';
+import { noticeInLanguage, readQuestionWith } from '../../question/run-steps';
 import { OPEN_GATE, type CallContext, type CallGate, type CallUsage, type LimitDecision } from '../call-gate';
 import { withOffTopicRule } from '../fence';
 import { readyLinks, type ChainLink, type ReadyLink } from '../providers/chain';
@@ -9,6 +10,7 @@ import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatAct
 import { SSE_HEADERS, type ChatEvent } from './events';
 import { createGrounding, lastUserText, type Grounding, type GroundingFinding } from './grounding/create-grounding';
 import type { GroundingOptions } from './grounding/grounding-settings';
+import { createLinkStep } from './model-step';
 import { eventsResponse, eventStream, jsonResponse } from './responses';
 import { streamAlongChain, type ChainOutcome } from './run-chain';
 import { DEFAULT_LOGGER, safeLine, type ChatLogger } from './safe-log';
@@ -110,6 +112,19 @@ async function chargeCall(
   }
 }
 
+type Meter = { link: ReadyLink; spent: CallUsage; settled: boolean };
+
+async function settle(settings: Settings, identity: ChatIdentity | null, meter: Meter | null, secrets: readonly string[]): Promise<void> {
+  if (!meter || meter.settled) return;
+  meter.settled = true;
+  await chargeCall(settings, identity, meter.link, { ...meter.spent }, secrets);
+}
+
+function totalOf(usage: CallUsage, meter: Meter | null): CallUsage {
+  if (!meter) return usage;
+  return { inputTokens: usage.inputTokens + meter.spent.inputTokens, outputTokens: usage.outputTokens + meter.spent.outputTokens };
+}
+
 type Started = {
   buffered: ChatEvent[];
   rest: AsyncGenerator<ChatEvent, ChainOutcome>;
@@ -132,20 +147,27 @@ async function* finishEvents(
   identity: ChatIdentity | null,
   started: Started,
   secrets: readonly string[],
+  meter: Meter | null,
 ): AsyncGenerator<ChatEvent, void> {
-  yield* started.buffered;
-  const outcome = started.outcome ?? (yield* started.rest);
-  if (outcome.kind === 'aborted') return;
-  if (outcome.kind === 'failed') {
-    yield { type: 'error', code: 'provider_error' };
+  try {
+    yield* started.buffered;
+    const outcome = started.outcome ?? (yield* started.rest);
+    if (outcome.kind === 'aborted') return;
+    if (outcome.kind === 'failed') {
+      yield { type: 'error', code: 'provider_error' };
+      yield { type: 'done' };
+      return;
+    }
+    const proposed = actions ? actionEvent(actions, outcome.toolCalls, settings.tools) : null;
+    if (proposed) yield proposed;
+    const usage = totalOf(outcome.usage, meter);
+    if (meter) meter.settled = true;
+    const credits = await chargeCall(settings, identity, outcome.link, usage, secrets);
+    yield { type: 'usage', ...usage, credits };
     yield { type: 'done' };
-    return;
+  } finally {
+    await settle(settings, identity, meter, secrets);
   }
-  const proposed = actions ? actionEvent(actions, outcome.toolCalls, settings.tools) : null;
-  if (proposed) yield proposed;
-  const credits = await chargeCall(settings, identity, outcome.link, outcome.usage, secrets);
-  yield { type: 'usage', ...outcome.usage, credits };
-  yield { type: 'done' };
 }
 
 async function askGate(settings: Settings, context: CallContext, secrets: readonly string[]): Promise<LimitDecision> {
@@ -167,27 +189,42 @@ function withGrounding(system: string, finding: GroundingFinding | null): string
   return finding?.kind === 'answer' ? `${system}\n\n${finding.system}` : system;
 }
 
-async function handle(settings: Settings, parts: Parts, request: Request): Promise<Response> {
+async function gateRefusal(settings: Settings, context: CallContext, secrets: readonly string[]): Promise<Response | null> {
+  const decision = await askGate(settings, context, secrets);
+  if (decision.allowed) return null;
+  const limited: Record<string, string> = { code: decision.code };
+  if (decision.resetsAt) limited.resetsAt = decision.resetsAt;
+  return jsonResponse(429, limited);
+}
+
+type Asked = {
+  request: Request;
+  identity: ChatIdentity | null;
+  body: ChatBody;
+  links: readonly ReadyLink[];
+  first: ReadyLink;
+  secrets: readonly string[];
+  question: string;
+  meter: Meter | null;
+};
+
+async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<Response> {
   const { actions, grounding } = parts;
-  const admission = await admitChatRequest(settings, request);
-  if (admission.kind === 'refused') return admission.response;
-  const { identity, body } = admission;
-  const links = readyLinks(settings.chain, settings.providers);
-  const first = links[0];
-  if (!first) return jsonResponse(503, { code: 'not_configured' });
-  const secrets = links.map((link) => link.key);
-  const question = lastUserText(body.messages);
-  const shaped = groundingRefusal(grounding, identity, question);
-  if (shaped) return shaped;
-  const finding = grounding ? await grounding.find(question) : null;
-  if (finding?.kind === 'notice') return eventsResponse(finding.events);
-  const decision = await askGate(settings, callContext(settings, identity, first), secrets);
-  if (!decision.allowed) {
-    const limited: Record<string, string> = { code: decision.code };
-    if (decision.resetsAt) limited.resetsAt = decision.resetsAt;
-    return jsonResponse(429, limited);
+  const { identity, body, links, first, secrets, question, meter } = asked;
+  const reads = meter ? grounding?.readQuestion : undefined;
+  const controller = linkAbort(asked.request);
+  const step = meter ? createLinkStep(first, controller.signal, meter.spent) : null;
+  const reading = reads && step ? await readQuestionWith(step, reads, body.messages) : null;
+  const finding = grounding ? await grounding.find(question, reading?.query) : null;
+  if (finding?.kind === 'notice') {
+    const events = reads && step ? await noticeInLanguage(step, reads, finding.events, reading) : finding.events;
+    await settle(settings, identity, meter, secrets);
+    return eventsResponse(events);
   }
-  const controller = linkAbort(request);
+  if (!meter) {
+    const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
+    if (refused) return refused;
+  }
   const chain = streamAlongChain({
     links,
     system: withGrounding(await buildSystem(settings, actions, identity, body), finding),
@@ -201,12 +238,36 @@ async function handle(settings: Settings, parts: Parts, request: Request): Promi
   });
   const started = await startChain(chain);
   if (finding?.kind === 'answer') started.buffered.unshift({ type: 'sources', sources: finding.sources });
+  if (started.outcome?.kind === 'failed' || started.outcome?.kind === 'aborted') await settle(settings, identity, meter, secrets);
   if (started.outcome?.kind === 'failed') return jsonResponse(502, { code: 'provider_error' });
   if (started.outcome?.kind === 'aborted') return jsonResponse(499, { code: 'client_closed' });
-  return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets), controller), {
+  return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets, meter), controller), {
     status: 200,
     headers: SSE_HEADERS,
   });
+}
+
+async function handle(settings: Settings, parts: Parts, request: Request): Promise<Response> {
+  const admission = await admitChatRequest(settings, request);
+  if (admission.kind === 'refused') return admission.response;
+  const { identity, body } = admission;
+  const links = readyLinks(settings.chain, settings.providers);
+  const first = links[0];
+  if (!first) return jsonResponse(503, { code: 'not_configured' });
+  const secrets = links.map((link) => link.key);
+  const question = lastUserText(body.messages);
+  const shaped = groundingRefusal(parts.grounding, identity, question);
+  if (shaped) return shaped;
+  if (!parts.grounding?.readQuestion) return answer(settings, parts, { request, identity, body, links, first, secrets, question, meter: null });
+  const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
+  if (refused) return refused;
+  const meter: Meter = { link: first, spent: { inputTokens: 0, outputTokens: 0 }, settled: false };
+  try {
+    return await answer(settings, parts, { request, identity, body, links, first, secrets, question, meter });
+  } catch (error) {
+    await settle(settings, identity, meter, secrets);
+    throw error;
+  }
 }
 
 export function createChatHandler(options: ChatHandlerOptions): ChatHandler {

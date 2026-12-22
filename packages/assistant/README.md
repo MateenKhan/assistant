@@ -64,6 +64,16 @@ const chat = createChatHandler({
 
 The embedding service address and keys are environment variables: `EMBEDDINGS_BASE_URL`, `EMBEDDINGS_API_KEY` for questions, and `EMBEDDINGS_REBUILD_API_KEY` for the background rebuild. `sync.status()` reports how many entries are embedded; until they are, the chat answers by keywords. Once they are, every question runs both searches, by meaning and by keywords, and the two rankings are merged, so a question in another language and one that shares the right words both find their entry. A question counts as off-topic when even the closest entry is far from it in meaning (`offTopicFloor`) or an off-topic example is clearly closer (`offTopicMargin`); with `offTopicExamplesAs: 'query'` the examples are embedded as questions, which suits models that take a question instruction. A search can mark its result `onTopic` to skip that check. The panel shows sources under each answer, and a suggestion row for each example question.
 
+To let people ask in any language, with typos, or with a follow-up such as "and how do I colour it?", add `readQuestion` to the grounding:
+
+```ts
+grounding: { search, embedder: questions, appName: 'My App', readQuestion: { about: 'My App, a cupboard designer', featureNames: ['Wardrobe', 'Shelf'] } },
+```
+
+The model first reads the question and the last four messages (`earlierTurns`) and writes a short plain English search query. The embedding, the search and the off-topic check use that query. The answer is still written for the question itself, in its own language and script. The step uses the first provider and model of your chain and has 5 seconds (`timeoutMs`). If it fails, is slow or replies with nothing usable, the question itself is searched, so it never blocks an answer. Everything the person typed is fenced as data, and the query is cut at 300 characters. A note for an off-topic or unknown question is translated into the person's language with one more short call; an English question makes no such call, and page titles and links are never changed. The translation has its own larger output limit, enough for a note and three suggestions in a script that uses many tokens. A reply the model stopped for length is never used: the question itself is searched, or the note stays in English. `onMiss` gets the question as typed, plus the `query` that was searched; `suggest` gets the query.
+
+With `readQuestion`, the gate is asked once, before the first model call, so a refused person costs nothing. `afterCall` runs once for each admitted question, with the tokens of every step added together, also when the result is a note, the answer fails or the person leaves in the middle of it. A step that was sent and then timed out or was stopped reports no tokens, so its input tokens are counted as an estimate: one token for every four bytes of the prompt. After a failover the one `afterCall` names the provider and model that answered, and the reading tokens of the first model are counted under it. Without `readQuestion` nothing changes.
+
 ### 2. The chat panel
 
 ```tsx
@@ -135,6 +145,8 @@ const transport = createOwnKeyTransport(models, { ground: createServerGrounding(
 ```
 
 With `withoutKey: 'cards'`, a person with no key saved still gets the best matching entry, as its title, text and the steps for their device, with no model call, and a note offering a key for a written answer. The server answers with the matching entries and sources, or with a note for an off-topic or unknown question, which the browser shows with no model call. If the server cannot be reached, the chat shows an error and never answers without your entries. Junk and bursts are refused on the server as in the chat handler. With Claude Haiku 5.5, the default for a Claude key, thinking is turned off so the whole answer fits the output cap. Other Claude models keep their own thinking.
+
+Pass the same `readQuestion` to `createOwnKeyTransport` to read the question in the browser with the person's own key and chosen model: `createOwnKeyTransport(models, { ground, readQuestion: { about: 'My App' } })`. The query is sent to your grounding route as `query` beside the messages. The route checks it (one line, at most 300 characters) and searches the question itself when it is missing or not valid. `createGroundingHandler` holds no key and never calls a model, so it ignores `readQuestion`. A person with no key saved costs no call at all. For this short step Claude Haiku 5.5 runs with thinking off. Claude Haiku 4.5 and older Claude models do not think unless asked, so they get the same small output limit and no effort setting. Every other current Claude model keeps its own thinking, which on Claude Opus 5.5, Claude Sonnet 5.5 and later cannot be turned off, so those get low effort and a larger output limit that the thinking fits in.
 
 ### 3. The video editor and music composer
 
