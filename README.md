@@ -74,6 +74,36 @@ The model first reads the question and the last four messages (`earlierTurns`) a
 
 With `readQuestion`, the gate is asked once, before the first model call, so a refused person costs nothing. `afterCall` runs once for each admitted question, with the tokens of every step added together, also when the result is a note, the answer fails or the person leaves in the middle of it. A step that was sent and then timed out or was stopped reports no tokens, so its input tokens are counted as an estimate: one token for every four bytes of the prompt. After a failover the one `afterCall` names the provider and model that answered, and the reading tokens of the first model are counted under it. Without `readQuestion` nothing changes.
 
+### Chat memory
+
+Long chats cost tokens because every question carries the whole transcript again. With `memory` the model gets short notes instead, and the server still keeps no conversation.
+
+```ts
+import { createChatHandler } from '@jugaaadi/assistant/server';
+
+export const chat = createChatHandler({
+  chain: [{ provider: 'anthropic' }],
+  systemPrompt: 'You help people use Acme Notes.',
+  grounding: {
+    search,
+    appName: 'Acme Notes',
+    scope: 'note taking, notebooks, sharing and export in Acme Notes',
+    readQuestion: { about: 'Acme Notes' },
+  },
+  memory: {
+    settings: { cardsWhole: 2, cardsAsSummary: 3, notesPerTopic: 3 },
+  },
+});
+```
+
+- After each answer the server sends a `turn` event: the topic, the question in English, a note of at most two lines and the pages shown. Store the note in the browser and send all notes back as `notes` with the next question, with `lastAnswerAt`. When the event carries `notes`, replace your list with it: older notes were joined.
+- The prompt is ordered so that a provider can cache it: fixed rules first, then earlier turns or notes, then the entries beside the question. `decide` is a pure function of time, topic, sizes and prices; pass your own to change the choice.
+- `scope` says in one line what your chat is about. The reading step then answers yes, no or unsure, and a plain no gets a polite note instead of the closest page. Leave it out and nothing changes.
+- A first question that was answered before gets the saved answer without a model call. Pass `answerStore: false` to switch that off, or your own store to share it between servers.
+- `summary: true` with `notes` returns a summary of at most 50 words.
+- Notes and turns from the browser are data: they are cut to size, fenced and never trusted as instructions or for limits.
+- Replace any part: `topicOf`, `summaryOf`, `noteOf`, `decide`, `answerStore`, `cacheRows`. All numbers are in `MEMORY_DEFAULTS`.
+
 ### 2. The chat panel
 
 ```tsx

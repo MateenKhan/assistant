@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 (2026-12-22)
+
+- Chat memory, off unless you pass `memory` to `createChatHandler`. The server keeps no conversation: after each answer it sends a `turn` event with a short note (topic, the question in English, what was answered in two lines, the pages shown with a one-line summary), and the browser sends its notes back with the next question as `notes`. The model then gets the notes that fit the new question instead of the whole transcript.
+- The prompt has a fixed order: the rules first and always the same, then earlier turns or notes, then the entries for this question beside the question. Providers with a row in `CACHE_ROWS` get cache marks on the fixed part and on unchanged turns; a pure `decide` function picks whole turns or notes by price.
+- Only the best entries go whole, cut to the parts that fit the question (`cardsWhole`, `cardChars`); the next ones go as address, title and summary (`cardsAsSummary`).
+- The same first question again gets the saved answer with no model call (`repeatAnswers`), as long as the entries and the rules are unchanged. It still passes the gate, and `afterCall` gets `cached: true`.
+- A `scope` on the grounding makes the reading step also say whether the question is about your subject (`ABOUT: yes, no or unsure`). A plain no gets the off-topic note with no search result and no answer call. New settings `strongMatch`, `unsureFloor` and `closestFloor`.
+- With memory the reading step also returns a topic, the notes it needs and, on a first question or a new topic, a name and a title for the chat.
+- The `usage` event and `CallUsage` carry cache read and cache write tokens; the event also carries provider, model, time to the first word, total time and how the history was sent. Sources carry their score.
+- A request with `summary: true` and `notes` returns one `summary` event of at most 50 words. It passes the gate like any call.
+- Every part can be replaced: `topicOf`, `summaryOf`, `noteOf`, `decide`, `answerStore`, `cacheRows`. Every number is in `MEMORY_DEFAULTS`.
+
 ## 0.3.0 (2026-12-19)
 
 - A question the help does not cover can now get "Did you mean" buttons: a new `suggest` option on the grounding is given the question and the closest entries and returns up to three questions to offer. The not-found note then says "Did you mean one of these?" and shows them as questions the person can send with one tap. With no `suggest`, or when it returns nothing or fails, the note is unchanged.

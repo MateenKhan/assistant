@@ -1,4 +1,5 @@
 import type { ModelMessage } from 'ai';
+import type { ChatNotePage } from '../../chat-events';
 import { givenQuery } from '../../question/read-question';
 import { fenceAsData } from '../fence';
 
@@ -7,13 +8,21 @@ export type ChatRole = 'user' | 'assistant';
 export type ChatTurn = {
   role: ChatRole;
   content: string;
+  pages?: ChatNotePage[];
 };
 
 export type ChatBody = {
   messages: ChatTurn[];
   context?: string;
   query?: string;
+  notes?: unknown[];
+  lastAnswerAt?: number;
+  summary?: true;
+  language?: string;
 };
+
+const MAX_RAW_NOTES = 200;
+const MAX_RAW_PAGES = 12;
 
 const ROLES: ReadonlySet<string> = new Set<ChatRole>(['user', 'assistant']);
 
@@ -26,11 +35,24 @@ function isTurn(value: unknown): value is ChatTurn {
 export function parseChatBody(value: unknown, maxTurns: number): ChatBody | null {
   if (typeof value !== 'object' || value === null) return null;
   const body = value as Record<string, unknown>;
-  if (!Array.isArray(body.messages) || body.messages.length === 0) return null;
+  if (!Array.isArray(body.messages)) return null;
+  if (body.messages.length === 0 && !(body.summary === true && Array.isArray(body.notes))) return null;
   if (body.messages.length > maxTurns || !body.messages.every(isTurn)) return null;
   if (body.context !== undefined && typeof body.context !== 'string') return null;
   const query = givenQuery(body.query);
-  return query === null ? { messages: body.messages, context: body.context } : { messages: body.messages, context: body.context, query };
+  const parsed: ChatBody = { messages: body.messages.map(plainTurn), context: body.context };
+  if (query !== null) parsed.query = query;
+  if (Array.isArray(body.notes)) parsed.notes = body.notes.slice(-MAX_RAW_NOTES);
+  if (typeof body.lastAnswerAt === 'number' && Number.isFinite(body.lastAnswerAt)) parsed.lastAnswerAt = body.lastAnswerAt;
+  if (body.summary === true) parsed.summary = true;
+  if (typeof body.language === 'string') parsed.language = body.language;
+  return parsed;
+}
+
+function plainTurn(turn: ChatTurn): ChatTurn {
+  const pages: unknown = turn.pages;
+  if (turn.role !== 'assistant' || !Array.isArray(pages)) return { role: turn.role, content: turn.content };
+  return { role: turn.role, content: turn.content, pages: pages.slice(0, MAX_RAW_PAGES) as ChatNotePage[] };
 }
 
 export function toModelMessages(body: ChatBody, fenceUserText: boolean): ModelMessage[] {

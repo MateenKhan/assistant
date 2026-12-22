@@ -51,6 +51,15 @@ function failureCode(signal: AbortSignal | undefined): ChatErrorCode {
   return online ? 'network' : 'offline';
 }
 
+function memoryFields(options: SendOptions): Pick<SendOptions, 'notes' | 'lastAnswerAt' | 'summary' | 'language'> {
+  const fields: Pick<SendOptions, 'notes' | 'lastAnswerAt' | 'summary' | 'language'> = {};
+  if (options.notes !== undefined) fields.notes = options.notes;
+  if (options.lastAnswerAt !== undefined) fields.lastAnswerAt = options.lastAnswerAt;
+  if (options.summary !== undefined) fields.summary = options.summary;
+  if (options.language !== undefined) fields.language = options.language;
+  return fields;
+}
+
 export function createServerTransport(settings: ServerTransportSettings): ChatTransport {
   const doFetch = settings.fetch ?? ((input, init) => globalThis.fetch(input, init));
 
@@ -61,7 +70,7 @@ export function createServerTransport(settings: ServerTransportSettings): ChatTr
       const response = await doFetch(settings.url, {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'text/event-stream', ...(await resolveHeaders(settings.headers)) },
-        body: JSON.stringify(context === undefined ? { messages } : { messages, context }),
+        body: JSON.stringify({ messages, ...(context === undefined ? {} : { context }), ...memoryFields(options) }),
         ...(signal ? { signal } : {}),
       });
       if (!response.ok || !response.body) {

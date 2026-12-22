@@ -11,6 +11,9 @@ export type CallContext = {
 export type CallUsage = {
   inputTokens: number;
   outputTokens: number;
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
+  cached?: boolean;
 };
 
 export type RefusalCode = 'daily_limit' | 'monthly_cap' | 'no_credits' | 'limits_unavailable';

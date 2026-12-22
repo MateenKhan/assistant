@@ -10,6 +10,9 @@ export interface GroundingSettings {
   offTopicMargin: number;
   offTopicFloor: number;
   maxOutputTokens: number;
+  strongMatch: number;
+  unsureFloor: number;
+  closestFloor: number;
 }
 
 export const GROUNDING_DEFAULTS: Readonly<GroundingSettings> = {
@@ -20,6 +23,9 @@ export const GROUNDING_DEFAULTS: Readonly<GroundingSettings> = {
   offTopicMargin: 0.05,
   offTopicFloor: 0,
   maxOutputTokens: 600,
+  strongMatch: 0.6,
+  unsureFloor: 0.5,
+  closestFloor: 0,
 };
 
 export type GroundingMissReason = 'not_found' | 'off_topic';
@@ -42,4 +48,5 @@ export interface GroundingOptions {
   onMiss?: (miss: GroundingMiss) => void;
   suggest?: (question: string, closest: readonly KnowledgeMatch[]) => Promise<readonly string[]> | readonly string[];
   readQuestion?: ReadQuestionOptions;
+  scope?: string;
 }

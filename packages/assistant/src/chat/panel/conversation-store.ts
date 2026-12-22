@@ -103,7 +103,7 @@ function appendAfterText(set: Setter, get: Getter, extra: Omit<PanelMessage, 'id
 
 type EventHandler = (event: never, set: Setter, get: Getter) => void;
 
-const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { type: K }>, set: Setter, get: Getter) => void } = {
+const EVENT_HANDLERS: { [K in ChatEvent['type']]?: (event: Extract<ChatEvent, { type: K }>, set: Setter, get: Getter) => void } = {
   model: (event, set) => set({ model: { provider: event.provider, model: event.model } }),
   text: (event, set, get) => {
     const streaming = get().streaming;
@@ -135,7 +135,7 @@ const EVENT_HANDLERS: { [K in ChatEvent['type']]: (event: Extract<ChatEvent, { t
 };
 
 function handle(event: ChatEvent, set: Setter, get: Getter): void {
-  (EVENT_HANDLERS[event.type] as EventHandler)(event as never, set, get);
+  (EVENT_HANDLERS[event.type] as EventHandler | undefined)?.(event as never, set, get);
 }
 
 export function createConversationStore(transport: ChatTransport, options: ConversationOptions = {}): StoreApi<ConversationState> {

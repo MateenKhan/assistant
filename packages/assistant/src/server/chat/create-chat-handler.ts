@@ -1,4 +1,6 @@
 import type { ToolSet } from 'ai';
+import type { ChatNote, ChatUsageDetails } from '../../chat-events';
+import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
 import { noticeInLanguage, readQuestionWith } from '../../question/run-steps';
 import { OPEN_GATE, type CallContext, type CallGate, type CallUsage, type LimitDecision } from '../call-gate';
 import { withOffTopicRule } from '../fence';
@@ -8,8 +10,23 @@ import { admitChatRequest, type Authorize, type ChatAccess, type ChatIdentity } 
 import { contextBlock, toModelMessages, type ChatBody } from './body';
 import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatActions } from './chat-actions';
 import { SSE_HEADERS, type ChatEvent } from './events';
-import { createGrounding, lastUserText, type Grounding, type GroundingFinding } from './grounding/create-grounding';
+import { ANSWER_RULES, createGrounding, lastUserText, type Grounding, type GroundingFinding } from './grounding/create-grounding';
 import type { GroundingOptions } from './grounding/grounding-settings';
+import { markedSystem } from './memory/answer-plan';
+import { createMemory, type ChatMemory, type MemoryOptions } from './memory/create-memory';
+import {
+  keepAnswer,
+  memoryRules,
+  prepareTurn,
+  readingKey,
+  recallReading,
+  savedEvents,
+  turnDetails,
+  turnEvent,
+  type PreparedTurn,
+} from './memory/memory-turn';
+import type { SavedAnswer } from './memory/repeat-answers';
+import { SUMMARY_TIMEOUT_MS, cutSummary, summaryLanguage, summaryPrompt } from './memory/summary-call';
 import { createLinkStep } from './model-step';
 import { eventsResponse, eventStream, jsonResponse } from './responses';
 import { streamAlongChain, type ChainOutcome } from './run-chain';
@@ -41,14 +58,15 @@ export type ChatHandlerOptions = {
   anonymousPlanId?: string;
   log?: ChatLogger;
   grounding?: GroundingOptions;
+  memory?: MemoryOptions;
 };
 
 export type ChatHandler = (request: Request) => Promise<Response>;
 
-type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions' | 'grounding'>> &
+type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions' | 'grounding' | 'memory'>> &
   Pick<ChatHandlerOptions, 'authorize' | 'tools' | 'actions'>;
 
-type Parts = { actions: ResolvedChatActions | null; grounding: Grounding | null };
+type Parts = { actions: ResolvedChatActions | null; grounding: Grounding | null; memory: ChatMemory | null };
 
 const DEFAULTS = {
   systemPrompt: '',
@@ -64,17 +82,14 @@ const DEFAULTS = {
   log: DEFAULT_LOGGER,
 } as const satisfies Omit<Settings, 'chain' | 'authorize' | 'tools' | 'actions'>;
 
-async function buildSystem(
-  settings: Settings,
-  actions: ResolvedChatActions | null,
-  identity: ChatIdentity | null,
-  body: ChatBody,
-): Promise<string> {
+async function buildSystem(settings: Settings, parts: Parts, identity: ChatIdentity | null, body: ChatBody): Promise<string> {
+  const { actions, grounding, memory } = parts;
   const source = settings.systemPrompt;
   const base = typeof source === 'function' ? await source({ identity, context: body.context }) : source;
   const ruled = settings.offTopicRule ? withOffTopicRule(base) : base;
   const withActions = actions ? `${ruled}\n\n${actions.prompt}` : ruled;
-  return withActions + contextBlock(body.context);
+  if (!memory) return withActions + contextBlock(body.context);
+  return `${withActions}\n\n${memoryRules(grounding?.appName ?? null, ANSWER_RULES)}`.trim();
 }
 
 function callContext(settings: Settings, identity: ChatIdentity | null, link: ReadyLink): CallContext {
@@ -122,13 +137,41 @@ async function settle(settings: Settings, identity: ChatIdentity | null, meter: 
 
 function totalOf(usage: CallUsage, meter: Meter | null): CallUsage {
   if (!meter) return usage;
-  return { inputTokens: usage.inputTokens + meter.spent.inputTokens, outputTokens: usage.outputTokens + meter.spent.outputTokens };
+  const total: CallUsage = { inputTokens: usage.inputTokens + meter.spent.inputTokens, outputTokens: usage.outputTokens + meter.spent.outputTokens };
+  const read = (usage.cacheReadTokens ?? 0) + (meter.spent.cacheReadTokens ?? 0);
+  const written = (usage.cacheWriteTokens ?? 0) + (meter.spent.cacheWriteTokens ?? 0);
+  if (read > 0) total.cacheReadTokens = read;
+  if (written > 0) total.cacheWriteTokens = written;
+  return total;
+}
+
+type Closing = {
+  memory: ChatMemory;
+  turn: PreparedTurn;
+  notes: ChatNote[];
+  reading: QuestionReading | null;
+  question: string;
+  readingKey: string | null;
+};
+
+type Timing = { startedAt: number; maxOutputTokens?: number };
+
+function linkName(link: ReadyLink): { provider: string; model: string } {
+  return { provider: link.row.id, model: link.modelId };
+}
+
+function usageDetails(link: ReadyLink, timing: Timing, firstWordAt: number | undefined, closing: Closing | null, now: number): ChatUsageDetails {
+  const details: ChatUsageDetails = { ...linkName(link), totalMs: now - timing.startedAt };
+  if (firstWordAt !== undefined) details.firstWordMs = firstWordAt - timing.startedAt;
+  if (timing.maxOutputTokens !== undefined) details.maxOutputTokens = timing.maxOutputTokens;
+  return closing ? { ...details, ...turnDetails(closing.memory, closing.turn) } : details;
 }
 
 type Started = {
   buffered: ChatEvent[];
   rest: AsyncGenerator<ChatEvent, ChainOutcome>;
   outcome?: ChainOutcome;
+  firstWordAt?: number;
 };
 
 async function startChain(rest: AsyncGenerator<ChatEvent, ChainOutcome>): Promise<Started> {
@@ -137,7 +180,7 @@ async function startChain(rest: AsyncGenerator<ChatEvent, ChainOutcome>): Promis
     const step = await rest.next();
     if (step.done) return { buffered, rest, outcome: step.value };
     buffered.push(step.value);
-    if (step.value.type === 'text') return { buffered, rest };
+    if (step.value.type === 'text') return { buffered, rest, firstWordAt: Date.now() };
   }
 }
 
@@ -148,10 +191,24 @@ async function* finishEvents(
   started: Started,
   secrets: readonly string[],
   meter: Meter | null,
+  timing: Timing,
+  closing: Closing | null,
 ): AsyncGenerator<ChatEvent, void> {
   try {
-    yield* started.buffered;
-    const outcome = started.outcome ?? (yield* started.rest);
+    let answer = '';
+    for (const event of started.buffered) {
+      if (event.type === 'text') answer += event.delta;
+      yield event;
+    }
+    let outcome = started.outcome;
+    while (!outcome) {
+      const step = await started.rest.next();
+      if (step.done) outcome = step.value;
+      else {
+        if (step.value.type === 'text') answer += step.value.delta;
+        yield step.value;
+      }
+    }
     if (outcome.kind === 'aborted') return;
     if (outcome.kind === 'failed') {
       yield { type: 'error', code: 'provider_error' };
@@ -160,10 +217,15 @@ async function* finishEvents(
     }
     const proposed = actions ? actionEvent(actions, outcome.toolCalls, settings.tools) : null;
     if (proposed) yield proposed;
+    const now = Date.now();
+    if (closing && answer.trim() !== '') {
+      yield turnEvent({ ...closing, answer, now });
+      await keepAnswer(closing.memory, closing.turn, { reading: closing.readingKey }, closing.reading, proposed ? '' : answer, linkName(outcome.link), now);
+    }
     const usage = totalOf(outcome.usage, meter);
     if (meter) meter.settled = true;
     const credits = await chargeCall(settings, identity, outcome.link, usage, secrets);
-    yield { type: 'usage', ...usage, credits };
+    yield { type: 'usage', ...usage, credits, ...usageDetails(outcome.link, timing, started.firstWordAt, closing, now) };
     yield { type: 'done' };
   } finally {
     await settle(settings, identity, meter, secrets);
@@ -206,16 +268,66 @@ type Asked = {
   secrets: readonly string[];
   question: string;
   meter: Meter | null;
+  startedAt: number;
 };
 
+function readOptionsOf(grounding: Grounding | null, memory: ChatMemory | null): ReadQuestionOptions | undefined {
+  const reads = grounding?.readQuestion;
+  return reads && memory ? { ...reads, memory: memory.readMemory } : reads;
+}
+
+async function savedResponse(settings: Settings, asked: Asked, closing: Closing, saved: SavedAnswer): Promise<Response> {
+  const { identity, first, secrets, meter } = asked;
+  const now = Date.now();
+  const spent: CallUsage = { ...(meter?.spent ?? { inputTokens: 0, outputTokens: 0 }), cached: true };
+  if (meter) meter.settled = true;
+  const credits = await chargeCall(settings, identity, first, spent, secrets);
+  const details: ChatUsageDetails = {
+    provider: saved.provider,
+    model: saved.model,
+    totalMs: now - asked.startedAt,
+    ...turnDetails(closing.memory, closing.turn),
+    history: { sent: 'none', turns: 0, notes: 0 },
+  };
+  return eventsResponse([
+    ...savedEvents({ ...closing, answer: saved.text, now }, saved),
+    { type: 'usage', ...spent, credits, ...details },
+    { type: 'done' },
+  ]);
+}
+
+async function summarise(settings: Settings, memory: ChatMemory, asked: Omit<Asked, 'links' | 'question' | 'meter'>): Promise<Response> {
+  const { identity, body, first, secrets } = asked;
+  const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
+  if (refused) return refused;
+  const notes = memory.notesOf(body.notes);
+  const spent: CallUsage = { inputTokens: 0, outputTokens: 0 };
+  const step = createLinkStep(first, linkAbort(asked.request).signal, spent);
+  const prompt = summaryPrompt(notes, summaryLanguage(body.language), memory.settings);
+  const text = notes.length > 0 ? await step(prompt, SUMMARY_TIMEOUT_MS) : null;
+  const credits = await chargeCall(settings, identity, first, spent, secrets);
+  return eventsResponse([
+    { type: 'summary', text: cutSummary(text ?? '', memory.settings) },
+    { type: 'usage', ...spent, credits, ...linkName(first), totalMs: Date.now() - asked.startedAt },
+    { type: 'done' },
+  ]);
+}
+
 async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<Response> {
-  const { actions, grounding } = parts;
-  const { identity, body, links, first, secrets, question, meter } = asked;
-  const reads = meter ? grounding?.readQuestion : undefined;
+  const { actions, grounding, memory } = parts;
+  const { identity, body, links, first, secrets, question, meter, startedAt } = asked;
+  const reads = meter ? readOptionsOf(grounding, memory) : undefined;
   const controller = linkAbort(asked.request);
-  const step = meter ? createLinkStep(first, controller.signal, meter.spent) : null;
-  const reading = reads && step ? await readQuestionWith(step, reads, body.messages) : null;
-  const finding = grounding ? await grounding.find(question, reading?.query) : null;
+  const name = linkName(first);
+  const notes = memory ? memory.notesOf(body.notes) : [];
+  const mark = memory
+    ? (system: string) => markedSystem(system, memory.cacheRow(name.provider), memory.fixedMark(name.provider, name.model, system, startedAt))
+    : undefined;
+  const step = meter ? createLinkStep(first, controller.signal, meter.spent, mark) : null;
+  const key = memory && reads ? await readingKey(memory, reads, body, notes) : null;
+  const recalled = memory ? await recallReading(memory, key, startedAt) : null;
+  const reading = recalled ?? (reads && step ? await readQuestionWith(step, reads, body.messages, memory?.readNotes(notes)) : null);
+  const finding = grounding ? await grounding.find(question, reading?.query, { about: reading?.about, topK: memory?.cardCount }) : null;
   if (finding?.kind === 'notice') {
     const events = reads && step ? await noticeInLanguage(step, reads, finding.events, reading) : finding.events;
     await settle(settings, identity, meter, secrets);
@@ -225,29 +337,37 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
     const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
     if (refused) return refused;
   }
+  const system = await buildSystem(settings, parts, identity, body);
+  const found = finding?.kind === 'answer' ? finding.found : [];
+  const turn = memory ? await prepareTurn({ memory, body, notes, reading, found, fixed: system, question, link: name, now: startedAt }) : null;
+  const closing: Closing | null = memory && turn ? { memory, turn, notes, reading, question, readingKey: recalled ? null : key } : null;
+  if (closing && turn?.saved) return savedResponse(settings, asked, closing, turn.saved);
+  const maxOutputTokens = finding ? grounding?.maxOutputTokens : undefined;
   const chain = streamAlongChain({
     links,
-    system: withGrounding(await buildSystem(settings, actions, identity, body), finding),
-    messages: toModelMessages(body, settings.fenceUserText),
+    system: turn ? turn.system : withGrounding(system, finding),
+    messages: turn ? turn.messages : toModelMessages(body, settings.fenceUserText),
     tools: actions ? { ...settings.tools, ...actions.tools } : settings.tools,
     signal: controller.signal,
     maxRetriesPerProvider: settings.maxRetriesPerProvider,
     maxSteps: settings.maxSteps,
-    maxOutputTokens: finding ? grounding?.maxOutputTokens : undefined,
+    maxOutputTokens,
     log: settings.log,
   });
   const started = await startChain(chain);
-  if (finding?.kind === 'answer') started.buffered.unshift({ type: 'sources', sources: finding.sources });
+  if (finding?.kind === 'answer') started.buffered.unshift({ type: 'sources', sources: turn ? turn.sources : finding.sources });
   if (started.outcome?.kind === 'failed' || started.outcome?.kind === 'aborted') await settle(settings, identity, meter, secrets);
   if (started.outcome?.kind === 'failed') return jsonResponse(502, { code: 'provider_error' });
   if (started.outcome?.kind === 'aborted') return jsonResponse(499, { code: 'client_closed' });
-  return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets, meter), controller), {
+  const timing: Timing = maxOutputTokens === undefined ? { startedAt } : { startedAt, maxOutputTokens };
+  return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets, meter, timing, closing), controller), {
     status: 200,
     headers: SSE_HEADERS,
   });
 }
 
 async function handle(settings: Settings, parts: Parts, request: Request): Promise<Response> {
+  const startedAt = Date.now();
   const admission = await admitChatRequest(settings, request);
   if (admission.kind === 'refused') return admission.response;
   const { identity, body } = admission;
@@ -255,15 +375,21 @@ async function handle(settings: Settings, parts: Parts, request: Request): Promi
   const first = links[0];
   if (!first) return jsonResponse(503, { code: 'not_configured' });
   const secrets = links.map((link) => link.key);
+  if (body.summary) {
+    if (!parts.memory) return jsonResponse(400, { code: 'bad_request' });
+    return summarise(settings, parts.memory, { request, identity, body, first, secrets, startedAt });
+  }
   const question = lastUserText(body.messages);
   const shaped = groundingRefusal(parts.grounding, identity, question);
   if (shaped) return shaped;
-  if (!parts.grounding?.readQuestion) return answer(settings, parts, { request, identity, body, links, first, secrets, question, meter: null });
+  if (!parts.grounding?.readQuestion) {
+    return answer(settings, parts, { request, identity, body, links, first, secrets, question, meter: null, startedAt });
+  }
   const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
   if (refused) return refused;
   const meter: Meter = { link: first, spent: { inputTokens: 0, outputTokens: 0 }, settled: false };
   try {
-    return await answer(settings, parts, { request, identity, body, links, first, secrets, question, meter });
+    return await answer(settings, parts, { request, identity, body, links, first, secrets, question, meter, startedAt });
   } catch (error) {
     await settle(settings, identity, meter, secrets);
     throw error;
@@ -275,6 +401,7 @@ export function createChatHandler(options: ChatHandlerOptions): ChatHandler {
   const parts: Parts = {
     actions: resolveChatActions(options.actions),
     grounding: options.grounding ? createGrounding(options.grounding, (line) => settings.log(line)) : null,
+    memory: options.memory ? createMemory(options.memory) : null,
   };
   return async (request) => {
     try {

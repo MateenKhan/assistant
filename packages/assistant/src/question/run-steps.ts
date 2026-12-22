@@ -7,17 +7,21 @@ import {
   readQuestionPrompt,
   type QuestionReading,
   type QuestionTurn,
+  type ReadNote,
   type ReadQuestionOptions,
   type StepPrompt,
 } from './read-question';
 
 export type TextStep = (prompt: StepPrompt, timeoutMs: number) => Promise<string | null>;
 
-export type StepEvent = { type: 'text'; delta: string } | { type: 'usage'; inputTokens: number; outputTokens: number } | { type: 'length' };
+export type StepEvent =
+  | { type: 'text'; delta: string }
+  | { type: 'usage'; inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheWriteTokens?: number }
+  | { type: 'length' };
 
 export type StepCall = (prompt: StepPrompt, signal: AbortSignal) => AsyncIterable<StepEvent>;
 
-export type StepUsage = { inputTokens: number; outputTokens: number };
+export type StepUsage = { inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheWriteTokens?: number };
 
 const BYTES_PER_TOKEN = 4;
 
@@ -69,6 +73,8 @@ export function meteredStep(call: StepCall, outer: AbortSignal | undefined, spen
             state.counted = true;
             spent.inputTokens += part.inputTokens;
             spent.outputTokens += part.outputTokens;
+            if (part.cacheReadTokens) spent.cacheReadTokens = (spent.cacheReadTokens ?? 0) + part.cacheReadTokens;
+            if (part.cacheWriteTokens) spent.cacheWriteTokens = (spent.cacheWriteTokens ?? 0) + part.cacheWriteTokens;
           }
         }
       } catch (error) {
@@ -89,8 +95,9 @@ export async function readQuestionWith(
   step: TextStep,
   options: ReadQuestionOptions,
   messages: readonly QuestionTurn[],
+  notes: readonly ReadNote[] = [],
 ): Promise<QuestionReading | null> {
-  const prompt = readQuestionPrompt(options, messages);
+  const prompt = readQuestionPrompt(options, messages, notes);
   if (!prompt) return null;
   const text = await step(prompt, timeoutOf(options));
   return text === null ? null : parseReading(text);
