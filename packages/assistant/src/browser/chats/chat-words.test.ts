@@ -47,6 +47,27 @@ describe('names made from the first question', () => {
     expect(titleFrom(question)).toBe(title);
   });
 
+  it.each([
+    ['カウンターの高さ', 'a long vowel sign at the end of a word'],
+    ['ラーメン屋のカウンター', 'a long vowel sign inside and at the end'],
+    ['ｶｳﾝﾀｰの高さ', 'halfwidth kana with its long vowel sign'],
+    ['人々の家', 'the sign that repeats a letter'],
+    ['𠮷野家の店', 'a first letter outside the basic plane'],
+    ['野𠮷の店', 'a last letter outside the basic plane'],
+  ])('joins %s without spaces: %s', (question) => {
+    expect(titleFrom(question)).toBe(question);
+  });
+
+  it.each([
+    ['React コード', 'Latin then Japanese'],
+    ['コード React', 'Japanese then Latin'],
+    ['한국어 주방 설계', 'Korean'],
+    ['Kitchen worktop height', 'Latin'],
+    ['2024 年の台所', 'a number before Japanese'],
+  ])('keeps the spaces of %s: %s', (question) => {
+    expect(titleFrom(question)).toBe(question);
+  });
+
   it('clamps a name to three words and 28 letters', () => {
     expect(clampName('Wardrobe doors and more words')).toBe('Wardrobe doors and');
     expect(clampName('  one  ')).toBe('One');

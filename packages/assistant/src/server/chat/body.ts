@@ -3,6 +3,7 @@ import type { ChatNotePage } from '../../chat-events';
 import type { ChatAbout } from '../../chat-events';
 import { givenAbout, givenQuery, givenSorry } from '../../question/read-question';
 import { fenceAsData } from '../fence';
+import { readPages } from './memory/note';
 
 export type ChatRole = 'user' | 'assistant';
 
@@ -70,9 +71,8 @@ export function parseChatBody(value: unknown, maxTurns: number): ChatBody | null
 }
 
 function plainTurn(turn: ChatTurn): ChatTurn {
-  const pages: unknown = turn.pages;
-  if (turn.role !== 'assistant' || !Array.isArray(pages)) return { role: turn.role, content: turn.content };
-  return { role: turn.role, content: turn.content, pages: pages.slice(0, MAX_RAW_PAGES) as ChatNotePage[] };
+  const pages = turn.role === 'assistant' ? readPages(turn.pages).slice(0, MAX_RAW_PAGES) : [];
+  return pages.length > 0 ? { role: turn.role, content: turn.content, pages } : { role: turn.role, content: turn.content };
 }
 
 export function toModelMessages(body: ChatBody, fenceUserText: boolean): ModelMessage[] {

@@ -22,17 +22,27 @@ function textOf(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-export function cleanPages(value: unknown, settings: MemorySettings): ChatNotePage[] {
+function isNamed(page: ChatNotePage): boolean {
+  return page.address.trim() !== '' || page.title.trim() !== '';
+}
+
+export function readPages(value: unknown): ChatNotePage[] {
   if (!Array.isArray(value)) return [];
   return value
     .filter(isRecord)
+    .map((page) => ({ address: textOf(page.address), title: textOf(page.title), summary: textOf(page.summary) }))
+    .filter(isNamed);
+}
+
+export function cleanPages(value: unknown, settings: MemorySettings): ChatNotePage[] {
+  return readPages(value)
     .slice(0, settings.notePages)
     .map((page) => ({
-      address: cutText(textOf(page.address), settings.pageTitleChars),
-      title: cutText(textOf(page.title), settings.pageTitleChars),
-      summary: cutText(textOf(page.summary), settings.pageSummaryChars),
+      address: cutText(page.address, settings.pageTitleChars),
+      title: cutText(page.title, settings.pageTitleChars),
+      summary: cutText(page.summary, settings.pageSummaryChars),
     }))
-    .filter((page) => page.address !== '' || page.title !== '');
+    .filter(isNamed);
 }
 
 function cleanNote(value: unknown, settings: MemorySettings): ChatNote | null {

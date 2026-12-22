@@ -49,7 +49,8 @@ export function decide(state: DecideState): Decision {
   const { turns, limits } = state;
   const notes = state.notesTokens + (state.leansOnLast ? turns.lastExchangeTokens : 0);
   if (turns.count === 0 && !state.hasNotes) return { history: 'none', lastExchange: false, turnsMark: null, cost: { turns: null, notes: 0 } };
-  const fits = turns.count > 0 && turns.count <= limits.wholeTurns && turns.tokens <= limits.turnsTokenLimit;
+  const sized = turns.tokens <= limits.turnsTokenLimit || turns.count === 1;
+  const fits = turns.count > 0 && turns.count <= limits.wholeTurns && sized;
   const whole = fits && !state.topicChanged ? turnsCost(state) : null;
   const cost = { turns: whole?.cost ?? null, notes };
   if (!state.hasNotes && turns.count > 0 && !state.topicChanged) {

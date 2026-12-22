@@ -9,16 +9,18 @@ const renders = vi.hoisted(() => new Map<string, number>());
 
 vi.mock('./message-kinds', async (importOriginal) => {
   const original = await importOriginal<typeof import('./message-kinds')>();
-  const counted = Object.fromEntries(
-    Object.entries(original.MESSAGE_KINDS).map(([kind, Body]: [string, ComponentType<MessageBodyProps>]) => [
-      kind,
-      (props: MessageBodyProps) => {
-        renders.set(props.message.id, (renders.get(props.message.id) ?? 0) + 1);
-        return createElement(Body, props);
-      },
-    ]),
-  );
-  return { ...original, MESSAGE_KINDS: counted };
+  const counted = (kinds: Readonly<Record<string, ComponentType<MessageBodyProps>>>) =>
+    Object.fromEntries(
+      Object.entries(kinds).map(([kind, Body]) => [
+        kind,
+        (props: MessageBodyProps) => {
+          renders.set(props.message.id, (renders.get(props.message.id) ?? 0) + 1);
+          return createElement(Body, props);
+        },
+      ]),
+    );
+  const looks = Object.fromEntries(Object.entries(original.LOOK_KINDS).map(([look, kinds]) => [look, counted(kinds)]));
+  return { ...original, MESSAGE_KINDS: looks.classic, LOOK_KINDS: looks };
 });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -273,20 +275,53 @@ describe('scrolling', () => {
 });
 
 describe('streaming', () => {
-  it('re-renders only the streaming message when a token is appended', () => {
+  const looks: [string, () => MessageListSettingsInput | undefined][] = [
+    ['the plain look', () => undefined],
+    ['the window look', () => ({ look: 'window' })],
+    ['the window look with its parts set', () => ({ look: 'window', answerAllows: { code: false }, labels: { stopped: 'Stopped.' }, codeLanguages: ['json'] })],
+  ];
+
+  it.each(looks)('re-renders only the streaming message when a token is appended, in %s', (_name, settingsOf) => {
     const settled: ChatMessage[] = [
       { id: 'u1', kind: 'user', text: 'Question' },
       { id: 'a1', kind: 'assistant', text: 'Answer' },
       { id: 'n1', kind: 'note', text: 'Switched model' },
     ];
     let streaming: ChatMessage = { id: 'a2', kind: 'assistant', text: 'Str' };
-    show([...settled, streaming], undefined, 'a2');
+    show([...settled, streaming], settingsOf(), 'a2');
+    expect(Object.fromEntries(renders)).toEqual({ u1: 1, a1: 1, n1: 1, a2: 1 });
     renders.clear();
     for (const token of ['eam', 'ing', ' on']) {
       streaming = { ...streaming, text: streaming.text + token };
-      show([...settled, streaming], undefined, 'a2');
+      show([...settled, streaming], settingsOf(), 'a2');
     }
     expect(Object.fromEntries(renders)).toEqual({ a2: 3 });
     expect(must('message-a2').textContent).toContain('Streaming on');
+  });
+
+  it('keeps settled messages still when the answer ends and its actions appear', () => {
+    const messages: ChatMessage[] = [
+      { id: 'u1', kind: 'user', text: 'Question' },
+      { id: 'a1', kind: 'assistant', text: 'Answer' },
+      { id: 'a2', kind: 'assistant', text: 'Streaming on' },
+    ];
+    show(messages, { look: 'window' }, 'a2');
+    renders.clear();
+    show(messages, { look: 'window' });
+    expect(Object.fromEntries(renders)).toEqual({ a2: 1 });
+  });
+
+  it('draws every message again when a setting really changes', () => {
+    const messages: ChatMessage[] = [
+      { id: 'u1', kind: 'user', text: 'Question' },
+      { id: 'a1', kind: 'assistant', text: 'Answer' },
+    ];
+    show(messages, { look: 'window', answerAllows: { code: false } });
+    renders.clear();
+    show(messages, { look: 'window', answerAllows: { code: true } });
+    expect(Object.fromEntries(renders)).toEqual({ u1: 1, a1: 1 });
+    renders.clear();
+    show(messages, { look: 'classic' });
+    expect(Object.fromEntries(renders)).toEqual({ u1: 1, a1: 1 });
   });
 });

@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useRef } from 'react';
 import type { AnswerAllows, MessageListLabels, MessageListSettings } from './message-types';
 
 export const ANSWER_ALLOWS_ALL: AnswerAllows = { lists: true, tables: true, code: true, images: true, links: true };
@@ -64,6 +64,30 @@ export function resolveMessageListSettings(input: MessageListSettingsInput | und
     labels: { ...MESSAGE_LIST_LABELS, ...input.labels },
     answerAllows: input.answerAllows ? { ...ANSWER_ALLOWS_ALL, ...input.answerAllows } : ANSWER_ALLOWS_ALL,
   };
+}
+
+function sameParts(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  const one = a as Record<string, unknown>;
+  const other = b as Record<string, unknown>;
+  const keys = Object.keys(one);
+  return keys.length === Object.keys(other).length && keys.every((key) => Object.is(one[key], other[key]));
+}
+
+export function sameSettingsInput(a: MessageListSettingsInput | undefined, b: MessageListSettingsInput | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const one = a as Record<string, unknown>;
+  const other = b as Record<string, unknown>;
+  const keys = Object.keys(one);
+  return keys.length === Object.keys(other).length && keys.every((key) => sameParts(one[key], other[key]));
+}
+
+export function useResolvedSettings(input: MessageListSettingsInput | undefined): MessageListSettings {
+  const kept = useRef<{ input: MessageListSettingsInput | undefined; resolved: MessageListSettings } | null>(null);
+  if (!kept.current || !sameSettingsInput(kept.current.input, input)) kept.current = { input, resolved: resolveMessageListSettings(input) };
+  return kept.current.resolved;
 }
 
 export const MessageSettingsContext = createContext<MessageListSettings>(MESSAGE_LIST_DEFAULTS);

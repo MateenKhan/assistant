@@ -23,7 +23,9 @@ export const NAMING_DEFAULTS: Readonly<NamingSettings> = {
 const WORD = /[\p{L}\p{N}\p{M}]+/gu;
 const ONLY_DIGITS = /^\p{N}+$/u;
 const MARKS = /\p{M}+/gu;
-const NO_SPACE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const NO_SPACE_LETTER = '[\\p{scx=Han}\\p{scx=Hiragana}\\p{scx=Katakana}\\p{scx=Thai}\\p{scx=Lao}\\p{scx=Khmer}\\p{scx=Myanmar}]';
+const NO_SPACE_SCRIPT = new RegExp(NO_SPACE_LETTER, 'u');
+const NO_SPACE_END = new RegExp(`${NO_SPACE_LETTER}$`, 'u');
 
 type Segmenter = { segment(text: string): Iterable<{ segment: string; isWordLike?: boolean }> };
 
@@ -64,7 +66,7 @@ export function foldText(text: string): string {
 function joinWords(words: readonly string[]): string {
   let joined = '';
   for (const word of words) {
-    const glued = joined !== '' && NO_SPACE_SCRIPT.test(joined.slice(-1)) && NO_SPACE_SCRIPT.test(word);
+    const glued = joined !== '' && NO_SPACE_END.test(joined) && NO_SPACE_SCRIPT.test(word);
     joined += joined === '' || glued ? word : ` ${word}`;
   }
   return joined;

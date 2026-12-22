@@ -2,11 +2,7 @@ import { useMemo, type CSSProperties } from 'react';
 import { IconButton } from '../../ui/IconButton';
 import { MessageActionsContext, type MessageActions } from './message-actions';
 import { MessageAskContext, type AskQuestion } from './message-ask';
-import {
-  MessageSettingsContext,
-  resolveMessageListSettings,
-  type MessageListSettingsInput,
-} from './message-list-settings';
+import { MessageSettingsContext, useResolvedSettings, type MessageListSettingsInput } from './message-list-settings';
 import type { ChatMessage } from './message-types';
 import { MessageRow } from './MessageRow';
 import { useStickToBottom } from './use-stick-to-bottom';
@@ -28,7 +24,7 @@ export type MessageListProps = {
 };
 
 export function MessageList({ messages, streamingId, settings, onAsk, actions, waiting, 'data-testid': testId = 'message-list' }: MessageListProps) {
-  const resolved = useMemo(() => resolveMessageListSettings(settings), [settings]);
+  const resolved = useResolvedSettings(settings);
   const { labels } = resolved;
   const { scroller, content, away, unseen, onScroll, toBottom } = useStickToBottom(messages.length, resolved.bottomSlackPx, messages);
   const rowSize = useMemo(() => ({ '--assistant-row-size': resolved.rowSizeGuess }) as CSSProperties, [resolved.rowSizeGuess]);

@@ -263,6 +263,49 @@ describe('memory of a chat', () => {
     expect(one(await eventsOf(response), 'text').delta).toBe('Yes.');
   });
 
+  it('drops the damaged pages of an earlier answer and keeps the good ones', async () => {
+    const good = { address: '/help/hinges', title: 'Change a door hinge', summary: 'Pick the hinge.' };
+    const damaged = [null, 'a page', 7, true, [[good]], {}, { title: 5 }, { address: { href: '/x' }, title: ['t'] }, { summary: 'only a summary' }, good, { title: 'Add a shelf', summary: 9 }];
+    const { handler, provider } = await rig([READ_FOLLOW, 'Yes.']);
+    const messages = [{ role: 'user', content: HINGE }, { role: 'assistant', content: 'Open the panel.', pages: damaged }, { role: 'user', content: 'is it soft close?' }];
+    const response = await handler(post({ messages, lastAnswerAt: Date.now() - 1000 }));
+    expect(response.status).toBe(200);
+    expect(one(await eventsOf(response), 'text').delta).toBe('Yes.');
+    const earlier = promptOf(provider.calls[1], 'assistant');
+    expect(earlier).toContain('Open the panel.\\n\\nPages shown: /help/hinges (Pick the hinge.); Add a shelf');
+    expect(earlier).not.toContain('only a summary');
+    expect(earlier).not.toContain('a page');
+  });
+
+  it.each([
+    ['pages that are no list', { pages: 'a page' }, {}],
+    ['pages that are a number', { pages: 7 }, {}],
+    ['pages that are an object', { pages: { 0: { title: 't' }, length: 1 } }, {}],
+    ['notes with damaged entries', {}, { notes: [null, 5, 'note', [[1]], {}, { question: 5 }, { question: 'q', topic: {}, answer: [], pages: 'no', at: 'x' }, { question: 'q', pages: [null, [[]], { title: {} }] }] }],
+    ['notes that are no list', {}, { notes: { question: 'q' } }],
+    ['files that are no list', {}, { files: 'a file' }],
+    ['a time of the last answer that is no number', {}, { lastAnswerAt: { at: 1 } }],
+    ['a language that is no text', {}, { language: ['Hindi'] }],
+    ['chosen pages with damaged entries', {}, { pinned: [null, 5, {}, ['a'], ''] }],
+    ['chosen pages that are no list', {}, { pinned: { 0: '/help/hinges' } }],
+    ['a verdict that is no text', {}, { about: { about: 'no' }, sorry: ['sorry'] }],
+  ])('answers a request with %s', async (_name, onAnswer, onBody) => {
+    const { handler } = await rig([READ_FOLLOW, 'Yes.']);
+    const messages = [{ role: 'user', content: HINGE }, { role: 'assistant', content: 'Open the panel.', ...onAnswer }, { role: 'user', content: 'is it soft close?' }];
+    const response = await handler(post({ messages, lastAnswerAt: Date.now() - 1000, ...onBody }));
+    expect(response.status).toBe(200);
+    expect(one(await eventsOf(response), 'text').delta).toBe('Yes.');
+  });
+
+  it.each([
+    ['damaged files', { files: [null, 5, 'file', [[]], {}, { data: 7 }] }],
+    ['damaged files on the question', { messages: [{ role: 'user', content: HINGE, files: [null, { data: {} }] }] }],
+  ])('refuses %s with a notice, not a failure', async (_name, onBody) => {
+    const { handler } = await rig([READ_HINGE, 'Open the panel.'], { handler: { files: true } });
+    const response = await handler(post({ messages: [{ role: 'user', content: HINGE }], ...onBody }));
+    expect(one(await eventsOf(response), 'notice').reason).toBe('bad_file');
+  });
+
   it('sums input, cache read, cache write and output over the reading step and the answer', async () => {
     const { handler, afterCall } = await rig([
       { text: READ_HINGE, inputTokens: 40, outputTokens: 9, cacheRead: 30, cacheWrite: 5 },

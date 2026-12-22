@@ -67,10 +67,24 @@ function exchangeTokens(exchange: Exchange, settings: MemorySettings): number {
 
 export function stableStart(tokens: readonly number[], settings: Pick<MemorySettings, 'turnsTokenLimit' | 'wholeTurns' | 'turnsBlock'>): number {
   const block = Math.max(1, Math.floor(settings.turnsBlock));
+  const last = tokens.length - 1;
+  const after = tokens.map(() => 0);
+  for (let at = last; at >= 0; at -= 1) after[at] = (tokens[at] ?? 0) + (after[at + 1] ?? 0);
+  const over = (from: number): boolean => tokens.length - from > settings.wholeTurns || (after[from] ?? 0) > settings.turnsTokenLimit;
   let start = 0;
-  const left = (): number => tokens.slice(start).reduce((sum, count) => sum + count, 0);
-  while (start < tokens.length && (tokens.length - start > settings.wholeTurns || left() > settings.turnsTokenLimit)) start += block;
-  return Math.min(start, tokens.length);
+  while (start + block <= last && over(start)) start += block;
+  while (start < last && over(start)) start += 1;
+  return start;
+}
+
+export function olderNotes(notes: readonly ChatNote[], fitting: readonly ChatNote[], kept: number): ChatNote[] {
+  let end = notes.length;
+  let covered = 0;
+  while (end > 0 && covered + (notes[end - 1]?.joined ?? 1) <= kept) {
+    covered += notes[end - 1]?.joined ?? 1;
+    end -= 1;
+  }
+  return fitting.filter((note) => notes.indexOf(note) < end);
 }
 
 export function fittingNotes(notes: readonly ChatNote[], reading: QuestionReading | null, topic: string, perTopic: number): ChatNote[] {
@@ -167,7 +181,7 @@ export function planAnswer(input: PlanInput, topic: string): AnswerPlan {
   const pages = shown.slice(0, settings.notePages).map((card) => pageOf(card, settings, input.summaryOf));
   const base = { sources, pages, decision };
   if (decision.history === 'turns') {
-    const older = start > 0 ? fitting.filter((note) => input.notes.indexOf(note) < input.notes.length - kept.length) : [];
+    const older = olderNotes(input.notes, fitting, kept.length);
     const mark = decision.turnsMark && input.cacheRow ? { row: input.cacheRow, lifetime: decision.turnsMark } : null;
     const messages = [...turnMessages(kept, mark), lastPart([notesBlock(older, fenceBriefly), context, cards, assumed], question)];
     return { ...base, messages, history: { sent: 'whole', turns: kept.length, notes: older.length }, contextTokens: keptTokens + notesTokens(older, settings) };

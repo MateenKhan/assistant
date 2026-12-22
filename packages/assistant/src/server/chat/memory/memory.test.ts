@@ -107,7 +107,40 @@ describe('how earlier turns are sent', () => {
     expect(stableStart(Array.from({ length: 12 }, () => 100), limits)).toBe(4);
     expect(stableStart(Array.from({ length: 13 }, () => 100), limits)).toBe(8);
     expect(stableStart([900, 900, 100, 100, 100], limits)).toBe(4);
-    expect(stableStart([2000], limits)).toBe(1);
+  });
+
+  it('always keeps the last exchange, however long it is, and as many before it as fit', () => {
+    const limits = { turnsTokenLimit: 1500, wholeTurns: 8, turnsBlock: 4 };
+    expect(stableStart([], limits)).toBe(0);
+    expect(stableStart([2000], limits)).toBe(0);
+    expect(stableStart([100, 2000], limits)).toBe(1);
+    expect(stableStart([2000, 100], limits)).toBe(1);
+    expect(stableStart([100, 2000, 100], limits)).toBe(2);
+    expect(stableStart([100, 2000, 100, 100], limits)).toBe(2);
+    expect(stableStart([100, 2000, 100, 100, 100], limits)).toBe(4);
+    expect(stableStart([2000, 2000, 2000, 2000, 2000], limits)).toBe(4);
+    expect(stableStart([100, 100, 100, 100, 900, 900, 100], limits)).toBe(5);
+    expect(stableStart([100, 100, 100], { ...limits, wholeTurns: 2 })).toBe(1);
+    expect(stableStart([100, 100, 100], { ...limits, wholeTurns: 0 })).toBe(2);
+    for (let length = 1; length <= 13; length += 1) {
+      for (const size of [1, 700, 1500, 1501, 90_000]) {
+        const start = stableStart(Array.from({ length }, () => size), limits);
+        expect(start).toBeLessThan(length);
+        expect(start).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('lets the price decide for a single exchange over the size limit, so a leaning question keeps it', () => {
+    const big = { count: 1, tokens: 4000, lastExchangeTokens: 4000 };
+    expect(decide(state({ turns: big, hasNotes: false, notesTokens: 0 }))).toMatchObject({ history: 'turns' });
+    expect(decide(state({ turns: big, leansOnLast: true, notesTokens: 2000 }))).toMatchObject({ history: 'turns', cost: { turns: 5000, notes: 6000 } });
+    expect(decide(state({ turns: big, leansOnLast: true, notesTokens: 500 }))).toMatchObject({ history: 'notes', lastExchange: true });
+    expect(decide(state({ turns: big, leansOnLast: false, notesTokens: 500 }))).toMatchObject({ history: 'notes', lastExchange: false, cost: { turns: 5000, notes: 500 } });
+    expect(decide(state({ turns: big, topicChanged: true, notesTokens: 500 }))).toMatchObject({ history: 'notes', lastExchange: false, cost: { turns: null } });
+    expect(decideHotTurns(state({ turns: big, notesTokens: 500 }))).toMatchObject({ history: 'turns' });
+    expect(decideHotTurns(state({ turns: big, notesTokens: 500, leansOnLast: true, lastAnswerAt: NOW - 120 * MINUTE }))).toMatchObject({ history: 'notes', lastExchange: true });
+    expect(decideHotTurns(state({ turns: big, notesTokens: 500, lastAnswerAt: NOW - 120 * MINUTE }))).toMatchObject({ history: 'notes', lastExchange: false });
   });
 });
 
@@ -314,5 +347,110 @@ describe('the summary call', () => {
     expect(summaryLanguage('Portuguese (Brazil)')).toBe('Portuguese (Brazil)');
     expect(cutSummary(`${'word '.repeat(80)}`, MEMORY_DEFAULTS).split(' ')).toHaveLength(50);
     expect(cutSummary('  short\n summary ', MEMORY_DEFAULTS)).toBe('short summary');
+  });
+});
+
+describe('a last exchange over the size limit', () => {
+  const LONG = 'A long answer about worktops. '.repeat(400);
+  const row: CacheRow = { provider: 'p', maxMarks: 4, lifetimes: [FIVE, HOUR], readTimes: () => 0.1, minTokens: () => 1, mark: (lifetime) => ({ p: { cache: lifetime.ttl } }) };
+  const reading: QuestionReading = { query: 'worktop height', language: 'English', topic: 'kitchen worktop', leans: false };
+  const noteAt = (at: number, topic = 'kitchen worktop'): ChatNote => ({ topic, question: `question ${at}`, answer: `answer ${at}`, pages: [], at });
+  const talk = (answers: readonly string[]): PlanInput['messages'] => [
+    ...answers.flatMap((answer, at) => [
+      { role: 'user' as const, content: `question ${at + 1}` },
+      { role: 'assistant' as const, content: answer },
+    ]),
+    { role: 'user', content: 'and how deep?' },
+  ];
+  const input = (over: Partial<PlanInput> = {}): PlanInput => ({
+    messages: talk(['answer 1', LONG]),
+    notes: [],
+    reading,
+    cards: [],
+    context: '',
+    fixedTokens: 1200,
+    lastAnswerAt: NOW - MINUTE,
+    now: NOW,
+    modelId: 'm',
+    cacheRow: row,
+    settings: MEMORY_DEFAULTS,
+    decide,
+    summaryOf,
+    ...over,
+  });
+  const contents = (plan: ReturnType<typeof planAnswer>): string[] => plan.messages.map((message) => String(message.content));
+  const leaning: QuestionReading = { ...reading, leans: true };
+  const cold = NOW - 120 * MINUTE;
+
+  it.each([
+    ['cheapest, no notes, no reading', {}, { reading: null }],
+    ['cheapest, no notes, not leaning', {}, {}],
+    ['cheapest, no notes, leaning', {}, { reading: leaning }],
+    ['cheapest, notes, leaning', {}, { notes: [noteAt(1), noteAt(2)], reading: leaning }],
+    ['cheapest, notes, no reading', {}, { notes: [noteAt(1), noteAt(2)], reading: null }],
+    ['cheapest, cold, notes, leaning', {}, { notes: [noteAt(1), noteAt(2)], reading: leaning, lastAnswerAt: cold }],
+    ['hot turns, no notes', { decide: decideHotTurns }, {}],
+    ['hot turns, notes, not leaning', { decide: decideHotTurns }, { notes: [noteAt(1), noteAt(2)] }],
+    ['hot turns, notes, leaning', { decide: decideHotTurns }, { notes: [noteAt(1), noteAt(2)], reading: leaning }],
+    ['hot turns, cold, no notes', { decide: decideHotTurns }, { lastAnswerAt: cold }],
+    ['hot turns, cold, notes, leaning', { decide: decideHotTurns }, { notes: [noteAt(1), noteAt(2)], reading: leaning, lastAnswerAt: cold }],
+    ['a single exchange, cheapest', {}, { messages: talk([LONG]) }],
+    ['a single exchange, hot turns', { decide: decideHotTurns }, { messages: talk([LONG]) }],
+    ['four long exchanges', { decide: decideHotTurns }, { messages: talk([LONG, LONG, LONG, LONG]) }],
+    ['seven exchanges with a long tail', { decide: decideHotTurns }, { messages: talk(['a', 'b', 'c', 'd', LONG, 'f', LONG]) }],
+  ])('reaches the model complete: %s', (_name, rule, over) => {
+    const plan = planAnswer(input({ ...rule, ...over }), 'kitchen worktop');
+    const sent = contents(plan);
+    expect(sent.filter((content) => content === LONG).length).toBeGreaterThanOrEqual(1);
+    expect(sent.at(-2)).toBe(LONG);
+    expect(sent.at(-3)).toContain(`question ${(input(over).messages.length - 1) / 2}`);
+    expect(plan.history.turns).toBeGreaterThanOrEqual(1);
+  });
+
+  it.each([
+    ['a new topic', {}, { notes: [noteAt(1), noteAt(2)], reading: { ...reading, topic: 'beds', notes: [] } }, 'beds', 'none'],
+    ['a long gap under the hot turns rule, not leaning', { decide: decideHotTurns }, { notes: [noteAt(1), noteAt(2)], lastAnswerAt: cold }, 'kitchen worktop', 'notes'],
+    ['cheaper notes under the cheapest rule, not leaning', {}, { notes: [noteAt(1), noteAt(2)] }, 'kitchen worktop', 'notes'],
+  ])('keeps the deliberate choice of notes after %s', (_name, rule, over, topic, sent) => {
+    const plan = planAnswer(input({ ...rule, ...over }), topic);
+    expect(plan.history.sent).toBe(sent);
+    expect(plan.history.turns).toBe(0);
+    expect(contents(plan)).not.toContain(LONG);
+  });
+
+  it('gives the exchanges before the kept ones as notes, none twice and none missing', () => {
+    const notes = [1, 2, 3, 4, 5, 6].map((at) => noteAt(at));
+    const plan = planAnswer(input({ decide: decideHotTurns, messages: talk(['a1', 'a2', 'a3', 'a4', LONG, 'a6']), notes, settings: { ...MEMORY_DEFAULTS, notesPerTopic: 6 } }), 'kitchen worktop');
+    expect(plan.history).toEqual({ sent: 'whole', turns: 1, notes: 5 });
+    const last = contents(plan).at(-1) ?? '';
+    for (const at of [1, 2, 3, 4, 5]) expect(last.split(`Asked: question ${at} `)).toHaveLength(2);
+    expect(last).not.toContain('Asked: question 6');
+    expect(contents(plan).at(-2)).toBe('a6');
+  });
+
+  it('gives a note for an exchange the browser no longer sends, and none for the ones sent whole', () => {
+    const notes = [1, 2, 3, 4].map((at) => noteAt(at));
+    const messages: PlanInput['messages'] = [
+      { role: 'user', content: 'question 3' },
+      { role: 'assistant', content: 'answer 3' },
+      { role: 'user', content: 'question 4' },
+      { role: 'assistant', content: 'answer 4' },
+      { role: 'user', content: 'and how deep?' },
+    ];
+    const plan = planAnswer(input({ decide: decideHotTurns, messages, notes }), 'kitchen worktop');
+    expect(plan.history).toEqual({ sent: 'whole', turns: 2, notes: 1 });
+    const last = contents(plan).at(-1) ?? '';
+    expect(last).toContain('Asked: question 2 ');
+    expect(last).not.toContain('Asked: question 3');
+    expect(last).not.toContain('Asked: question 4');
+    const joined = [{ ...noteAt(1), joined: 2 }, noteAt(3), noteAt(4)];
+    const withJoined = planAnswer(input({ decide: decideHotTurns, messages, notes: joined }), 'kitchen worktop');
+    expect(withJoined.history).toEqual({ sent: 'whole', turns: 2, notes: 1 });
+    expect(contents(withJoined).at(-1)).toContain('Asked: question 1 ');
+    const straddling = [noteAt(1), { ...noteAt(3), joined: 2 }, noteAt(4)];
+    const kept = planAnswer(input({ decide: decideHotTurns, messages, notes: straddling }), 'kitchen worktop');
+    expect(kept.history).toEqual({ sent: 'whole', turns: 2, notes: 2 });
+    const even = planAnswer(input({ decide: decideHotTurns, messages, notes: [noteAt(3), noteAt(4)] }), 'kitchen worktop');
+    expect(even.history).toEqual({ sent: 'whole', turns: 2, notes: 0 });
   });
 });
