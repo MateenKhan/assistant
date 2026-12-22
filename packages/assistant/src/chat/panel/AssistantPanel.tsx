@@ -211,7 +211,18 @@ export function AssistantPanel({
         className={className}
         data-testid={testId}
         empty={messages.length === 0 && streaming === null && !searchQuery}
-        banner={windowInput.banner}
+        banner={
+          windowInput.banner || windowed.saving !== 'saved' ? (
+            <>
+              {windowInput.banner}
+              {windowed.saving === 'saved' ? null : (
+                <p className="assistant-panel-saving" role="status" data-testid={`${testId}-saving`} data-state={windowed.saving}>
+                  {windowed.saving === 'full' ? labels.storageFull : labels.storageUnavailable}
+                </p>
+              )}
+            </>
+          ) : null
+        }
         notice={
           showsResults && !finder ? null : (
             <>

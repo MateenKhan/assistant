@@ -17,11 +17,14 @@ export type PanelChatInfo = {
   readonly context?: { readonly share: number } | null;
 };
 
+export type PanelSaving = { readonly state: 'saved' | 'full' | 'unavailable' };
+
 export type PanelChatsState = {
   readonly chats: readonly ChatEntry[];
   readonly activeId: string | null;
   readonly active: StoreApi<ConversationState> | null;
   readonly busyIds?: readonly string[];
+  readonly saving?: PanelSaving;
   newChat(): string;
   open(id: string): Promise<void> | void;
   rename(id: string, name: string): void;
@@ -34,11 +37,3 @@ export type PanelChatsState = {
   getDraft?(id: string): string;
   setDraft?(id: string, text: string): void;
 };
-
-export type ConversationExtras = {
-  rate(messageId: string, helpful: boolean | null): void;
-  editQuestion(messageId: string, text: string): void | Promise<void>;
-  answerAgain(messageId: string): void | Promise<void>;
-};
-
-export type SentFile = { readonly name: string; readonly size: number; readonly type?: string; readonly file?: Blob; readonly previewUrl?: string };

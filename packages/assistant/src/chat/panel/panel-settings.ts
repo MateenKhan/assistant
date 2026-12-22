@@ -5,6 +5,8 @@ export type PanelLabels = {
   readonly readOnlyNote: string;
   readonly changeList: string;
   readonly waiting: string;
+  readonly storageFull: string;
+  readonly storageUnavailable: string;
 };
 
 export type PanelSettings = {
@@ -23,6 +25,8 @@ export const PANEL_LABELS: Readonly<PanelLabels> = {
   readOnlyNote: 'These changes can be read here but not applied.',
   changeList: 'Proposed changes',
   waiting: 'Working on your answer',
+  storageFull: 'This device is full. New messages are not kept until you delete or export older chats.',
+  storageUnavailable: 'This browser does not allow keeping chats. They are gone when you close the page.',
 };
 
 export const PANEL_DEFAULTS: Readonly<PanelSettings> = {

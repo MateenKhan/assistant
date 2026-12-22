@@ -182,6 +182,35 @@ const file = await state.exportChat(state.activeId!, 'json');
 
 The saved format has a version and a JSON schema, exported as `CHAT_FORMAT_VERSION` and `CHAT_FILE_SCHEMA`. A message holds its text, time, the names and sizes of attached files, whether it was edited, stopped or replaced. An answer also holds provider, model, settings, tokens, seconds to the first word and in all, the sources shown, the search question in English, topic, notice or error code, and whether the person marked it helpful. Times are milliseconds since 1970, UTC. Every object refuses unknown fields: a saved chat never holds a key, an account, an address or a device number.
 
+#### The chat window
+
+The panel also comes as a full chat window: a header, tabs, a list of chats, a quiet question box, plain answers and a composer in one row. It is off until you pass `window`, so existing panels do not change.
+
+```tsx
+import { AssistantPanel, MessageList, createChatsStore } from '@jugaaadi/assistant';
+
+const chats = createChatsStore(transport);
+
+<AssistantPanel
+  transport={transport}
+  window={{ chats, settings: { examples: ['How wide should a walkway be?'] }, onClose: close }}
+  renderMessages={(view) => (
+    <MessageList messages={toListMessages(view)} settings={{ look: 'window' }} actions={view.actions} waiting={view.waiting} />
+  )}
+/>
+```
+
+- **Parts, each a setting** (`window.settings`): `header`, `tabs`, `list`, `newChat`, `menu` (rename, info, export, clear, delete, settings), `close`, `wider`, `taller`, `emptyChat` with up to `maxExamples` example questions, `contextRing` (`'never'`, `'filling'` from `contextRingFrom`, `'always'`), `fullScreenOnPhone`, `backClosesOnPhone`, `shortcuts`. Every text is in `labels`.
+- **Widths:** on a wide window the open chats are tabs with a close cross; they shrink to a least width and then scroll inside their row. From `listBesideFromPx` the list of chats stands beside the chat; below it, and on a phone, it covers the chat. Closing a tab does not delete the chat; delete is in the menu and can be undone.
+- **Chats:** pass the store from `createChatsStore` as `window.chats`. The window draws its list (search, pinned, today, yesterday, earlier), rename, pin, delete and clear with Undo, info and export, and a line when the device is full or does not allow saving. Without `chats` the window shows one chat.
+- **Messages:** `MessageList` with `look: 'window'` draws the question in a soft box and the answer as plain text, with copy, answer again, helpful and not helpful under an answer, and edit and copy under a question. A long question shows its first lines with a fade and opens by one press. `answerAllows` (`lists`, `tables`, `code`, `images`, `links`) says what an answer may hold: a part that is off is never drawn, also when the model sends it. Your own message view works too: `renderMessages` gets `actions` and `waiting`.
+- **Question box** (`settings`): `showAttach` and `allowFiles`, `maxFiles`, `acceptedKinds`, `shrinkPicturesToPx` (a picture is made smaller in the browser before sending), `showMention` and `allowMentions`, `maxMentions`, `voiceOn`, `enterOnTouch`. `window.loadMentions` loads the @ list only when @ is used. Files and chosen pages go to the store as `files` and `pages`.
+- **Context ring:** give `window.context` (0 to 1), or let the store's info give it. Without a value there is no ring. Pressing it opens the info.
+- **Dress it:** every size, space, radius and colour of the window is a CSS variable starting with `--assistant-window-`, set on `.assistant-root`. The colours follow the theme colours, so a themed app needs nothing more.
+- **Keys:** Enter sends and Shift+Enter breaks the line; with `enterOnTouch: 'newline'` Enter breaks the line on a phone. Arrow up in an empty box brings back the last question. Escape closes the list, the info, then the chat. Ctrl+Shift+O starts a new chat.
+
+`ChatWindow`, `ContextRing` and `useAttachments` are exported for apps that build their own panel.
+
 ### 3. The video editor and music composer
 
 ```tsx

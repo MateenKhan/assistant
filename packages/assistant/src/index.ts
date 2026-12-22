@@ -175,9 +175,7 @@ export { WINDOW_DEFAULTS, WINDOW_LABELS, resolveWindowSettings } from './chat/wi
 export type { SavedFile } from './chat/window/save-file';
 export { saveFile } from './chat/window/save-file';
 export type { PanelWindowInput } from './chat/panel/AssistantPanel';
-export type { ConversationExtras, PanelChatInfo, PanelChatsState, SentFile } from './chat/panel/panel-chats';
-export type { MemoryChatsOptions } from './chat/panel/memory-chats';
-export { createMemoryChats } from './chat/panel/memory-chats';
+export type { PanelChatInfo, PanelChatsState, PanelSaving } from './chat/panel/panel-chats';
 export type { MessageActions } from './chat/messages/message-actions';
 export type { AnswerAllows, MessageLook } from './chat/messages/message-types';
 export { ANSWER_ALLOWS_ALL } from './chat/messages/message-list-settings';

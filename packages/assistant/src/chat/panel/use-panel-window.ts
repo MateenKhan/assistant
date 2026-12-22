@@ -8,7 +8,7 @@ import type { WindowInfo } from '../window/InfoSheet';
 import { saveFile, type SavedFile } from '../window/save-file';
 import type { WindowLabels } from '../window/window-settings';
 import type { ConversationState } from './conversation-store';
-import type { ConversationExtras, PanelChatInfo, PanelChatsState } from './panel-chats';
+import type { PanelChatInfo, PanelChatsState, PanelSaving } from './panel-chats';
 
 export type PanelWindowParts = {
   readonly store: StoreApi<ConversationState>;
@@ -19,6 +19,7 @@ export type PanelWindowParts = {
   readonly drafts: DraftKeeper | undefined;
   readonly actions: MessageActions;
   readonly context: number | undefined;
+  readonly saving: PanelSaving['state'];
 };
 
 type InfoLabels = Pick<WindowLabels, 'infoTokens' | 'infoCost'>;
@@ -69,6 +70,7 @@ export function usePanelWindow(
   const activeId = useStore(chats, (state) => state.activeId);
   const active = useStore(chats, (state) => state.active);
   const busyIds = useStore(chats, (state) => state.busyIds);
+  const saving = useStore(chats, (state) => state.saving?.state ?? 'saved');
   const store = active ?? fallback;
   const status = useStore(store, (state) => state.status);
   const [info, setInfo] = useState<{ id: string; info: PanelChatInfo } | null>(null);
@@ -117,28 +119,18 @@ export function usePanelWindow(
     return { key: activeId, get: (key) => state.getDraft?.(key) ?? '', set: (key, text) => state.setDraft?.(key, text) };
   }, [chats, activeId]);
 
-  const actions = useMemo<MessageActions>(() => {
-    const extras = (): Partial<ConversationExtras> => store.getState() as ConversationState & Partial<ConversationExtras>;
-    const has = extras();
-    const rated = has.rate !== undefined || onFeedback !== undefined;
-    return {
-      ...(rated
-        ? {
-            onFeedback: (id: string, helpful: boolean | null) => {
-              extras().rate?.(id, helpful);
-              onFeedback?.(id, helpful);
-            },
-          }
-        : {}),
-      onAnswerAgain: (id: string) => {
-        const again = extras().answerAgain;
-        if (again) void again(id);
-        else void store.getState().retryLast();
+  const actions = useMemo<MessageActions>(
+    () => ({
+      onFeedback: (id, helpful) => {
+        store.getState().rate(id, helpful);
+        onFeedback?.(id, helpful);
       },
-      ...(has.editQuestion ? { onEditQuestion: (id: string, text: string) => void extras().editQuestion?.(id, text) } : {}),
-    };
-  }, [store, onFeedback]);
+      onAnswerAgain: (id) => void store.getState().answerAgain(id),
+      onEditQuestion: (id, text) => void store.getState().editQuestion(id, text),
+    }),
+    [store, onFeedback],
+  );
 
   const context = info && info.id === activeId ? info.info.context?.share : undefined;
-  return { store, shell, drafts, actions, context };
+  return { store, shell, drafts, actions, context, saving };
 }
