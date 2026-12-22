@@ -4,7 +4,7 @@ const LIGHT_PANEL = 'rgb(246, 247, 249)';
 const DARK_PANEL = 'rgb(23, 26, 33)';
 
 test('every button in the primitives section has an aria-label, a testid and no text label', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/primitives');
   const buttons = page.getByTestId('primitives').locator('button');
   await expect(buttons.first()).toBeVisible();
   const found = await buttons.evaluateAll((elements) =>
@@ -23,7 +23,7 @@ test('every button in the primitives section has an aria-label, a testid and no 
 });
 
 test('switching dark and light changes the panel background', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/primitives');
   const panel = page.getByTestId('primitives-panel');
   const toggle = page.getByTestId('theme-dark');
   const background = (): Promise<string> => panel.evaluate((element) => getComputedStyle(element).backgroundColor);

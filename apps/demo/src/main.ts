@@ -8,6 +8,7 @@ import { ChatPanelPage } from './ChatPanelPage';
 import { ChatWindowPage } from './ChatWindowPage';
 import { CompareSection } from './CompareSection';
 import { DemoPage } from './DemoPage';
+import { HomePage } from './HomePage';
 import { MessagesSection } from './MessagesSection';
 import { MusicComposerPage } from './MusicComposerPage';
 import { OwnKeyChatPage } from './OwnKeyChatPage';
@@ -20,9 +21,15 @@ import { VideoEditorPage } from './VideoEditorPage';
 import { VoiceSection } from './VoiceSection';
 
 const BUILD_PROBE_PATH = '/build-probe';
+const DEMO_TITLE = 'Assistant demo';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('The demo page has no #root element.');
-const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/panel-sources': PanelSourcesSection,'/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection, '/video-editor': VideoEditorPage, '/music-composer': MusicComposerPage, '/panel-actions': PanelActionsSection, '/own-key': OwnKeyChatPage, '/chat-window': ChatWindowPage, '/chat-panel': ChatPanelPage };
-const page = PAGES[window.location.pathname] ?? DemoPage;
+const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/panel-sources': PanelSourcesSection,'/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection, '/video-editor': VideoEditorPage, '/music-composer': MusicComposerPage, '/panel-actions': PanelActionsSection, '/own-key': OwnKeyChatPage, '/chat-window': ChatWindowPage, '/chat-panel': ChatPanelPage, '/primitives': DemoPage };
+const demoPage = PAGES[window.location.pathname];
+const page = demoPage ?? HomePage;
+if (demoPage) {
+  document.title = DEMO_TITLE;
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + window.location.pathname);
+}
 createRoot(container).render(createElement(page));
