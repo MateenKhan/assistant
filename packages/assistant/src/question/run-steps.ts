@@ -7,6 +7,7 @@ import {
   readQuestionPrompt,
   type QuestionReading,
   type QuestionTurn,
+  type ReadFile,
   type ReadNote,
   type ReadQuestionOptions,
   type StepPrompt,
@@ -96,10 +97,11 @@ export async function readQuestionWith(
   options: ReadQuestionOptions,
   messages: readonly QuestionTurn[],
   notes: readonly ReadNote[] = [],
+  files: readonly ReadFile[] = [],
 ): Promise<QuestionReading | null> {
   const prompt = readQuestionPrompt(options, messages, notes);
   if (!prompt) return null;
-  const text = await step(prompt, timeoutOf(options));
+  const text = await step(files.length > 0 ? { ...prompt, files } : prompt, timeoutOf(options));
   return text === null ? null : parseReading(text);
 }
 

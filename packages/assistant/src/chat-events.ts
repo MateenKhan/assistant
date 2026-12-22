@@ -25,7 +25,7 @@ export type ChatSource = { id: string; title: string; link?: string; kind: strin
 
 export type ChatCard = ChatSource & { text: string; steps?: { desktop: string[]; phone: string[] } };
 
-export type ChatNoticeReason = 'empty' | 'too_long' | 'repeat' | 'off_topic' | 'not_found';
+export type ChatNoticeReason = 'empty' | 'too_long' | 'repeat' | 'off_topic' | 'not_found' | 'ask_back' | 'bad_file';
 
 export type ChatNotePage = { address: string; title: string; summary: string };
 

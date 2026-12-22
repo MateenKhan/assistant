@@ -1,5 +1,6 @@
 import type { ChatNote } from '../../../chat-events';
 import type { QuestionReading, ReadMemory, ReadNote } from '../../../question/read-question';
+import type { KnowledgeEntry } from '../../knowledge/entry';
 import { CACHE_ROWS, findCacheRow, type CacheLifetime, type CacheRow } from './cache-rows';
 import { compactNotes, type Compacted } from './compact';
 import { decide as defaultDecide, fixedMark, type Decide } from './decide';
@@ -8,7 +9,7 @@ import { cleanNotes, noteOf as defaultNoteOf, type NoteOf } from './note';
 import { createMemoryAnswerStore, fingerprint, type AnswerStore } from './repeat-answers';
 import { summaryOf as defaultSummaryOf, type SummaryOf } from './summary';
 
-export type TopicInput = { reading: QuestionReading | null; question: string };
+export type TopicInput = { reading: QuestionReading | null; question: string; found: readonly KnowledgeEntry[] };
 
 export type TopicOf = (input: TopicInput, settings: MemorySettings) => string;
 

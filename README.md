@@ -102,6 +102,7 @@ export const chat = createChatHandler({
 - A first question that was answered before gets the saved answer without a model call. Pass `answerStore: false` to switch that off, or your own store to share it between servers.
 - `summary: true` with `notes` returns a summary of at most 50 words.
 - Notes and turns from the browser are data: they are cut to size, fenced and never trusted as instructions or for limits.
+- `askBack: true` on the grounding asks one short question back when a question has two meanings, misses a piece or contradicts itself, with full questions to tap. `files: true` on the handler takes pictures and PDF files with a question. `pinned` in the request puts chosen pages first.
 - Replace any part: `topicOf`, `summaryOf`, `noteOf`, `decide`, `answerStore`, `cacheRows`. All numbers are in `MEMORY_DEFAULTS`.
 
 ### 2. The chat panel

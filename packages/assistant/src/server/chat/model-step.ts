@@ -2,6 +2,7 @@ import { streamText, type SystemModelMessage } from 'ai';
 import { meteredStep, type StepEvent, type StepUsage, type TextStep } from '../../question/run-steps';
 import { stepCallSettings } from '../../question/step-call';
 import type { ReadyLink } from '../providers/chain';
+import { withFiles, type ChatFile } from './chat-files';
 import { readUsage } from './run-chain';
 
 type Part = {
@@ -26,10 +27,10 @@ export function createLinkStep(link: ReadyLink, outer: AbortSignal, spent: StepU
       const result = streamText({
         model: link.row.create(link.modelId, link.key),
         system: mark ? mark(prompt.system) : prompt.system,
-        prompt: prompt.prompt,
+        ...(prompt.files?.length ? { messages: withFiles([{ role: 'user', content: prompt.prompt }], prompt.files as ChatFile[]) } : { prompt: prompt.prompt }),
         abortSignal: signal,
         maxRetries: 0,
-        maxOutputTokens: call.maxOutputTokens,
+        maxOutputTokens: Math.max(call.maxOutputTokens, prompt.tokens ?? 0),
         ...(call.providerOptions ? { providerOptions: call.providerOptions } : {}),
         onError: () => undefined,
       });

@@ -21,6 +21,7 @@ export type PlanInput = {
   reading: QuestionReading | null;
   cards: readonly FoundCard[];
   context: string;
+  assumed?: string;
   fixedTokens: number;
   lastAnswerAt: number | null;
   now: number;
@@ -161,22 +162,28 @@ export function planAnswer(input: PlanInput, topic: string): AnswerPlan {
   const shown = input.cards.slice(0, settings.cardsWhole + settings.cardsAsSummary);
   const cards = cardsBlock(shown, `${searchText} ${question}`, settings, input.summaryOf);
   const context = input.context.trim() === '' ? '' : `Page context:\n${fenceBriefly(input.context)}`;
+  const assumed = assumedLine(input.assumed);
   const sources = shown.map((card, index) => sourceOf(card, index < settings.cardsWhole ? 'whole' : 'summary'));
   const pages = shown.slice(0, settings.notePages).map((card) => pageOf(card, settings, input.summaryOf));
   const base = { sources, pages, decision };
   if (decision.history === 'turns') {
     const older = start > 0 ? fitting.filter((note) => input.notes.indexOf(note) < input.notes.length - kept.length) : [];
     const mark = decision.turnsMark && input.cacheRow ? { row: input.cacheRow, lifetime: decision.turnsMark } : null;
-    const messages = [...turnMessages(kept, mark), lastPart([notesBlock(older, fenceBriefly), context, cards], question)];
+    const messages = [...turnMessages(kept, mark), lastPart([notesBlock(older, fenceBriefly), context, cards, assumed], question)];
     return { ...base, messages, history: { sent: 'whole', turns: kept.length, notes: older.length }, contextTokens: keptTokens + notesTokens(older, settings) };
   }
   if (decision.history === 'notes') {
     const lastExchange = decision.lastExchange ? earlier.slice(-1) : [];
-    const messages = [...turnMessages(lastExchange, null), lastPart([notesBlock(fitting, fenceBriefly), context, cards], question)];
+    const messages = [...turnMessages(lastExchange, null), lastPart([notesBlock(fitting, fenceBriefly), context, cards, assumed], question)];
     const contextTokens = notesTokens(fitting, settings) + (lastExchange.length > 0 ? (tokens.at(-1) ?? 0) : 0);
     return { ...base, messages, history: { sent: 'notes', turns: lastExchange.length, notes: fitting.length }, contextTokens };
   }
-  return { ...base, messages: [lastPart([context, cards], question)], history: { sent: 'none', turns: 0, notes: 0 }, contextTokens: 0 };
+  return { ...base, messages: [lastPart([context, cards, assumed], question)], history: { sent: 'none', turns: 0, notes: 0 }, contextTokens: 0 };
+}
+
+export function assumedLine(assumed: string | undefined): string {
+  const text = (assumed ?? '').trim();
+  return text === '' ? '' : `Assumed for this answer:\n${fenceBriefly(text)}\nSay in half a sentence what was assumed.`;
 }
 
 export function markedSystem(text: string, row: CacheRow | null, lifetime: CacheLifetime | null): string | SystemModelMessage {

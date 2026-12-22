@@ -106,3 +106,7 @@ export { cutToQuestion, summaryOf } from './chat/memory/summary';
 export { compactNotes } from './chat/memory/compact';
 export type { AnswerStore, SavedAnswer } from './chat/memory/repeat-answers';
 export { createMemoryAnswerStore } from './chat/memory/repeat-answers';
+export type { ChatFile, ChatFileLimits, ChatFileType, FileProblem } from './chat/chat-files';
+export { CHAT_FILE_DEFAULTS, readFiles } from './chat/chat-files';
+export type { QuestionReading, UnclearWhy } from '../question/read-question';
+export { coveredByWords, scopeAnswerRule } from './chat/grounding/create-grounding';

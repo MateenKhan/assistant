@@ -130,3 +130,5 @@ export { PANEL_DEFAULTS, PANEL_LABELS, resolvePanelSettings } from './chat/panel
 export type { PanelChangesInput, RenderChanges } from './chat/panel/PanelChanges';
 
 export const ASSISTANT_ENTRY = '@jugaaadi/assistant' as const;
+export type { ChatFileLimits } from './server/chat/chat-files';
+export { CHAT_FILE_DEFAULTS } from './server/chat/chat-files';

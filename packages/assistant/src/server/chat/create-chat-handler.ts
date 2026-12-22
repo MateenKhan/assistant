@@ -9,12 +9,16 @@ import { PROVIDER_ROWS, type ProviderRow } from '../providers/registry';
 import { admitChatRequest, type Authorize, type ChatAccess, type ChatIdentity } from './access';
 import { contextBlock, toModelMessages, type ChatBody } from './body';
 import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatActions } from './chat-actions';
+import { CHAT_FILE_DEFAULTS, readFiles, withFiles, type ChatFile, type ChatFileLimits } from './chat-files';
 import { SSE_HEADERS, type ChatEvent } from './events';
-import { ANSWER_RULES, createGrounding, lastUserText, type Grounding, type GroundingFinding } from './grounding/create-grounding';
+import { ANSWER_RULES, createGrounding, lastUserText, type FindInput, type Grounding, type GroundingFinding } from './grounding/create-grounding';
+import { noticeEvents } from './grounding/notices';
 import type { GroundingOptions } from './grounding/grounding-settings';
-import { markedSystem } from './memory/answer-plan';
+import { assumedLine, markedSystem } from './memory/answer-plan';
 import { createMemory, type ChatMemory, type MemoryOptions } from './memory/create-memory';
 import {
+  askedBackEvent,
+  askedBefore,
   keepAnswer,
   memoryRules,
   prepareTurn,
@@ -59,14 +63,15 @@ export type ChatHandlerOptions = {
   log?: ChatLogger;
   grounding?: GroundingOptions;
   memory?: MemoryOptions;
+  files?: Partial<ChatFileLimits> | true;
 };
 
 export type ChatHandler = (request: Request) => Promise<Response>;
 
-type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions' | 'grounding' | 'memory'>> &
+type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions' | 'grounding' | 'memory' | 'files'>> &
   Pick<ChatHandlerOptions, 'authorize' | 'tools' | 'actions'>;
 
-type Parts = { actions: ResolvedChatActions | null; grounding: Grounding | null; memory: ChatMemory | null };
+type Parts = { actions: ResolvedChatActions | null; grounding: Grounding | null; memory: ChatMemory | null; files: ChatFileLimits | null };
 
 const DEFAULTS = {
   systemPrompt: '',
@@ -269,11 +274,25 @@ type Asked = {
   question: string;
   meter: Meter | null;
   startedAt: number;
+  files: ChatFile[];
 };
 
-function readOptionsOf(grounding: Grounding | null, memory: ChatMemory | null): ReadQuestionOptions | undefined {
+function readOptionsOf(grounding: Grounding | null, memory: ChatMemory | null, files: boolean): ReadQuestionOptions | undefined {
   const reads = grounding?.readQuestion;
-  return reads && memory ? { ...reads, memory: memory.readMemory } : reads;
+  if (!reads) return undefined;
+  return { ...reads, ...(memory ? { memory: memory.readMemory } : {}), ...(files ? { files: true } : {}) };
+}
+
+function findInput(reading: QuestionReading | null, body: ChatBody, memory: ChatMemory | null, notes: readonly ChatNote[]): FindInput {
+  const input: FindInput = { topK: memory?.cardCount, pinned: body.pinned, askedBefore: askedBefore(notes) };
+  if (!reading) return input;
+  const unclear = reading.clear === false && reading.about !== 'no' ? { ask: reading.ask, meant: reading.meant ?? [] } : undefined;
+  return { ...input, about: reading.about, sorry: reading.sorry, didYouMean: reading.didYouMean, unclear };
+}
+
+function withTurnEvent(events: ChatEvent[], turn: ChatEvent): ChatEvent[] {
+  const done = events.findIndex((event) => event.type === 'done');
+  return done < 0 ? [...events, turn] : [...events.slice(0, done), turn, ...events.slice(done)];
 }
 
 async function savedResponse(settings: Settings, asked: Asked, closing: Closing, saved: SavedAnswer): Promise<Response> {
@@ -296,7 +315,7 @@ async function savedResponse(settings: Settings, asked: Asked, closing: Closing,
   ]);
 }
 
-async function summarise(settings: Settings, memory: ChatMemory, asked: Omit<Asked, 'links' | 'question' | 'meter'>): Promise<Response> {
+async function summarise(settings: Settings, memory: ChatMemory, asked: Omit<Asked, 'links' | 'question' | 'meter' | 'files'>): Promise<Response> {
   const { identity, body, first, secrets } = asked;
   const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
   if (refused) return refused;
@@ -315,8 +334,9 @@ async function summarise(settings: Settings, memory: ChatMemory, asked: Omit<Ask
 
 async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<Response> {
   const { actions, grounding, memory } = parts;
-  const { identity, body, links, first, secrets, question, meter, startedAt } = asked;
-  const reads = meter ? readOptionsOf(grounding, memory) : undefined;
+  const { identity, body, links, first, secrets, question, meter, startedAt, files } = asked;
+  const plain = files.length === 0;
+  const reads = meter ? readOptionsOf(grounding, memory, parts.files !== null) : undefined;
   const controller = linkAbort(asked.request);
   const name = linkName(first);
   const notes = memory ? memory.notesOf(body.notes) : [];
@@ -324,12 +344,14 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
     ? (system: string) => markedSystem(system, memory.cacheRow(name.provider), memory.fixedMark(name.provider, name.model, system, startedAt))
     : undefined;
   const step = meter ? createLinkStep(first, controller.signal, meter.spent, mark) : null;
-  const key = memory && reads ? await readingKey(memory, reads, body, notes) : null;
+  const key = plain && memory && reads ? await readingKey(memory, reads, body, notes) : null;
   const recalled = memory ? await recallReading(memory, key, startedAt) : null;
-  const reading = recalled ?? (reads && step ? await readQuestionWith(step, reads, body.messages, memory?.readNotes(notes)) : null);
-  const finding = grounding ? await grounding.find(question, reading?.query, { about: reading?.about, sorry: reading?.sorry, topK: memory?.cardCount }) : null;
+  const reading = recalled ?? (reads && step ? await readQuestionWith(step, reads, body.messages, memory?.readNotes(notes), files) : null);
+  const finding = grounding ? await grounding.find(question, reading?.query, findInput(reading, body, memory, notes)) : null;
   if (finding?.kind === 'notice') {
-    const events = reads && step ? await noticeInLanguage(step, reads, finding.events, reading) : finding.events;
+    const asks = finding.asked !== undefined;
+    const told = !asks && reads && step ? await noticeInLanguage(step, reads, finding.events, reading) : finding.events;
+    const events = asks && memory ? withTurnEvent(told, askedBackEvent({ memory, notes, reading, question, asked: finding.asked ?? '', now: startedAt })) : told;
     await settle(settings, identity, meter, secrets);
     return eventsResponse(events);
   }
@@ -339,14 +361,14 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
   }
   const system = await buildSystem(settings, parts, identity, body);
   const found = finding?.kind === 'answer' ? finding.found : [];
-  const turn = memory ? await prepareTurn({ memory, body, notes, reading, found, fixed: system, question, link: name, now: startedAt }) : null;
+  const turn = memory ? await prepareTurn({ memory, body, notes, reading, found, fixed: system, question, link: name, now: startedAt, repeatable: plain }) : null;
   const closing: Closing | null = memory && turn ? { memory, turn, notes, reading, question, readingKey: recalled ? null : key } : null;
   if (closing && turn?.saved) return savedResponse(settings, asked, closing, turn.saved);
   const maxOutputTokens = finding ? grounding?.maxOutputTokens : undefined;
   const chain = streamAlongChain({
     links,
-    system: turn ? turn.system : withGrounding(system, finding),
-    messages: turn ? turn.messages : toModelMessages(body, settings.fenceUserText),
+    system: turn ? turn.system : [withGrounding(system, finding), assumedLine(reading?.assumed)].filter(Boolean).join('\n\n'),
+    messages: withFiles(turn ? turn.messages : toModelMessages(body, settings.fenceUserText), files),
     tools: actions ? { ...settings.tools, ...actions.tools } : settings.tools,
     signal: controller.signal,
     maxRetriesPerProvider: settings.maxRetriesPerProvider,
@@ -379,17 +401,22 @@ async function handle(settings: Settings, parts: Parts, request: Request): Promi
     if (!parts.memory) return jsonResponse(400, { code: 'bad_request' });
     return summarise(settings, parts.memory, { request, identity, body, first, secrets, startedAt });
   }
+  const read = body.files ? (parts.files ? readFiles(body.files, parts.files) : null) : { kind: 'ok' as const, files: [] };
+  if (!read || read.kind === 'problem') {
+    return eventsResponse(noticeEvents('bad_file', { appName: parts.grounding?.appName ?? '', maxChars: 0 }));
+  }
+  const files = read.files;
   const question = lastUserText(body.messages);
   const shaped = groundingRefusal(parts.grounding, identity, question);
   if (shaped) return shaped;
   if (!parts.grounding?.readQuestion) {
-    return answer(settings, parts, { request, identity, body, links, first, secrets, question, meter: null, startedAt });
+    return answer(settings, parts, { request, identity, body, links, first, secrets, question, meter: null, startedAt, files });
   }
   const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
   if (refused) return refused;
   const meter: Meter = { link: first, spent: { inputTokens: 0, outputTokens: 0 }, settled: false };
   try {
-    return await answer(settings, parts, { request, identity, body, links, first, secrets, question, meter, startedAt });
+    return await answer(settings, parts, { request, identity, body, links, first, secrets, question, meter, startedAt, files });
   } catch (error) {
     await settle(settings, identity, meter, secrets);
     throw error;
@@ -402,6 +429,7 @@ export function createChatHandler(options: ChatHandlerOptions): ChatHandler {
     actions: resolveChatActions(options.actions),
     grounding: options.grounding ? createGrounding(options.grounding, (line) => settings.log(line)) : null,
     memory: options.memory ? createMemory(options.memory) : null,
+    files: options.files ? { ...CHAT_FILE_DEFAULTS, ...(options.files === true ? {} : options.files) } : null,
   };
   return async (request) => {
     try {

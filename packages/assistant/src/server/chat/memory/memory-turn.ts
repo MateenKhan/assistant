@@ -23,6 +23,7 @@ export type TurnInput = {
   question: string;
   link: LinkName;
   now: number;
+  repeatable: boolean;
 };
 
 export type PreparedTurn = {
@@ -60,7 +61,7 @@ export async function recallReading(memory: ChatMemory, key: string | null, now:
 export async function prepareTurn(input: TurnInput): Promise<PreparedTurn> {
   const { memory, body, notes, reading, link } = input;
   const { settings } = memory;
-  const topic = memory.topicOf({ reading, question: input.question }, settings);
+  const topic = memory.topicOf({ reading, question: input.question, found: input.found.map((card) => card.entry) }, settings);
   const row = memory.cacheRow(link.provider);
   const plan = planAnswer(
     {
@@ -69,6 +70,7 @@ export async function prepareTurn(input: TurnInput): Promise<PreparedTurn> {
       reading,
       cards: input.found,
       context: body.context ?? '',
+      assumed: reading?.assumed,
       fixedTokens: tokensOf(input.fixed, settings),
       lastAnswerAt: body.lastAnswerAt ?? null,
       now: input.now,
@@ -84,7 +86,7 @@ export async function prepareTurn(input: TurnInput): Promise<PreparedTurn> {
   const store = memory.answerStore;
   const shown = input.found.slice(0, memory.cardCount);
   const answerKey =
-    store && reading && firstQuestion(body, notes)
+    store && reading && input.repeatable && firstQuestion(body, notes)
       ? await fingerprint(['answer', reading.query, reading.language, input.fixed, link.model, ...shown.flatMap((card) => [card.entry.id, card.entry.text])])
       : null;
   const saved = store && answerKey ? await savedAnswer(store, answerKey, input.now, settings.repeatAnswerLifetimeMs) : null;
@@ -105,7 +107,8 @@ export type ClosingInput = {
 export function turnEvent(input: ClosingInput): ChatTurnEvent {
   const { memory, turn, notes, reading } = input;
   const { settings } = memory;
-  const english = cutText(reading?.query ?? input.question, settings.noteQuestionChars);
+  const seen = reading?.picture ? ` (picture: ${reading.picture})` : '';
+  const english = cutText(`${reading?.query ?? input.question}${seen}`, settings.noteQuestionChars);
   const note = memory.noteOf({ topic: turn.topic, question: english, answer: input.answer, pages: turn.plan.pages, at: input.now }, settings);
   const event: ChatTurnEvent = {
     type: 'turn',
@@ -119,6 +122,33 @@ export function turnEvent(input: ClosingInput): ChatTurnEvent {
   if (named && reading?.name) event.name = reading.name;
   if (named && reading?.title) event.title = reading.title;
   const compacted = memory.compact([...notes, note]);
+  if (compacted.changed) event.notes = compacted.notes;
+  return event;
+}
+
+export const ASKED_BACK = 'Asked back:';
+
+export function askedBefore(notes: readonly ChatNote[]): boolean {
+  return notes.at(-1)?.answer.startsWith(ASKED_BACK) === true;
+}
+
+export type AskedInput = {
+  memory: ChatMemory;
+  notes: readonly ChatNote[];
+  reading: QuestionReading | null;
+  question: string;
+  asked: string;
+  now: number;
+};
+
+export function askedBackEvent(input: AskedInput): ChatTurnEvent {
+  const { memory, reading } = input;
+  const { settings } = memory;
+  const topic = memory.topicOf({ reading, question: input.question, found: [] }, settings);
+  const english = cutText(reading?.query ?? input.question, settings.noteQuestionChars);
+  const note = memory.noteOf({ topic, question: english, answer: `${ASKED_BACK} ${input.asked}`, pages: [], at: input.now }, settings);
+  const compacted = memory.compact([...input.notes, note]);
+  const event: ChatTurnEvent = { type: 'turn', topic, question: english, language: reading?.language ?? 'English', about: reading?.about ?? 'unsure', note };
   if (compacted.changed) event.notes = compacted.notes;
   return event;
 }

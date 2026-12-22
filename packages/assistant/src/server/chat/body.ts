@@ -22,7 +22,12 @@ export type ChatBody = {
   language?: string;
   about?: ChatAbout;
   sorry?: string;
+  files?: unknown[];
+  pinned?: string[];
 };
+
+const MAX_PINNED = 6;
+const MAX_REF_CHARS = 300;
 
 const MAX_RAW_NOTES = 200;
 const MAX_RAW_PAGES = 12;
@@ -53,6 +58,14 @@ export function parseChatBody(value: unknown, maxTurns: number): ChatBody | null
   if (about) parsed.about = about;
   const sorry = givenSorry(body.sorry);
   if (sorry) parsed.sorry = sorry;
+  const last = [...(body.messages as Record<string, unknown>[])].reverse().find((turn) => turn.role === 'user');
+  const files = Array.isArray(body.files) ? body.files : last?.files;
+  if (Array.isArray(files) && files.length > 0) parsed.files = files;
+  const pinned = Array.isArray(body.pinned) ? body.pinned : last?.pages;
+  if (Array.isArray(pinned)) {
+    const refs = pinned.filter((ref): ref is string => typeof ref === 'string' && ref.trim() !== '' && ref.length <= MAX_REF_CHARS);
+    if (refs.length > 0) parsed.pinned = refs.slice(0, MAX_PINNED);
+  }
   return parsed;
 }
 

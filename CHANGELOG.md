@@ -10,6 +10,10 @@
 - With memory the reading step also returns a topic, the notes it needs and, on a first question or a new topic, a name and a title for the chat.
 - The `usage` event and `CallUsage` carry cache read and cache write tokens; the event also carries provider, model, time to the first word, total time and how the history was sent. Sources carry their score.
 - A request with `summary: true` and `notes` returns one `summary` event of at most 50 words. It passes the gate like any call.
+- With `askBack` on the grounding the chat asks back instead of guessing: when the reading step finds two meanings, a missing piece or a contradiction, the person gets one short question with two or three full questions to tap. Each offered question is checked against the search, so none is invented, and the chat never asks back twice in a row. A question that no entry covers gets the nearest pages as questions. No additional model call.
+- With `files` on the handler a question can carry up to 4 pictures (JPG, PNG, WebP) or PDF files. The server checks count, size and the real content. The reading step sees them too, judges question and picture together and writes one line of what it shows; that line stays in the note, and the picture is never stored or logged.
+- `pinned` in the request names pages the person chose: the app resolves them with `grounding.pinned`, their entries come first, and the search is skipped when they cover the question.
+- When the search by meaning does not answer, the question goes by words, `wordFloor` can ask for a stricter word score, and one log line without the question says so.
 - Every part can be replaced: `topicOf`, `summaryOf`, `noteOf`, `decide`, `answerStore`, `cacheRows`. Every number is in `MEMORY_DEFAULTS`.
 
 ## 0.3.0 (2026-12-19)
