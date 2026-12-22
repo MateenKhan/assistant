@@ -3,7 +3,7 @@ import type { QuestionReading, ReadMemory, ReadNote } from '../../../question/re
 import type { KnowledgeEntry } from '../../knowledge/entry';
 import { CACHE_ROWS, findCacheRow, type CacheLifetime, type CacheRow } from './cache-rows';
 import { compactNotes, type Compacted } from './compact';
-import { decide as defaultDecide, fixedMark, type Decide } from './decide';
+import { HISTORY_RULES, fixedMark, type Decide } from './decide';
 import { MEMORY_DEFAULTS, cutText, tokensOf, type MemorySettings } from './memory-settings';
 import { cleanNotes, noteOf as defaultNoteOf, type NoteOf } from './note';
 import { createMemoryAnswerStore, fingerprint, type AnswerStore } from './repeat-answers';
@@ -64,7 +64,7 @@ export function createMemory(options: MemoryOptions): ChatMemory {
     topicOf: options.topicOf ?? topicOf,
     summaryOf: options.summaryOf ?? defaultSummaryOf,
     noteOf: options.noteOf ?? defaultNoteOf,
-    decide: options.decide ?? defaultDecide,
+    decide: options.decide ?? HISTORY_RULES[settings.historyRule],
     notesOf: (raw) => cleanNotes(raw, settings),
     readNotes: (notes) => notes.map((note) => ({ topic: note.topic, question: note.question })),
     compact: (notes) => compactNotes(notes, settings),

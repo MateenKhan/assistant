@@ -91,14 +91,14 @@ export { createGroundingHandler } from './chat/grounding/create-grounding-handle
 
 export type { ChatAbout, ChatHistorySent, ChatNote, ChatNotePage, ChatTurnEvent, ChatUsageDetails } from '../chat-events';
 export { DATA_CLOSE, DATA_MARK, FENCE_RULE, fenceBriefly } from './fence';
-export type { MemorySettings } from './chat/memory/memory-settings';
+export type { HistoryRule, MemorySettings } from './chat/memory/memory-settings';
 export { MEMORY_DEFAULTS } from './chat/memory/memory-settings';
 export type { ChatMemory, MemoryOptions, TopicInput, TopicOf } from './chat/memory/create-memory';
 export { createMemory, topicOf } from './chat/memory/create-memory';
 export type { CacheLifetime, CacheRow } from './chat/memory/cache-rows';
 export { CACHE_ROWS, findCacheRow } from './chat/memory/cache-rows';
 export type { CachePrices, Decide, DecideState, Decision, FixedMarkState, HistoryWay } from './chat/memory/decide';
-export { decide, fixedMark } from './chat/memory/decide';
+export { HISTORY_RULES, decide, decideHotTurns, fixedMark } from './chat/memory/decide';
 export type { NoteOf, NoteTurn } from './chat/memory/note';
 export { noteOf } from './chat/memory/note';
 export type { SummaryOf } from './chat/memory/summary';

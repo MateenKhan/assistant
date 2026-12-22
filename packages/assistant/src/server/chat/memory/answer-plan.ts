@@ -156,7 +156,7 @@ export function planAnswer(input: PlanInput, topic: string): AnswerPlan {
     cache: input.cacheRow
       ? { readTimes: input.cacheRow.readTimes, minTokens: input.cacheRow.minTokens(input.modelId), lifetimes: input.cacheRow.lifetimes }
       : null,
-    limits: { wholeTurns: settings.wholeTurns, turnsTokenLimit: settings.turnsTokenLimit },
+    limits: { wholeTurns: settings.wholeTurns, turnsTokenLimit: settings.turnsTokenLimit, hotMs: settings.hotMs },
   });
   const searchText = input.reading?.query ?? question;
   const shown = input.cards.slice(0, settings.cardsWhole + settings.cardsAsSummary);

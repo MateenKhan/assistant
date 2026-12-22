@@ -1,4 +1,8 @@
+export type HistoryRule = 'cheapest' | 'hot-turns';
+
 export interface MemorySettings {
+  historyRule: HistoryRule;
+  hotMs: number;
   charsPerToken: number;
   wholeTurns: number;
   turnsTokenLimit: number;
@@ -25,6 +29,8 @@ export interface MemorySettings {
 }
 
 export const MEMORY_DEFAULTS: Readonly<MemorySettings> = {
+  historyRule: 'cheapest',
+  hotMs: 300_000,
   charsPerToken: 3,
   wholeTurns: 8,
   turnsTokenLimit: 1500,

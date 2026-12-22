@@ -1,4 +1,5 @@
 import type { CacheLifetime } from './cache-rows';
+import type { HistoryRule } from './memory-settings';
 
 export type CachePrices = { readTimes: number; minTokens: number; lifetimes: readonly CacheLifetime[] };
 
@@ -12,7 +13,7 @@ export type DecideState = {
   turns: { count: number; tokens: number; lastExchangeTokens: number };
   notesTokens: number;
   cache: CachePrices | null;
-  limits: { wholeTurns: number; turnsTokenLimit: number };
+  limits: { wholeTurns: number; turnsTokenLimit: number; hotMs: number };
 };
 
 export type HistoryWay = 'none' | 'turns' | 'notes';
@@ -59,6 +60,22 @@ export function decide(state: DecideState): Decision {
   if (state.notesTokens === 0 && !state.leansOnLast) return { history: 'none', lastExchange: false, turnsMark: null, cost };
   return { history: 'notes', lastExchange: state.leansOnLast && turns.count > 0, turnsMark: null, cost };
 }
+
+export function decideHotTurns(state: DecideState): Decision {
+  const { turns } = state;
+  const notes = state.notesTokens + (state.leansOnLast ? turns.lastExchangeTokens : 0);
+  if (turns.count === 0 && !state.hasNotes) return { history: 'none', lastExchange: false, turnsMark: null, cost: { turns: null, notes: 0 } };
+  const lifetime = state.cache ? shortest(state.cache.lifetimes) : null;
+  const age = state.lastAnswerAt === null ? null : state.now - state.lastAnswerAt;
+  const hot = age !== null && age >= 0 && age < (lifetime?.ms ?? state.limits.hotMs);
+  const whole = turns.count > 0 && !state.topicChanged ? turnsCost(state) : null;
+  const cost = { turns: whole?.cost ?? null, notes };
+  if (whole && (hot || !state.hasNotes)) return { history: 'turns', lastExchange: false, turnsMark: whole.mark, cost };
+  if (state.notesTokens === 0 && !state.leansOnLast) return { history: 'none', lastExchange: false, turnsMark: null, cost };
+  return { history: 'notes', lastExchange: state.leansOnLast && turns.count > 0, turnsMark: null, cost };
+}
+
+export const HISTORY_RULES: Readonly<Record<HistoryRule, Decide>> = { cheapest: decide, 'hot-turns': decideHotTurns };
 
 export function fixedMark(state: FixedMarkState): CacheLifetime | null {
   const { cache } = state;
