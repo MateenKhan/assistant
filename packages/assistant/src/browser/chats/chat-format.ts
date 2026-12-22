@@ -2,7 +2,7 @@ export const CHAT_FORMAT = 'assistant-chats' as const;
 
 export const CHAT_FORMAT_VERSION = 1 as const;
 
-export type SavedAttachment = { name: string; size: number | null };
+export type SavedAttachment = { name: string; size: number | null; preview?: string };
 
 export type SavedSourceSent = 'whole' | 'summary';
 

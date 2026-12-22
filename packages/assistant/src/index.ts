@@ -104,6 +104,8 @@ export { readChatFile } from './browser/chats/lift-format';
 export type { NamingSettings } from './browser/chats/chat-words';
 export { NAMING_DEFAULTS, nameFrom, titleFrom } from './browser/chats/chat-words';
 export { safeFileName } from './browser/chats/file-name';
+export type { MakePreview, PreviewLimits } from './browser/chats/picture-preview';
+export { browserPreview } from './browser/chats/picture-preview';
 export type { ChatsSettings, ChatsSettingsInput, Summarise, SummaryRequest } from './browser/chats/chats-settings';
 export { CHATS_DEFAULTS, resolveChatsSettings, summaryThrough } from './browser/chats/chats-settings';
 export type { Saving } from './browser/chats/save-queue';

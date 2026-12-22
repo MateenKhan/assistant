@@ -1,4 +1,5 @@
 import { CHAT_FORMAT, CHAT_FORMAT_VERSION } from './chat-format';
+import { PREVIEW_MAX_CHARS, PREVIEW_PATTERN } from './preview-rule';
 
 export type SchemaNode = {
   readonly $ref?: string;
@@ -7,6 +8,8 @@ export type SchemaNode = {
   readonly const?: unknown;
   readonly enum?: readonly unknown[];
   readonly minimum?: number;
+  readonly maxLength?: number;
+  readonly pattern?: string;
   readonly properties?: Readonly<Record<string, SchemaNode>>;
   readonly required?: readonly string[];
   readonly additionalProperties?: boolean | SchemaNode;
@@ -39,10 +42,20 @@ function orNone(name: string): SchemaNode {
 }
 
 const DEFS: Record<string, SchemaNode> = {
-  attachment: record('A file the person attached: its name and size only, never its content.', {
-    name: TEXT,
-    size: { type: ['integer', 'null'], minimum: 0, description: 'Bytes; null when the size was not known.' },
-  }),
+  attachment: record(
+    'A file the person attached: its name and size, never its content. A picture may carry a small preview.',
+    {
+      name: TEXT,
+      size: { type: ['integer', 'null'], minimum: 0, description: 'Bytes; null when the size was not known.' },
+      preview: {
+        type: 'string',
+        pattern: PREVIEW_PATTERN,
+        maxLength: PREVIEW_MAX_CHARS,
+        description: 'A small picture of a picture, as a data address, redrawn so it holds no camera data. Kept only when the app switched previews on. Never sent to a model.',
+      },
+    },
+    ['preview'],
+  ),
   source: record('A source shown under an answer.', {
     id: { type: ['string', 'null'], description: 'The id the app gave the source.' },
     kind: { type: ['string', 'null'], description: 'The kind of page, as the app names it.' },

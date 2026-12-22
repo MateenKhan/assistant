@@ -5,7 +5,7 @@ import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transpo
 
 export type ConversationStatus = 'idle' | 'sending' | 'streaming' | 'refused' | 'failed';
 
-export type SentFile = { name: string; size: number; type?: string; file?: Blob; previewUrl?: string };
+export type SentFile = { name: string; size: number; type?: string; file?: Blob; previewUrl?: string; preview?: string };
 
 export type AnswerPage = { address: string; title: string; summary: string };
 
@@ -72,6 +72,7 @@ export type ConversationState = {
   answerAgain: (messageId: string) => Promise<void>;
   rate: (messageId: string, helpful: boolean | null, note?: string) => void;
   restore: (messages: readonly PanelMessage[]) => boolean;
+  attachPreviews: (messageId: string, previews: readonly (string | null)[]) => void;
 };
 
 const REFUSED_CODES: ReadonlySet<ChatErrorCode> = new Set<ChatErrorCode>([
@@ -351,6 +352,15 @@ export function createConversationStore(transport: ChatTransport, options: Conve
         if (running) return false;
         set({ messages, streaming: null, status: 'idle', problem: null });
         return true;
+      },
+      attachPreviews: (messageId, previews) => {
+        const messages = get().messages;
+        const index = messages.findIndex((message) => message.id === messageId);
+        const files = messages[index]?.files;
+        if (!files || !previews.some((preview) => preview !== null)) return;
+        const next = [...messages];
+        next[index] = { ...messages[index]!, files: files.map((file, at) => (previews[at] ? { ...file, preview: previews[at]! } : file)) };
+        set({ messages: next });
       },
     };
   });
