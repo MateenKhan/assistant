@@ -17,6 +17,16 @@ export const MESSAGE_LIST_LABELS: MessageListLabels = {
   resetsAt: (time) => `Resets ${time}`,
   sources: 'Sources',
   ask: (question) => `Ask: ${question}`,
+  showMore: 'Show the whole message',
+  editQuestion: 'Edit and ask again',
+  editField: 'Your question',
+  saveEdit: 'Ask again with this text',
+  cancelEdit: 'Keep the question as it was',
+  answerAgain: 'Answer again',
+  tryAgain: 'Try again',
+  helpful: 'Helpful',
+  notHelpful: 'Not helpful',
+  stopped: 'Stopped before the end.',
 };
 
 export const MESSAGE_LIST_DEFAULTS: MessageListSettings = {
@@ -32,6 +42,9 @@ export const MESSAGE_LIST_DEFAULTS: MessageListSettings = {
   showModelLine: true,
   locale: undefined,
   resetTimeFormat: { dateStyle: 'medium', timeStyle: 'short' },
+  look: 'classic',
+  questionPreviewChars: 1200,
+  showTime: false,
   labels: MESSAGE_LIST_LABELS,
 };
 

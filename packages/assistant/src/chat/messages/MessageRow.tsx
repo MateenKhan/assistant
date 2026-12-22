@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import { FALLBACK_KIND, MESSAGE_KINDS } from './message-kinds';
+import { FALLBACK_KIND, LOOK_KINDS } from './message-kinds';
+import { useMessageSettings } from './message-list-settings';
 import type { ChatMessage } from './message-types';
 
 export type MessageRowProps = {
@@ -8,7 +9,8 @@ export type MessageRowProps = {
 };
 
 export const MessageRow = memo(function MessageRow({ message, streaming }: MessageRowProps) {
-  const Body = MESSAGE_KINDS[message.kind] ?? MESSAGE_KINDS[FALLBACK_KIND];
+  const kinds = LOOK_KINDS[useMessageSettings().look];
+  const Body = kinds[message.kind] ?? kinds[FALLBACK_KIND];
   return (
     <article
       className="assistant-message"

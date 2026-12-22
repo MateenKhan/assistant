@@ -1,7 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Chip } from '../../ui/Chip';
 import { IconButton } from '../../ui/IconButton';
-import type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './composer-settings';
+import type { Attachment, ComposerSettings, DraftKeeper, MentionItem, ModelInfo } from './composer-settings';
 import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
 import { ModelLine } from './ModelLine';
@@ -12,6 +12,8 @@ import { browserVoiceDevices, type VoiceDevices } from '../../voice/voice-device
 import { readsAloud } from '../../voice/voice-settings';
 import { VoiceBox } from '../../voice/VoiceBox';
 import './composer.css';
+import '../window/window-tokens.css';
+import './composer-window.css';
 
 export type ComposerMessage = { text: string; attachments: readonly Attachment[]; mentions: readonly MentionItem[] };
 
@@ -27,8 +29,15 @@ export type ComposerProps = {
   model?: ModelInfo;
   lastAnswer?: LastAnswer;
   voiceDevices?: VoiceDevices;
+  tools?: ReactNode;
+  drafts?: DraftKeeper;
+  lastQuestion?: () => string | undefined;
   'data-testid': string;
 };
+
+function touchKeyboard(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
+}
 
 type Draft = { value: string; caret: number };
 
@@ -46,11 +55,31 @@ export function Composer({
   model,
   lastAnswer,
   voiceDevices,
+  tools,
+  drafts,
+  lastQuestion,
   'data-testid': testId,
 }: ComposerProps) {
   const listId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const picker = useRef<HTMLInputElement>(null);
+  const [draft, setDraftState] = useState<Draft>(() => {
+    const kept = drafts?.get(drafts.key) ?? '';
+    return kept === '' ? EMPTY_DRAFT : { value: kept, caret: kept.length };
+  });
+  const draftKey = drafts?.key;
+  const shownKey = useRef(draftKey);
+  const setDraft = (next: Draft): void => {
+    setDraftState(next);
+    if (drafts) drafts.set(drafts.key, next.value);
+  };
+  useEffect(() => {
+    if (shownKey.current === draftKey) return;
+    shownKey.current = draftKey;
+    const kept = drafts?.get(drafts.key) ?? '';
+    setDraftState({ value: kept, caret: kept.length });
+    setChosen([]);
+  }, [draftKey]);
   const [chosen, setChosen] = useState<readonly MentionItem[]>([]);
   const [active, setActive] = useState(0);
   const [closedAt, setClosedAt] = useState(-1);
@@ -132,8 +161,17 @@ export function Composer({
       event.preventDefault();
       return;
     }
+    if (event.key === 'ArrowUp' && draft.value === '' && lastQuestion) {
+      const last = lastQuestion();
+      if (last) {
+        event.preventDefault();
+        setDraft({ value: last, caret: last.length });
+      }
+      return;
+    }
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-    const sends = settings.enterSends ? !event.shiftKey : event.ctrlKey || event.metaKey;
+    const plainEnterSends = settings.enterSends && !(settings.enterOnTouch === 'newline' && touchKeyboard());
+    const sends = plainEnterSends ? !event.shiftKey : event.ctrlKey || event.metaKey;
     if (!sends) return;
     event.preventDefault();
     send();
@@ -152,9 +190,33 @@ export function Composer({
   };
 
   const hasChips = chosen.length > 0 || attachments.attachments.length > 0;
+  const windowLook = settings.look === 'window';
+  const canMention = settings.showMention && mentions.length > 0;
+  const hasTools = settings.showAttach || canMention || (tools !== undefined && tools !== null);
+  const nothingToSend = draft.value.trim() === '' && attachments.attachments.length === 0;
+
+  const startMention = (): void => {
+    const element = field.current;
+    const at = element?.selectionStart ?? draft.value.length;
+    const before = draft.value.slice(0, at);
+    const gap = before === '' || /\s$/.test(before) ? '' : ' ';
+    const value = `${before}${gap}@${draft.value.slice(at)}`;
+    const caret = at + gap.length + 1;
+    setClosedAt(-1);
+    setDraft({ value, caret });
+    requestAnimationFrame(() => {
+      element?.focus();
+      element?.setSelectionRange(caret, caret);
+    });
+  };
+
+  const onPick = (event: ChangeEvent<HTMLInputElement>): void => {
+    attachments.add(Array.from(event.target.files ?? []));
+    event.target.value = '';
+  };
 
   return (
-    <div className="assistant-composer" data-testid={testId}>
+    <div className="assistant-composer" data-look={windowLook ? 'window' : undefined} data-testid={testId}>
       {hasChips ? (
         <div className="assistant-composer-chips" data-testid={`${testId}-chips`}>
           {attachments.attachments.map((item) => (
@@ -199,7 +261,7 @@ export function Composer({
             ref={field}
             rows={1}
             className="assistant-composer-input"
-            aria-label="Message"
+            aria-label={settings.messageLabel}
             placeholder={settings.placeholder}
             data-testid={`${testId}-input`}
             value={draft.value}
@@ -212,19 +274,41 @@ export function Composer({
             onPaste={onPaste}
           />
         </div>
-        <div className="assistant-composer-actions" hidden={listening}>
+        {hasTools ? (
+          <div className="assistant-composer-tools" hidden={listening} data-testid={`${testId}-tools`}>
+            {settings.showAttach ? (
+              <>
+                <input
+                  ref={picker}
+                  type="file"
+                  multiple
+                  hidden
+                  accept={settings.acceptedKinds.join(',')}
+                  data-testid={`${testId}-attach-input`}
+                  onChange={onPick}
+                />
+                <IconButton icon="attach" aria-label={settings.attachLabel} data-testid={`${testId}-attach`} onPress={() => picker.current?.click()} />
+              </>
+            ) : null}
+            {canMention ? (
+              <IconButton icon="mention" aria-label={settings.mentionLabel} data-testid={`${testId}-mention`} onPress={startMention} />
+            ) : null}
+            {tools}
+          </div>
+        ) : null}
+        <div className="assistant-composer-actions" hidden={listening} data-idle={nothingToSend || undefined}>
           {voice.phase === 'speaking' ? (
-            <IconButton icon="mute" aria-label="Stop reading aloud" data-testid={`${testId}-stop-reading`} onPress={voice.stopSpeaking} />
+            <IconButton icon="mute" aria-label={settings.stopReadingLabel} data-testid={`${testId}-stop-reading`} onPress={voice.stopSpeaking} />
           ) : null}
           {showMic ? (
             <span className="assistant-composer-mic">
-              <IconButton icon="mic" tone="accent" aria-label="Speak your message" data-testid={`${testId}-mic`} onPress={voice.listen} />
+              <IconButton icon="mic" tone="accent" aria-label={settings.micLabel} data-testid={`${testId}-mic`} onPress={voice.listen} />
             </span>
           ) : null}
           {busy ? (
-            <IconButton icon="stop" tone="danger" aria-label="Stop the answer" data-testid={`${testId}-stop`} onPress={onStop} />
+            <IconButton icon="stop" tone="danger" aria-label={settings.stopLabel} data-testid={`${testId}-stop`} onPress={onStop} />
           ) : (
-            <IconButton icon="send" tone="accent" aria-label="Send" data-testid={`${testId}-send`} onPress={send} />
+            <IconButton icon={windowLook ? 'arrow-up' : 'send'} tone="accent" aria-label={settings.sendLabel} data-testid={`${testId}-send`} onPress={send} />
           )}
         </div>
       </div>

@@ -80,3 +80,30 @@ body {
     gap: 0.375rem;
   }
 }
+
+.demo-window-stage {
+  height: 100dvh;
+  box-sizing: border-box;
+}
+
+.demo-window-stage .demo-window {
+  border: 0;
+  border-radius: 0;
+}
+
+.demo-window-stage[data-frame='panel'] {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem;
+  background: var(--assistant-panel);
+}
+
+.demo-window-stage[data-frame='panel'] .demo-window {
+  width: min(26.25rem, 100%);
+  border: 1px solid var(--assistant-window-line);
+  border-radius: var(--assistant-window-radius);
+}
+
+.demo-window-stage[data-frame='panel'] .demo-window[data-wider] {
+  width: min(45rem, 100%);
+}

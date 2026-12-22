@@ -34,7 +34,12 @@ export type ChatMessage = {
   readonly changes?: ChangesData;
   readonly sources?: readonly MessageSource[];
   readonly notice?: MessageNotice;
+  readonly at?: number;
+  readonly helpful?: boolean;
+  readonly stopped?: boolean;
 };
+
+export type MessageLook = 'classic' | 'window';
 
 export type CodeFormatter = (source: string) => Promise<string>;
 
@@ -58,6 +63,16 @@ export type MessageListLabels = {
   readonly resetsAt: (time: string) => string;
   readonly sources: string;
   readonly ask: (question: string) => string;
+  readonly showMore: string;
+  readonly editQuestion: string;
+  readonly editField: string;
+  readonly saveEdit: string;
+  readonly cancelEdit: string;
+  readonly answerAgain: string;
+  readonly tryAgain: string;
+  readonly helpful: string;
+  readonly notHelpful: string;
+  readonly stopped: string;
 };
 
 export type MessageListSettings = {
@@ -73,6 +88,9 @@ export type MessageListSettings = {
   readonly showModelLine: boolean;
   readonly locale: string | undefined;
   readonly resetTimeFormat: Intl.DateTimeFormatOptions;
+  readonly look: MessageLook;
+  readonly questionPreviewChars: number;
+  readonly showTime: boolean;
   readonly labels: MessageListLabels;
 };
 

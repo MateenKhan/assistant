@@ -1,0 +1,94 @@
+.assistant-composer[data-look='window'] .assistant-composer-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'field field' 'tools actions';
+  align-items: center;
+  gap: 0;
+  padding: var(--assistant-window-space-2);
+  border: var(--assistant-window-line-width) solid var(--assistant-window-line-strong);
+  border-radius: var(--assistant-window-radius-large);
+  background: var(--assistant-window-surface);
+  transition: border-color var(--assistant-window-motion) var(--assistant-window-ease);
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-box:focus-within {
+  border-color: var(--assistant-window-quiet);
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-field {
+  grid-area: field;
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-input {
+  min-height: 2.5rem;
+  padding: var(--assistant-window-space-2);
+  outline: none;
+  color: var(--assistant-window-text);
+  font: var(--assistant-window-text-input) / 1.5 var(--assistant-window-font);
+  scrollbar-width: thin;
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-input::placeholder {
+  color: var(--assistant-window-quiet);
+}
+
+.assistant-composer-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--assistant-window-space-1);
+  min-width: 0;
+}
+
+.assistant-composer-tools[hidden] {
+  display: none;
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-tools {
+  grid-area: tools;
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-actions {
+  grid-area: actions;
+  grid-column-end: -1;
+  align-items: center;
+  gap: var(--assistant-window-space-1);
+  justify-self: end;
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-mic .assistant-icon-button {
+  width: var(--assistant-window-control);
+  height: var(--assistant-window-control);
+  border: 0;
+  border-radius: var(--assistant-window-radius);
+  background: transparent;
+  color: var(--assistant-window-quiet);
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-actions > .assistant-tooltip-anchor:last-child .assistant-icon-button {
+  border-radius: var(--assistant-window-radius-round);
+  background: var(--assistant-window-accent);
+  color: var(--assistant-window-on-accent);
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-actions > .assistant-tooltip-anchor:last-child .assistant-icon-button[data-tone='danger'] {
+  background: var(--assistant-window-text);
+}
+
+.assistant-composer[data-look='window'] .assistant-composer-actions[data-idle] > .assistant-tooltip-anchor:last-child .assistant-icon-button[data-tone='accent'] {
+  background: var(--assistant-window-line);
+  color: var(--assistant-window-quiet);
+}
+
+.assistant-composer[data-look='window'] .assistant-model-line {
+  justify-content: center;
+  font-size: var(--assistant-window-text-small);
+}
+
+@container (max-width: 30rem) {
+  .assistant-composer[data-look='window'] .assistant-composer-mic .assistant-icon-button,
+  .assistant-composer[data-look='window'] .assistant-composer-actions .assistant-icon-button,
+  .assistant-composer[data-look='window'] .assistant-composer-tools .assistant-icon-button {
+    width: var(--assistant-window-touch);
+    height: var(--assistant-window-touch);
+  }
+}

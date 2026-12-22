@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
 import { IconButton } from '../../ui/IconButton';
+import { MessageActionsContext, type MessageActions } from './message-actions';
 import { MessageAskContext, type AskQuestion } from './message-ask';
 import {
   MessageSettingsContext,
@@ -9,24 +10,31 @@ import {
 import type { ChatMessage } from './message-types';
 import { MessageRow } from './MessageRow';
 import { useStickToBottom } from './use-stick-to-bottom';
+import { WaitingLine } from './WaitingLine';
+import '../window/window-tokens.css';
+import './window-look.css';
 import './messages.css';
+
+const NO_ACTIONS: MessageActions = {};
 
 export type MessageListProps = {
   messages: readonly ChatMessage[];
   streamingId?: string;
   settings?: MessageListSettingsInput;
   onAsk?: AskQuestion;
+  actions?: MessageActions;
+  waiting?: string;
   'data-testid'?: string;
 };
 
-export function MessageList({ messages, streamingId, settings, onAsk, 'data-testid': testId = 'message-list' }: MessageListProps) {
+export function MessageList({ messages, streamingId, settings, onAsk, actions, waiting, 'data-testid': testId = 'message-list' }: MessageListProps) {
   const resolved = useMemo(() => resolveMessageListSettings(settings), [settings]);
   const { labels } = resolved;
   const { scroller, content, away, unseen, onScroll, toBottom } = useStickToBottom(messages.length, resolved.bottomSlackPx, messages);
   const rowSize = useMemo(() => ({ '--assistant-row-size': resolved.rowSizeGuess }) as CSSProperties, [resolved.rowSizeGuess]);
   return (
     <MessageSettingsContext.Provider value={resolved}>
-      <div className="assistant-messages" data-testid={`${testId}-frame`}>
+      <div className="assistant-messages" data-look={resolved.look === 'classic' ? undefined : resolved.look} data-testid={`${testId}-frame`}>
         <div
           ref={scroller}
           className="assistant-messages-scroll"
@@ -38,13 +46,16 @@ export function MessageList({ messages, streamingId, settings, onAsk, 'data-test
           style={rowSize}
           onScroll={onScroll}
         >
+          <MessageActionsContext.Provider value={actions ?? NO_ACTIONS}>
           <MessageAskContext.Provider value={onAsk ?? null}>
             <div ref={content} className="assistant-messages-content">
               {messages.map((message) => (
                 <MessageRow key={message.id} message={message} streaming={message.id === streamingId} />
               ))}
+              {waiting === undefined ? null : <WaitingLine text={waiting} data-testid={`${testId}-waiting`} />}
             </div>
           </MessageAskContext.Provider>
+          </MessageActionsContext.Provider>
         </div>
         {away ? (
           <div className="assistant-newest" data-view-floater="">
