@@ -1,6 +1,6 @@
 {
   "name": "@jugaaadi/assistant",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "An in-app AI assistant for React apps: a chat panel, a Node server part, and add-ons that load only when imported.",
   "keywords": [
     "react",
@@ -11,6 +11,7 @@
     "copilot"
   ],
   "license": "MIT",
+  "funding": "https://platform.jugaaadi.com/support?app=assistant",
   "author": "jugaaadi",
   "homepage": "https://assistant.jugaaadi.com",
   "bugs": {

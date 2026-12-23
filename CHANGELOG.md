@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-23)
+
+- The readme shows where the assistant is used, with a link to try it, and how to support the work. No code change.
+
 ## 0.4.0 (2026-12-22)
 
 Three parts. Each is off until you switch it on, so an app that changes nothing keeps the chat it has.
