@@ -10,7 +10,7 @@ An in-app AI assistant for React 18 apps: a chat panel, a Node server part that 
 | --- | --- |
 | Wardrobes and cupboards | Answers questions on shelves, doors, finishes and sizes, with the steps for the screen in use and a button that points to the control. |
 | Floor plans and rooms | Answers questions on floor plans, room walls and lights, kitchens, bathrooms and other furniture, with a link to the page. |
-| Video editor | Answers questions on design videos and the video editor. The video editor of this library runs at [zelva.jugaaadi.com/video-editor](https://zelva.jugaaadi.com/video-editor/). |
+| Video editor | Answers questions on design videos and the video editor. A change to a film can also be written or spoken, such as "split at 3 seconds"; the video, pictures and sound stay on the device. The video editor of this library runs at [zelva.jugaaadi.com/video-editor](https://zelva.jugaaadi.com/video-editor/). |
 | Cut list and prices | Answers questions on cut lists and the price book. |
 | Guides | Answers from Zelva's own help and guide pages, in the person's language, and links the page it used. |
 
@@ -302,6 +302,10 @@ The paid features (60 fps export, films over 10 minutes, the music maker and the
 ## Keys
 
 API keys are read only from environment variables on your server, or from the user's own browser store. They are never written to a file and never printed.
+
+## Support Jugaaadi
+
+This library is free and MIT licensed. If it helps you, you can support the work with any amount: [Support Jugaaadi](https://platform.jugaaadi.com/support?app=assistant).
 
 ## Licence
 

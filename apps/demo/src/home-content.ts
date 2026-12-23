@@ -2,6 +2,8 @@ export const ZELVA_URL = 'https://zelva.jugaaadi.com';
 export const ZELVA_EDITOR_URL = 'https://zelva.jugaaadi.com/video-editor/';
 export const GITHUB_URL = 'https://github.com/MateenKhan/assistant';
 export const NPM_URL = 'https://www.npmjs.com/package/@jugaaadi/assistant';
+export const SUPPORT_URL = 'https://platform.jugaaadi.com/support?app=assistant';
+export const SUPPORT_TEXT = 'This library is free and MIT licensed. If it helps you, you can support the work with any amount:';
 export const INSTALL_LINE = 'npm install @jugaaadi/assistant';
 
 export type UseCase = { where: string; what: string };
@@ -17,7 +19,7 @@ export const USE_CASES: readonly UseCase[] = [
   },
   {
     where: 'Video editor',
-    what: 'Answers questions on design videos and the video editor. The editor is the video editor of this library.',
+    what: 'Answers questions on design videos and the video editor. A change to a film can also be written or spoken, such as "split at 3 seconds"; the video, pictures and sound stay on the device. The editor is the video editor of this library.',
   },
   { where: 'Cut list and prices', what: 'Answers questions on cut lists and the price book.' },
   { where: 'Guides', what: "Answers from Zelva's own help and guide pages, in the person's language, and links the page it used." },

@@ -5,7 +5,7 @@ import {
   GITHUB_URL,
   INSTALL_LINE,
   NEW_FEATURES,
-  NPM_URL,
+  NPM_URL, SUPPORT_TEXT, SUPPORT_URL,
   PARTS,
   USE_CASES,
   ZELVA_EDITOR_URL,
@@ -141,6 +141,13 @@ export function HomePage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="home-section" aria-labelledby="home-support" data-testid="home-support">
+          <h2 id="home-support">Support Jugaaadi</h2>
+          <p>
+            {SUPPORT_TEXT} <a href={SUPPORT_URL}>Support Jugaaadi</a>.
+          </p>
         </section>
       </main>
 
