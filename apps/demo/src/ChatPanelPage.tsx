@@ -74,7 +74,7 @@ export function ChatPanelPage() {
   const windowInput = useMemo<PanelWindowInput>(
     () => ({
       chats,
-      settings: { examples: ['How wide should a walkway between two counters be?', 'What do I need to hang a heavy mirror?'] },
+      settings: { assistantName: 'Jugaaadi Assistant' },
       loadMentions: () => Promise.resolve(PAGES),
     }),
     [chats],

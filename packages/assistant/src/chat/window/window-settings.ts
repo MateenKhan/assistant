@@ -1,6 +1,7 @@
 import { chatWords, CHAT_ENGLISH } from '../../chat-language/chat-language';
 import type { Words } from '../../language/create-words';
 import { changedOnly, labelsOf } from '../../language/labels-of';
+import type { DayPart } from './day-part';
 
 export type WindowMenuItem = 'rename' | 'info' | 'export' | 'clear' | 'delete' | 'settings';
 
@@ -54,6 +55,7 @@ export type WindowLabels = {
   readonly undo: string;
   readonly dismiss: string;
   readonly context: (percent: number) => string;
+  readonly greeting: (part: DayPart, personName: string) => string;
   readonly emptyLine: string;
   readonly examples: string;
   readonly askExample: (question: string) => string;
@@ -86,6 +88,10 @@ export type WindowSettings = {
   readonly contextRing: ContextRingMode;
   readonly contextRingFrom: number;
   readonly emptyChat: boolean;
+  readonly emptyChatInMiddle: boolean;
+  readonly greeting: boolean;
+  readonly assistantName: string;
+  readonly personName: string;
   readonly examples: readonly string[];
   readonly maxExamples: number;
   readonly phoneBelowPx: number;
@@ -103,6 +109,10 @@ export const windowLabels = labelsOf<WindowLabels>('window', CHAT_ENGLISH, {
   deleted: (words, key) => (name) => words.say(key, { name }),
   cleared: (words, key) => (name) => words.say(key, { name }),
   context: (words, key) => (percent) => words.say(key, { percent }),
+  greeting: (words, key) => (part, name) => {
+    const greeting = words.say(`${key}.${part}`);
+    return name ? words.say(`${key}.named`, { greeting, name }) : greeting;
+  },
   askExample: (words, key) => (question) => words.say(key, { question }),
 });
 
@@ -129,6 +139,10 @@ export const WINDOW_DEFAULTS: WindowSettings = {
   contextRing: 'filling',
   contextRingFrom: 0.6,
   emptyChat: true,
+  emptyChatInMiddle: true,
+  greeting: true,
+  assistantName: '',
+  personName: '',
   examples: [],
   maxExamples: 4,
   phoneBelowPx: 480,

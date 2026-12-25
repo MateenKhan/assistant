@@ -22,6 +22,11 @@
     "shelf.title": "شیلف لگائیں",
     "composer.placeholder": "کچھ بھی پوچھیں",
     "window.emptyLine": "آپ کیا جاننا چاہتے ہیں؟",
+    "window.greeting.afternoon": "السلام علیکم",
+    "window.greeting.evening": "شام بخیر",
+    "window.greeting.morning": "صبح بخیر",
+    "window.greeting.named": "{greeting}، {name}",
+    "window.greeting.night": "السلام علیکم",
     "window.unnamed": "نئی چیٹ",
     "panel.waiting": "آپ کا جواب تیار ہو رہا ہے"
   }

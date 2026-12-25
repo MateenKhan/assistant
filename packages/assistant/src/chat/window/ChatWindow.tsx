@@ -205,6 +205,7 @@ export function ChatWindow({
     }
   };
   const showList = settings.list && !!onOpen;
+  const showEmpty = empty && settings.emptyChat;
   const tabs =
     settings.tabs && width === 'wide' && onOpen && openTabs.tabs.length > 1 ? (
       <ChatTabs
@@ -247,6 +248,7 @@ export function ChatWindow({
         data-testid={testId}
         data-width={width}
         data-full-screen={fullScreen || undefined}
+        data-empty-middle={(showEmpty && settings.emptyChatInMiddle) || undefined}
         data-wider={size.wider || undefined}
         data-taller={size.taller || undefined}
         onKeyDown={onKeyDown}
@@ -277,7 +279,7 @@ export function ChatWindow({
           ) : null}
           {banner ? <div className="assistant-window-banner">{banner}</div> : null}
           <div className="assistant-window-body" data-testid={`${testId}-body`}>
-            {empty && settings.emptyChat ? <EmptyChat settings={settings} onAsk={onAsk} data-testid={`${testId}-empty`} /> : children}
+            {showEmpty ? <EmptyChat settings={settings} onAsk={onAsk} data-testid={`${testId}-empty`} /> : children}
             {note ? (
               <UndoToast
                 note={note}

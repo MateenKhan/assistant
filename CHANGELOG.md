@@ -19,9 +19,15 @@
 - English and Hindi come with the library: `languages/hi.json` holds everything, and `chat`, `cards`, `compare` and `controls` have a file each.
 - Languages written from the right turn the whole chat round, and each message keeps the direction of its own words.
 - `LanguageScope` gives the languages to parts used outside the panel; `CompareView` and `CardList` also take `languages`, and so does the saved chats store.
-- The English texts are the same as before, and `labels` given by the app still win. An app that changes nothing sees no change.
+- The English texts are the same as before, and `labels` given by the app still win.
 - New texts that had no setting until now: the notices, the AI settings, voice problems, refused files and the empty list of a picker.
 - A key that cannot be saved throws a `KeyProblemError` with a `problem` code, so an app can word it.
+
+### An empty chat greets the person
+
+- A new chat in the chat window shows a greeting for the time of day, in the language of the chat, above its line; the line is now smaller and quiet. `greeting: false` brings back the line alone.
+- On a wide window the question box stands in the middle until the first question, then goes to the foot. `emptyChatInMiddle: false` keeps it at the foot.
+- `assistantName` and `personName` add the two names; both start empty. Example questions still show only when the app gives them.
 
 ### Fixed
 

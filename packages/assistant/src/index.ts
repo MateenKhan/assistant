@@ -186,6 +186,7 @@ export type {
   WindowWidth,
 } from './chat/window/window-settings';
 export { WINDOW_DEFAULTS, WINDOW_LABELS, resolveWindowSettings } from './chat/window/window-settings';
+export type { DayPart } from './chat/window/day-part';
 export type { SavedFile } from './chat/window/save-file';
 export { saveFile } from './chat/window/save-file';
 export type { PanelWindowInput } from './chat/panel/AssistantPanel';
