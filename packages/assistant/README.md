@@ -14,7 +14,7 @@ React and React DOM 18 are peer dependencies. The server part needs Node 18 or l
 
 ## Use
 
-JSON holds the settings only. A React component and a Node server read it, and you write that code once. [Connect it to your app](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/connect.md) has all of it. That page is written for the release after 0.4.1.
+JSON holds the settings only. A React component and a Node server read it, and you write that code once. [Connect it to your app](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/connect.md) has all of it. That page is written for version 0.4.2.
 
 ### 1. The chat
 
@@ -32,7 +32,7 @@ You get a chat window with green buttons, your own hint in the question box and 
 
 ### 2. Voice typing
 
-**This needs the release after 0.4.1.** The mic is on by default, because `voiceOn` starts as `true`. It also sends by itself after 1.5 seconds of silence, because `dictationOnly` starts as `false`. Version 0.4.1 ignores `dictationOnly` and always sends by itself, so keep `"voiceOn": false` there.
+**This needs version 0.4.2 or later.** The mic is on by default, because `voiceOn` starts as `true`. It also sends by itself after 1.5 seconds of silence, because `dictationOnly` starts as `false`. Version 0.4.1 ignores `dictationOnly` and always sends by itself, so keep `"voiceOn": false` there.
 
 To let people check their words before they send them, remove `voiceOn` from `settings` and add this to `assistant.json`.
 

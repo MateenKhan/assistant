@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.4.2 (2026-12-26)
 
 ### Voice typing
 
 - New voice setting `dictationOnly`, off by default. The mic then only adds the spoken words to the end of the message being written: typed text, files and chosen pages stay, nothing is sent until the person sends it, and hands free and reading aloud do not run. Changing chats while the mic is on stops it.
+- With `dictationOnly` the mic stops after `dictationMaxMs`, 120000 ms (2 minutes) by default, and keeps the words.
 - With `dictationOnly` the question box is one row with the mic directly before Send, in the panel and in the chat window. A window under 22rem wide that shows both the attach and the @ button puts the buttons on their own row.
 - AI settings show only the language and the privacy note for voice when `dictationOnly` is on. The language list has names instead of codes and more languages, among them Bengali, Gujarati, Kannada, Malayalam, Marathi, Tamil, Telugu and Urdu (`VOICE_LANGUAGES`).
 - `useKeptAiSettings(base, storageName)` keeps the person's choices from AI settings in the browser. It never keeps a key.
