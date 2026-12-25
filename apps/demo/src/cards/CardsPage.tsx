@@ -1,5 +1,4 @@
 import { CardList, createWords, type CardReply, type LanguageFile, type PressCard } from '@jugaaadi/assistant/cards';
-import cardsHindi from '@jugaaadi/assistant/languages/cards.hi.json';
 import { useCallback, useMemo, useState } from 'react';
 import type { ChatTransport } from '../../../../packages/assistant/src/browser/keys/chat-transport';
 import type { AnswerCard } from '../../../../packages/assistant/src/card-data/answer-card';
@@ -10,23 +9,13 @@ import { ThemeScope } from '../../../../packages/assistant/src/theme/ThemeScope'
 import { Picker } from '../../../../packages/assistant/src/ui/Picker';
 import { Toggle } from '../../../../packages/assistant/src/ui/Toggle';
 import answers from './answers.json';
-import english from './demo.en.json';
-import hindi from './demo.hi.json';
-import urdu from './demo.ur.json';
+import { ADDRESS_LANGUAGE, DEMO_ENGLISH, DEMO_LANGUAGES } from './demo-languages';
 
 type Answer = { match: string; text: { key: string }; layout: string; cards: unknown };
 
 const ANSWERS: Readonly<Record<string, Answer>> = answers;
 const ORDER = ['resize', 'check', 'shelf', 'products'] as const;
 const EXAMPLES = ['products', 'shelf', 'check', 'resize'] as const;
-const ENGLISH = english as LanguageFile;
-
-const LANGUAGES: Readonly<Record<string, readonly LanguageFile[]>> = {
-  en: [ENGLISH],
-  hi: [hindi as LanguageFile, cardsHindi as LanguageFile, ENGLISH],
-  ur: [urdu as LanguageFile, ENGLISH],
-};
-
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English' },
   { value: 'hi', label: 'हिन्दी' },
@@ -57,7 +46,7 @@ const REPLIES: Readonly<Record<string, (card: AnswerCard, data: unknown) => Card
 
 function useDemoTransport(languages: readonly LanguageFile[]): ChatTransport {
   return useMemo(() => {
-    const words = createWords(languages, ENGLISH);
+    const words = createWords(languages, DEMO_ENGLISH);
     return {
       async *send(messages) {
         const found = answerTo(messages.at(-1)?.content ?? '');
@@ -75,7 +64,7 @@ function CardMessages({ view, languages }: Readonly<{ view: MessagesView; langua
     async (card, action) => {
       await new Promise((resolve) => setTimeout(resolve, PRESS_MS));
       if (action.id.startsWith('open-')) {
-        const words = createWords(languages, ENGLISH);
+        const words = createWords(languages, DEMO_ENGLISH);
         return { text: { key: 'shown', values: { place: words.text(action.label) } }, tone: 'good' };
       }
       return REPLIES[action.id]?.(card, action.data);
@@ -114,13 +103,13 @@ function CardMessages({ view, languages }: Readonly<{ view: MessagesView; langua
 }
 
 export function CardsPage() {
-  const [language, setLanguage] = useState(() => (params.get('lang') ?? 'en') in LANGUAGES ? (params.get('lang') ?? 'en') : 'en');
+  const [language, setLanguage] = useState(ADDRESS_LANGUAGE ?? 'en');
   const [dark, setDark] = useState(params.get('theme') === 'dark');
-  const languages = LANGUAGES[language] ?? LANGUAGES.en!;
+  const languages = DEMO_LANGUAGES[language] ?? DEMO_LANGUAGES.en!;
   const transport = useDemoTransport(languages);
   const mode = dark ? 'dark' : 'light';
   const chatWindow = useMemo<PanelWindowInput>(() => {
-    const words = createWords(languages, ENGLISH);
+    const words = createWords(languages, DEMO_ENGLISH);
     return { settings: { examples: EXAMPLES.map((name) => words.say(`example.${name}`)) } };
   }, [languages]);
   const renderMessages = useCallback((view: MessagesView) => <CardMessages view={view} languages={languages} />, [languages]);
@@ -130,7 +119,7 @@ export function CardsPage() {
         <Picker aria-label="Language" data-testid="cards-language" options={LANGUAGE_OPTIONS} value={language} onChange={setLanguage} />
         <Toggle aria-label="Dark theme" data-testid="cards-dark" checked={dark} onChange={setDark} />
       </div>
-      <AssistantPanel transport={transport} renderMessages={renderMessages} mode={mode} window={chatWindow} className="demo-window demo-cards-chat" />
+      <AssistantPanel transport={transport} renderMessages={renderMessages} mode={mode} window={chatWindow} languages={languages} className="demo-window demo-cards-chat" />
     </ThemeScope>
   );
 }

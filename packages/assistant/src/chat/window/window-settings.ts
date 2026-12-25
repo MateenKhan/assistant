@@ -1,3 +1,7 @@
+import { chatWords, CHAT_ENGLISH } from '../../chat-language/chat-language';
+import type { Words } from '../../language/create-words';
+import { changedOnly, labelsOf } from '../../language/labels-of';
+
 export type WindowMenuItem = 'rename' | 'info' | 'export' | 'clear' | 'delete' | 'settings';
 
 export type ExportFormat = { readonly id: string; readonly label: string };
@@ -92,63 +96,17 @@ export type WindowSettings = {
   readonly labels: WindowLabels;
 };
 
-export const WINDOW_LABELS: WindowLabels = {
-  window: 'Chat',
-  back: 'Back to all chats',
-  close: 'Close chat',
-  openList: 'All chats',
-  closeList: 'Close the list of chats',
-  newChat: 'New chat',
-  more: 'More',
-  rename: 'Rename',
-  renameField: 'Name of this chat',
-  saveName: 'Save name',
-  cancelRename: 'Keep the old name',
-  info: 'Info',
-  closeInfo: 'Close info',
-  exportAs: (format) => `Export as ${format}`,
-  closeTab: (name) => `Close the tab ${name}`,
-  infoTokens: 'Tokens in and out',
-  infoCost: 'Cost',
-  clear: 'Clear messages',
-  delete: 'Delete chat',
-  settings: 'Settings',
-  wider: 'Make wider',
-  narrower: 'Make narrower',
-  taller: 'Use the full height',
-  shorter: 'Use less height',
-  tabs: 'Open chats',
-  allChats: 'All chats',
-  chatList: 'Chats',
-  searchChats: 'Search chats',
-  noChats: 'No chats yet',
-  noMatches: 'No chat matches',
-  pinned: 'Pinned',
-  today: 'Today',
-  yesterday: 'Yesterday',
-  earlier: 'Earlier',
-  pin: 'Pin',
-  unpin: 'Unpin',
-  chatMore: (name) => `More for ${name}`,
-  unnamed: 'New chat',
-  deleted: (name) => `Deleted ${name}`,
-  cleared: (name) => `Cleared ${name}`,
-  undo: 'Undo',
-  dismiss: 'Dismiss',
-  context: (percent) => `Conversation is ${percent} percent full`,
-  emptyLine: 'What would you like to know?',
-  examples: 'Example questions',
-  askExample: (question) => `Ask: ${question}`,
-  infoName: 'Name',
-  infoTitle: 'Title',
-  infoSummary: 'Summary',
-  infoModel: 'Model',
-  infoMessages: 'Messages',
-  infoStarted: 'Started',
-  infoChanged: 'Last message',
-  infoContext: 'Conversation used',
-  infoNothing: 'Nothing yet',
-};
+export const windowLabels = labelsOf<WindowLabels>('window', CHAT_ENGLISH, {
+  exportAs: (words, key) => (format) => words.say(key, { format }),
+  closeTab: (words, key) => (name) => words.say(key, { name }),
+  chatMore: (words, key) => (name) => words.say(key, { name }),
+  deleted: (words, key) => (name) => words.say(key, { name }),
+  cleared: (words, key) => (name) => words.say(key, { name }),
+  context: (words, key) => (percent) => words.say(key, { percent }),
+  askExample: (words, key) => (question) => words.say(key, { question }),
+});
+
+export const WINDOW_LABELS: WindowLabels = windowLabels(chatWords());
 
 export const WINDOW_DEFAULTS: WindowSettings = {
   header: true,
@@ -185,9 +143,8 @@ export type WindowSettingsInput = Partial<Omit<WindowSettings, 'labels'>> & {
   readonly labels?: Partial<WindowLabels>;
 };
 
-export function resolveWindowSettings(input: WindowSettingsInput | undefined): WindowSettings {
-  if (!input) return WINDOW_DEFAULTS;
-  return { ...WINDOW_DEFAULTS, ...input, labels: { ...WINDOW_LABELS, ...input.labels } };
+export function resolveWindowSettings(input: WindowSettingsInput = {}, words: Words = chatWords(), locale?: string): WindowSettings {
+  return { ...WINDOW_DEFAULTS, ...input, locale: input.locale ?? locale, labels: { ...windowLabels(words), ...changedOnly(input.labels ?? {}, WINDOW_LABELS) } };
 }
 
 export function widthKind(widthPx: number, screenPx: number, settings: Pick<WindowSettings, 'phoneBelowPx' | 'tabsFromPx'>): WindowWidth {

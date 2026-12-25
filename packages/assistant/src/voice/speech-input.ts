@@ -1,17 +1,13 @@
+import { chatWords } from '../chat-language/chat-language';
 import type { Recognition, RecognitionMaker, RecognitionResultEvent } from './voice-devices';
 
-export type VoiceProblem = 'blocked' | 'nothing-heard' | 'no-network' | 'no-microphone' | 'not-supported' | 'language' | 'failed';
+export const VOICE_PROBLEMS = ['blocked', 'nothing-heard', 'no-network', 'no-microphone', 'not-supported', 'language', 'failed'] as const;
 
-export const VOICE_PROBLEM_TEXT: Readonly<Record<VoiceProblem, string>> = {
-  blocked:
-    'The microphone is blocked for this site. Allow it from the lock or settings icon beside the address, under Microphone, then press the mic again.',
-  'nothing-heard': 'Nothing was heard. Press the mic and speak a little closer.',
-  'no-network': "Speech needs a network connection for the browser's speech service. Check the connection, or type your message.",
-  'no-microphone': 'No microphone was found. Plug one in, or type your message.',
-  'not-supported': 'This browser has no built-in speech recognition. Use Chrome, Edge or Safari, or type your message.',
-  language: 'The speech service does not know this language. Pick another language, or type your message.',
-  failed: 'Speech recognition stopped unexpectedly. Press the mic to try again, or type your message.',
-};
+export type VoiceProblem = (typeof VOICE_PROBLEMS)[number];
+
+export const VOICE_PROBLEM_TEXT = Object.fromEntries(VOICE_PROBLEMS.map((problem) => [problem, chatWords().say(`voice.problem.${problem}`)])) as Readonly<
+  Record<VoiceProblem, string>
+>;
 
 const ERROR_PROBLEMS: Readonly<Record<string, VoiceProblem | null>> = {
   'not-allowed': 'blocked',

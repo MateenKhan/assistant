@@ -42,7 +42,7 @@ export function LongText({ text }: LongTextProps) {
       data-testid="message-long"
       onClick={onClick}
     >
-      <p ref={body} className="assistant-prose assistant-long-text" data-clamped={open ? undefined : 'true'} data-testid="message-text">
+      <p ref={body} dir="auto" className="assistant-prose assistant-long-text" data-clamped={open ? undefined : 'true'} data-testid="message-text">
         {folded && long ? text.slice(0, questionPreviewChars) : text}
       </p>
       {folds ? (

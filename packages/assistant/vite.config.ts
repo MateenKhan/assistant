@@ -49,17 +49,29 @@ function keepAssetsAsFiles(): Plugin {
   };
 }
 
-const LANGUAGE_FOLDERS: Readonly<Record<string, string>> = { cards: 'src/cards/languages' };
+const LANGUAGE_FOLDERS: Readonly<Record<string, string>> = {
+  chat: 'src/chat-language/languages',
+  controls: 'src/ui/languages',
+  cards: 'src/cards/languages',
+  compare: 'src/compare/languages',
+};
 
 function emitLanguageFiles(): Plugin {
   return {
     name: 'assistant:emit-language-files',
     apply: 'build',
     generateBundle() {
+      const whole = new Map<string, { strings: Record<string, string> }>();
       for (const [part, folder] of Object.entries(LANGUAGE_FOLDERS)) {
         for (const file of readdirSync(fromHere(folder)).filter((name) => name.endsWith('.json'))) {
-          this.emitFile({ type: 'asset', fileName: `languages/${part}.${file}`, source: readFileSync(fromHere(`${folder}/${file}`), 'utf8') });
+          const source = readFileSync(fromHere(`${folder}/${file}`), 'utf8');
+          const read = JSON.parse(source) as { strings: Record<string, string> };
+          whole.set(file, { ...read, strings: { ...whole.get(file)?.strings, ...read.strings } });
+          this.emitFile({ type: 'asset', fileName: `languages/${part}.${file}`, source });
         }
+      }
+      for (const [file, all] of whole) {
+        this.emitFile({ type: 'asset', fileName: `languages/${file}`, source: `${JSON.stringify(all, null, 2)}\n` });
       }
     },
   };

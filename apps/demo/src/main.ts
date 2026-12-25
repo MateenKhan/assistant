@@ -3,7 +3,9 @@ import './demo.css';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BuildProbePage } from './BuildProbePage';
+import { LanguageScope } from '../../../packages/assistant/src/language/LanguageScope';
 import { CardsPage } from './cards/CardsPage';
+import { ADDRESS_LANGUAGE, DEMO_LANGUAGES } from './cards/demo-languages';
 import { ChangesSection } from './ChangesSection';
 import { ChatPanelPage } from './ChatPanelPage';
 import { ChatWindowPage } from './ChatWindowPage';
@@ -33,4 +35,5 @@ if (demoPage) {
   document.title = DEMO_TITLE;
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + window.location.pathname);
 }
-createRoot(container).render(createElement(page));
+const languages = ADDRESS_LANGUAGE === null ? undefined : DEMO_LANGUAGES[ADDRESS_LANGUAGE];
+createRoot(container).render(createElement(LanguageScope, { languages }, createElement(page)));

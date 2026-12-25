@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "language": "en",
+  "strings": {
+    "compare.allModels": "All models",
+    "compare.combine": "The leader writes one answer from all",
+    "compare.combinedBy": "One answer from all, written by",
+    "compare.credits": "credits",
+    "compare.input": "Message for the models",
+    "compare.isLeader": "This model leads",
+    "compare.makeLeader": "Make this model the leader",
+    "compare.send": "Send to the chosen models",
+    "compare.status.daily_limit": "daily limit reached",
+    "compare.status.failed": "Could not answer",
+    "compare.status.limits_unavailable": "limits unavailable",
+    "compare.status.monthly_cap": "monthly limit reached",
+    "compare.status.no_credits": "no credits left",
+    "compare.status.refused": "Refused",
+    "compare.status.waiting": "Waiting",
+    "compare.status.writing": "Writing",
+    "compare.stop": "Stop every model",
+    "compare.target": "Who answers the next message",
+    "compare.useAnswer": "Use this answer",
+    "compare.view": "Compare models"
+  }
+}

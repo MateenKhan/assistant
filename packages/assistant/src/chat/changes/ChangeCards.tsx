@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import type { Change, Proposal } from '../../actions/action-types';
 import type { ApplySession } from '../../actions/apply-session';
+import { useChatWords } from '../../chat-language/use-chat-words';
 import { IconButton } from '../../ui/IconButton';
 import { resolveChangeCardsSettings, type ChangeCardsLabels, type ChangeCardsSettingsInput } from './change-cards-settings';
 import type { ChangeFocus, FailureNote } from './change-types';
@@ -35,7 +36,8 @@ function failureText(note: FailureNote, labels: ChangeCardsLabels): string {
 const ignoreFocus: ChangeFocus = () => undefined;
 
 export function ChangeCards({ proposal, session, settings, onFocus = ignoreFocus, 'data-testid': testId = 'changes' }: ChangeCardsProps) {
-  const resolved = useMemo(() => resolveChangeCardsSettings(settings), [settings]);
+  const words = useChatWords();
+  const resolved = useMemo(() => resolveChangeCardsSettings(settings, words), [settings, words]);
   const { labels } = resolved;
   const root = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(root, resolved.layout, resolved.phoneMaxWidthPx);

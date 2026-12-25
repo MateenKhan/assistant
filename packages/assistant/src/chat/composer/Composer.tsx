@@ -2,12 +2,20 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Chan
 import { Chip } from '../../ui/Chip';
 import { IconButton } from '../../ui/IconButton';
 import { AttachmentPreviews } from './AttachmentPreviews';
-import type { Attachment, ComposerSettings, DraftKeeper, LoadMentions, MentionItem, ModelInfo } from './composer-settings';
+import {
+  resolveComposerSettings,
+  type Attachment,
+  type ComposerSettings,
+  type DraftKeeper,
+  type LoadMentions,
+  type MentionItem,
+  type ModelInfo,
+} from './composer-settings';
 import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
 import { ModelLine } from './ModelLine';
 import type { AttachmentsApi } from './use-attachments';
-import { VOICE_PROBLEM_TEXT } from '../../voice/speech-input';
+import { useChatWords } from '../../chat-language/use-chat-words';
 import { useVoice } from '../../voice/use-voice';
 import { browserVoiceDevices, type VoiceDevices } from '../../voice/voice-devices';
 import { readsAloud } from '../../voice/voice-settings';
@@ -52,7 +60,7 @@ const EMPTY_DRAFT: Draft = { value: '', caret: 0 };
 type KeyAction = (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
 
 export function Composer({
-  settings,
+  settings: given,
   busy,
   attachments,
   onSend,
@@ -67,6 +75,8 @@ export function Composer({
   lastQuestion,
   'data-testid': testId,
 }: ComposerProps) {
+  const words = useChatWords();
+  const settings = useMemo(() => resolveComposerSettings(given, words), [given, words]);
   const [loaded, setLoaded] = useState<readonly MentionItem[] | null>(null);
   const loading = useRef(false);
   const mentionSource = settings.allowMentions && (givenMentions.length > 0 || loadMentions !== undefined);
@@ -268,7 +278,7 @@ export function Composer({
       ) : null}
       {voice.problem ? (
         <p className="assistant-voice-problem" role="status" data-testid={`${testId}-voice-problem`}>
-          {VOICE_PROBLEM_TEXT[voice.problem]}
+          {words.say(`voice.problem.${voice.problem}`)}
         </p>
       ) : null}
       {attachments.refusals.length ? (

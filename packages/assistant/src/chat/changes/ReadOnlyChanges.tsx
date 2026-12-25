@@ -17,7 +17,14 @@ export function ReadOnlyChanges({ proposal, note, listLabel, 'data-testid': test
             <span className="assistant-read-only-label">{change.label}</span>
             {change.before !== undefined || change.after !== undefined ? (
               <span className="assistant-read-only-values">
-                {[change.before, change.after].filter((value) => value !== undefined).join(' → ')}
+                {change.before !== undefined ? <span>{change.before}</span> : null}
+                {change.before !== undefined && change.after !== undefined ? (
+                  <>
+                    {' '}
+                    <span className="assistant-arrow">→</span>{' '}
+                  </>
+                ) : null}
+                {change.after !== undefined ? <span>{change.after}</span> : null}
               </span>
             ) : null}
           </li>

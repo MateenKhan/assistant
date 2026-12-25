@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { ColourRole, ThemeMode } from '../../config/assistant-config';
+import { useChatWords } from '../../chat-language/use-chat-words';
+import { languageMarks, useLanguages } from '../../language/language-context';
 import { applyTheme } from '../../theme/apply-theme';
 import '../../theme/theme.css';
 import type { ChatEntry } from './chat-entry';
@@ -104,7 +106,9 @@ export function ChatWindow({
   onAsk,
   'data-testid': testId = 'chat-window',
 }: ChatWindowProps) {
-  const settings = useMemo(() => resolveWindowSettings(settingsInput), [settingsInput]);
+  const words = useChatWords();
+  const languages = useLanguages();
+  const settings = useMemo(() => resolveWindowSettings(settingsInput, words, languages[0]?.language), [settingsInput, words, languages]);
   const { labels } = settings;
   const { root, width, fullScreen, beside } = useWindowWidth(settings);
   const [listOpen, setListOpen] = useState(settings.listStartsOpen);
@@ -238,6 +242,7 @@ export function ChatWindow({
         ref={root}
         className={classes}
         role="region"
+        {...languageMarks(languages)}
         aria-label={labels.window}
         data-testid={testId}
         data-width={width}

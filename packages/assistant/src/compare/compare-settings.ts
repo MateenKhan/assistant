@@ -1,3 +1,9 @@
+import type { Words } from '../language/create-words';
+import { labelsOf } from '../language/labels-of';
+import type { LanguageFile } from '../language/language-file';
+import { NO_LANGUAGES, wordsFor } from '../language/words-for';
+import english from './languages/en.json';
+
 export type CompareSettings = {
   combine: boolean;
   target: string;
@@ -22,31 +28,19 @@ export type CompareLabels = {
 
 export const ALL_MODELS = 'all';
 
-export const DEFAULT_COMPARE_LABELS: CompareLabels = {
-  view: 'Compare models',
-  input: 'Message for the models',
-  send: 'Send to the chosen models',
-  stop: 'Stop every model',
-  makeLeader: 'Make this model the leader',
-  isLeader: 'This model leads',
-  combine: 'The leader writes one answer from all',
-  useAnswer: 'Use this answer',
-  target: 'Who answers the next message',
-  allModels: 'All models',
-  combinedBy: 'One answer from all, written by',
-  credits: 'credits',
-  status: {
-    waiting: 'Waiting',
-    writing: 'Writing',
-    done: '',
-    refused: 'Refused',
-    failed: 'Could not answer',
-    daily_limit: 'daily limit reached',
-    monthly_cap: 'monthly limit reached',
-    no_credits: 'no credits left',
-    limits_unavailable: 'limits unavailable',
-  },
-};
+const STATUSES = ['waiting', 'writing', 'refused', 'failed', 'daily_limit', 'monthly_cap', 'no_credits', 'limits_unavailable'];
+
+const COMPARE_ENGLISH = english as LanguageFile;
+
+export const compareLabels = labelsOf<CompareLabels>('compare', COMPARE_ENGLISH, {
+  status: (words, key) => ({ ...Object.fromEntries(STATUSES.map((name) => [name, words.say(`${key}.${name}`)])), done: '' }),
+});
+
+export function compareWords(languages: readonly LanguageFile[] = NO_LANGUAGES): Words {
+  return wordsFor(languages, COMPARE_ENGLISH);
+}
+
+export const DEFAULT_COMPARE_LABELS: CompareLabels = compareLabels(compareWords());
 
 export const DEFAULT_COMPARE_SETTINGS: CompareSettings = {
   combine: true,

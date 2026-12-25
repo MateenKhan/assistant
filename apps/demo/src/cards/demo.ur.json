@@ -19,6 +19,10 @@
     "action.undo": "واپس لیں",
     "placed": "آپ کے کمرے میں لگا دیا۔",
     "shelf.answer": "الماری کا وہ حصہ چنیں جہاں شیلف چاہیے، پھر اسے لگائیں۔",
-    "shelf.title": "شیلف لگائیں"
+    "shelf.title": "شیلف لگائیں",
+    "composer.placeholder": "کچھ بھی پوچھیں",
+    "window.emptyLine": "آپ کیا جاننا چاہتے ہیں؟",
+    "window.unnamed": "نئی چیٹ",
+    "panel.waiting": "آپ کا جواب تیار ہو رہا ہے"
   }
 }

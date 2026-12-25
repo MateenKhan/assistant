@@ -196,6 +196,10 @@
   list-style: none;
 }
 
+.assistant-card-trail li {
+  unicode-bidi: isolate;
+}
+
 .assistant-card-trail li + li::before {
   margin: 0 var(--assistant-window-space-1);
   content: '›';

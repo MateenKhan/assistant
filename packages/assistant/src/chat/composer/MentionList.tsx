@@ -1,3 +1,4 @@
+import { useChatWords } from '../../chat-language/use-chat-words';
 import type { MentionItem } from './composer-settings';
 
 export type MentionListProps = {
@@ -9,8 +10,9 @@ export type MentionListProps = {
 };
 
 export function MentionList({ id, items, active, onChoose, 'data-testid': testId }: MentionListProps) {
+  const words = useChatWords();
   return (
-    <ul className="assistant-mention-list" id={id} role="listbox" aria-label="Mention" data-testid={testId}>
+    <ul className="assistant-mention-list" id={id} role="listbox" aria-label={words.say('mention.list')} data-testid={testId}>
       {items.map((item, index) => (
         <li
           key={item.id}

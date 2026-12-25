@@ -1,9 +1,9 @@
 export type TextDirection = 'ltr' | 'rtl';
 
 export type LanguageFile = {
-  readonly version: 1;
+  readonly version: number;
   readonly language: string;
-  readonly direction?: TextDirection;
+  readonly direction?: string;
   readonly strings: Readonly<Record<string, string>>;
 };
 

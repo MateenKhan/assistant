@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "language": "hi",
+  "strings": {
+    "compare.allModels": "सभी मॉडल",
+    "compare.combine": "मुख्य मॉडल सबके जवाबों से एक जवाब लिखे",
+    "compare.combinedBy": "सबसे मिलाकर एक जवाब, लिखने वाला:",
+    "compare.credits": "क्रेडिट",
+    "compare.input": "मॉडलों के लिए संदेश",
+    "compare.isLeader": "यह मुख्य मॉडल है",
+    "compare.makeLeader": "इसे मुख्य मॉडल बनाएँ",
+    "compare.send": "चुने हुए मॉडलों को भेजें",
+    "compare.status.daily_limit": "आज की सीमा पूरी हो गई",
+    "compare.status.failed": "जवाब नहीं दे पाया",
+    "compare.status.limits_unavailable": "सीमा की जानकारी नहीं मिली",
+    "compare.status.monthly_cap": "इस महीने की सीमा पूरी हो गई",
+    "compare.status.no_credits": "क्रेडिट नहीं बचे",
+    "compare.status.refused": "मना किया",
+    "compare.status.waiting": "इंतज़ार",
+    "compare.status.writing": "लिख रहा है",
+    "compare.stop": "सभी मॉडल रोकें",
+    "compare.target": "अगले संदेश का जवाब कौन दे",
+    "compare.useAnswer": "यह जवाब इस्तेमाल करें",
+    "compare.view": "मॉडलों की तुलना"
+  }
+}

@@ -81,7 +81,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .assistant-settings-keys {
@@ -168,7 +168,7 @@
   display: block;
   height: 100%;
   background: var(--assistant-accent);
-  transform-origin: left center;
+  transform-origin: calc(50% - 50% * var(--assistant-flow, 1)) center;
 }
 
 @container (max-width: 30rem) {

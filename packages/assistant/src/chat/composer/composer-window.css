@@ -129,7 +129,8 @@
   align-items: center;
   gap: var(--assistant-window-space-2);
   min-width: 0;
-  padding: 0 var(--assistant-window-space-6) 0 var(--assistant-window-space-3);
+  padding-block: 0;
+  padding-inline: var(--assistant-window-space-3) var(--assistant-window-space-6);
   color: var(--assistant-window-text);
   font-size: var(--assistant-window-text-small);
 }
@@ -145,7 +146,7 @@
 .assistant-composer-preview-remove {
   position: absolute;
   top: 0.125rem;
-  right: 0.125rem;
+  inset-inline-end: 0.125rem;
   display: inline-flex;
   border-radius: var(--assistant-window-radius-round);
   background: var(--assistant-window-surface);

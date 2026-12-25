@@ -1,3 +1,6 @@
+import { chatWords } from '../../chat-language/chat-language';
+import type { LanguageFile } from '../../language/language-file';
+import { NO_LANGUAGES } from '../../language/words-for';
 import type { ChatTransport, SendOptions } from '../keys/chat-transport';
 import type { ParseWithoutAI } from '../../chat/panel/conversation-store';
 import type { ChatBackend } from './chat-backend';
@@ -27,6 +30,7 @@ export type ChatsSettings = {
   readonly searchLimit: number;
   readonly app: string | null;
   readonly appVersion: string | null;
+  readonly languages: readonly LanguageFile[];
   readonly newChatName: string;
   readonly naming: NamingSettings;
   readonly summaryWords: number;
@@ -61,7 +65,8 @@ export const CHATS_DEFAULTS: Readonly<ChatsSettings> = {
   searchLimit: 50,
   app: null,
   appVersion: null,
-  newChatName: 'New chat',
+  languages: NO_LANGUAGES,
+  newChatName: chatWords().say('chats.new-name'),
   naming: NAMING_DEFAULTS,
   summaryWords: 50,
   summaryByModel: true,
@@ -78,7 +83,8 @@ export const CHATS_DEFAULTS: Readonly<ChatsSettings> = {
 };
 
 export function resolveChatsSettings(input: ChatsSettingsInput = {}): ChatsSettings {
-  return { ...CHATS_DEFAULTS, ...input, naming: { ...NAMING_DEFAULTS, ...input.naming } };
+  const newChatName = chatWords(input.languages).say('chats.new-name');
+  return { ...CHATS_DEFAULTS, newChatName, ...input, naming: { ...NAMING_DEFAULTS, ...input.naming } };
 }
 
 export function summaryThrough(transport: ChatTransport): Summarise {

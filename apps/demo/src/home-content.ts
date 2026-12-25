@@ -33,6 +33,10 @@ export const NEW_FEATURES: readonly Feature[] = [
     text: 'Products with pictures and prices, guides with steps, warnings and changes with Undo. Plain JSON, picked by the search, in any language.',
   },
   {
+    title: 'In any language',
+    text: 'Every text of the chat comes from a plain JSON file. English and Hindi are included, and Urdu or Arabic turn the chat round.',
+  },
+  {
     title: 'Many chats, kept on the device',
     text: 'New, open, rename, pin, delete with Undo and search. Chats stay in the browser, with a size limit, and export to .md or .json.',
   },

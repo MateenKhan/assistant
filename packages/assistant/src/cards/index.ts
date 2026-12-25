@@ -15,6 +15,8 @@ export { checkCards, drawableCards } from '../card-data/read-cards';
 export type { LanguageFile, Text, TextByKey, TextDirection, TextValues } from '../language/language-file';
 export type { Words } from '../language/create-words';
 export { createWords } from '../language/create-words';
+export type { LanguageScopeProps } from '../language/LanguageScope';
+export { LanguageScope } from '../language/LanguageScope';
 export type { CardReply, PressCard } from './card-press';
 export type { CardLayout, CardPart, CardSettings, CardSettingsInput } from './card-settings';
 export { CARD_DEFAULTS, CARD_PARTS, resolveCardSettings } from './card-settings';

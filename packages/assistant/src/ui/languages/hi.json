@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "language": "hi",
+  "strings": {
+    "ui.no-match": "कुछ नहीं मिला",
+    "ui.remove": "{name} हटाएँ"
+  }
+}

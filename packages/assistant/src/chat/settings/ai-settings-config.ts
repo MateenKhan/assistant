@@ -1,5 +1,8 @@
 import type { KeyVerdict } from '../../browser/keys/key-check';
 import { DEFAULT_MODELS, PROVIDER_IDS, type ProviderId } from '../../browser/keys/providers';
+import { chatWords } from '../../chat-language/chat-language';
+import type { Words } from '../../language/create-words';
+import { changedOnly } from '../../language/labels-of';
 import { VOICE_DEFAULTS, type ReadAloudMode, type VoiceSettings } from '../../voice/voice-settings';
 
 export type PayWith = 'credits' | 'own-key';
@@ -41,11 +44,18 @@ export const PAY_ALLOWED: Readonly<Record<PayWith, (settings: AiSettingsValue) =
   'own-key': (settings) => settings.allowOwnKey,
 };
 
-export const READ_ALOUD_WORDS: Readonly<Record<ReadAloudMode, string>> = {
-  'hands-free': 'When hands free',
-  always: 'Always',
-  never: 'Never',
-};
+const READ_ALOUD_MODES: readonly ReadAloudMode[] = ['hands-free', 'always', 'never'];
+const VERDICTS: readonly KeyVerdict[] = ['works', 'quota', 'auth', 'blocked', 'failed'];
+
+function wordsOf<Name extends string>(names: readonly Name[], start: string, words: Words): Readonly<Record<Name, string>> {
+  return Object.fromEntries(names.map((name) => [name, words.say(`${start}.${name}`)])) as Record<Name, string>;
+}
+
+export function readAloudWords(words: Words = chatWords()): Readonly<Record<ReadAloudMode, string>> {
+  return wordsOf(READ_ALOUD_MODES, 'ai.read-aloud', words);
+}
+
+export const READ_ALOUD_WORDS: Readonly<Record<ReadAloudMode, string>> = readAloudWords();
 
 export const AI_SETTINGS_DEFAULTS: Readonly<AiSettingsValue> = {
   allowCredits: true,
@@ -64,15 +74,9 @@ export const AI_SETTINGS_DEFAULTS: Readonly<AiSettingsValue> = {
   quietChoicesMs: [1000, 1500, 2000, 3000],
   languages: ['', 'en-US', 'en-GB', 'en-IN', 'hi-IN', 'es-ES', 'fr-FR', 'de-DE', 'ar-SA'],
   searchWhenAiCannot: true,
-  storageNote: 'Your keys are stored encrypted in this browser and go only to their provider.',
+  storageNote: chatWords().say('ai.storageNote'),
   keptForNote: '',
-  verdictWords: {
-    works: 'Works',
-    quota: 'Quota used up',
-    auth: 'Wrong key',
-    blocked: 'Blocked by the provider for browsers',
-    failed: 'Check failed, try again',
-  },
+  verdictWords: wordsOf(VERDICTS, 'ai.verdict', chatWords()),
 };
 
 export function resolveAiSettings(input: AiSettingsInput | undefined): AiSettingsValue {
@@ -82,6 +86,16 @@ export function resolveAiSettings(input: AiSettingsInput | undefined): AiSetting
   return allowed ? { ...merged, payWith: allowed } : merged;
 }
 
-export function meterText(meter: CreditMeter): string {
-  return meter.of === undefined ? `${meter.left} left` : `${meter.left} of ${meter.of} left`;
+export type AiSettingsTexts = Pick<AiSettingsValue, 'storageNote' | 'verdictWords'>;
+
+export function aiSettingsTexts(settings: AiSettingsValue, words: Words): AiSettingsTexts {
+  return {
+    storageNote: settings.storageNote === AI_SETTINGS_DEFAULTS.storageNote ? words.say('ai.storageNote') : settings.storageNote,
+    verdictWords: { ...wordsOf(VERDICTS, 'ai.verdict', words), ...changedOnly(settings.verdictWords, AI_SETTINGS_DEFAULTS.verdictWords) },
+  };
+}
+
+export function meterText(meter: CreditMeter, words: Words = chatWords()): string {
+  const left = String(meter.left);
+  return meter.of === undefined ? words.say('ai.left', { left }) : words.say('ai.left-of', { left, of: String(meter.of) });
 }

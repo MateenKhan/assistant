@@ -1,35 +1,23 @@
-import { createContext, useContext, useRef } from 'react';
+import { createContext, useContext, useMemo, useRef } from 'react';
+import { chatWords, CHAT_ENGLISH } from '../../chat-language/chat-language';
+import { useChatWords } from '../../chat-language/use-chat-words';
+import type { Words } from '../../language/create-words';
+import { changedOnly, labelsOf } from '../../language/labels-of';
+import { useLanguages } from '../../language/language-context';
 import type { AnswerAllows, MessageListLabels, MessageListSettings } from './message-types';
 
 export const ANSWER_ALLOWS_ALL: AnswerAllows = { lists: true, tables: true, code: true, images: true, links: true };
 
-export const MESSAGE_LIST_LABELS: MessageListLabels = {
-  list: 'Messages',
-  copyMessage: 'Copy message',
-  copyCode: 'Copy code',
-  copied: 'Copied',
-  wrap: 'Wrap long lines',
-  format: 'Format code',
-  plainText: 'Text',
-  showLess: 'Show fewer lines',
-  showAll: (lines) => `Show all ${lines} lines`,
-  lineCount: (lines) => `${lines} lines`,
-  goToNewest: (unseen) => (unseen > 0 ? `Go to newest, ${unseen} new` : 'Go to newest'),
-  credits: (credits) => `${credits} credits`,
-  resetsAt: (time) => `Resets ${time}`,
-  sources: 'Sources',
-  ask: (question) => `Ask: ${question}`,
-  showMore: 'Show the whole message',
-  editQuestion: 'Edit and ask again',
-  editField: 'Your question',
-  saveEdit: 'Ask again with this text',
-  cancelEdit: 'Keep the question as it was',
-  answerAgain: 'Answer again',
-  tryAgain: 'Try again',
-  helpful: 'Helpful',
-  notHelpful: 'Not helpful',
-  stopped: 'Stopped before the end.',
-};
+export const messageListLabels = labelsOf<MessageListLabels>('message', CHAT_ENGLISH, {
+  showAll: (words, key) => (lines) => words.count(key, lines),
+  lineCount: (words, key) => (lines) => words.count(key, lines),
+  goToNewest: (words, key) => (unseen) => words.count(key, Math.max(0, unseen)),
+  credits: (words, key) => (credits) => words.count(key, credits, { count: String(credits) }),
+  resetsAt: (words, key) => (time) => words.say(key, { time }),
+  ask: (words, key) => (question) => words.say(key, { question }),
+});
+
+export const MESSAGE_LIST_LABELS: MessageListLabels = messageListLabels(chatWords());
 
 export const MESSAGE_LIST_DEFAULTS: MessageListSettings = {
   codeLanguages: ['typescript', 'javascript', 'tsx', 'json', 'css', 'html', 'java', 'sql', 'markdown', 'shell'],
@@ -56,12 +44,12 @@ export type MessageListSettingsInput = Partial<Omit<MessageListSettings, 'labels
   readonly answerAllows?: Partial<AnswerAllows>;
 };
 
-export function resolveMessageListSettings(input: MessageListSettingsInput | undefined): MessageListSettings {
-  if (!input) return MESSAGE_LIST_DEFAULTS;
+export function resolveMessageListSettings(input: MessageListSettingsInput = {}, words: Words = chatWords(), locale?: string): MessageListSettings {
   return {
     ...MESSAGE_LIST_DEFAULTS,
     ...input,
-    labels: { ...MESSAGE_LIST_LABELS, ...input.labels },
+    locale: input.locale ?? locale,
+    labels: { ...messageListLabels(words), ...changedOnly(input.labels ?? {}, MESSAGE_LIST_LABELS) },
     answerAllows: input.answerAllows ? { ...ANSWER_ALLOWS_ALL, ...input.answerAllows } : ANSWER_ALLOWS_ALL,
   };
 }
@@ -85,13 +73,20 @@ export function sameSettingsInput(a: MessageListSettingsInput | undefined, b: Me
 }
 
 export function useResolvedSettings(input: MessageListSettingsInput | undefined): MessageListSettings {
-  const kept = useRef<{ input: MessageListSettingsInput | undefined; resolved: MessageListSettings } | null>(null);
-  if (!kept.current || !sameSettingsInput(kept.current.input, input)) kept.current = { input, resolved: resolveMessageListSettings(input) };
+  const words = useChatWords();
+  const locale = useLanguages()[0]?.language;
+  const kept = useRef<{ input: MessageListSettingsInput | undefined; words: Words; resolved: MessageListSettings } | null>(null);
+  if (!kept.current || kept.current.words !== words || !sameSettingsInput(kept.current.input, input)) {
+    kept.current = { input, words, resolved: resolveMessageListSettings(input, words, locale) };
+  }
   return kept.current.resolved;
 }
 
-export const MessageSettingsContext = createContext<MessageListSettings>(MESSAGE_LIST_DEFAULTS);
+export const MessageSettingsContext = createContext<MessageListSettings | null>(null);
 
 export function useMessageSettings(): MessageListSettings {
-  return useContext(MessageSettingsContext);
+  const given = useContext(MessageSettingsContext);
+  const words = useChatWords();
+  const locale = useLanguages()[0]?.language;
+  return useMemo(() => given ?? resolveMessageListSettings({}, words, locale), [given, words, locale]);
 }

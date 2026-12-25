@@ -1,3 +1,5 @@
+import { chatWords } from '../chat-language/chat-language';
+
 export type ReadAloudMode = 'hands-free' | 'always' | 'never';
 
 export type VoiceSettings = {
@@ -21,11 +23,10 @@ export const VOICE_DEFAULTS: Readonly<VoiceSettings> = {
   voiceName: '',
   hideMicWhenUnsupported: false,
   barEveryMs: 50,
-  codeNote: 'Code skipped.',
+  codeNote: chatWords().say('composer.codeNote'),
 };
 
-export const VOICE_PRIVACY_NOTE =
-  "Speech is turned into text by your browser's own speech service, which may send your voice to its maker (Google, Microsoft or Apple).";
+export const VOICE_PRIVACY_NOTE = chatWords().say('voice.privacy');
 
 const READS: Readonly<Record<ReadAloudMode, (handsFree: boolean) => boolean>> = {
   'hands-free': (handsFree) => handsFree,

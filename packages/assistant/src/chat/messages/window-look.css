@@ -113,7 +113,7 @@
 
 .assistant-answer .assistant-actions {
   margin-top: var(--assistant-window-space-1);
-  margin-left: calc(-1 * var(--assistant-window-space-1));
+  margin-inline-start: calc(-1 * var(--assistant-window-space-1));
 }
 
 @media (hover: hover) {
@@ -130,7 +130,7 @@
   }
 
   .assistant-question .assistant-actions {
-    right: 0;
+    inset-inline-end: 0;
   }
 
   .assistant-message:not(:last-child) .assistant-actions {
@@ -216,8 +216,8 @@
 
 .assistant-messages[data-look='window'] .assistant-md blockquote {
   margin: 0 0 var(--assistant-window-space-3);
-  padding-left: var(--assistant-window-space-3);
-  border-left: 2px solid var(--assistant-window-line-strong);
+  padding-inline-start: var(--assistant-window-space-3);
+  border-inline-start: 2px solid var(--assistant-window-line-strong);
   color: var(--assistant-window-quiet);
 }
 
@@ -278,7 +278,8 @@
 
 .assistant-messages[data-look='window'] .assistant-code-head {
   border-bottom: 0;
-  padding: var(--assistant-window-space-1) var(--assistant-window-space-1) 0 var(--assistant-window-space-3);
+  padding-block: var(--assistant-window-space-1) 0;
+  padding-inline: var(--assistant-window-space-3) var(--assistant-window-space-1);
 }
 
 .assistant-messages[data-look='window'] .assistant-sources {
@@ -327,6 +328,7 @@
 }
 
 .assistant-messages[data-look='window'] .assistant-newest {
+  inset-inline-end: auto;
   right: 50%;
   bottom: var(--assistant-window-space-3);
   border-color: var(--assistant-window-line);

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { Icon } from './Icon';
+import { useUiWords } from './use-ui-words';
 import { filterOptions, stepIndex, type PickerOption } from './picker-filter';
 import './ui.css';
 
@@ -20,6 +21,7 @@ export function Picker({
   onChange,
   placeholder,
 }: PickerProps) {
+  const words = useUiWords();
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -108,7 +110,7 @@ export function Picker({
           ))}
           {shown.length === 0 ? (
             <li className="assistant-picker-empty" data-testid={`${testId}-empty`}>
-              No match
+              {words.say('ui.no-match')}
             </li>
           ) : null}
         </ul>

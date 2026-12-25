@@ -12,7 +12,7 @@ export function FoldedText({ text }: FoldedTextProps) {
   const [open, setOpen] = useState(false);
   const lines = useMemo(() => countLines(text), [text]);
   const folds = lines > userFoldLines;
-  if (!folds) return <p className="assistant-prose" data-testid="message-text">{text}</p>;
+  if (!folds) return <p dir="auto" className="assistant-prose" data-testid="message-text">{text}</p>;
   const title = text.slice(0, text.indexOf('\n')).trim();
   return (
     <div className="assistant-folded" data-folded={open ? 'false' : 'true'} data-testid="message-fold">
@@ -33,7 +33,7 @@ export function FoldedText({ text }: FoldedTextProps) {
         />
       </div>
       {open ? (
-        <p className="assistant-prose" data-testid="message-text">
+        <p dir="auto" className="assistant-prose" data-testid="message-text">
           {text}
         </p>
       ) : null}

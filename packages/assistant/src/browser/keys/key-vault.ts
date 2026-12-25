@@ -1,3 +1,4 @@
+import { chatWords } from '../../chat-language/chat-language';
 import { createIdbStore, type IdbStore } from './idb';
 import { assertProviderId, PROVIDER_IDS, type ProviderId } from './providers';
 
@@ -38,6 +39,18 @@ export const DEFAULT_KEY_VAULT_SETTINGS = {
   minimumKeyLength: 8,
 } as const;
 
+export type KeyProblem = 'empty' | 'spaces' | 'short' | 'insecure';
+
+export class KeyProblemError extends Error {
+  readonly problem: KeyProblem;
+
+  constructor(problem: KeyProblem) {
+    super(chatWords().say(`ai.key-problem.${problem}`));
+    this.name = 'KeyProblemError';
+    this.problem = problem;
+  }
+}
+
 const MASTER_KEY = 'master';
 const DEFAULT_PROVIDER = 'defaultProvider';
 const MASK = '••••';
@@ -49,9 +62,9 @@ function modelPref(provider: ProviderId): string {
 
 function cleanKey(apiKey: string, minimumLength: number): string {
   const trimmed = typeof apiKey === 'string' ? apiKey.trim() : '';
-  if (trimmed === '') throw new Error('The key is empty.');
-  if (/\s/.test(trimmed)) throw new Error('A key cannot contain spaces.');
-  if (trimmed.length < minimumLength) throw new Error('That is too short to be a provider key.');
+  if (trimmed === '') throw new KeyProblemError('empty');
+  if (/\s/.test(trimmed)) throw new KeyProblemError('spaces');
+  if (trimmed.length < minimumLength) throw new KeyProblemError('short');
   return trimmed;
 }
 
@@ -59,7 +72,7 @@ function requireEnvironment(settings: KeyVaultSettings): { factory: IDBFactory; 
   const factory = settings.indexedDB ?? globalThis.indexedDB;
   const webCrypto = settings.crypto ?? globalThis.crypto;
   if (!factory || !webCrypto?.subtle) {
-    throw new Error('Saving keys needs a secure page (https or localhost) with IndexedDB and WebCrypto.');
+    throw new KeyProblemError('insecure');
   }
   return { factory, crypto: webCrypto };
 }

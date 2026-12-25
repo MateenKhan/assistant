@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import type { KeyCheck, KeyVerdict } from '../../browser/keys/key-check';
-import type { KeyVault, MaskedKey } from '../../browser/keys/key-vault';
+import { KeyProblemError, type KeyVault, type MaskedKey } from '../../browser/keys/key-vault';
 import { DEFAULT_MODELS, type ProviderId } from '../../browser/keys/providers';
+import { useChatWords } from '../../chat-language/use-chat-words';
+import type { Words } from '../../language/create-words';
 import { IconButton } from '../../ui/IconButton';
 import { Picker } from '../../ui/Picker';
 
@@ -22,11 +24,10 @@ type Mode = 'idle' | 'entering' | 'confirm-remove';
 
 type CheckState = { kind: 'none' } | { kind: 'checking' } | { kind: 'done'; verdict: KeyVerdict };
 
-const SAVE_FAILED = 'That key could not be saved.';
-
-function safeMessage(error: unknown, secret: string): string {
+function safeMessage(error: unknown, secret: string, words: Words): string {
+  if (error instanceof KeyProblemError) return words.say(`ai.key-problem.${error.problem}`);
   const message = error instanceof Error ? error.message : '';
-  if (message === '' || (secret !== '' && message.includes(secret))) return SAVE_FAILED;
+  if (message === '' || (secret !== '' && message.includes(secret))) return words.say('ai.not-saved');
   return message;
 }
 
@@ -47,6 +48,7 @@ export function KeyRow({
   keyCheck,
   onSaved,
 }: KeyRowProps) {
+  const words = useChatWords();
   const [mode, setMode] = useState<Mode>('idle');
   const [problem, setProblem] = useState('');
   const [check, setCheck] = useState<CheckState>({ kind: 'none' });
@@ -64,7 +66,7 @@ export function KeyRow({
       setMode('idle');
       await onSaved();
     } catch (error) {
-      setProblem(safeMessage(error, secret.trim()));
+      setProblem(safeMessage(error, secret.trim(), words));
     }
   };
 
@@ -100,21 +102,21 @@ export function KeyRow({
           </span>
         ) : (
           <span className="assistant-settings-quiet" data-testid={`${testId}-empty`}>
-            No key
+            {words.say('ai.no-key')}
           </span>
         )}
         <span className="assistant-settings-actions">
           {mode === 'idle' && !masked ? (
-            <IconButton icon="plus" aria-label={`Add ${name} key`} data-testid={`${testId}-add`} onPress={() => setMode('entering')} />
+            <IconButton icon="plus" aria-label={words.say('ai.add-key', { name })} data-testid={`${testId}-add`} onPress={() => setMode('entering')} />
           ) : null}
           {mode === 'idle' && masked ? (
             <>
-              <IconButton icon="refresh" aria-label={`Check ${name} key`} data-testid={`${testId}-check`} onPress={() => void runCheck()} />
-              <IconButton icon="key" aria-label={`Replace ${name} key`} data-testid={`${testId}-replace`} onPress={() => setMode('entering')} />
+              <IconButton icon="refresh" aria-label={words.say('ai.check-key', { name })} data-testid={`${testId}-check`} onPress={() => void runCheck()} />
+              <IconButton icon="key" aria-label={words.say('ai.replace-key', { name })} data-testid={`${testId}-replace`} onPress={() => setMode('entering')} />
               <IconButton
                 icon="trash"
                 tone="danger"
-                aria-label={`Remove ${name} key`}
+                aria-label={words.say('ai.remove-key', { name })}
                 data-testid={`${testId}-remove`}
                 onPress={() => setMode('confirm-remove')}
               />
@@ -130,18 +132,18 @@ export function KeyRow({
             type="password"
             autoComplete="off"
             spellCheck={false}
-            aria-label={`${name} key`}
-            placeholder={`Paste your ${name} key`}
+            aria-label={words.say('ai.key-field', { name })}
+            placeholder={words.say('ai.paste-key', { name })}
             data-testid={`${testId}-field`}
             onKeyDown={(event) => {
               if (event.key === 'Enter') void save();
             }}
           />
           <span className="assistant-settings-actions">
-            <IconButton icon="check" tone="accent" aria-label={`Save ${name} key`} data-testid={`${testId}-save`} onPress={() => void save()} />
+            <IconButton icon="check" tone="accent" aria-label={words.say('ai.save-key', { name })} data-testid={`${testId}-save`} onPress={() => void save()} />
             <IconButton
               icon="close"
-              aria-label="Cancel"
+              aria-label={words.say('ai.cancel')}
               data-testid={`${testId}-cancel`}
               onPress={() => {
                 setProblem('');
@@ -152,19 +154,19 @@ export function KeyRow({
         </div>
       ) : null}
       {mode === 'confirm-remove' ? (
-        <div className="assistant-settings-row" role="group" aria-label={`Remove the ${name} key?`}>
+        <div className="assistant-settings-row" role="group" aria-label={words.say('ai.ask-remove', { name })}>
           <span className="assistant-settings-ask" data-testid={`${testId}-ask`}>
-            Remove the {name} key?
+            {words.say('ai.ask-remove', { name })}
           </span>
           <span className="assistant-settings-actions">
             <IconButton
               icon="check"
               tone="danger"
-              aria-label={`Yes, remove the ${name} key`}
+              aria-label={words.say('ai.yes-remove', { name })}
               data-testid={`${testId}-confirm`}
               onPress={() => void remove()}
             />
-            <IconButton icon="close" aria-label={`Keep the ${name} key`} data-testid={`${testId}-keep`} onPress={() => setMode('idle')} />
+            <IconButton icon="close" aria-label={words.say('ai.keep-key', { name })} data-testid={`${testId}-keep`} onPress={() => setMode('idle')} />
           </span>
         </div>
       ) : null}
@@ -180,14 +182,14 @@ export function KeyRow({
           data-testid={`${testId}-verdict`}
           data-verdict={check.kind === 'done' ? check.verdict : 'checking'}
         >
-          {check.kind === 'done' ? verdictWords[check.verdict] : 'Checking…'}
+          {check.kind === 'done' ? verdictWords[check.verdict] : words.say('ai.checking')}
         </p>
       ) : null}
       {masked ? (
         <div className="assistant-settings-row">
-          <span className="assistant-settings-label">Model</span>
+          <span className="assistant-settings-label">{words.say('ai.model')}</span>
           <Picker
-            aria-label={`Model for your ${name} key`}
+            aria-label={words.say('ai.key-model', { name })}
             data-testid={`${testId}-model`}
             options={modelOptions(models, currentModel)}
             value={currentModel}

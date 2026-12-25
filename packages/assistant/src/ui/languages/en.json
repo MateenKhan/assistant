@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "language": "en",
+  "strings": {
+    "ui.no-match": "No match",
+    "ui.remove": "Remove {name}"
+  }
+}

@@ -9,12 +9,13 @@ export type Words = {
 };
 
 const PLACE = /\{([\w-]+)\}/g;
+const MOST_DECIMALS = 6;
 const RIGHT_TO_LEFT = new Set(['ar', 'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi']);
 
 function shownValue(value: string | number, language: string): string {
   if (typeof value === 'string') return value;
   try {
-    return new Intl.NumberFormat(language).format(value);
+    return new Intl.NumberFormat(language, { maximumFractionDigits: MOST_DECIMALS }).format(value);
   } catch {
     return String(value);
   }
@@ -28,7 +29,7 @@ export function fillText(template: string, values: TextValues, language: string)
 }
 
 export function directionOf(file: Pick<LanguageFile, 'language' | 'direction'>): TextDirection {
-  if (file.direction) return file.direction;
+  if (file.direction === 'rtl' || file.direction === 'ltr') return file.direction;
   const [name = '', script] = file.language.toLowerCase().split('-');
   return RIGHT_TO_LEFT.has(name) && script !== 'latn' ? 'rtl' : 'ltr';
 }

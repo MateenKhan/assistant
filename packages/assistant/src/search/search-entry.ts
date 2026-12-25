@@ -73,5 +73,5 @@ export function searchEntries(index: SearchIndex, query: string, limit: number, 
 }
 
 export function kindOf(kinds: Readonly<Record<string, SearchKind>>, kind: string): SearchKind {
-  return kinds[kind] ?? FALLBACK_KIND;
+  return kinds[kind] ?? kinds.other ?? FALLBACK_KIND;
 }

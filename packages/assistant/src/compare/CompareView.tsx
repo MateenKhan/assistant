@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { languageMarks, useLanguages } from '../language/language-context';
+import type { LanguageFile } from '../language/language-file';
+import { changedOnly } from '../language/labels-of';
+import { LanguageScope } from '../language/LanguageScope';
 import { IconButton } from '../ui/IconButton';
 import { Picker } from '../ui/Picker';
 import { Toggle } from '../ui/Toggle';
 import { CompareCard } from './CompareCard';
 import type { CompareModel, ComparePart, CompareRequest, CompareTurn } from './compare-events';
-import { ALL_MODELS, DEFAULT_COMPARE_SETTINGS, type CompareSettings } from './compare-settings';
+import { ALL_MODELS, compareLabels, compareWords, DEFAULT_COMPARE_LABELS, DEFAULT_COMPARE_SETTINGS, type CompareSettings } from './compare-settings';
 import { applyCompareEvent, EMPTY_COMPARE, finalAnswer, type CompareState } from './compare-state';
 import type { CompareTransport } from './compare-transport';
 import './compare.css';
@@ -15,12 +19,25 @@ export type CompareViewProps = {
   transport: CompareTransport;
   models?: readonly CompareModel[];
   settings?: Partial<CompareSettings>;
+  languages?: readonly LanguageFile[];
   onUseAnswer?: (answer: UsedAnswer) => void;
 };
 
-export function CompareView({ transport, models = [], settings, onUseAnswer }: CompareViewProps) {
+export function CompareView({ languages, ...view }: CompareViewProps) {
+  return (
+    <LanguageScope languages={languages}>
+      <CompareInLanguage {...view} />
+    </LanguageScope>
+  );
+}
+
+function CompareInLanguage({ transport, models = [], settings, onUseAnswer }: Omit<CompareViewProps, 'languages'>) {
+  const languages = useLanguages();
   const options = { ...DEFAULT_COMPARE_SETTINGS, ...settings };
-  const { labels } = options;
+  const labels = useMemo(
+    () => ({ ...compareLabels(compareWords(languages)), ...changedOnly(settings?.labels ?? {}, DEFAULT_COMPARE_LABELS) }),
+    [languages, settings?.labels],
+  );
   const [state, setState] = useState<CompareState>(EMPTY_COMPARE);
   const [chosenLeader, setChosenLeader] = useState<string | null>(null);
   const [combine, setCombine] = useState(options.combine);
@@ -75,7 +92,7 @@ export function CompareView({ transport, models = [], settings, onUseAnswer }: C
   };
 
   return (
-    <section className="assistant-root assistant-compare" aria-label={labels.view} data-testid="compare-view">
+    <section className="assistant-root assistant-compare" aria-label={labels.view} data-testid="compare-view" {...languageMarks(languages)}>
       <div className="assistant-compare-cards" data-testid="compare-cards">
         {state.cards.map((card) => (
           <CompareCard

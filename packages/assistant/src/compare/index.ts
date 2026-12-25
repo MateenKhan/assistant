@@ -10,3 +10,6 @@ export type { CompareCardProps } from './CompareCard';
 export { CompareCard } from './CompareCard';
 export type { CompareViewProps, UsedAnswer } from './CompareView';
 export { CompareView } from './CompareView';
+export type { LanguageFile } from '../language/language-file';
+export type { LanguageScopeProps } from '../language/LanguageScope';
+export { LanguageScope } from '../language/LanguageScope';

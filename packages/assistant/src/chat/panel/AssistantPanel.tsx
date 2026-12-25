@@ -4,10 +4,13 @@ import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
 import type { ChatTransport } from '../../browser/keys/chat-transport';
 import type { ColourRole, ThemeMode } from '../../config/assistant-config';
+import { useChatWords } from '../../chat-language/use-chat-words';
+import type { LanguageFile } from '../../language/language-file';
+import { LanguageScope } from '../../language/LanguageScope';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { IconButton } from '../../ui/IconButton';
 import { Composer, type ComposerMessage, type LastAnswer } from '../composer/Composer';
-import { COMPOSER_DEFAULTS, type ComposerSettings, type LoadMentions, type MentionItem, type ModelInfo } from '../composer/composer-settings';
+import { resolveComposerSettings, type ComposerSettings, type LoadMentions, type MentionItem, type ModelInfo } from '../composer/composer-settings';
 import type { MessageActions } from '../messages/message-actions';
 import { ChatWindow } from '../window/ChatWindow';
 import { ContextRing } from '../window/ContextRing';
@@ -74,6 +77,7 @@ export type AssistantPanelProps = {
   aiSettings?: AiSettingsProps;
   panel?: PanelSettingsInput;
   window?: PanelWindowInput;
+  languages?: readonly LanguageFile[];
   className?: string;
   'data-testid'?: string;
 };
@@ -101,7 +105,15 @@ function lastUserWords(messages: ConversationState['messages']): string | undefi
   return undefined;
 }
 
-export function AssistantPanel({
+export function AssistantPanel({ languages, ...panel }: AssistantPanelProps) {
+  return (
+    <LanguageScope languages={languages}>
+      <PanelInLanguage {...panel} />
+    </LanguageScope>
+  );
+}
+
+function PanelInLanguage({
   transport,
   renderMessages,
   settings,
@@ -120,11 +132,12 @@ export function AssistantPanel({
   window: windowInput,
   className,
   'data-testid': testId = 'assistant-panel',
-}: AssistantPanelProps) {
+}: Omit<AssistantPanelProps, 'languages'>) {
+  const words = useChatWords();
   const ownStore = useMemo(() => createConversationStore(transport, { parseWithoutAI }), [transport, parseWithoutAI]);
-  const panelSettings = useMemo(() => resolvePanelSettings(panel), [panel]);
+  const panelSettings = useMemo(() => resolvePanelSettings(panel, words), [panel, words]);
   const { labels } = panelSettings;
-  const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings), [windowInput?.settings]);
+  const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);
   const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput?.onFeedback);
   const store = windowed.store;
   const renderChanges = usePanelChanges({ actionHost, onFocusChange, changeCards, labels });
@@ -137,14 +150,14 @@ export function AssistantPanel({
   const chosenModel = useStore(store, (state) => state.model);
   const inWindow = windowInput !== undefined;
   const resolved = useMemo<ComposerSettings>(
-    () => ({ ...COMPOSER_DEFAULTS, ...(inWindow ? WINDOW_COMPOSER : {}), ...settings }),
-    [settings, inWindow],
+    () => resolveComposerSettings({ ...(inWindow ? WINDOW_COMPOSER : {}), ...settings }, words),
+    [settings, inWindow, words],
   );
   const attachments = useAttachments(resolved);
   const online = useOnline();
   const [dismissed, setDismissed] = useState<typeof problem>(null);
   const [dragging, setDragging] = useState(false);
-  const finder = usePanelSearch(search);
+  const finder = usePanelSearch(search, words);
   const searchHint = finder?.on ? finder.settings.labels.hint : null;
   const composerSettings = useMemo<ComposerSettings>(
     () => (searchHint ? { ...resolved, placeholder: searchHint } : resolved),

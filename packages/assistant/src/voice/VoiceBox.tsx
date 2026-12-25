@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useChatWords } from '../chat-language/use-chat-words';
 import { IconButton } from '../ui/IconButton';
 import { SoundLine } from './SoundLine';
 import type { VoiceApi } from './use-voice';
-import { VOICE_PRIVACY_NOTE } from './voice-settings';
 import './voice.css';
 
 export type VoiceBoxProps = {
@@ -17,6 +17,7 @@ function clock(seconds: number): string {
 }
 
 export function VoiceBox({ voice, barEveryMs, 'data-testid': testId }: VoiceBoxProps) {
+  const words = useChatWords();
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function VoiceBox({ voice, barEveryMs, 'data-testid': testId }: VoiceBoxP
   return (
     <div className="assistant-voice-box" data-testid={testId}>
       <p className="assistant-voice-words" aria-live="polite" data-testid={`${testId}-words`} data-empty={voice.words === '' || undefined}>
-        {voice.words === '' ? 'Listening' : voice.words}
+        {voice.words === '' ? words.say('voice.listening') : voice.words}
       </p>
       <div className="assistant-voice-row">
         {showBars && voice.levels ? (
@@ -41,11 +42,11 @@ export function VoiceBox({ voice, barEveryMs, 'data-testid': testId }: VoiceBoxP
         <span className="assistant-voice-timer" data-testid={`${testId}-timer`}>
           {clock(seconds)}
         </span>
-        <IconButton icon="close" aria-label="Cancel, send nothing" data-testid={`${testId}-cancel`} onPress={voice.cancel} />
-        <IconButton icon="send" tone="accent" aria-label="Stop and send" data-testid={`${testId}-send`} onPress={voice.stopAndSend} />
+        <IconButton icon="close" aria-label={words.say('voice.cancel')} data-testid={`${testId}-cancel`} onPress={voice.cancel} />
+        <IconButton icon="send" tone="accent" aria-label={words.say('voice.send')} data-testid={`${testId}-send`} onPress={voice.stopAndSend} />
       </div>
       <p className="assistant-voice-note" data-testid={`${testId}-note`}>
-        {VOICE_PRIVACY_NOTE}
+        {words.say('voice.privacy')}
       </p>
     </div>
   );

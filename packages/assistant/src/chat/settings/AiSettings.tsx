@@ -1,11 +1,13 @@
 import { useId, useMemo } from 'react';
 import type { KeyCheck } from '../../browser/keys/key-check';
 import type { KeyVault } from '../../browser/keys/key-vault';
+import { useChatWords } from '../../chat-language/use-chat-words';
 import { Icon } from '../../ui/Icon';
 import type { IconName } from '../../ui/icon-paths';
 import {
   PAY_ALLOWED,
   PAY_CHOICES,
+  aiSettingsTexts,
   resolveAiSettings,
   type AiSettingsInput,
   type AiSettingsValue,
@@ -26,13 +28,12 @@ export type AiSettingsProps = {
   'data-testid'?: string;
 };
 
-const PAY_WORDS: Readonly<Record<PayWith, { label: string; icon: IconName }>> = {
-  credits: { label: "This app's credits", icon: 'coins' },
-  'own-key': { label: 'Your own key', icon: 'key' },
-};
+const PAY_ICONS: Readonly<Record<PayWith, IconName>> = { credits: 'coins', 'own-key': 'key' };
 
 export function AiSettings({ settings: input, vault, keyCheck, credits, onChange, 'data-testid': testId = 'ai-settings' }: AiSettingsProps) {
   const settings = useMemo(() => resolveAiSettings(input), [input]);
+  const words = useChatWords();
+  const texts = useMemo(() => aiSettingsTexts(settings, words), [settings, words]);
   const group = useId();
   const choices = PAY_CHOICES.filter((choice) => PAY_ALLOWED[choice](settings));
 
@@ -41,7 +42,7 @@ export function AiSettings({ settings: input, vault, keyCheck, credits, onChange
       {choices.length > 0 ? (
         <section className="assistant-settings-section" aria-labelledby={`${group}-pay`}>
           <h3 className="assistant-settings-heading" id={`${group}-pay`}>
-            How you pay
+            {words.say('ai.pay')}
           </h3>
           <div className="assistant-settings-choices" role="radiogroup" aria-labelledby={`${group}-pay`}>
             {choices.map((choice) => (
@@ -53,8 +54,8 @@ export function AiSettings({ settings: input, vault, keyCheck, credits, onChange
                   checked={settings.payWith === choice}
                   onChange={() => onChange({ ...settings, payWith: choice })}
                 />
-                <Icon name={PAY_WORDS[choice].icon} size={20} />
-                <span>{PAY_WORDS[choice].label}</span>
+                <Icon name={PAY_ICONS[choice]} size={20} />
+                <span>{words.say(`ai.pay.${choice}`)}</span>
               </label>
             ))}
           </div>
@@ -69,11 +70,11 @@ export function AiSettings({ settings: input, vault, keyCheck, credits, onChange
         />
       ) : null}
       {settings.allowOwnKey ? (
-        <OwnKeysSection data-testid={`${testId}-keys`} settings={settings} vault={vault} keyCheck={keyCheck} />
+        <OwnKeysSection data-testid={`${testId}-keys`} settings={settings} verdictWords={texts.verdictWords} vault={vault} keyCheck={keyCheck} />
       ) : null}
       <VoiceSearchSection data-testid={testId} settings={settings} onChange={onChange} />
       <footer className="assistant-settings-section" data-testid={`${testId}-note`}>
-        {settings.allowOwnKey ? <p className="assistant-settings-note">{settings.storageNote}</p> : null}
+        {settings.allowOwnKey ? <p className="assistant-settings-note">{texts.storageNote}</p> : null}
         {settings.keptForNote !== '' ? (
           <p className="assistant-settings-note" data-testid={`${testId}-kept-for`}>
             {settings.keptForNote}

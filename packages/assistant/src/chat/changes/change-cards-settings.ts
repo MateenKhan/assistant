@@ -1,3 +1,7 @@
+import { chatWords, CHAT_ENGLISH } from '../../chat-language/chat-language';
+import type { Words } from '../../language/create-words';
+import { changedOnly, labelsOf } from '../../language/labels-of';
+
 export type ChangeLayout = 'auto' | 'phone' | 'desktop';
 
 export type ChangeCardsLabels = {
@@ -37,33 +41,20 @@ export type ChangeCardsSettingsInput = Partial<Omit<ChangeCardsSettings, 'labels
   readonly labels?: Partial<ChangeCardsLabels>;
 };
 
-const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
+const about = (words: Words, key: string) => (label: string) => words.say(key, { label });
+const counted = (words: Words, key: string) => (count: number) => words.count(key, count);
 
-export const CHANGE_CARDS_LABELS: Readonly<ChangeCardsLabels> = {
-  list: 'Proposed changes',
-  approve: (label) => `Approve: ${label}`,
-  dismiss: (label) => `Dismiss: ${label}`,
-  undo: (label) => `Undo: ${label}`,
-  keep: (label) => `Keep: ${label}`,
-  approveAll: 'Approve all',
-  undoAll: 'Undo all',
-  working: 'Working on it',
-  finishPreview: 'Keep or undo the change on screen first',
-  nothingWaiting: 'Nothing is waiting',
-  nothingApplied: 'Nothing is applied',
-  waiting: 'Waiting',
-  previewing: 'Preview',
-  applied: 'Applied',
-  dismissed: 'Dismissed',
-  undone: 'Undone',
-  failed: 'Failed',
-  failure: (label, reason) => `"${label}" failed: ${reason}`,
-  rolledBack: (count) => `${plural(count, 'The earlier change was', `The ${count} earlier changes were`)} rolled back.`,
-  rollbackFailed: (count) => `${count} ${plural(count, 'change', 'changes')} could not be rolled back.`,
-  assumptions: 'Assumed',
-  openQuestions: 'Open questions',
-  understoodWithoutAI: 'Understood without AI, no credits used',
-};
+export const changeCardsLabels = labelsOf<ChangeCardsLabels>('change', CHAT_ENGLISH, {
+  approve: about,
+  dismiss: about,
+  undo: about,
+  keep: about,
+  failure: (words, key) => (label, reason) => words.say(key, { label, reason }),
+  rolledBack: counted,
+  rollbackFailed: counted,
+});
+
+export const CHANGE_CARDS_LABELS: Readonly<ChangeCardsLabels> = changeCardsLabels(chatWords());
 
 export const CHANGE_CARDS_DEFAULTS: Readonly<ChangeCardsSettings> = {
   previewOnPhone: true,
@@ -72,6 +63,6 @@ export const CHANGE_CARDS_DEFAULTS: Readonly<ChangeCardsSettings> = {
   labels: CHANGE_CARDS_LABELS,
 };
 
-export function resolveChangeCardsSettings(input: ChangeCardsSettingsInput = {}): ChangeCardsSettings {
-  return { ...CHANGE_CARDS_DEFAULTS, ...input, labels: { ...CHANGE_CARDS_LABELS, ...input.labels } };
+export function resolveChangeCardsSettings(input: ChangeCardsSettingsInput = {}, words: Words = chatWords()): ChangeCardsSettings {
+  return { ...CHANGE_CARDS_DEFAULTS, ...input, labels: { ...changeCardsLabels(words), ...changedOnly(input.labels ?? {}, CHANGE_CARDS_LABELS) } };
 }

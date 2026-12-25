@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ChatErrorCode } from '../../chat-events';
 import { buildSearchIndex, type SearchEntry, type SearchIndex } from '../../search/search-entry';
+import type { Words } from '../../language/create-words';
 import type { OpenEntry } from './SearchResults';
 import { resolveSearchSettings, type SearchSettings, type SearchSettingsInput } from './search-settings';
 
@@ -19,10 +20,10 @@ export type PanelSearchState = {
 
 const NO_ENTRIES: readonly SearchEntry[] = [];
 
-export function usePanelSearch(search: PanelSearch | undefined): PanelSearchState | null {
+export function usePanelSearch(search: PanelSearch | undefined, words: Words): PanelSearchState | null {
   const entries = search?.entries ?? NO_ENTRIES;
   const index = useMemo(() => buildSearchIndex(entries), [entries]);
-  const settings = useMemo(() => resolveSearchSettings(search?.settings), [search?.settings]);
+  const settings = useMemo(() => resolveSearchSettings(search?.settings, words), [search?.settings, words]);
   const [on, setOn] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
   if (!search) return null;

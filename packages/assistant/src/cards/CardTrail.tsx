@@ -7,7 +7,9 @@ export function CardTrail({ card }: CardPartProps) {
   return (
     <ol className="assistant-card-trail" data-testid={`card-${card.id}-trail`}>
       {card.trail.map((place, index) => (
-        <li key={index}>{words.text(place)}</li>
+        <li key={index}>
+          <bdi>{words.text(place)}</bdi>
+        </li>
       ))}
     </ol>
   );

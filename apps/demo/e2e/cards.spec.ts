@@ -186,3 +186,64 @@ test('the buttons under the last answer are whole, not cut by the end of the lis
   });
   expect(covered).toEqual([true, true, true]);
 });
+
+test('the whole chat follows the language, and turns round for a language read from the right', async ({ page }) => {
+  await page.goto('/cards?lang=hi');
+  const chat = page.getByTestId('assistant-panel');
+  await expect(chat).toHaveAttribute('lang', 'hi');
+  await expect(page.getByTestId('assistant-panel-composer-input')).toHaveAttribute('placeholder', 'कुछ भी पूछें');
+  await expect(page.getByTestId('assistant-panel-composer-send')).toHaveAttribute('aria-label', 'भेजें');
+  await expect(page.getByTestId('assistant-panel-empty-line')).toHaveText('आप क्या जानना चाहते हैं?');
+  await page.goto('/cards?lang=ur');
+  await expect(chat).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByTestId('assistant-panel-composer-input')).toHaveAttribute('placeholder', 'کچھ بھی پوچھیں');
+  const middle = async (id: string): Promise<number> => {
+    const box = await page.getByTestId(id).boundingBox();
+    return box!.x + box!.width / 2;
+  };
+  expect(await middle('assistant-panel-composer-send')).toBeLessThan((await middle('assistant-panel')) - 50);
+  await page.getByTestId('assistant-panel-empty-example-0').click();
+  await expect(page.locator('article.assistant-card').first()).toBeVisible();
+  const [question, list] = await Promise.all([page.locator('.assistant-question-box').first().boundingBox(), page.getByTestId('cards-messages').boundingBox()]);
+  expect(question!.x - list!.x).toBeLessThan(list!.x + list!.width - (question!.x + question!.width));
+  expect(await sticksOut(page)).toEqual([]);
+});
+
+test('a language picked from the list changes the chat and keeps what is typed', async ({ page }) => {
+  await page.goto('/cards');
+  const field = page.getByTestId('assistant-panel-composer-input');
+  await field.fill('half a question');
+  await page.getByTestId('cards-language-input').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('assistant-panel-composer-send')).toHaveAttribute('aria-label', 'भेजें');
+  await expect(field).toHaveValue('half a question');
+});
+
+test('mixed languages stay in the right order when the chat is read from the right', async ({ page }) => {
+  await page.goto('/changes?lang=ur');
+  const values = page.locator('.assistant-change-values').first();
+  await expect(values).toHaveText('1800 mm → 2400 mm');
+  const [before, arrow, after] = await Promise.all(['.assistant-change-before', '.assistant-arrow', '.assistant-change-after'].map((part) => values.locator(part).boundingBox()));
+  expect(before!.x).toBeGreaterThan(arrow!.x);
+  expect(arrow!.x).toBeGreaterThan(after!.x);
+  expect(before!.width).toBeGreaterThan(40);
+  await open(page, 'shelf', '?lang=ur');
+  const places = await page.getByTestId('card-add-shelf-trail').locator('bdi').evaluateAll((all) => all.map((place) => place.getBoundingClientRect().x));
+  expect(places.length).toBeGreaterThan(1);
+  expect([...places].sort((a, b) => b - a)).toEqual(places);
+});
+
+test('no page of the chat sticks out sideways in Hindi or when read from the right', async ({ page }) => {
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const language of ['hi', 'ur']) {
+      for (const path of ['/chat-window', '/settings', '/changes']) {
+        await page.goto(`${path}?lang=${language}`);
+        await expect(page.locator(`[lang="${language}"]`).first()).toBeVisible();
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(over, `${path} ${language} ${width}`).toBeLessThanOrEqual(0);
+      }
+    }
+  }
+});

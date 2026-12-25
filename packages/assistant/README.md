@@ -296,14 +296,12 @@ createChatHandler({ chain, grounding: { search, embedder, appName: 'My App', ans
 
 ```tsx
 import { CardList } from '@jugaaadi/assistant/cards';
-import hindi from '@jugaaadi/assistant/languages/cards.hi.json';
-import myHindi from './my-texts.hi.json';
 
 <MessageList
   messages={toListMessages(view)}
   onAsk={view.ask}
   renderCards={(message) => (
-    <CardList cards={message.cards} languages={[myHindi, hindi]} settings={{ layout: 'grid' }} onAsk={view.ask} onPress={press} />
+    <CardList cards={message.cards} settings={{ layout: 'grid' }} onAsk={view.ask} onPress={press} />
   )}
 />
 ```
@@ -313,8 +311,32 @@ Copy `cards` from each panel message to the list message. An app with its own me
 - **Buttons:** `ask` asks a question in the chat and `link` opens an address. Any other button calls `onPress(card, action)`. What it returns is shown on the card: `{ text, tone, actions, choices }`, so a confirm button can turn into Undo, or a card can ask which one is meant. While a promise is open, one press counts.
 - **Settings** (`CARD_DEFAULTS`), all JSON: `layout` (`list` or `grid`), `parts` (which parts show, and in which order), `maxShown`, `steps` (`folded` or `open`), `linksOpen`, `locale` for prices, such as `en-IN` for ₹1,25,000 (without it, the language of the first file).
 - **Your own kind of card:** `kinds={{ product: MyProductCard }}` draws cards with that `kind` your way.
-- **Languages:** a text is a plain string or `{ "key": "...", "values": {} }`, which names a string in a language file: `{ "version": 1, "language": "hi", "strings": { "wardrobe.title": "..." } }`. Give the files in order; a text missing in one is taken from the next, and the last is the English of the library. Plural forms are keys ending in `.one` and `.other`. Languages such as Urdu and Arabic run from right to left. The library has its own texts in English and Hindi (`languages/cards.<language>.json`).
+- **Languages:** a text is a plain string or `{ "key": "...", "values": {} }`, which names a string in a language file: `{ "version": 1, "language": "hi", "strings": { "wardrobe.title": "..." } }`. Inside the panel the cards use the languages of the panel; anywhere else, give `languages` to `CardList`. See [In any language](#in-any-language).
 - **Kept chats:** the cards of an answer are saved and exported with it.
+
+#### In any language
+
+Every text of the chat comes from a language file: buttons, notices, settings, the list of chats, search, proposed changes, voice, the cards, and an exported chat. A file is plain JSON:
+
+```json
+{ "version": 1, "language": "hi", "strings": { "composer.placeholder": "कुछ भी पूछें" } }
+```
+
+Give the files to the panel, your own first:
+
+```tsx
+import hindi from '@jugaaadi/assistant/languages/hi.json';
+import myHindi from './my-texts.hi.json';
+
+<AssistantPanel transport={transport} renderMessages={renderMessages} languages={[myHindi, hindi]} />
+```
+
+- **Order:** a text missing in one file is taken from the next, and the last is the English of the library. So a file with two texts changes just those two, in English as well.
+- **What comes with the library:** English and Hindi. `languages/hi.json` holds everything; `chat.hi.json`, `cards.hi.json`, `compare.hi.json` and `controls.hi.json` hold one part each, for a small app. For another language, copy `languages/en.json` and translate it.
+- **Direction:** Urdu, Arabic and other languages written from the right turn the whole chat round. `"direction": "rtl"` in a file sets it by hand. Each message keeps the direction of its own words.
+- **Plural forms** are keys ending in `.one`, `.other` and so on, as each language needs. Dates and numbers are written the way of the first language.
+- **Outside the panel**, wrap any part in `<LanguageScope languages={[...]}>`. A saved chats store takes `languages` for the name of a new chat and for exports.
+- `labels` and other texts given in the settings of a part still win over the files. The video editor and music composer are in English for now.
 
 ### 3. The video editor and music composer
 
@@ -343,6 +365,7 @@ The paid features (60 fps export, films over 10 minutes, the music maker and the
 - Change cards: each change the assistant proposes can be approved, dismissed or undone (`actionHost`).
 - AI settings: pay with the app's credits or the user's own key; a key only shows its last four characters.
 - Cards under an answer: products, guides, warnings and changes as plain JSON, picked by the search, in any language (`cards`).
+- Any language: every text of the chat comes from a JSON language file, also from right to left. English and Hindi are included (`languages`).
 - Compare: one question to several models side by side, with a leader the user picks.
 - A video editor and a music composer with its groove pad.
 
@@ -354,7 +377,7 @@ The paid features (60 fps export, films over 10 minutes, the music maker and the
 | `@jugaaadi/assistant/server` | The Node part that talks to AI providers |
 | `@jugaaadi/assistant/files` | Not built yet: an empty placeholder for the file browser and code editor add-on |
 | `@jugaaadi/assistant/cards` | Cards under an answer: products, guides, warnings and changes |
-| `@jugaaadi/assistant/languages/cards.en.json` | The texts of the cards, one file for each language |
+| `@jugaaadi/assistant/languages/hi.json` | Every text of the chat in one language; also `en.json`, and one file for each part, such as `cards.hi.json` |
 | `@jugaaadi/assistant/compare` | Several models on one task, side by side |
 | `@jugaaadi/assistant/pictures` | Not built yet: an empty placeholder for the image generation add-on |
 | `@jugaaadi/assistant/video-editor` | Video editor add-on |

@@ -117,7 +117,7 @@ export type MarkdownTextProps = {
 export const MarkdownText = memo(function MarkdownText({ text }: MarkdownTextProps) {
   const { answerAllows } = useMessageSettings();
   return (
-    <div className="assistant-md" data-testid="markdown">
+    <div className="assistant-md" dir="auto" data-testid="markdown">
       <Markdown options={cachedOptions(answerAllows)}>{text}</Markdown>
     </div>
   );

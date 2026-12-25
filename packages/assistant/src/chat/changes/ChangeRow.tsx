@@ -46,7 +46,12 @@ export function ChangeRow({ change, status, labels, blockedReason, testId, onAct
         {hasValues ? (
           <span className="assistant-change-values" data-testid={`${rowId}-values`}>
             {change.before !== undefined ? <span className="assistant-change-before">{change.before}</span> : null}
-            {change.before !== undefined && change.after !== undefined ? <span aria-hidden="true">{' → '}</span> : null}
+            {change.before !== undefined && change.after !== undefined ? (
+              <span aria-hidden="true">
+                {' '}
+                <span className="assistant-arrow">→</span>{' '}
+              </span>
+            ) : null}
             {change.after !== undefined ? <span className="assistant-change-after">{change.after}</span> : null}
           </span>
         ) : null}

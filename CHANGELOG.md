@@ -9,12 +9,23 @@
 - The search picks the cards: a `KnowledgeEntry` can carry an `answerCard`, and `answerCards` on the grounding sends the cards of the entries it found in a new `cards` event. No extra model call, and nothing of a card goes to the model. `howToCard` makes a card from a how-to guide. Off by default.
 - The own-key route brings the cards too. With `withoutKey: 'cards'` they take the place of the plain text card.
 - `MessageList` takes `renderCards`; panel messages and list messages carry `cards`. An answer that failed before its first word stays in the chat when it has cards.
-- Every text of a card can come from a language file, plain JSON with plural forms, numbers written the way of the language, and right-to-left languages. English and Hindi come with the library as `languages/cards.<language>.json`.
+- Every text of a card can come from a language file.
 - Cards are saved and exported with a chat. The saved format is now version 2; files of version 1 are still read.
 - Three new icons: `warning`, `target` and `cart`.
 
+### Every text from a language file
+
+- `AssistantPanel` takes `languages`, a list of plain JSON files. Every text of the chat comes from them: buttons, notices, AI settings, the window and its list, messages, search, proposed changes, voice, compare and exported chats. A text missing in one file is taken from the next, and at last from the English of the library.
+- English and Hindi come with the library: `languages/hi.json` holds everything, and `chat`, `cards`, `compare` and `controls` have a file each.
+- Languages written from the right turn the whole chat round, and each message keeps the direction of its own words.
+- `LanguageScope` gives the languages to parts used outside the panel; `CompareView` and `CardList` also take `languages`, and so does the saved chats store.
+- The English texts are the same as before, and `labels` given by the app still win. An app that changes nothing sees no change.
+- New texts that had no setting until now: the notices, the AI settings, voice problems, refused files and the empty list of a picker.
+- A key that cannot be saved throws a `KeyProblemError` with a `problem` code, so an app can word it.
+
 ### Fixed
 
+- "1 seconds" in the AI settings reads "1 second".
 - The row of buttons under the last answer was cut off at the end of the list on a desktop.
 
 ## 0.4.1 (2026-12-23)

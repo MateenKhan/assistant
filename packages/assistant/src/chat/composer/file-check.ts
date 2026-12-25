@@ -1,6 +1,8 @@
-import type { ComposerSettings } from './composer-settings';
+import { COMPOSER_DEFAULTS, type ComposerSettings } from './composer-settings';
 
 export type FileVerdict = { ok: true } | { ok: false; reason: string };
+
+export type FileRules = Pick<ComposerSettings, 'acceptedKinds' | 'acceptedLabel' | 'maxFileBytes'> & Partial<Pick<ComposerSettings, 'wrongKind' | 'tooLarge'>>;
 
 type FileFacts = Pick<File, 'name' | 'type' | 'size'>;
 
@@ -15,14 +17,15 @@ function kindMatches(type: string, pattern: string): boolean {
   return pattern.endsWith('/*') ? type.startsWith(pattern.slice(0, -1)) : type === pattern;
 }
 
-export function checkFile(file: FileFacts, settings: Pick<ComposerSettings, 'acceptedKinds' | 'acceptedLabel' | 'maxFileBytes'>): FileVerdict {
+export function checkFile(file: FileFacts, settings: FileRules): FileVerdict {
+  const { wrongKind, tooLarge } = { ...COMPOSER_DEFAULTS, ...settings };
   if (!settings.acceptedKinds.some((pattern) => kindMatches(file.type, pattern))) {
-    return { ok: false, reason: `${file.name} was not added: this box takes ${settings.acceptedLabel} only.` };
+    return { ok: false, reason: wrongKind(file.name, settings.acceptedLabel) };
   }
   if (file.size > settings.maxFileBytes) {
     return {
       ok: false,
-      reason: `${file.name} was not added: it is ${megabytes(file.size)} and the most this box takes is ${megabytes(settings.maxFileBytes)}.`,
+      reason: tooLarge(file.name, megabytes(file.size), megabytes(settings.maxFileBytes)),
     };
   }
   return { ok: true };

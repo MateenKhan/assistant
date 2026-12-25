@@ -91,7 +91,7 @@ export function createChatsStore(transport: ChatTransport, input: ChatsSettingsI
     info,
     exportChat: async (id, kind) => {
       const chat = await whole(id);
-      return chat ? exportChats([chat], kind, { now: settings.now() }) : null;
+      return chat ? exportChats([chat], kind, { now: settings.now(), languages: settings.languages }) : null;
     },
     exportAll,
     importChats: addImported,
@@ -407,7 +407,7 @@ export function createChatsStore(transport: ChatTransport, input: ChatsSettingsI
       const chat = await whole(head.id);
       if (chat && chat.messages.length > 0) chats.push(chat);
     }
-    return exportChats(chats, kind, { now: settings.now() });
+    return exportChats(chats, kind, { now: settings.now(), languages: settings.languages });
   }
 
   async function addImported(text: string): Promise<ImportReport> {
