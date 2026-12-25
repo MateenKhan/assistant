@@ -23,10 +23,13 @@
     "composer.placeholder": "کچھ بھی پوچھیں",
     "window.emptyLine": "آپ کیا جاننا چاہتے ہیں؟",
     "window.greeting.afternoon": "السلام علیکم",
+    "window.greeting.afternoon.named": "السلام علیکم، {name}",
     "window.greeting.evening": "شام بخیر",
+    "window.greeting.evening.named": "شام بخیر، {name}",
     "window.greeting.morning": "صبح بخیر",
-    "window.greeting.named": "{greeting}، {name}",
-    "window.greeting.night": "السلام علیکم",
+    "window.greeting.morning.named": "صبح بخیر، {name}",
+    "window.greeting.night": "رات گئے تک کام؟",
+    "window.greeting.night.named": "{name}، رات گئے تک کام؟",
     "window.unnamed": "نئی چیٹ",
     "panel.waiting": "آپ کا جواب تیار ہو رہا ہے"
   }

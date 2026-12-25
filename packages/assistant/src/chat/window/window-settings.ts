@@ -109,10 +109,7 @@ export const windowLabels = labelsOf<WindowLabels>('window', CHAT_ENGLISH, {
   deleted: (words, key) => (name) => words.say(key, { name }),
   cleared: (words, key) => (name) => words.say(key, { name }),
   context: (words, key) => (percent) => words.say(key, { percent }),
-  greeting: (words, key) => (part, name) => {
-    const greeting = words.say(`${key}.${part}`);
-    return name ? words.say(`${key}.named`, { greeting, name }) : greeting;
-  },
+  greeting: (words, key) => (part, name) => (name ? words.say(`${key}.${part}.named`, { name }) : words.say(`${key}.${part}`)),
   askExample: (words, key) => (question) => words.say(key, { question }),
 });
 

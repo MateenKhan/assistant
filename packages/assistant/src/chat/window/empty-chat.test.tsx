@@ -43,7 +43,7 @@ describe('an empty chat', () => {
     [8, 'Good morning'],
     [13, 'Good afternoon'],
     [19, 'Good evening'],
-    [2, 'Hello'],
+    [2, 'Working late?'],
   ])('greets by the time of day at %i', (hour, greeting) => {
     at(hour);
     show(resolveWindowSettings());
@@ -68,6 +68,14 @@ describe('an empty chat', () => {
     at(8);
     show(resolveWindowSettings({ personName: 'आशा' }, chatWords([hindi])));
     expect(text('greeting')).toBe('सुप्रभात, आशा');
+  });
+
+  it('puts the name inside the question it asks at night, where each language wants it', () => {
+    at(2);
+    show(resolveWindowSettings({ personName: 'Asha' }));
+    expect(text('greeting')).toBe('Working late, Asha?');
+    show(resolveWindowSettings({ personName: 'आशा' }, chatWords([hindi])));
+    expect(text('greeting')).toBe('आशा, देर रात तक काम?');
   });
 
   it('changes the greeting while the chat stays open', () => {
