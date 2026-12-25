@@ -93,6 +93,28 @@
   }
 }
 
+.assistant-composer[data-look='window'][data-dictation] .assistant-composer-box {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'previews previews previews' 'field tools actions';
+  align-items: end;
+  padding: var(--assistant-window-space-1);
+}
+
+.assistant-composer[data-look='window'][data-dictation] .assistant-composer-box > .assistant-voice-box {
+  grid-column: 1 / -1;
+}
+
+.assistant-composer[data-look='window'][data-dictation] .assistant-composer-tools,
+.assistant-composer[data-look='window'][data-dictation] .assistant-composer-actions {
+  min-height: 2.5rem;
+}
+
+@container (max-width: 22rem) {
+  .assistant-composer[data-look='window'][data-dictation][data-tools='2'] .assistant-composer-box {
+    grid-template-areas: 'previews previews previews' 'field field field' 'tools tools actions';
+  }
+}
+
 .assistant-composer-previews {
   display: flex;
   flex-wrap: wrap;

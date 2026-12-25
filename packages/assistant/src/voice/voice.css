@@ -18,6 +18,16 @@
   color: var(--assistant-quiet-text);
 }
 
+.assistant-voice-box[data-dictation] .assistant-voice-words {
+  max-height: 8.5rem;
+  overflow-y: auto;
+}
+
+.assistant-voice-box[data-finishing] .assistant-voice-pulse {
+  animation: none;
+  opacity: 0.35;
+}
+
 .assistant-voice-row {
   display: flex;
   align-items: center;

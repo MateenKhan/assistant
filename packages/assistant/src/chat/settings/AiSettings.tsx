@@ -72,14 +72,16 @@ export function AiSettings({ settings: input, vault, keyCheck, credits, onChange
         <OwnKeysSection data-testid={`${testId}-keys`} settings={settings} vault={vault} keyCheck={keyCheck} />
       ) : null}
       <VoiceSearchSection data-testid={testId} settings={settings} onChange={onChange} />
-      <footer className="assistant-settings-section" data-testid={`${testId}-note`}>
-        {settings.allowOwnKey ? <p className="assistant-settings-note">{settings.storageNote}</p> : null}
-        {settings.keptForNote !== '' ? (
-          <p className="assistant-settings-note" data-testid={`${testId}-kept-for`}>
-            {settings.keptForNote}
-          </p>
-        ) : null}
-      </footer>
+      {settings.allowOwnKey || settings.keptForNote !== '' ? (
+        <footer className="assistant-settings-section" data-testid={`${testId}-note`}>
+          {settings.allowOwnKey ? <p className="assistant-settings-note">{settings.storageNote}</p> : null}
+          {settings.keptForNote !== '' ? (
+            <p className="assistant-settings-note" data-testid={`${testId}-kept-for`}>
+              {settings.keptForNote}
+            </p>
+          ) : null}
+        </footer>
+      ) : null}
     </div>
   );
 }

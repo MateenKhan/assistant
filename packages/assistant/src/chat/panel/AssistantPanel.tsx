@@ -136,9 +136,17 @@ export function AssistantPanel({
   const problem = useStore(store, (state) => state.problem);
   const chosenModel = useStore(store, (state) => state.model);
   const inWindow = windowInput !== undefined;
+  const chosenVoice = aiSettings?.settings?.voice;
   const resolved = useMemo<ComposerSettings>(
-    () => ({ ...COMPOSER_DEFAULTS, ...(inWindow ? WINDOW_COMPOSER : {}), ...settings }),
-    [settings, inWindow],
+    () => ({ ...COMPOSER_DEFAULTS, ...(inWindow ? WINDOW_COMPOSER : {}), ...chosenVoice, ...settings }),
+    [settings, inWindow, chosenVoice],
+  );
+  const sheetSettings = useMemo<AiSettingsProps | undefined>(
+    () =>
+      aiSettings && resolved.dictationOnly
+        ? { ...aiSettings, settings: { ...aiSettings.settings, voice: { ...chosenVoice, dictationOnly: true } } }
+        : aiSettings,
+    [aiSettings, chosenVoice, resolved.dictationOnly],
   );
   const attachments = useAttachments(resolved);
   const online = useOnline();
@@ -249,8 +257,8 @@ export function AssistantPanel({
           )
         }
         overlay={
-          showSettings && sheetOpen && aiSettings ? (
-            <SettingsSheet settings={aiSettings} labels={labels} onClose={() => setSheetOpen(false)} data-testid={`${testId}-sheet`} />
+          showSettings && sheetOpen && sheetSettings ? (
+            <SettingsSheet settings={sheetSettings} labels={labels} onClose={() => setSheetOpen(false)} data-testid={`${testId}-sheet`} />
           ) : null
         }
         onOpenSettings={showSettings ? () => setSheetOpen(true) : undefined}
@@ -269,6 +277,7 @@ export function AssistantPanel({
             tools={<ContextRing value={windowInput.context ?? windowed.context} />}
             drafts={windowed.drafts}
             lastQuestion={lastQuestion}
+            session={store}
             onSend={onSend}
             onStop={() => store.getState().stop()}
             data-testid={`${testId}-composer`}
@@ -360,13 +369,14 @@ export function AssistantPanel({
           mentions={mentions}
           model={model}
           lastAnswer={lastAnswer}
+          session={store}
           onSend={onSend}
           onStop={() => store.getState().stop()}
           data-testid={`${testId}-composer`}
         />
       </div>
-      {showSettings && sheetOpen && aiSettings ? (
-        <SettingsSheet settings={aiSettings} labels={labels} onClose={closeSheet} data-testid={`${testId}-sheet`} />
+      {showSettings && sheetOpen && sheetSettings ? (
+        <SettingsSheet settings={sheetSettings} labels={labels} onClose={closeSheet} data-testid={`${testId}-sheet`} />
       ) : null}
     </ThemeScope>
   );

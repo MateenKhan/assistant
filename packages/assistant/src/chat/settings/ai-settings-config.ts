@@ -1,6 +1,7 @@
 import type { KeyVerdict } from '../../browser/keys/key-check';
 import { DEFAULT_MODELS, PROVIDER_IDS, type ProviderId } from '../../browser/keys/providers';
 import { VOICE_DEFAULTS, type ReadAloudMode, type VoiceSettings } from '../../voice/voice-settings';
+import { VOICE_LANGUAGES } from './voice-languages';
 
 export type PayWith = 'credits' | 'own-key';
 
@@ -32,7 +33,7 @@ export type AiSettingsValue = {
   verdictWords: Readonly<Record<KeyVerdict, string>>;
 };
 
-export type AiSettingsInput = Partial<AiSettingsValue>;
+export type AiSettingsInput = Partial<Omit<AiSettingsValue, 'voice'>> & { voice?: Partial<VoiceSettings> };
 
 export const PAY_CHOICES: readonly PayWith[] = ['credits', 'own-key'];
 
@@ -62,7 +63,7 @@ export const AI_SETTINGS_DEFAULTS: Readonly<AiSettingsValue> = {
   },
   voice: VOICE_DEFAULTS,
   quietChoicesMs: [1000, 1500, 2000, 3000],
-  languages: ['', 'en-US', 'en-GB', 'en-IN', 'hi-IN', 'es-ES', 'fr-FR', 'de-DE', 'ar-SA'],
+  languages: ['', ...VOICE_LANGUAGES.map((language) => language.tag)],
   searchWhenAiCannot: true,
   storageNote: 'Your keys are stored encrypted in this browser and go only to their provider.',
   keptForNote: '',
@@ -76,7 +77,7 @@ export const AI_SETTINGS_DEFAULTS: Readonly<AiSettingsValue> = {
 };
 
 export function resolveAiSettings(input: AiSettingsInput | undefined): AiSettingsValue {
-  const merged: AiSettingsValue = { ...AI_SETTINGS_DEFAULTS, ...input };
+  const merged: AiSettingsValue = { ...AI_SETTINGS_DEFAULTS, ...input, voice: { ...AI_SETTINGS_DEFAULTS.voice, ...input?.voice } };
   if (PAY_ALLOWED[merged.payWith](merged)) return merged;
   const allowed = PAY_CHOICES.find((choice) => PAY_ALLOWED[choice](merged));
   return allowed ? { ...merged, payWith: allowed } : merged;
