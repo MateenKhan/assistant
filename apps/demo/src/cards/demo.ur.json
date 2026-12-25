@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "language": "ur",
+  "strings": {
+    "example.products": "چھوٹے بیڈروم کے لیے کون سی الماری ٹھیک ہے؟",
+    "example.shelf": "شیلف کیسے لگائیں؟",
+    "products.answer": "چھوٹے بیڈروم کے لیے یہ تین چیزیں ٹھیک ہیں۔",
+    "products.for-small-rooms": "چھوٹے کمروں کے لیے بہترین",
+    "wardrobe.title": "شیشے والی سلائیڈنگ الماری",
+    "table.title": "دراز والی پڑھائی کی میز",
+    "kitchen.title": "ہلکے سبز رنگ کی کچن کیبنٹ",
+    "price.with-fitting": "فٹنگ کے ساتھ",
+    "fact.width": "چوڑائی",
+    "fact.depth": "گہرائی",
+    "fact.inches": "{size} انچ",
+    "action.ask": "اس کے بارے میں پوچھیں",
+    "action.place": "میرے کمرے میں لگائیں",
+    "action.show": "مجھے دکھائیں",
+    "action.undo": "واپس لیں",
+    "placed": "آپ کے کمرے میں لگا دیا۔",
+    "shelf.answer": "الماری کا وہ حصہ چنیں جہاں شیلف چاہیے، پھر اسے لگائیں۔",
+    "shelf.title": "شیلف لگائیں"
+  }
+}

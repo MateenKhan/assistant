@@ -76,6 +76,12 @@ export type {
 export { startKnowledgeSync } from './knowledge/sync';
 
 export type { ChatCard, ChatNoticeReason, ChatSource } from '../chat-events';
+export type { AnswerCard, CardAction, CardChange, CardFact, CardPicture, CardPrice, CardSteps, CardTone } from '../card-data/answer-card';
+export { CARD_SCHEMA } from '../card-data/card-schema';
+export type { CardsProblem } from '../card-data/read-cards';
+export { checkCards } from '../card-data/read-cards';
+export type { AnswerCardsOptions } from './chat/grounding/answer-cards';
+export { ANSWER_CARDS_MAX, howToCard } from './chat/grounding/answer-cards';
 export type {
   GroundingMiss,
   GroundingMissReason,

@@ -29,6 +29,10 @@ export type Feature = { title: string; text: string };
 
 export const NEW_FEATURES: readonly Feature[] = [
   {
+    title: 'Cards under an answer',
+    text: 'Products with pictures and prices, guides with steps, warnings and changes with Undo. Plain JSON, picked by the search, in any language.',
+  },
+  {
     title: 'Many chats, kept on the device',
     text: 'New, open, rename, pin, delete with Undo and search. Chats stay in the browser, with a size limit, and export to .md or .json.',
   },
@@ -51,12 +55,13 @@ export const PARTS: readonly Feature[] = [
   { title: 'A server part', text: 'A Node handler that talks to Claude, OpenAI, Gemini and DeepSeek, with limits and failover.' },
   { title: 'Answers from your own pages', text: 'The chat answers only from your entries and shows the pages it used as sources.' },
   { title: 'Their own key', text: "A person can chat with their own key, sealed in the browser and sent to the provider directly." },
-  { title: 'Add-ons on demand', text: 'Files, compare, pictures and the video editor load only when you import them.' },
+  { title: 'Add-ons on demand', text: 'Cards, files, compare, pictures and the video editor load only when you import them.' },
 ];
 
 export type DemoLink = { path: string; name: string; text: string };
 
 export const DEMO_PAGES: readonly DemoLink[] = [
+  { path: '/cards', name: 'Cards', text: 'Products, guides, warnings and changes, in English, Hindi and Urdu' },
   { path: '/chat-window', name: 'Chat window', text: 'The full window with tabs and a list of chats' },
   { path: '/chat-panel', name: 'Chat panel', text: 'The panel on its own' },
   { path: '/messages', name: 'Messages', text: 'Questions, answers and code blocks' },

@@ -1,11 +1,13 @@
+import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChatAbout, ChatCard, ChatErrorCode, ChatEvent, ChatSource } from '../../chat-events';
+import { drawableCards } from '../../card-data/read-cards';
 import { givenQuery } from '../../question/read-question';
 import type { ChatMessage } from '../keys/chat-transport';
 import { resolveHeaders, type HeaderSource } from './server-transport';
 
 export type GroundingReply =
   | { kind: 'notice'; events: ChatEvent[] }
-  | { kind: 'answer'; sources: ChatSource[]; cards?: ChatCard[]; system: string; maxOutputTokens: number }
+  | { kind: 'answer'; sources: ChatSource[]; cards?: ChatCard[]; answerCards?: AnswerCard[]; system: string; maxOutputTokens: number }
   | { kind: 'error'; code: ChatErrorCode };
 
 export type GroundGate = { about?: ChatAbout; sorry?: string };
@@ -66,10 +68,18 @@ export function parseGroundingReply(value: unknown): GroundingReply {
     const events = noticeEvents(value.events);
     return events ? { kind: 'notice', events } : UNAVAILABLE;
   }
-  const { sources, system, maxOutputTokens, cards } = value;
+  const { sources, system, maxOutputTokens, cards, answerCards } = value;
   const capped = typeof maxOutputTokens === 'number' && Number.isFinite(maxOutputTokens) && maxOutputTokens > 0;
   if (value.kind !== 'answer' || !isSources(sources) || typeof system !== 'string' || system === '' || !capped) return UNAVAILABLE;
-  return isCards(cards) ? { kind: 'answer', sources, cards, system, maxOutputTokens } : { kind: 'answer', sources, system, maxOutputTokens };
+  const shown = drawableCards(answerCards);
+  return {
+    kind: 'answer',
+    sources,
+    ...(isCards(cards) ? { cards } : {}),
+    ...(shown.length > 0 ? { answerCards: shown } : {}),
+    system,
+    maxOutputTokens,
+  };
 }
 
 async function readReply(response: Response): Promise<GroundingReply> {

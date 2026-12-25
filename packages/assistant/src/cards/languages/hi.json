@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "language": "hi",
+  "strings": {
+    "cards.list": "कार्ड",
+    "cards.shown": "{total} में से {shown} कार्ड",
+    "cards.show-all.other": "सभी {count} कार्ड दिखाएँ",
+    "card.action": "{action}: {title}",
+    "card.after": "बाद में",
+    "card.before": "पहले",
+    "card.choose": "{choice} चुनें",
+    "card.failed": "यह नहीं हो पाया। फिर कोशिश करें।",
+    "card.new-tab": "{title}, नए टैब में खुलेगा",
+    "card.price-was": "पहले की कीमत",
+    "card.steps.one": "{count} चरण",
+    "card.steps.other": "{count} चरण",
+    "card.working": "काम चल रहा है",
+    "tone.danger": "समस्या",
+    "tone.good": "ठीक है",
+    "tone.waiting": "ध्यान दें"
+  }
+}

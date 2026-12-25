@@ -295,7 +295,7 @@ function withTurnEvent(events: ChatEvent[], turn: ChatEvent): ChatEvent[] {
   return done < 0 ? [...events, turn] : [...events.slice(0, done), turn, ...events.slice(done)];
 }
 
-async function savedResponse(settings: Settings, asked: Asked, closing: Closing, saved: SavedAnswer): Promise<Response> {
+async function savedResponse(settings: Settings, asked: Asked, closing: Closing, saved: SavedAnswer, cards: readonly ChatEvent[]): Promise<Response> {
   const { identity, first, secrets, meter } = asked;
   const now = Date.now();
   const spent: CallUsage = { ...(meter?.spent ?? { inputTokens: 0, outputTokens: 0 }), cached: true };
@@ -309,6 +309,7 @@ async function savedResponse(settings: Settings, asked: Asked, closing: Closing,
     history: { sent: 'none', turns: 0, notes: 0 },
   };
   return eventsResponse([
+    ...cards,
     ...savedEvents({ ...closing, answer: saved.text, now }, saved),
     { type: 'usage', ...spent, credits, ...details },
     { type: 'done' },
@@ -363,7 +364,8 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
   const found = finding?.kind === 'answer' ? finding.found : [];
   const turn = memory ? await prepareTurn({ memory, body, notes, reading, found, fixed: system, question, link: name, now: startedAt, repeatable: plain }) : null;
   const closing: Closing | null = memory && turn ? { memory, turn, notes, reading, question, readingKey: recalled ? null : key } : null;
-  if (closing && turn?.saved) return savedResponse(settings, asked, closing, turn.saved);
+  const cards: ChatEvent[] = finding?.kind === 'answer' && finding.answerCards.length > 0 ? [{ type: 'cards', cards: finding.answerCards }] : [];
+  if (closing && turn?.saved) return savedResponse(settings, asked, closing, turn.saved, cards);
   const maxOutputTokens = finding ? grounding?.maxOutputTokens : undefined;
   const chain = streamAlongChain({
     links,
@@ -377,7 +379,7 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
     log: settings.log,
   });
   const started = await startChain(chain);
-  if (finding?.kind === 'answer') started.buffered.unshift({ type: 'sources', sources: turn ? turn.sources : finding.sources });
+  if (finding?.kind === 'answer') started.buffered.unshift({ type: 'sources', sources: turn ? turn.sources : finding.sources }, ...cards);
   if (started.outcome?.kind === 'failed' || started.outcome?.kind === 'aborted') await settle(settings, identity, meter, secrets);
   if (started.outcome?.kind === 'failed') return jsonResponse(502, { code: 'provider_error' });
   if (started.outcome?.kind === 'aborted') return jsonResponse(499, { code: 'client_closed' });

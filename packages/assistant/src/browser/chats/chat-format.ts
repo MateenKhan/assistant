@@ -1,6 +1,8 @@
+import type { AnswerCard } from '../../card-data/answer-card';
+
 export const CHAT_FORMAT = 'assistant-chats' as const;
 
-export const CHAT_FORMAT_VERSION = 1 as const;
+export const CHAT_FORMAT_VERSION = 2 as const;
 
 export type SavedAttachment = { name: string; size: number | null; preview?: string };
 
@@ -66,6 +68,7 @@ export type SavedAnswer = {
   credits: number | null;
   seconds: SavedSeconds;
   sources: SavedSource[];
+  cards?: AnswerCard[];
   question: string | null;
   topic: string | null;
   language: string | null;

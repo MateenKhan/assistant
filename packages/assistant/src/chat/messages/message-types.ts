@@ -1,3 +1,4 @@
+import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChangesData } from '../changes/change-types';
 
 export type MessageKind = 'user' | 'assistant' | 'note' | 'error' | 'changes' | 'notice';
@@ -33,6 +34,7 @@ export type ChatMessage = {
   readonly resetsAt?: number | string;
   readonly changes?: ChangesData;
   readonly sources?: readonly MessageSource[];
+  readonly cards?: readonly AnswerCard[];
   readonly notice?: MessageNotice;
   readonly at?: number;
   readonly helpful?: boolean;

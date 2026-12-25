@@ -1,3 +1,5 @@
+import type { AnswerCard } from '../../card-data/answer-card';
+import { checkCards } from '../../card-data/read-cards';
 import { validateCards, type CardProblem, type KnowledgeCard } from './card';
 import { cardEmbeddingText } from './card-text';
 
@@ -9,6 +11,7 @@ export interface KnowledgeEntry {
   link?: string;
   keywords?: string[];
   card?: KnowledgeCard;
+  answerCard?: AnswerCard;
 }
 
 export type EntryProblem = CardProblem;
@@ -74,12 +77,18 @@ function attachedCardProblems(entries: readonly Record<string, unknown>[]): Entr
   });
 }
 
+function answerCardProblems(entries: readonly Record<string, unknown>[]): EntryProblem[] {
+  return entries
+    .filter((entry) => entry.answerCard !== undefined)
+    .flatMap((entry) => checkCards([entry.answerCard]).map(({ problem }) => ({ id: String(entry.id), field: 'answerCard', message: problem })));
+}
+
 export function validateEntries(value: unknown): { entries: KnowledgeEntry[]; problems: EntryProblem[] } {
   if (!Array.isArray(value)) {
     return { entries: [], problems: [{ id: '(file)', field: 'entries', message: 'must be a list of entries' }] };
   }
   const problems = value.flatMap((entry, position) => entryProblems(entry, position));
   const shaped = value.filter((entry): entry is Record<string, unknown> => isRecord(entry) && isText(entry.id));
-  problems.push(...duplicateProblems(shaped), ...attachedCardProblems(shaped));
+  problems.push(...duplicateProblems(shaped), ...attachedCardProblems(shaped), ...answerCardProblems(shaped));
   return { entries: problems.length === 0 ? (value as KnowledgeEntry[]) : [], problems };
 }

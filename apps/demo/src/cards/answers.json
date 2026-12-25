@@ -1,0 +1,123 @@
+{
+  "products": {
+    "match": "wardrobe|अलमारी|الماری|kitchen|table",
+    "text": { "key": "products.answer" },
+    "layout": "grid",
+    "cards": [
+      {
+        "id": "sliding-wardrobe",
+        "kind": "product",
+        "tag": { "key": "products.for-small-rooms" },
+        "title": { "key": "wardrobe.title" },
+        "picture": { "src": "/cards/sliding-wardrobe.svg", "alt": { "key": "wardrobe.picture" } },
+        "price": { "amount": 48500, "currency": "INR", "was": 54000 },
+        "facts": [
+          { "label": { "key": "fact.width" }, "value": { "key": "fact.inches", "values": { "size": 72 } } },
+          { "label": { "key": "fact.depth" }, "value": { "key": "fact.inches", "values": { "size": 24 } } }
+        ],
+        "link": "https://example.com/wardrobes/sliding",
+        "actions": [
+          { "id": "ask", "label": { "key": "action.ask" }, "icon": "conversations", "ask": { "key": "wardrobe.question" } },
+          { "id": "place", "label": { "key": "action.place" }, "icon": "plus", "main": true, "data": { "object": "sliding-wardrobe" } }
+        ]
+      },
+      {
+        "id": "study-table",
+        "kind": "product",
+        "title": { "key": "table.title" },
+        "picture": { "src": "/cards/study-table.svg", "alt": { "key": "table.picture" } },
+        "price": { "amount": 12900, "currency": "INR" },
+        "facts": [
+          { "label": { "key": "fact.width" }, "value": { "key": "fact.inches", "values": { "size": 48 } } },
+          { "label": { "key": "fact.depth" }, "value": { "key": "fact.inches", "values": { "size": 22 } } }
+        ],
+        "link": "https://example.com/tables/study",
+        "actions": [{ "id": "place", "label": { "key": "action.place" }, "icon": "plus", "main": true, "data": { "object": "study-table" } }]
+      },
+      {
+        "id": "kitchen-base",
+        "kind": "product",
+        "title": { "key": "kitchen.title" },
+        "picture": { "src": "/cards/kitchen-base.svg", "alt": { "key": "kitchen.picture" } },
+        "price": { "amount": 125000, "currency": "INR", "per": { "key": "price.with-fitting" } },
+        "facts": [
+          { "label": { "key": "fact.width" }, "value": { "key": "fact.inches", "values": { "size": 120 } } },
+          { "label": { "key": "fact.depth" }, "value": { "key": "fact.inches", "values": { "size": 24 } } }
+        ],
+        "link": "https://example.com/kitchens/base",
+        "actions": [{ "id": "place", "label": { "key": "action.place" }, "icon": "plus", "main": true, "data": { "object": "kitchen-base" } }]
+      }
+    ]
+  },
+  "shelf": {
+    "match": "shelf|शेल्फ़|شیلف",
+    "text": { "key": "shelf.answer" },
+    "layout": "list",
+    "cards": [
+      {
+        "id": "add-shelf",
+        "kind": "how-to",
+        "title": { "key": "shelf.title" },
+        "trail": [{ "key": "shelf.place-objects" }, { "key": "shelf.place-wardrobe" }, { "key": "shelf.place-shelves" }],
+        "steps": {
+          "desktop": [{ "key": "shelf.step-click" }, { "key": "shelf.step-plus" }, { "key": "shelf.step-drag" }],
+          "phone": [{ "key": "shelf.step-tap" }, { "key": "shelf.step-plus" }]
+        },
+        "note": { "key": "shelf.note" },
+        "actions": [{ "id": "show", "label": { "key": "action.show" }, "icon": "target", "main": true, "data": { "control": "shelf-add" } }]
+      }
+    ]
+  },
+  "check": {
+    "match": "check|जाँच|جانچ",
+    "text": { "key": "check.answer" },
+    "layout": "list",
+    "cards": [
+      {
+        "id": "gap",
+        "kind": "warning",
+        "tone": "waiting",
+        "title": { "key": "check.gap-title" },
+        "text": { "key": "check.gap-text" },
+        "facts": [
+          { "label": { "key": "fact.now" }, "value": { "key": "fact.inches", "values": { "size": 28 } } },
+          { "label": { "key": "fact.needed" }, "value": { "key": "fact.inches", "values": { "size": 36 } } }
+        ],
+        "actions": [{ "id": "show", "label": { "key": "action.show" }, "icon": "target", "data": { "part": "door" } }]
+      },
+      {
+        "id": "shelf-load",
+        "kind": "warning",
+        "tone": "danger",
+        "title": { "key": "check.load-title" },
+        "text": { "key": "check.load-text" },
+        "actions": [{ "id": "show", "label": { "key": "action.show" }, "icon": "target", "data": { "part": "shelf" } }]
+      },
+      { "id": "light", "kind": "warning", "tone": "good", "title": { "key": "check.light-title" }, "text": { "key": "check.light-text" } }
+    ]
+  },
+  "resize": {
+    "match": "wider|72|चौड़|چوڑ",
+    "text": { "key": "resize.answer" },
+    "layout": "list",
+    "cards": [
+      {
+        "id": "resize",
+        "kind": "change",
+        "title": { "key": "resize.title" },
+        "changes": [
+          {
+            "label": { "key": "fact.width" },
+            "before": { "key": "fact.inches", "values": { "size": 60 } },
+            "after": { "key": "fact.inches", "values": { "size": 72 } }
+          },
+          { "label": { "key": "resize.doors" }, "before": "2", "after": "3" }
+        ],
+        "actions": [
+          { "id": "cancel", "label": { "key": "action.cancel" }, "icon": "close" },
+          { "id": "confirm", "label": { "key": "action.confirm" }, "icon": "check", "main": true }
+        ]
+      }
+    ]
+  }
+}

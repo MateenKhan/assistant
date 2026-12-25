@@ -107,3 +107,29 @@ body {
 .demo-window-stage[data-frame='panel'] .demo-window[data-wider] {
   width: min(45rem, 100%);
 }
+
+.demo-cards {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  background: var(--assistant-page);
+}
+
+.demo-cards-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--assistant-line);
+}
+
+.demo-cards-bar .assistant-picker {
+  max-width: 11rem;
+}
+
+.demo-cards .demo-cards-chat {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}

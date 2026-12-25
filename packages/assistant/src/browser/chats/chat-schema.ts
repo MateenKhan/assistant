@@ -116,6 +116,7 @@ const DEFS: Record<string, SchemaNode> = {
     credits: { type: ['number', 'null'], minimum: 0 },
     seconds: { $ref: '#/$defs/seconds' },
     sources: listOf('source'),
+    cards: { type: 'array', items: { type: 'object' }, description: 'The cards shown under the answer, as answer-card-1.json defines them.' },
     question: { type: ['string', 'null'], description: 'The search question in English.' },
     topic: TEXT_OR_NONE,
     language: { type: ['string', 'null'], description: 'The language the question was written in.' },
@@ -130,7 +131,7 @@ const DEFS: Record<string, SchemaNode> = {
     failovers: listOf('failover'),
     refusals: TEXT_LIST,
     proposal: { description: 'The changes the assistant proposed, as the app defines them; null when none.' },
-  }),
+  }, ['cards']),
   message: record('One message of a chat.', {
     id: TEXT,
     who: { enum: ['person', 'assistant'] },

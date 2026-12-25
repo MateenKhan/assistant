@@ -1,4 +1,5 @@
 import type { Proposal } from './actions/action-types';
+import type { AnswerCard } from './card-data/answer-card';
 import type { FailureKind } from './browser/keys/failure-kind';
 import type { RefusalCode } from './server/call-gate';
 import type { ProviderErrorCode } from './server/errors/classify';
@@ -75,5 +76,6 @@ export type ChatEvent =
   | { type: 'proposal'; proposal: Proposal }
   | { type: 'refused'; refusals: string[] }
   | { type: 'sources'; sources: ChatSource[] }
+  | { type: 'cards'; cards: readonly AnswerCard[] }
   | { type: 'notice'; reason: ChatNoticeReason; text: string; suggestions?: string[] }
   | { type: 'done' };

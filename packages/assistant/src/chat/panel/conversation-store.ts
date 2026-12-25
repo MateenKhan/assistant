@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Proposal } from '../../actions/action-types';
+import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChatErrorCode, ChatEvent, ChatNoticeReason, ChatSource } from '../../chat-events';
 import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transport';
 
@@ -18,6 +19,7 @@ export type PanelMessage = {
   proposal?: Proposal;
   refusals?: readonly string[];
   sources?: readonly ChatSource[];
+  cards?: readonly AnswerCard[];
   notice?: PanelNotice;
   at?: number;
   files?: readonly SentFile[];
@@ -143,7 +145,7 @@ function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}):
 }
 
 function worthKeeping(message: PanelMessage | null): message is PanelMessage {
-  return message !== null && (message.content !== '' || message.notice !== undefined);
+  return message !== null && (message.content !== '' || message.notice !== undefined || message.cards !== undefined);
 }
 
 type Setter = StoreApi<ConversationState>['setState'];
@@ -187,6 +189,10 @@ const EVENT_HANDLERS: {
   sources: (event, set, get) => {
     const streaming = get().streaming;
     if (streaming) set({ streaming: { ...streaming, sources: event.sources } });
+  },
+  cards: (event, set, get) => {
+    const streaming = get().streaming;
+    if (streaming && Array.isArray(event.cards) && event.cards.length > 0) set({ streaming: { ...streaming, cards: event.cards } });
   },
   notice: (event, set, get) => {
     const streaming = get().streaming;

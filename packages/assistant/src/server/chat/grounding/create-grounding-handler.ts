@@ -1,3 +1,4 @@
+import type { AnswerCard } from '../../../card-data/answer-card';
 import type { ChatCard, ChatEvent, ChatSource } from '../../../chat-events';
 import { admitChatRequest, type Authorize, type ChatAccess } from '../access';
 import { jsonResponse } from '../responses';
@@ -14,7 +15,7 @@ export type GroundingHandlerOptions = {
 
 export type GroundingReplyBody =
   | { kind: 'notice'; events: ChatEvent[] }
-  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; system: string; maxOutputTokens: number };
+  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; answerCards?: AnswerCard[]; system: string; maxOutputTokens: number };
 
 const MAX_TURNS = 100;
 
@@ -38,6 +39,7 @@ export function createGroundingHandler(options: GroundingHandlerOptions): (reque
             kind: 'answer',
             sources: finding.sources,
             cards: finding.cards,
+            ...(finding.answerCards.length > 0 ? { answerCards: finding.answerCards } : {}),
             system: finding.system,
             maxOutputTokens: grounding.maxOutputTokens,
           };

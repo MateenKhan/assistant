@@ -3,6 +3,7 @@ import './demo.css';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BuildProbePage } from './BuildProbePage';
+import { CardsPage } from './cards/CardsPage';
 import { ChangesSection } from './ChangesSection';
 import { ChatPanelPage } from './ChatPanelPage';
 import { ChatWindowPage } from './ChatWindowPage';
@@ -25,7 +26,7 @@ const DEMO_TITLE = 'Assistant demo';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('The demo page has no #root element.');
-const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/panel-sources': PanelSourcesSection,'/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection, '/video-editor': VideoEditorPage, '/music-composer': MusicComposerPage, '/panel-actions': PanelActionsSection, '/own-key': OwnKeyChatPage, '/chat-window': ChatWindowPage, '/chat-panel': ChatPanelPage, '/primitives': DemoPage };
+const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/cards': CardsPage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/panel-sources': PanelSourcesSection,'/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection, '/video-editor': VideoEditorPage, '/music-composer': MusicComposerPage, '/panel-actions': PanelActionsSection, '/own-key': OwnKeyChatPage, '/chat-window': ChatWindowPage, '/chat-panel': ChatPanelPage, '/primitives': DemoPage };
 const demoPage = PAGES[window.location.pathname];
 const page = demoPage ?? HomePage;
 if (demoPage) {

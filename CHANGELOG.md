@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 (2026-12-26)
+
+### Cards under an answer
+
+- A new entry, `@jugaaadi/assistant/cards`, draws cards under an answer: a product with picture and price, a guide with steps for the device in use, a warning, or a change that waits for a yes and can be undone. An app that does not import it loads none of its code.
+- A card is plain JSON. `CARD_SCHEMA` is its schema, `checkCards` says what is wrong with a card, and a broken card is left out. Links and pictures open only safe addresses.
+- The search picks the cards: a `KnowledgeEntry` can carry an `answerCard`, and `answerCards` on the grounding sends the cards of the entries it found in a new `cards` event. No extra model call, and nothing of a card goes to the model. `howToCard` makes a card from a how-to guide. Off by default.
+- The own-key route brings the cards too. With `withoutKey: 'cards'` they take the place of the plain text card.
+- `MessageList` takes `renderCards`; panel messages and list messages carry `cards`. An answer that failed before its first word stays in the chat when it has cards.
+- Every text of a card can come from a language file, plain JSON with plural forms, numbers written the way of the language, and right-to-left languages. English and Hindi come with the library as `languages/cards.<language>.json`.
+- Cards are saved and exported with a chat. The saved format is now version 2; files of version 1 are still read.
+- Three new icons: `warning`, `target` and `cart`.
+
+### Fixed
+
+- The row of buttons under the last answer was cut off at the end of the list on a desktop.
+
 ## 0.4.1 (2026-12-23)
 
 - The readme shows where the assistant is used, with a link to try it, and how to support the work. No code change.

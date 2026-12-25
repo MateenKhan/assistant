@@ -1,6 +1,7 @@
 import type { ReadQuestionOptions } from '../../../question/read-question';
 import type { Embedder } from '../../knowledge/embedder';
 import type { KnowledgeEntry } from '../../knowledge/entry';
+import type { AnswerCardsOptions } from './answer-cards';
 import type { KnowledgeMatch, KnowledgeSearch } from '../../knowledge/search';
 
 export interface GroundingSettings {
@@ -61,4 +62,5 @@ export interface GroundingOptions {
   askBack?: boolean;
   pinned?: (ref: string) => readonly KnowledgeEntry[] | Promise<readonly KnowledgeEntry[]>;
   covers?: (question: string, entries: readonly KnowledgeEntry[]) => boolean;
+  answerCards?: AnswerCardsOptions;
 }

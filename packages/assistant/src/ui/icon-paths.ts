@@ -67,6 +67,9 @@ export const ICON_PATHS = {
   'chat-list': { main: ['M4 5h16v14H4Z', 'M9 5v14'] },
   taller: { main: ['M12 4v16', 'M8 8l4-4 4 4', 'M8 16l4 4 4-4'] },
   wider: { main: ['M4 12h16', 'M8 8l-4 4 4 4', 'M16 8l4 4-4 4'] },
+  warning: { main: ['M12 4 2.8 20h18.4Z', 'M12 10v4.5'], second: ['M12 17v.4'] },
+  target: { main: [ring(12, 12, 7), 'M12 2v5', 'M12 17v5', 'M2 12h5', 'M17 12h5'], second: [ring(12, 12, 1)] },
+  cart: { main: ['M3 4h2.5l2.2 11h10.6L20.5 7H6.2'], second: [ring(9, 19, 1.25), ring(17, 19, 1.25)] },
   erase: { main: ['M4 20h16', 'M6.5 16.5l9-9 4 4-6.5 6.5H9Z'] },
 } as const satisfies Record<string, IconShape>;
 

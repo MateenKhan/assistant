@@ -3,9 +3,10 @@ import { IconButton } from '../../ui/IconButton';
 import { useAskQuestion } from './message-ask';
 import { useMessageSettings } from './message-list-settings';
 import type { MessageBodyProps } from './message-types';
+import { MessageCards } from './MessageCards';
 import { MessageSources } from './MessageSources';
 
-export function NoticeMessage({ message }: MessageBodyProps) {
+export function NoticeMessage({ message, streaming }: MessageBodyProps) {
   const { labels } = useMessageSettings();
   const ask = useAskQuestion();
   const suggestions = message.notice?.suggestions ?? [];
@@ -33,6 +34,7 @@ export function NoticeMessage({ message }: MessageBodyProps) {
           ))}
         </ul>
       ) : null}
+      <MessageCards message={message} streaming={streaming} />
       <MessageSources sources={message.sources} />
     </div>
   );

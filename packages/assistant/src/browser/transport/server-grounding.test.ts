@@ -29,6 +29,13 @@ describe('server grounding', () => {
     expect(broken).toEqual(ANSWER);
   });
 
+  it('keeps the drawn cards the app sends and drops the broken ones', async () => {
+    const good = { id: 'shelf', title: 'Add a shelf' };
+    const reply = { ...ANSWER, answerCards: [good, { id: 'broken' }] };
+    expect(await createServerGrounding({ url: '/g', fetch: replying(200, reply) })(MESSAGES)).toEqual({ ...ANSWER, answerCards: [good] });
+    expect(await createServerGrounding({ url: '/g', fetch: replying(200, { ...ANSWER, answerCards: 'x' }) })(MESSAGES)).toEqual(ANSWER);
+  });
+
   it('keeps only notice and sources events from a notice', async () => {
     const notice = { type: 'notice', reason: 'off_topic', text: 'Only Zelva.' };
     const fetch = replying(200, { kind: 'notice', events: [notice, { type: 'proposal' }, { type: 'done' }] });

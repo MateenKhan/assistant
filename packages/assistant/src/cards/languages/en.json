@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "language": "en",
+  "strings": {
+    "cards.list": "Cards",
+    "cards.shown": "{shown} of {total} cards",
+    "cards.show-all.other": "Show all {count} cards",
+    "card.action": "{action}: {title}",
+    "card.after": "After",
+    "card.before": "Before",
+    "card.choose": "Choose {choice}",
+    "card.failed": "That did not work. Try again.",
+    "card.new-tab": "{title}, opens in a new tab",
+    "card.price-was": "Earlier price",
+    "card.steps.one": "{count} step",
+    "card.steps.other": "{count} steps",
+    "card.working": "Working on it",
+    "tone.danger": "Problem",
+    "tone.good": "Good",
+    "tone.waiting": "Take care"
+  }
+}

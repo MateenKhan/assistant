@@ -65,6 +65,8 @@ function messageMarkdown(message: SavedMessage): string {
   if (answer && answer.sources.length > 0) {
     lines.push('Sources:', ...answer.sources.map((source) => (source.address ? `- [${source.title}](${source.address})` : `- ${source.title}`)), '');
   }
+  const cards = answer?.cards?.flatMap((card) => (typeof card.title === 'string' ? [`- ${card.title}`] : [])) ?? [];
+  if (cards.length > 0) lines.push('Cards:', ...cards, '');
   if (answer && answer.refusals.length > 0 && message.text === '') lines.push(...answer.refusals.map((line) => `- ${line}`), '');
   if (answer?.proposal != null) lines.push('Proposed changes: see the .json export.', '');
   const details = answer ? facts(answer) : [];

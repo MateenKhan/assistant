@@ -119,7 +119,7 @@ export function HomePage() {
         </section>
 
         <section className="home-section" aria-labelledby="home-new">
-          <h2 id="home-new">New in 0.4.0</h2>
+          <h2 id="home-new">What is new</h2>
           <p className="home-quiet">Each part is off until you switch it on, so an app that changes nothing keeps the chat it has.</p>
           <Cards items={NEW_FEATURES} testId="home-new-features" />
         </section>

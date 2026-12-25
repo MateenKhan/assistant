@@ -351,6 +351,17 @@ describe('saved answers', () => {
     expect(two.afterCall.mock.calls[0]?.[1]).toEqual({ inputTokens: 0, outputTokens: 0, cached: true });
   });
 
+  it('brings its cards along, though no model is called', async () => {
+    const answerCard = { id: 'hinge', title: 'Soft close hinge' };
+    const cards: Extra = {
+      entries: ENTRIES.map((entry) => (entry.id === 'door-hinge' ? { ...entry, answerCard } : entry)),
+      grounding: { answerCards: {} },
+    };
+    const { two, events } = await twice(cards, cards);
+    expect(two.provider.calls).toHaveLength(0);
+    expect(one(events, 'cards').cards).toEqual([answerCard]);
+  });
+
   it('is refused by the gate like any other question', async () => {
     const { two, response } = await twice({}, { decision: { allowed: false, code: 'daily_limit' } });
     expect(response.status).toBe(429);

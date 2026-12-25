@@ -40,7 +40,7 @@ function panelMessage(item: unknown, context: LiftContext): PanelMessage | null 
   return { ...(item as Partial<PanelMessage>), id: typeof item.id === 'string' ? item.id : context.newId(), role: item.role, content: item.content };
 }
 
-function fromPlainList(value: unknown, context: LiftContext): ChatFile {
+function fromPlainList(value: unknown, context: LiftContext): unknown {
   const naming = context.naming ?? NAMING_DEFAULTS;
   const panel = (plainMessages(value) ?? []).map((item) => panelMessage(item, context)).filter((item): item is PanelMessage => item !== null);
   const messages = panel.map((message) => savedFromPanel(message, context.now));
@@ -68,6 +68,7 @@ function fromPlainList(value: unknown, context: LiftContext): ChatFile {
 
 const LIFTS: Readonly<Record<number, Lift>> = {
   0: fromPlainList,
+  1: (value) => ({ ...(value as Record<string, unknown>), version: 2 }),
 };
 
 export function readChatFile(value: unknown, context: LiftContext): ReadResult {

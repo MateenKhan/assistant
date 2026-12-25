@@ -1,3 +1,4 @@
+import type { AnswerCard } from '../../../card-data/answer-card';
 import type { ChatAbout, ChatCard, ChatEvent, ChatSource } from '../../../chat-events';
 import type { ReadQuestionOptions } from '../../../question/read-question';
 import { fenceAsData } from '../../fence';
@@ -5,6 +6,7 @@ import type { KnowledgeEntry } from '../../knowledge/entry';
 import type { KnowledgeMatch, KnowledgeSearchResult, QueryVector } from '../../knowledge/search';
 import { l2Normalise } from '../../knowledge/vector-math';
 import type { ChatTurn } from '../body';
+import { answerCardsFor } from './answer-cards';
 import { GROUNDING_DEFAULTS, type GroundingMiss, type GroundingOptions, type GroundingSettings } from './grounding-settings';
 import { MAX_SUGGESTIONS, noticeEvents, toSource, type NoticeContext } from './notices';
 import { createOffTopicCheck } from './off-topic';
@@ -37,7 +39,7 @@ export type FindInput = {
 export type ScopeVerdict = 'off_topic' | 'not_found' | null;
 
 export type GroundingFinding =
-  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; system: string; found: FoundEntry[] }
+  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; answerCards: AnswerCard[]; system: string; found: FoundEntry[] }
   | { kind: 'notice'; events: ChatEvent[]; asked?: string };
 
 export interface Grounding {
@@ -257,7 +259,14 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
     const top = found.map((row) => row.entry);
     const sources = found.map((row) => ({ ...toSource(row.entry), score: row.score }));
     const section = groundedSection(options.appName, top);
-    return { kind: 'answer', sources, cards: top.map(toCard), system: scopeRule ? `${scopeRule}\n\n${section}` : section, found: [...found] };
+    return {
+      kind: 'answer',
+      sources,
+      cards: top.map(toCard),
+      answerCards: answerCardsFor(options.answerCards, top, log),
+      system: scopeRule ? `${scopeRule}\n\n${section}` : section,
+      found: [...found],
+    };
   };
 
   return {

@@ -226,7 +226,7 @@ const file = await state.exportChat(state.activeId!, 'json');
 - **Summary:** `info(id)` returns name, title, summary, topics, start, last use, questions, models, tokens in, from cache, to cache and out, the cost when you give `prices`, and how full the context is. The summary is renewed only when the info is asked for and an answer is newer than it: by one model call through `summarise`, or, with `summaryByModel: false` or no `summarise`, as plain text from the notes with no call.
 - **Export and import:** `exportChat(id, 'md' | 'json')` and `exportAll(kind)` return `{ fileName, mime, text }` with a file name that is safe on every system. The `.json` holds everything and `importChats(text)` reads it back, lifting older versions of the format to the current one.
 
-The saved format has a version and a JSON schema, exported as `CHAT_FORMAT_VERSION` and `CHAT_FILE_SCHEMA`. A message holds its text, time, the names and sizes of attached files, whether it was edited, stopped or replaced. An answer also holds provider, model, settings, tokens, seconds to the first word and in all, the sources shown, the search question in English, topic, notice or error code, and whether the person marked it helpful. Times are milliseconds since 1970, UTC. Every object refuses unknown fields: a saved chat never holds a key, an account, an address or a device number.
+The saved format has a version and a JSON schema, exported as `CHAT_FORMAT_VERSION` and `CHAT_FILE_SCHEMA`. A message holds its text, time, the names and sizes of attached files, whether it was edited, stopped or replaced. An answer also holds provider, model, settings, tokens, seconds to the first word and in all, the sources and cards shown, the search question in English, topic, notice or error code, and whether the person marked it helpful. Times are milliseconds since 1970, UTC. Every object refuses unknown fields: a saved chat never holds a key, an account, an address or a device number.
 
 #### The chat window
 
@@ -257,6 +257,65 @@ const chats = createChatsStore(transport);
 
 `ChatWindow`, `ContextRing` and `useAttachments` are exported for apps that build their own panel. `AnswerActions` is the row under an answer (copy, answer again, helpful, not helpful, time) for apps with their own message view: give it the message and the `actions` from `renderMessages`.
 
+#### Cards under an answer
+
+A card shows a product with its picture and price, a guide with its steps, a warning, or a change that waits for a yes. It is an add-on: an app that does not import it loads none of its code.
+
+A card is plain JSON. Only `id` and `title` are needed:
+
+```json
+{
+  "id": "sliding-wardrobe",
+  "kind": "product",
+  "title": { "key": "wardrobe.title" },
+  "picture": { "src": "/pictures/wardrobe.webp", "alt": "A wardrobe with a mirror door" },
+  "price": { "amount": 48500, "currency": "INR", "was": 54000 },
+  "facts": [{ "label": "Width", "value": "72 in" }],
+  "link": "/wardrobes/sliding",
+  "actions": [{ "id": "place", "label": "Place in my room", "icon": "plus", "main": true }]
+}
+```
+
+The other fields are `tone` (`plain`, `good`, `waiting`, `danger`), `tag`, `trail`, `text`, `note`, `changes` (a value before and after), `steps` (one list, or one for a desktop and one for a phone) and `data` for your own use. `CARD_SCHEMA` is the JSON schema, and `checkCards(cards)` says in words what is wrong with a card, for your own tests. A broken card is left out and never breaks the chat. Links and pictures open only safe addresses.
+
+**The search picks the cards.** Put a card on a knowledge entry and switch the cards on. The search by meaning that finds the entries for an answer also brings their cards, so a card costs no extra model call and no tokens, and nothing of a card is sent to the model:
+
+```ts
+import { createChatHandler, howToCard, type KnowledgeEntry } from '@jugaaadi/assistant/server';
+
+const entries: KnowledgeEntry[] = [
+  { id: 'sliding', kind: 'product', title: 'Sliding wardrobe', text: 'Saves floor space in a small bedroom.', answerCard: wardrobeCard },
+];
+
+createChatHandler({ chain, grounding: { search, embedder, appName: 'My App', answerCards: { max: 3 } } });
+```
+
+`answerCards.of` makes a card from an entry in your own way: `of: (entry) => entry.answerCard ?? howToCard(entry)` also turns each how-to guide into a card. `createGroundingHandler` takes the same option, so a person with their own key, or with no key at all, gets the cards too. With `withoutKey: 'cards'` they take the place of the plain text card.
+
+**Draw them** in the message list, or anywhere else inside a `ThemeScope`:
+
+```tsx
+import { CardList } from '@jugaaadi/assistant/cards';
+import hindi from '@jugaaadi/assistant/languages/cards.hi.json';
+import myHindi from './my-texts.hi.json';
+
+<MessageList
+  messages={toListMessages(view)}
+  onAsk={view.ask}
+  renderCards={(message) => (
+    <CardList cards={message.cards} languages={[myHindi, hindi]} settings={{ layout: 'grid' }} onAsk={view.ask} onPress={press} />
+  )}
+/>
+```
+
+Copy `cards` from each panel message to the list message. An app with its own message view finds them on `view.messages`.
+
+- **Buttons:** `ask` asks a question in the chat and `link` opens an address. Any other button calls `onPress(card, action)`. What it returns is shown on the card: `{ text, tone, actions, choices }`, so a confirm button can turn into Undo, or a card can ask which one is meant. While a promise is open, one press counts.
+- **Settings** (`CARD_DEFAULTS`), all JSON: `layout` (`list` or `grid`), `parts` (which parts show, and in which order), `maxShown`, `steps` (`folded` or `open`), `linksOpen`, `locale` for prices, such as `en-IN` for ₹1,25,000 (without it, the language of the first file).
+- **Your own kind of card:** `kinds={{ product: MyProductCard }}` draws cards with that `kind` your way.
+- **Languages:** a text is a plain string or `{ "key": "...", "values": {} }`, which names a string in a language file: `{ "version": 1, "language": "hi", "strings": { "wardrobe.title": "..." } }`. Give the files in order; a text missing in one is taken from the next, and the last is the English of the library. Plural forms are keys ending in `.one` and `.other`. Languages such as Urdu and Arabic run from right to left. The library has its own texts in English and Hindi (`languages/cards.<language>.json`).
+- **Kept chats:** the cards of an answer are saved and exported with it.
+
 ### 3. The video editor and music composer
 
 ```tsx
@@ -283,6 +342,7 @@ The paid features (60 fps export, films over 10 minutes, the music maker and the
 - App search: answers from your app's own menu, with links, also when the AI credits run out (`search`).
 - Change cards: each change the assistant proposes can be approved, dismissed or undone (`actionHost`).
 - AI settings: pay with the app's credits or the user's own key; a key only shows its last four characters.
+- Cards under an answer: products, guides, warnings and changes as plain JSON, picked by the search, in any language (`cards`).
 - Compare: one question to several models side by side, with a leader the user picks.
 - A video editor and a music composer with its groove pad.
 
@@ -293,6 +353,8 @@ The paid features (60 fps export, films over 10 minutes, the music maker and the
 | `@jugaaadi/assistant` | The chat panel and the `AssistantConfig` settings with their defaults |
 | `@jugaaadi/assistant/server` | The Node part that talks to AI providers |
 | `@jugaaadi/assistant/files` | Not built yet: an empty placeholder for the file browser and code editor add-on |
+| `@jugaaadi/assistant/cards` | Cards under an answer: products, guides, warnings and changes |
+| `@jugaaadi/assistant/languages/cards.en.json` | The texts of the cards, one file for each language |
 | `@jugaaadi/assistant/compare` | Several models on one task, side by side |
 | `@jugaaadi/assistant/pictures` | Not built yet: an empty placeholder for the image generation add-on |
 | `@jugaaadi/assistant/video-editor` | Video editor add-on |

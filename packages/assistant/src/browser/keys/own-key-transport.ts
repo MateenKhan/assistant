@@ -1,4 +1,6 @@
 import type { LanguageModel } from 'ai';
+import type { CardDevice } from '../../card-data/answer-card';
+import { deviceByPointer } from '../../card-data/device-by-pointer';
 import type { ChatCard } from '../../chat-events';
 import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
 import { meteredStep, noticeInLanguage, readQuestionWith, type StepEvent, type TextStep } from '../../question/run-steps';
@@ -29,7 +31,7 @@ export type StreamRequest = {
 
 export type StreamRunner = (request: StreamRequest) => AsyncIterable<StreamPart>;
 
-export type CardDevice = 'desktop' | 'phone';
+export type { CardDevice };
 
 export type OwnKeyTransportSettings = {
   system?: string;
@@ -44,10 +46,6 @@ export type OwnKeyTransportSettings = {
 type Spent = { inputTokens: number; outputTokens: number };
 
 type Chosen = { model: LanguageModel; modelId: string };
-
-function deviceByPointer(): CardDevice {
-  return globalThis.matchMedia?.('(pointer: coarse)').matches ? 'phone' : 'desktop';
-}
 
 export function cardMarkdown(card: ChatCard, device: CardDevice): string {
   const steps = card.steps?.[device] ?? [];
@@ -154,12 +152,14 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       return;
     }
     const best = reply.kind === 'answer' ? reply.cards?.[0] : undefined;
-    if (reply.kind !== 'answer' || !best) {
+    const drawn = reply.kind === 'answer' ? reply.answerCards : undefined;
+    if (reply.kind !== 'answer' || (!best && !drawn)) {
       yield { type: 'error', code: 'no_key' };
       return;
     }
     yield { type: 'sources', sources: reply.sources };
-    yield { type: 'text', delta: cardMarkdown(best, device()) };
+    if (drawn) yield { type: 'cards', cards: drawn };
+    else if (best) yield { type: 'text', delta: cardMarkdown(best, device()) };
     yield { type: 'error', code: 'cards_only' };
   }
 
@@ -186,6 +186,7 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
         return;
       }
       if (reply) yield { type: 'sources', sources: reply.sources };
+      if (reply?.answerCards) yield { type: 'cards', cards: reply.answerCards };
       yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
       const system = joinSystem(options.system ?? settings.system, reply);
       const cap = reply ? reply.maxOutputTokens : settings.maxOutputTokens;

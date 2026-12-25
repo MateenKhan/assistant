@@ -119,6 +119,8 @@ export type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './cha
 export { COMPOSER_DEFAULTS } from './chat/composer/composer-settings';
 export type { HeaderSource, ServerTransportSettings } from './browser/transport/server-transport';
 export { createServerTransport } from './browser/transport/server-transport';
+export type { AnswerCard } from './card-data/answer-card';
+export type { RenderCards } from './chat/messages/message-cards';
 export type {
   ChatAbout,
   ChatCard,

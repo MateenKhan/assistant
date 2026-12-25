@@ -160,10 +160,11 @@ function sourceBack(source: SavedSource): ChatSource {
 }
 
 function answerFromPanel(message: PanelMessage, before: SavedAnswer | null): SavedAnswer {
-  const answer = before ?? emptyAnswer();
+  const { cards: _earlier, ...answer } = before ?? emptyAnswer();
   return {
     ...answer,
     sources: message.sources?.map(sourceFrom) ?? [],
+    ...(message.cards?.length ? { cards: [...message.cards] } : {}),
     notice: message.notice ? { reason: message.notice.reason, suggestions: [...(message.notice.suggestions ?? [])] } : null,
     refusals: [...(message.refusals ?? [])],
     proposal: message.proposal ?? null,
@@ -195,7 +196,7 @@ export function savedFromPanel(message: PanelMessage, at: number, before?: Saved
 export function isShown(message: SavedMessage): boolean {
   if (message.replaced !== null) return false;
   if (message.who === 'person') return true;
-  return message.text !== '' || message.answer?.notice != null || message.answer?.proposal != null;
+  return message.text !== '' || message.answer?.notice != null || message.answer?.proposal != null || Boolean(message.answer?.cards?.length);
 }
 
 export function panelFromSaved(message: SavedMessage): PanelMessage {
@@ -221,6 +222,7 @@ export function panelFromSaved(message: SavedMessage): PanelMessage {
     ...(answer?.proposal != null ? { proposal: answer.proposal as NonNullable<PanelMessage['proposal']> } : {}),
     ...(answer && answer.refusals.length > 0 ? { refusals: answer.refusals } : {}),
     ...(answer && answer.sources.length > 0 ? { sources: answer.sources.map(sourceBack) } : {}),
+    ...(answer?.cards?.length ? { cards: answer.cards } : {}),
     ...(notice ? { notice } : {}),
     ...(answer?.helpful != null ? { helpful: answer.helpful } : {}),
     ...(answer?.helpfulNote != null ? { helpfulNote: answer.helpfulNote } : {}),
@@ -310,6 +312,7 @@ export function closeTurn(list: readonly SavedMessage[], facts: TurnFacts, stopp
   const answer: SavedAnswer = {
     ...measured,
     sources: shown.sources,
+    ...(shown.cards ? { cards: shown.cards } : {}),
     notice: shown.notice,
     refusals: shown.refusals,
     proposal: shown.proposal,

@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -9,6 +10,7 @@ const ENTRIES: Record<string, string> = {
   'server/embed-bin': 'src/server/knowledge/embed-bin.ts',
   'files/index': 'src/files/index.ts',
   'compare/index': 'src/compare/index.ts',
+  'cards/index': 'src/cards/index.ts',
   'pictures/index': 'src/pictures/index.ts',
 };
 
@@ -47,6 +49,22 @@ function keepAssetsAsFiles(): Plugin {
   };
 }
 
+const LANGUAGE_FOLDERS: Readonly<Record<string, string>> = { cards: 'src/cards/languages' };
+
+function emitLanguageFiles(): Plugin {
+  return {
+    name: 'assistant:emit-language-files',
+    apply: 'build',
+    generateBundle() {
+      for (const [part, folder] of Object.entries(LANGUAGE_FOLDERS)) {
+        for (const file of readdirSync(fromHere(folder)).filter((name) => name.endsWith('.json'))) {
+          this.emitFile({ type: 'asset', fileName: `languages/${part}.${file}`, source: readFileSync(fromHere(`${folder}/${file}`), 'utf8') });
+        }
+      }
+    },
+  };
+}
+
 function assetFileName(asset: { names: string[] }): string {
   return asset.names.some((name) => name.endsWith('.css')) ? '[name][extname]' : 'assets/[name]-[hash][extname]';
 }
@@ -64,7 +82,7 @@ export default defineConfig(({ mode }) => {
   const editor = mode === VIDEO_EDITOR_MODE;
   const entries = editor ? VIDEO_EDITOR_ENTRIES : ENTRIES;
   return {
-    plugins: [react(), keepAssetsAsFiles()],
+    plugins: [react(), keepAssetsAsFiles(), ...(editor ? [] : [emitLanguageFiles()])],
     base: './',
     worker: {
       format: 'es',

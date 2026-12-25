@@ -203,6 +203,18 @@ describe('own-key transport without a key, showing cards', () => {
     expect(events[1]).toEqual({ type: 'text', delta: '**Which hinges?**\n\nSoft close hinges.' });
   });
 
+  it('sends the drawn cards of the app in place of the plain text card', async () => {
+    const answerCards = [{ id: 'shelf', title: 'Add a shelf' }];
+    const { run, events } = await cardsOnly(async () => ({ ...ANSWER, answerCards }));
+    expect(run).not.toHaveBeenCalled();
+    expect(events).toEqual([
+      { type: 'sources', sources: ANSWER.sources },
+      { type: 'cards', cards: answerCards },
+      { type: 'error', code: 'cards_only' },
+      { type: 'done' },
+    ]);
+  });
+
   it('passes an off-topic notice through and says no_key when there is nothing to show', async () => {
     const notice: ChatEvent = { type: 'notice', reason: 'off_topic', text: 'Only Zelva.' };
     const off = await cardsOnly(async () => ({ kind: 'notice', events: [notice] }));
