@@ -1,4 +1,4 @@
-export type RecognitionAlternative = { readonly transcript: string };
+export type RecognitionAlternative = { readonly transcript: string; readonly confidence?: number };
 
 export type RecognitionResult = { readonly isFinal: boolean; readonly length: number; readonly [index: number]: RecognitionAlternative };
 
@@ -39,6 +39,10 @@ type VoiceWindow = Window & {
   AudioContext?: AudioContextMaker;
   webkitAudioContext?: AudioContextMaker;
 };
+
+export function recognitionRepeatsPhrases(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
+}
 
 export function browserVoiceDevices(): VoiceDevices {
   if (typeof window === 'undefined') {

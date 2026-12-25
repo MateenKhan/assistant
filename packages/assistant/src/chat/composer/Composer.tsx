@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Chip } from '../../ui/Chip';
 import { IconButton } from '../../ui/IconButton';
+import { appendWords } from './append-words';
 import { AttachmentPreviews } from './AttachmentPreviews';
 import type { Attachment, ComposerSettings, DraftKeeper, LoadMentions, MentionItem, ModelInfo } from './composer-settings';
 import { MentionList } from './MentionList';
@@ -34,6 +35,7 @@ export type ComposerProps = {
   tools?: ReactNode;
   drafts?: DraftKeeper;
   lastQuestion?: () => string | undefined;
+  session?: string | object;
   'data-testid': string;
 };
 
@@ -65,6 +67,7 @@ export function Composer({
   tools,
   drafts,
   lastQuestion,
+  session,
   'data-testid': testId,
 }: ComposerProps) {
   const [loaded, setLoaded] = useState<readonly MentionItem[] | null>(null);
@@ -146,18 +149,44 @@ export function Composer({
 
   const send = (): void => sendText(draft.value.trim());
 
+  const showDraftEnd = (): void => {
+    requestAnimationFrame(() => {
+      const element = field.current;
+      if (!element) return;
+      if (!touchKeyboard() && document.activeElement === document.body) {
+        element.focus({ preventScroll: true });
+        element.setSelectionRange(element.value.length, element.value.length);
+      }
+      element.scrollTop = element.scrollHeight;
+    });
+  };
+
+  const dictation = settings.voiceOn && settings.dictationOnly;
+  const [problemClosed, setProblemClosed] = useState(false);
   const devices = useMemo(() => voiceDevices ?? browserVoiceDevices(), [voiceDevices]);
   const voice = useVoice(settings, devices, (spoken) => {
+    if (settings.dictationOnly) {
+      const value = appendWords(draft.value, spoken);
+      setDraft({ value, caret: value.length });
+      showDraftEnd();
+      return;
+    }
     const text = [draft.value.trim(), spoken].filter((part) => part !== '').join(' ');
     if (busy) setDraft({ value: text, caret: text.length });
     else sendText(text);
   });
+  const startListening = (): void => {
+    setProblemClosed(false);
+    voice.listen();
+  };
+  const sessionKey = draftKey ?? session;
+  useLayoutEffect(() => (dictation ? () => voice.cancel() : undefined), [sessionKey, dictation]);
   const readId = useRef(lastAnswer?.done ? lastAnswer.id : '');
 
   useEffect(() => {
     if (!lastAnswer?.done || lastAnswer.id === readId.current) return;
     readId.current = lastAnswer.id;
-    if (!settings.voiceOn) return;
+    if (!settings.voiceOn || settings.dictationOnly) return;
     const listenAgain = settings.handsFree ? voice.listen : undefined;
     if (readsAloud(settings)) voice.speak(lastAnswer.text, listenAgain);
     else listenAgain?.();
@@ -206,6 +235,7 @@ export function Composer({
   const onChange = (event: ChangeEvent<HTMLTextAreaElement>): void => {
     setDraft({ value: event.target.value, caret: event.target.selectionStart ?? event.target.value.length });
     if (active !== 0) setActive(0);
+    if (dictation && voice.problem) setProblemClosed(true);
   };
 
   const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>): void => {
@@ -243,7 +273,13 @@ export function Composer({
   };
 
   return (
-    <div className="assistant-composer" data-look={windowLook ? 'window' : undefined} data-testid={testId}>
+    <div
+      className="assistant-composer"
+      data-look={windowLook ? 'window' : undefined}
+      data-dictation={dictation || undefined}
+      data-tools={Number(canAttach) + Number(canMention)}
+      data-testid={testId}
+    >
       {hasChips ? (
         <div className="assistant-composer-chips" data-testid={`${testId}-chips`}>
           {(windowLook ? NO_FILES : attachments.attachments).map((item) => (
@@ -266,7 +302,7 @@ export function Composer({
           ))}
         </div>
       ) : null}
-      {voice.problem ? (
+      {voice.problem && !problemClosed ? (
         <p className="assistant-voice-problem" role="status" data-testid={`${testId}-voice-problem`}>
           {VOICE_PROBLEM_TEXT[voice.problem]}
         </p>
@@ -337,7 +373,7 @@ export function Composer({
           ) : null}
           {showMic ? (
             <span className="assistant-composer-mic">
-              <IconButton icon="mic" tone="accent" aria-label={settings.micLabel} data-testid={`${testId}-mic`} onPress={voice.listen} />
+              <IconButton icon="mic" tone="accent" aria-label={settings.micLabel} data-testid={`${testId}-mic`} onPress={startListening} />
             </span>
           ) : null}
           {busy ? (

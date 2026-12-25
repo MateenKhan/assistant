@@ -129,3 +129,28 @@
     color: var(--assistant-page);
   }
 }
+
+.assistant-composer[data-dictation] .assistant-composer-box {
+  position: relative;
+}
+
+.assistant-composer[data-dictation] .assistant-composer-field {
+  position: static;
+}
+
+.assistant-composer[data-dictation]:not([data-look='window']) .assistant-composer-field {
+  flex-basis: 4rem;
+}
+
+.assistant-composer[data-dictation]:not([data-look='window']) .assistant-composer-actions {
+  flex-basis: auto;
+}
+
+.assistant-composer[data-dictation]:not([data-look='window']) .assistant-composer-mic .assistant-icon-button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-color: transparent;
+  border-radius: var(--assistant-radius);
+  background: transparent;
+  color: var(--assistant-accent);
+}

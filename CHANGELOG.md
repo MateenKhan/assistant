@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Voice typing
+
+- New voice setting `dictationOnly`, off by default. The mic then only adds the spoken words to the end of the message being written: typed text, files and chosen pages stay, nothing is sent until the person sends it, and hands free and reading aloud do not run. Changing chats while the mic is on stops it.
+- With `dictationOnly` the question box is one row with the mic directly before Send, in the panel and in the chat window. A window under 22rem wide that shows both the attach and the @ button puts the buttons on their own row.
+- AI settings show only the language and the privacy note for voice when `dictationOnly` is on. The language list has names instead of codes and more languages, among them Bengali, Gujarati, Kannada, Malayalam, Marathi, Tamil, Telugu and Urdu (`VOICE_LANGUAGES`).
+- `useKeptAiSettings(base, storageName)` keeps the person's choices from AI settings in the browser. It never keeps a key.
+
+### Changed
+
+- `AssistantPanel` now uses `aiSettings.settings.voice` for its question box, so the voice choices in AI settings take effect. A value in the `settings` prop still goes first.
+- `aiSettings.settings.voice` may hold only some of the voice settings; the defaults fill in the rest.
+- A list in AI settings can be scrolled by touch without choosing the row under the finger, and opens again when its field is pressed a second time.
+- AI settings no longer show an empty box at the end when there is no note to show.
+
 ## 0.4.1 (2026-12-23)
 
 - The readme shows where the assistant is used, with a link to try it, and how to support the work. No code change.

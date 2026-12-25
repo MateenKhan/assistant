@@ -250,12 +250,48 @@ const chats = createChatsStore(transport);
 - **Widths:** on a wide window the open chats are tabs with a close cross; they shrink to a least width and then scroll inside their row. From `listBesideFromPx` the list of chats stands beside the chat; below it, and on a phone, it covers the chat. Closing a tab does not delete the chat; delete is in the menu and can be undone.
 - **Chats:** pass the store from `createChatsStore` as `window.chats`. The window draws its list (search, pinned, today, yesterday, earlier), rename, pin, delete and clear with Undo, info and export, and a line when the device is full or does not allow saving. Without `chats` the window shows one chat.
 - **Messages:** `MessageList` with `look: 'window'` draws the question in a soft box and the answer as plain text, with copy, answer again, helpful and not helpful under an answer, and edit and copy under a question. A long question shows its first lines with a fade and opens by one press. `answerAllows` (`lists`, `tables`, `code`, `images`, `links`) says what an answer may hold: a part that is off is never drawn, also when the model sends it. Your own message view works too: `renderMessages` gets `actions` and `waiting`.
-- **Question box** (`settings`): `showAttach` and `allowFiles`, `maxFiles`, `acceptedKinds`, `shrinkPicturesToPx` (a picture is made smaller in the browser before sending), `showMention` and `allowMentions`, `maxMentions`, `voiceOn`, `enterOnTouch`. `window.loadMentions` loads the @ list only when @ is used. Files and chosen pages go to the store as `files` and `pages`.
+- **Question box** (`settings`): `showAttach` and `allowFiles`, `maxFiles`, `acceptedKinds`, `shrinkPicturesToPx` (a picture is made smaller in the browser before sending), `showMention` and `allowMentions`, `maxMentions`, `voiceOn`, `dictationOnly`, `enterOnTouch`. `window.loadMentions` loads the @ list only when @ is used. Files and chosen pages go to the store as `files` and `pages`.
 - **Context ring:** give `window.context` (0 to 1), or let the store's info give it. Without a value there is no ring. Pressing it opens the info.
 - **Dress it:** every size, space, radius and colour of the window is a CSS variable starting with `--assistant-window-`, set on `.assistant-root`. The colours follow the theme colours, so a themed app needs nothing more.
 - **Keys:** Enter sends and Shift+Enter breaks the line; with `enterOnTouch: 'newline'` Enter breaks the line on a phone. Arrow up in an empty box brings back the last question. Escape closes the list, the info, then the chat. Ctrl+Shift+O starts a new chat.
 
 `ChatWindow`, `ContextRing` and `useAttachments` are exported for apps that build their own panel. `AnswerActions` is the row under an answer (copy, answer again, helpful, not helpful, time) for apps with their own message view: give it the message and the `actions` from `renderMessages`.
+
+#### Voice typing
+
+With `dictationOnly: true` the mic only types. The words go to the end of the message being written, and the person reads, corrects and sends them. Nothing is sent by itself, not after a silence and not with `handsFree`, and answers are not read aloud. It is off by default, and then the mic sends what was said, as before.
+
+```tsx
+import { useMemo } from 'react';
+import {
+  AssistantPanel,
+  createBrowserModels,
+  createKeyCheck,
+  createKeyVault,
+  useKeptAiSettings,
+  type AiSettingsInput,
+} from '@jugaaadi/assistant';
+
+const AI_SETTINGS: AiSettingsInput = {
+  allowOwnKey: false,
+  voice: { voiceOn: true, dictationOnly: true },
+};
+
+export function HelpWithVoiceTyping() {
+  const [settings, onChange] = useKeptAiSettings(AI_SETTINGS, 'my-app-ai-settings');
+  const parts = useMemo(() => {
+    const vault = createKeyVault({ databaseName: 'my-app-keys' });
+    return { vault, keyCheck: createKeyCheck(vault, createBrowserModels(vault)) };
+  }, []);
+  return <AssistantPanel transport={transport} renderMessages={Messages} window={{ chats }} aiSettings={{ settings, onChange, ...parts }} />;
+}
+```
+
+- **Language:** the person picks the language they speak in AI settings: English (India, UK, US, Australia), Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Tamil, Telugu, Urdu and more (`VOICE_LANGUAGES`). `languages` sets your own list, and `''` stands for the browser language. The list is what is offered; which languages work is up to the browser's speech service.
+- **Kept choices:** `useKeptAiSettings(base, storageName)` keeps what the person changed in this browser's local storage: language, other voice choices, payment, model and search. It never keeps a key or `dictationOnly`, so your code decides that. Define `base` outside the component. To keep the choices elsewhere, pass your own `settings` and `onChange`.
+- **Which value counts:** the panel takes `aiSettings.settings.voice` for its question box, and a value in the `settings` prop goes before it. Do not set `voiceLanguage` in the `settings` prop, or the person's choice has no effect.
+- **Changing chats** while the mic is on stops it and drops the words not yet added. An app that draws `Composer` itself passes `session`, any value that changes with the chat.
+- **Browser support:** speech is turned into text by the browser's own speech service, which needs a secure page (https) and the microphone permission. Where it is missing or blocked, pressing the mic says so. `hideMicWhenUnsupported: true` hides the mic instead.
 
 ### 3. The video editor and music composer
 
@@ -280,6 +316,7 @@ The paid features (60 fps export, films over 10 minutes, the music maker and the
 
 - Message tools: drop files, copy, paste, format code, go to the newest message, and long messages folded with word wrap. Each one is a setting.
 - Hands-free voice: a clear mic button with a live sound line, using the browser's own speech support.
+- Voice typing: the mic writes into the message and the person sends it (`dictationOnly`), with a choice of language in AI settings.
 - App search: answers from your app's own menu, with links, also when the AI credits run out (`search`).
 - Change cards: each change the assistant proposes can be approved, dismissed or undone (`actionHost`).
 - AI settings: pay with the app's credits or the user's own key; a key only shows its last four characters.
