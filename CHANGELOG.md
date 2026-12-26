@@ -27,6 +27,9 @@
 - React 19 is supported beside React 18.
 - The page search of an own-key question gets the words only, no longer the files.
 - New icon: `video`. `Picker` takes `typing: false`, which keeps the keyboard of a phone closed.
+- `sections` in the AI settings chooses the parts the person sees, for example only the keys.
+- Escape in an open list closes the list, no longer the whole chat.
+- In a low and narrow window the first line of an empty chat can be reached by scrolling.
 
 ## 0.5.0 (2026-12-26)
 

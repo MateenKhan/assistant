@@ -52,7 +52,10 @@ export function Picker({
       if (option) commit(option);
       return;
     }
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      close();
+    }
   };
 
   return (

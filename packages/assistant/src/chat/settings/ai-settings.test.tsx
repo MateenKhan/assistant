@@ -163,6 +163,16 @@ describe('AiSettings own keys', () => {
   });
 });
 
+describe('AiSettings sections', () => {
+  it('shows all of them unless the app names the ones it wants', async () => {
+    await show({ settings: { allowCredits: false } });
+    for (const part of ['pay-own-key', 'keys', 'voice', 'search', 'note']) expect(by(`ai-settings-${part}`)).not.toBeNull();
+    await show({ settings: { allowCredits: false, sections: ['keys'] } });
+    for (const part of ['keys', 'note']) expect(by(`ai-settings-${part}`)).not.toBeNull();
+    for (const part of ['pay-own-key', 'voice', 'search']) expect(by(`ai-settings-${part}`)).toBeNull();
+  });
+});
+
 describe('AiSettings credits', () => {
   it('shows the host meter numbers exactly', async () => {
     await show({

@@ -203,6 +203,7 @@ Keys of `aiSettings.settings`. AI settings open from the settings button and sho
 | `providers` | `["google", "anthropic", "openai", "deepseek"]` | Providers a key can be added for |
 | `providerNames` | `{ "google": "Gemini", "anthropic": "Claude", "openai": "OpenAI", "deepseek": "DeepSeek" }` | Name of each provider. Your value replaces the whole list |
 | `keyModels` | see below | Models offered for a saved key. The first of a provider is used until the person picks one. Your value replaces the whole list |
+| `sections` | `['pay', 'keys', 'voice', 'search']` | The parts of the AI settings the person sees, for example `['keys']` in an app that only has own keys |
 | `chooseInChat` | `false` | Shows the model beside the question box, and a key button until a key is saved. Only models that read the attached files are offered. Needs `payWith: "own-key"` |
 | `modelReads` | `{}` | Corrects [what a model reads](#which-model-reads-what), such as `{ "claude-next": ["picture", "pdf", "video"] }` |
 | `voice` | see [Voice](#voice) | Start values the person can change. With `dictationOnly`, only the language is shown |

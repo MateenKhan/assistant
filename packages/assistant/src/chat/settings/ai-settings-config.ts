@@ -20,7 +20,10 @@ export type CreditInfo = {
   models?: readonly CreditModel[];
 };
 
+export type AiSettingsSection = 'pay' | 'keys' | 'voice' | 'search';
+
 export type AiSettingsValue = {
+  sections: readonly AiSettingsSection[];
   allowCredits: boolean;
   allowOwnKey: boolean;
   payWith: PayWith;
@@ -62,6 +65,7 @@ export function readAloudWords(words: Words = chatWords()): Readonly<Record<Read
 export const READ_ALOUD_WORDS: Readonly<Record<ReadAloudMode, string>> = readAloudWords();
 
 export const AI_SETTINGS_DEFAULTS: Readonly<AiSettingsValue> = {
+  sections: ['pay', 'keys', 'voice', 'search'],
   allowCredits: true,
   allowOwnKey: true,
   payWith: 'credits',
