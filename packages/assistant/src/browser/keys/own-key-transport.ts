@@ -3,8 +3,10 @@ import { eventForCalls } from '../../actions/action-event';
 import { resolveActionSettings } from '../../actions/action-rows';
 import type { ActionRow, ActionSettings, ToolCall } from '../../actions/action-types';
 import { renderActionsPrompt } from '../../actions/prompt-section';
-import type { CardDevice } from '../../card-data/answer-card';
+import type { AnswerCard, CardDevice } from '../../card-data/answer-card';
+import type { CardMaker } from '../../card-data/card-maker';
 import { deviceByPointer } from '../../card-data/device-by-pointer';
+import { joinCards, makeCardsPrompt, makeCardsSettings, pagesOf, type MakeCardsOptions, type MakeCardsSettings } from '../../card-data/made-cards';
 import type { ChatCard } from '../../chat-events';
 import type { ModelReads } from '../../media/media-kinds';
 import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
@@ -54,6 +56,7 @@ export type OwnKeyTransportSettings = {
   withoutKey?: 'ask' | 'cards';
   device?: () => CardDevice;
   readQuestion?: ReadQuestionOptions;
+  makeCards?: MakeCardsOptions | true;
 };
 
 type Spent = { inputTokens: number; outputTokens: number };
@@ -169,6 +172,12 @@ async function toolsFor(actions: ReturnType<typeof resolveActions>): Promise<Too
   return actionToolSet(actions.rows, actions.settings);
 }
 
+async function cardMakerFor(settings: MakeCardsSettings | null): Promise<CardMaker | null> {
+  if (!settings) return null;
+  const { createCardMaker } = await import('../../card-data/card-maker');
+  return createCardMaker(settings);
+}
+
 const NO_ACTIONS: ReadonlySet<string> = new Set();
 
 export function createOwnKeyTransport(models: BrowserModelFactory, settings: OwnKeyTransportSettings = {}): ChatTransport {
@@ -176,6 +185,7 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
   const device = settings.device ?? deviceByPointer;
   const earlierFiles = settings.earlierFiles ?? EARLIER_FILES;
   const actions = resolveActions(settings.actions);
+  const makeCards = settings.makeCards ? makeCardsSettings(settings.makeCards, actions?.names) : null;
   const systemNow = (): string | undefined => (typeof settings.system === 'function' ? settings.system() : settings.system);
 
   async function* cardsWithoutKey(ground: Ground, messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
@@ -231,11 +241,18 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       if (reply) yield { type: 'sources', sources: reply.sources };
       if (reply?.answerCards) yield { type: 'cards', cards: reply.answerCards };
       yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
-      const system = joinSystem(options.system ?? systemNow(), reply?.system, actions?.prompt);
-      const tools = await toolsFor(actions);
+      const system = joinSystem(options.system ?? systemNow(), reply?.system, actions?.prompt, makeCards ? makeCardsPrompt(makeCards) : undefined);
+      const maker = await cardMakerFor(makeCards);
+      const tools = actions || maker ? { ...(await toolsFor(actions)), ...maker?.tools } : undefined;
       const cap = reply ? reply.maxOutputTokens : settings.maxOutputTokens;
       const callOptions = Object.hasOwn(MODEL_CALL_OPTIONS, chosen.modelId) ? MODEL_CALL_OPTIONS[chosen.modelId] : undefined;
       const calls: ToolCall[] = [];
+      const cardCalls: ToolCall[] = [];
+      const picked: readonly AnswerCard[] = reply?.answerCards ?? [];
+      const cardsMade = (): ChatEvent[] => {
+        const made = maker?.make(cardCalls.splice(0), pagesOf(reply?.sources ?? [], picked)) ?? [];
+        return made.length > 0 ? [{ type: 'cards', cards: joinCards(made, picked) }] : [];
+      };
       const parts = run({
         model: chosen.model,
         messages: await ownKeyMessages(messages, {
@@ -258,13 +275,15 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
         }
         if (part.type === 'length') continue;
         if (part.type === 'tool-call') {
-          calls.push(part.call);
+          (maker?.isMine(part.call) ? cardCalls : calls).push(part.call);
           continue;
         }
         if (part.type === 'usage') {
+          yield* cardsMade();
           yield { ...part, inputTokens: part.inputTokens + spent.inputTokens, outputTokens: part.outputTokens + spent.outputTokens };
         } else yield part;
       }
+      yield* cardsMade();
       const proposed = actions ? eventForCalls(actions.rows, actions.settings, calls) : null;
       if (proposed) yield proposed;
     } catch (error) {

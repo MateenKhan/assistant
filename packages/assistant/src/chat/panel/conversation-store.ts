@@ -6,7 +6,7 @@ import type { ChatMessage, ChatTransport, ChatWireChange, ChatWireFile, Transpor
 
 export type ConversationStatus = 'idle' | 'sending' | 'streaming' | 'refused' | 'failed';
 
-export type SentFile = { name: string; size: number; type?: string; file?: Blob; previewUrl?: string; preview?: string };
+export type SentFile = { name: string; size: number; type?: string; file?: Blob; showOnly?: boolean; previewUrl?: string; preview?: string };
 
 export type AnswerPage = { address: string; title: string; summary: string };
 
@@ -117,16 +117,20 @@ async function wireFile(file: SentFile): Promise<ChatWireFile | null> {
   }
 }
 
-function hasFileData(question: PanelMessage): boolean {
-  return question.files?.some((file) => file.file !== undefined) === true;
+function filesToSend(message: PanelMessage): readonly SentFile[] {
+  return (message.files ?? []).filter((file) => file.file !== undefined && !file.showOnly);
+}
+
+function onlyShows(question: PanelMessage): boolean {
+  return question.content.trim() === '' && question.files !== undefined && question.files.length > 0 && question.files.every((file) => file.showOnly);
 }
 
 function blobFiles(message: PanelMessage): ChatWireFile[] {
-  return (message.files ?? []).flatMap(({ name, type, size, file }) => (file ? [{ name, type: type ?? file.type, size, data: '', blob: file }] : []));
+  return filesToSend(message).flatMap(({ name, type, size, file }) => (file ? [{ name, type: type ?? file.type, size, data: '', blob: file }] : []));
 }
 
 async function withFiles(question: PanelMessage, reads: TransportReads | undefined): Promise<QuestionExtras> {
-  const read = reads?.blobs ? blobFiles(question) : await Promise.all((question.files ?? []).map(wireFile));
+  const read = reads?.blobs ? blobFiles(question) : await Promise.all(filesToSend(question).map(wireFile));
   const files = read.filter((file): file is ChatWireFile => file !== null);
   return { ...(files.length > 0 ? { files } : {}), ...(question.pages?.length ? { pages: question.pages } : {}) };
 }
@@ -137,10 +141,15 @@ function changesTurn(proposal: Proposal): ChatMessage | null {
   return content === '' && changes.length === 0 ? null : { role: 'assistant', content, changes };
 }
 
+function wordsOf(message: PanelMessage, takesFiles: boolean, answered: boolean): string | null {
+  if (message.content.trim() !== '' || (takesFiles && message.role === 'user')) return message.content;
+  return message.role === 'user' && answered ? (message.attachments?.join(', ') ?? null) : null;
+}
+
 function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}, reads: TransportReads = {}): ChatMessage[] {
   const question = messages[messages.length - 1];
   const wire: ChatMessage[] = [];
-  for (const message of messages) {
+  for (const [at, message] of messages.entries()) {
     if (message.notice !== undefined) {
       if (wire.at(-1)?.role === 'user') wire.pop();
       continue;
@@ -151,9 +160,10 @@ function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}, 
       continue;
     }
     const earlier = reads.blobs && message !== question ? blobFiles(message) : [];
-    const onlyFiles = reads.blobs === true && (earlier.length > 0 || (message === question && extras.files !== undefined));
-    if (message.content === '' && !onlyFiles) continue;
-    const turn: ChatMessage = { role: message.role, content: message.content, ...(earlier.length > 0 ? { files: earlier } : {}) };
+    const takesFiles = earlier.length > 0 || (message === question && extras.files !== undefined);
+    const content = wordsOf(message, takesFiles, message === question || messages[at + 1]?.role === 'assistant');
+    if (content === null) continue;
+    const turn: ChatMessage = { role: message.role, content, ...(earlier.length > 0 ? { files: earlier } : {}) };
     if (message === question && message.role === 'user') wire.push({ ...turn, ...extras } as ChatMessage);
     else wire.push(message.notePages?.length ? ({ ...turn, pages: message.notePages } as ChatMessage) : turn);
   }
@@ -266,6 +276,12 @@ export function createConversationStore(transport: ChatTransport, options: Conve
     async function run(history: readonly PanelMessage[], reason: AskReason): Promise<void> {
       const question = history[history.length - 1]!;
       halt();
+      if (onlyShows(question)) {
+        options.observe?.({ kind: 'asked', question, reason, at: now() });
+        set({ messages: history, streaming: null, status: 'idle', problem: null });
+        settled(question.id, false, true);
+        return;
+      }
       const mine: Running = { controller: new AbortController(), questionId: question.id };
       running = mine;
       options.observe?.({ kind: 'asked', question, reason, at: now() });
@@ -273,7 +289,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       const report = (event: ChatEvent): void => options.observe?.({ kind: 'event', questionId: question.id, event, at: now() });
       try {
         const sendOptions = { ...options.sendExtras?.(), signal: mine.controller.signal };
-        const extras = hasFileData(question) ? await withFiles(question, transport.reads) : question.pages?.length ? { pages: question.pages } : {};
+        const extras = filesToSend(question).length > 0 ? await withFiles(question, transport.reads) : question.pages?.length ? { pages: question.pages } : {};
         if (running !== mine) return;
         for await (const event of transport.send(toWire(history, extras, transport.reads), sendOptions)) {
           if (running !== mine) return;

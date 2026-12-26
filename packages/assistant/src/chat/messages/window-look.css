@@ -370,7 +370,7 @@
   border-radius: 0;
 }
 
-.assistant-question-box .assistant-image-chip img + .assistant-image-chip-name {
+.assistant-question-box .assistant-media-open + .assistant-image-chip-name {
   position: absolute;
   width: 1px;
   height: 1px;

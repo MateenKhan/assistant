@@ -19,6 +19,11 @@ export type MessageImage = {
   readonly name: string;
 };
 
+export type MessageVideo = {
+  readonly url: string;
+  readonly name: string;
+};
+
 export type ModelLine = {
   readonly name: string;
   readonly credits?: number;
@@ -29,6 +34,7 @@ export type ChatMessage = {
   readonly kind: MessageKind;
   readonly text: string;
   readonly images?: readonly MessageImage[];
+  readonly videos?: readonly MessageVideo[];
   readonly model?: ModelLine;
   readonly code?: string;
   readonly resetsAt?: number | string;

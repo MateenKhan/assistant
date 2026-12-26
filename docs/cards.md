@@ -35,6 +35,23 @@ createChatHandler({ chain, grounding: { search, embedder, appName: 'My App', ans
 
 `answerCards.of` makes a card from an entry in your own way: `of: (entry) => entry.answerCard ?? howToCard(entry)` also turns each how-to guide into a card. `createGroundingHandler` takes the same option, so a person with their own key, or with no key at all, gets the cards too. With `withoutKey: 'cards'` they take the place of the plain text card.
 
+## Cards the AI makes
+
+From version 0.7.0 the AI can make a card itself, such as steps to follow, facts, options side by side or a warning. Switch it on where the model is called:
+
+```ts
+createChatHandler({ chain, makeCards: { max: 3, when: 'Make a card for each product you suggest.' } });
+createOwnKeyTransport(models, { ground, makeCards: true });
+```
+
+- **What the AI writes:** the title, text, facts, steps, a warning colour, and up to three questions, which become buttons that ask them.
+- **What it can never set:** the price, the picture and the address of a card. For a card about one of your pages, the library adds them from the `answerCard` and the `link` of that page. Whatever the AI puts there itself is dropped. It is also told to name no price in its words.
+- **With the cards of the search:** the cards of the AI stand first. A card about the same page is shown once.
+- **Cost:** no extra model call. The rules and the tool add about 400 tokens to a question, and a card counts as part of the answer, so raise `grounding.settings.maxOutputTokens` (600) if cards are cut off.
+- **Saved answers:** an answer with such cards is not kept by `repeatAnswers`.
+
+## Drawing them
+
 **Draw them** in the message list, or anywhere else inside a `ThemeScope`:
 
 ```tsx

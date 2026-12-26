@@ -95,7 +95,7 @@ test('a video with no key that reads video says which key to add, and taking it 
   await addKeys(page, { anthropic: CLAUDE_KEY });
   await attach(page, VIDEO);
   await expect(page.getByTestId(`${PANEL}-composer-note`)).toHaveText('None of your saved keys can read a video. Add a key for Gemini in AI settings.');
-  await page.getByTestId(`${PANEL}-composer-previews`).getByRole('button').click();
+  await page.getByTestId(`${PANEL}-composer-previews`).getByRole('button', { name: 'Remove walk.mp4' }).click();
   await expect(page.getByTestId(`${PANEL}-composer-note`)).toHaveCount(0);
   await expect(model(page)).toHaveValue('claude-haiku-5-5');
 });
@@ -135,6 +135,9 @@ for (const place of ['composer-input', 'empty', 'header'] as const) {
       return ['dragenter', 'dragover', 'drop'].map((type) => element.dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true })));
     }, PNG.toString('base64'));
     expect(handled.slice(1)).toEqual([false, false]);
-    await expect(page.getByTestId(`${PANEL}-composer-previews`).getByRole('button')).toHaveCount(1);
+    const buttons = page.getByTestId(`${PANEL}-composer-previews`).getByRole('button');
+    await expect(buttons).toHaveCount(2);
+    await expect(buttons.first()).toHaveAccessibleName('Open dropped.png');
+    await expect(buttons.last()).toHaveAccessibleName('Remove dropped.png');
   });
 }

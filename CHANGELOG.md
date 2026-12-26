@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.0 (2026-12-27)
+
+### Pictures and videos in the chat
+
+- A picture or a video opens over the whole screen with one press, before and after it is sent, with the next one and the one before. Escape, and Back on a phone, close it and leave the chat open. `MediaViewer` is exported.
+- A video plays in the chat with the normal controls of the browser. `messageMedia(message.files)` gives a message of the list its pictures and videos.
+- `allowVideos` lets people add videos that only show: such a video stays on the person's device, no model is asked to read it, and the question box says so. Up to 100 MB, or `maxVideoBytes`. Off by default. Video types named in `acceptedKinds` still go to a model that reads them.
+- New icons: `play` and `forward`.
+
+### Cards made by the AI
+
+- `makeCards` on `createChatHandler` and `createOwnKeyTransport` lets the AI make cards for an answer: facts, steps, options or a warning, with questions to ask next. It is off by default and needs no extra call. The price, the picture and the address of a card come only from your own pages, never from the AI.
+
+### Fixed
+
+- With your own server, a picture sent without words now reaches the AI.
+- On a phone, the small picture in the question box is larger, so that a tap on it does not hit its remove button.
+
 ## 0.6.0 (2026-12-26)
 
 ### Files with the person's own key

@@ -304,6 +304,23 @@ describe('the whole interface in another language', () => {
     }
   });
 
+  it('shows pictures and videos, large, broken and before they are sent, with no fixed text', async () => {
+    const images = ['α', 'β'].map((name) => ({ name, url: `blob:${name}` }));
+    show(<MessageList messages={[{ id: '1', kind: 'user', text: 'α', images, videos: [{ name: 'γ', url: 'blob:γ' }] }]} />);
+    await press('message-image-1-open');
+    expect(must('message-media-view-place').textContent).toBe(`${OPEN}2 of 2${CLOSE}`);
+    act(() => void must('message-video-0').dispatchEvent(new Event('error')));
+    must('message-video-0-problem');
+    clean();
+    URL.createObjectURL = () => 'blob:δ';
+    act(() => root.render(panel({ window: {}, settings: { allowVideos: true } })));
+    const picker = must('assistant-panel-composer-attach-input');
+    Object.defineProperty(picker, 'files', { value: [new File(['δ'], 'δ', { type: 'video/mp4' }), new File(['δ'], 'δ', { type: 'text/plain' })] });
+    act(() => void picker.dispatchEvent(new Event('change', { bubbles: true })));
+    must('assistant-panel-composer-video-note');
+    clean();
+  });
+
   it('shows proposed changes, applied, failed and undone, with no fixed text', async () => {
     const session = createApplySession(PROPOSAL, {
       apply: async (change) => {

@@ -1,4 +1,5 @@
 import type { AnswerCard } from '../../../card-data/answer-card';
+import type { KnownPage } from '../../../card-data/made-cards';
 import type { ChatAbout, ChatCard, ChatEvent, ChatSource } from '../../../chat-events';
 import type { ReadQuestionOptions } from '../../../question/read-question';
 import { fenceAsData } from '../../fence';
@@ -6,7 +7,7 @@ import type { KnowledgeEntry } from '../../knowledge/entry';
 import type { KnowledgeMatch, KnowledgeSearchResult, QueryVector } from '../../knowledge/search';
 import { l2Normalise } from '../../knowledge/vector-math';
 import type { ChatTurn } from '../body';
-import { answerCardsFor } from './answer-cards';
+import { answerCardsFor, type AnswerCardsOptions } from './answer-cards';
 import { GROUNDING_DEFAULTS, type GroundingMiss, type GroundingOptions, type GroundingSettings } from './grounding-settings';
 import { MAX_SUGGESTIONS, noticeEvents, toSource, type NoticeContext } from './notices';
 import { createOffTopicCheck } from './off-topic';
@@ -39,7 +40,7 @@ export type FindInput = {
 export type ScopeVerdict = 'off_topic' | 'not_found' | null;
 
 export type GroundingFinding =
-  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; answerCards: AnswerCard[]; system: string; found: FoundEntry[] }
+  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; answerCards: AnswerCard[]; pages: KnownPage[]; system: string; found: FoundEntry[] }
   | { kind: 'notice'; events: ChatEvent[]; asked?: string };
 
 export interface Grounding {
@@ -68,6 +69,11 @@ function entryBlock(entry: KnowledgeEntry): string {
 
 export function groundedSection(appName: string, entries: readonly KnowledgeEntry[]): string {
   return `Knowledge entries for ${appName}. ${ANSWER_RULES}\n${fenceAsData(entries.map(entryBlock).join('\n\n'))}`;
+}
+
+function pageOf(entry: KnowledgeEntry, cards: AnswerCardsOptions | undefined, log: (line: string) => void): KnownPage {
+  const [card] = answerCardsFor(cards ?? {}, [entry], log);
+  return { id: entry.id, ...(entry.link === undefined ? {} : { link: entry.link }), ...(card ? { card } : {}) };
 }
 
 export function toCard(entry: KnowledgeEntry): ChatCard {
@@ -264,6 +270,7 @@ export function createGrounding(options: GroundingOptions, log: (line: string) =
       sources,
       cards: top.map(toCard),
       answerCards: answerCardsFor(options.answerCards, top, log),
+      pages: top.map((entry) => pageOf(entry, options.answerCards, log)),
       system: scopeRule ? `${scopeRule}\n\n${section}` : section,
       found: [...found],
     };

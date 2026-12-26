@@ -1,4 +1,6 @@
 import type { ToolSet } from 'ai';
+import type { AnswerCard } from '../../card-data/answer-card';
+import { joinCards, type KnownPage, type MakeCardsOptions } from '../../card-data/made-cards';
 import type { ChatNote, ChatUsageDetails } from '../../chat-events';
 import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
 import { noticeInLanguage, readQuestionWith } from '../../question/run-steps';
@@ -14,6 +16,7 @@ import { SSE_HEADERS, type ChatEvent } from './events';
 import { ANSWER_RULES, createGrounding, lastUserText, type FindInput, type Grounding, type GroundingFinding } from './grounding/create-grounding';
 import { noticeEvents } from './grounding/notices';
 import type { GroundingOptions } from './grounding/grounding-settings';
+import { resolveCardMaker, type ChatCardMaker } from './make-cards';
 import { assumedLine, markedSystem } from './memory/answer-plan';
 import { createMemory, type ChatMemory, type MemoryOptions } from './memory/create-memory';
 import {
@@ -64,14 +67,15 @@ export type ChatHandlerOptions = {
   grounding?: GroundingOptions;
   memory?: MemoryOptions;
   files?: Partial<ChatFileLimits> | true;
+  makeCards?: MakeCardsOptions | true;
 };
 
 export type ChatHandler = (request: Request) => Promise<Response>;
 
-type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions' | 'grounding' | 'memory' | 'files'>> &
+type Settings = Required<Omit<ChatHandlerOptions, 'authorize' | 'tools' | 'actions' | 'grounding' | 'memory' | 'files' | 'makeCards'>> &
   Pick<ChatHandlerOptions, 'authorize' | 'tools' | 'actions'>;
 
-type Parts = { actions: ResolvedChatActions | null; grounding: Grounding | null; memory: ChatMemory | null; files: ChatFileLimits | null };
+type Parts = { actions: ResolvedChatActions | null; grounding: Grounding | null; memory: ChatMemory | null; files: ChatFileLimits | null; maker: ChatCardMaker | null };
 
 const DEFAULTS = {
   systemPrompt: '',
@@ -88,11 +92,11 @@ const DEFAULTS = {
 } as const satisfies Omit<Settings, 'chain' | 'authorize' | 'tools' | 'actions'>;
 
 async function buildSystem(settings: Settings, parts: Parts, identity: ChatIdentity | null, body: ChatBody): Promise<string> {
-  const { actions, grounding, memory } = parts;
+  const { actions, grounding, memory, maker } = parts;
   const source = settings.systemPrompt;
   const base = typeof source === 'function' ? await source({ identity, context: body.context }) : source;
   const ruled = settings.offTopicRule ? withOffTopicRule(base) : base;
-  const withActions = actions ? `${ruled}\n\n${actions.prompt}` : ruled;
+  const withActions = [ruled, actions?.prompt, maker?.prompt].filter((section) => section !== undefined).join('\n\n');
   if (!memory) return withActions + contextBlock(body.context);
   return `${withActions}\n\n${memoryRules(grounding?.appName ?? null, ANSWER_RULES, grounding?.scopeRule ?? null)}`.trim();
 }
@@ -161,6 +165,8 @@ type Closing = {
 
 type Timing = { startedAt: number; maxOutputTokens?: number };
 
+type CardTable = { maker: ChatCardMaker; pages: readonly KnownPage[]; picked: readonly AnswerCard[] };
+
 function linkName(link: ReadyLink): { provider: string; model: string } {
   return { provider: link.row.id, model: link.modelId };
 }
@@ -198,6 +204,7 @@ async function* finishEvents(
   meter: Meter | null,
   timing: Timing,
   closing: Closing | null,
+  table: CardTable | null,
 ): AsyncGenerator<ChatEvent, void> {
   try {
     let answer = '';
@@ -220,12 +227,14 @@ async function* finishEvents(
       yield { type: 'done' };
       return;
     }
-    const proposed = actions ? actionEvent(actions, outcome.toolCalls, settings.tools) : null;
+    const made = table?.maker.make(outcome.toolCalls, table.pages) ?? [];
+    if (table && made.length > 0) yield { type: 'cards', cards: joinCards(made, table.picked) };
+    const proposed = actions ? actionEvent(actions, outcome.toolCalls.filter((call) => !table?.maker.isMine(call)), settings.tools) : null;
     if (proposed) yield proposed;
     const now = Date.now();
     if (closing && answer.trim() !== '') {
       yield turnEvent({ ...closing, answer, now });
-      await keepAnswer(closing.memory, closing.turn, { reading: closing.readingKey }, closing.reading, proposed ? '' : answer, linkName(outcome.link), now);
+      await keepAnswer(closing.memory, closing.turn, { reading: closing.readingKey }, closing.reading, proposed || made.length > 0 ? '' : answer, linkName(outcome.link), now);
     }
     const usage = totalOf(outcome.usage, meter);
     if (meter) meter.settled = true;
@@ -334,7 +343,7 @@ async function summarise(settings: Settings, memory: ChatMemory, asked: Omit<Ask
 }
 
 async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<Response> {
-  const { actions, grounding, memory } = parts;
+  const { actions, grounding, memory, maker } = parts;
   const { identity, body, links, first, secrets, question, meter, startedAt, files } = asked;
   const plain = files.length === 0;
   const reads = meter ? readOptionsOf(grounding, memory, parts.files !== null) : undefined;
@@ -371,7 +380,7 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
     links,
     system: turn ? turn.system : [withGrounding(system, finding), assumedLine(reading?.assumed)].filter(Boolean).join('\n\n'),
     messages: withFiles(turn ? turn.messages : toModelMessages(body, settings.fenceUserText), files),
-    tools: actions ? { ...settings.tools, ...actions.tools } : settings.tools,
+    tools: actions || maker ? { ...settings.tools, ...actions?.tools, ...maker?.tools } : settings.tools,
     signal: controller.signal,
     maxRetriesPerProvider: settings.maxRetriesPerProvider,
     maxSteps: settings.maxSteps,
@@ -384,7 +393,9 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
   if (started.outcome?.kind === 'failed') return jsonResponse(502, { code: 'provider_error' });
   if (started.outcome?.kind === 'aborted') return jsonResponse(499, { code: 'client_closed' });
   const timing: Timing = maxOutputTokens === undefined ? { startedAt } : { startedAt, maxOutputTokens };
-  return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets, meter, timing, closing), controller), {
+  const known = finding?.kind === 'answer' ? { pages: finding.pages, picked: finding.answerCards } : { pages: [], picked: [] };
+  const table: CardTable | null = maker ? { maker, ...known } : null;
+  return new Response(eventStream(finishEvents(settings, actions, identity, started, secrets, meter, timing, closing, table), controller), {
     status: 200,
     headers: SSE_HEADERS,
   });
@@ -427,8 +438,10 @@ async function handle(settings: Settings, parts: Parts, request: Request): Promi
 
 export function createChatHandler(options: ChatHandlerOptions): ChatHandler {
   const settings: Settings = { ...DEFAULTS, ...options };
+  const actions = resolveChatActions(options.actions);
   const parts: Parts = {
-    actions: resolveChatActions(options.actions),
+    actions,
+    maker: resolveCardMaker(options.makeCards, { ...options.tools, ...actions?.tools }),
     grounding: options.grounding ? createGrounding(options.grounding, (line) => settings.log(line)) : null,
     memory: options.memory ? createMemory(options.memory) : null,
     files: options.files ? { ...CHAT_FILE_DEFAULTS, ...(options.files === true ? {} : options.files) } : null,

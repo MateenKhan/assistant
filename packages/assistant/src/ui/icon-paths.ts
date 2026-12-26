@@ -25,6 +25,7 @@ export const ICON_PATHS = {
   },
   mention: { main: [ring(12, 12, 4), 'M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'] },
   image: { main: ['M4 5h16v14H4Z', 'M4 16l5-5 4 4 2-2 5 5'], second: [ring(15, 9, 1.5)] },
+  play: { main: ['M8 5.5v13L18.5 12Z'] },
   attach: {
     main: ['M20 11.5 12.5 19a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7l-7.5 7.5a1.7 1.7 0 0 1-2.4-2.4l6.7-6.8'],
   },
@@ -53,6 +54,7 @@ export const ICON_PATHS = {
   mic: { main: ['M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0Z', 'M5 11a7 7 0 0 0 14 0'], second: ['M12 18v3', 'M9 21h6'] },
   more: { main: [ring(5, 12, 1), ring(12, 12, 1), ring(19, 12, 1)] },
   back: { main: ['M19 12H5', 'M11 6l-6 6 6 6'] },
+  forward: { main: ['M5 12h14', 'M13 6l6 6-6 6'] },
   'arrow-up': { main: ['M12 19V5', 'M6 11l6-6 6 6'] },
   'new-chat': {
     main: ['M12 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6', 'M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z'],

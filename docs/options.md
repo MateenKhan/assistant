@@ -4,7 +4,7 @@ Every setting, its default and what it does. Leave a key out to get its default.
 
 The key `dictationOnly`, the key `dictationMaxMs` and the function `useKeptAiSettings` need the release after 0.4.1. In 0.4.1, `aiSettings.settings.voice` also has no effect on the question box.
 
-The [cards](cards.md), the [languages](languages.md) and the greeting of an empty chat need version 0.5.0 or later.
+The [cards](cards.md), the [languages](languages.md) and the greeting of an empty chat need version 0.5.0 or later. The large view of pictures and videos, `allowVideos` and [cards made by the AI](cards.md#cards-the-ai-makes) need version 0.7.0 or later.
 
 | Browser | Server | Other |
 | --- | --- | --- |
@@ -104,7 +104,8 @@ The other defaults are the same in both.
 | `acceptedKinds` | `["image/*"]` | File types taken, such as `"application/pdf"` or `"video/mp4"`. Videos need a person's own key, see [which model reads what](#which-model-reads-what) |
 | `acceptedLabel` | `"pictures"` | Names those types when a file is refused |
 | `maxFileBytes` | `10485760` | Larger files are refused. The default is 10 MB |
-| `maxVideoBytes` | `0` | Larger videos are refused. `0` means the limit of `maxFileBytes` |
+| `allowVideos` | `false` | With `true`, people can also add videos that only show. Such a video plays in the chat and stays on the person's device. Video types named in `acceptedKinds` still go to the AI |
+| `maxVideoBytes` | `0` | Larger videos are refused. `0` means the limit of `maxFileBytes`, and 100 MB for videos that only show |
 | `maxFiles` | `0` | Files in one question. `0` means no limit |
 | `shrinkPicturesToPx` | `0` | Longest side of a picture before it is sent. `0` keeps the size |
 | `shrinkQuality` | `0.85` | JPEG quality of a smaller picture, from 0 to 1 |
@@ -257,6 +258,7 @@ A person can pay with their own provider key. The key is encrypted in the browse
 | | `modelReads` | `{}` | As in AI settings |
 | | `maxOutputTokens` | none | Longest answer. With `ground`, the server decides |
 | | `withoutKey` | `"ask"` | With `"cards"` and `ground`, a person without a key gets the closest page as it is |
+| | `makeCards` | off | Same as [`makeCards` on the server](#server) |
 | | `readQuestion` | off | Same as under [your own pages](#your-own-pages). Needs `ground` |
 | `createKeyCheck` | `prompt` | `"Reply with the single word: ok"` | Question sent to test a key |
 | | `maxOutputTokens` | `8` | Longest test answer |
@@ -362,6 +364,7 @@ Options of `createChatHandler`.
 | `systemPrompt` | `""` | Your instructions to the model |
 | `offTopicRule` | `true` | Tells the model to answer only about your app |
 | `fenceUserText` | `true` | Marks the person's text as data, not instructions |
+| `makeCards` | off | Lets the AI [make cards](cards.md#cards-the-ai-makes) for its answers. Use `true` or `{ "max": 3, "when": "", "toolName": "show_cards" }`, which are the values `true` gives |
 | `files` | off | Takes JPG, PNG, WebP and PDF files. Use `true` or `{ "maxFiles": 4, "maxBytes": 4000000 }`, which are the limits `true` gives |
 | `maxTurns` | `100` | A request with more messages is refused |
 | `maxSteps` | `5` | Most model steps in one answer when tools are used |
@@ -586,7 +589,7 @@ JSON cannot hold functions and objects. Pass these in code.
 | | `keyCheck` | Required. The check from `createKeyCheck` |
 | | `onChange` | Required. Gets the new settings |
 | | `credits` | Credits left and the credit models |
-| `<MessageList>` | `messages`, `streamingId`, `waiting` | What to draw |
+| `<MessageList>` | `messages`, `streamingId`, `waiting` | What to draw. `messageMedia(message.files)` gives a message its [pictures and videos](connect.md#files) |
 | | `actions` | Answer again, helpful and edit |
 | | `onAsk` | Called when a suggested question is tapped |
 | | `renderCards` | Draws the [cards](cards.md) under an answer |

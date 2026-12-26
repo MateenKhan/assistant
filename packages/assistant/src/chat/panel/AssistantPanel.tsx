@@ -96,6 +96,7 @@ function describe(message: ComposerMessage) {
       size: item.size ?? item.file.size,
       type: item.type ?? item.file.type,
       file: item.file,
+      ...(item.showOnly ? { showOnly: true } : {}),
       ...(item.previewUrl ? { previewUrl: item.previewUrl } : {}),
     })),
     pages: message.mentions.map((item) => item.id),
@@ -106,7 +107,7 @@ const NO_KINDS: readonly MediaKind[] = [];
 
 function kindsAsked(messages: ConversationState['messages']): MediaKind[] {
   for (let at = messages.length - 1; at >= 0; at -= 1) {
-    const kept = (messages[at]!.files ?? []).filter((file) => file.file !== undefined);
+    const kept = (messages[at]!.files ?? []).filter((file) => file.file !== undefined && !file.showOnly);
     if (kept.length > 0) return mediaKindsOf(kept.map((file) => file.type ?? file.file?.type ?? ''));
   }
   return [];
@@ -181,7 +182,7 @@ function PanelInLanguage({
   const keptFiles = transport.reads?.blobs === true;
   const kinds = useMemo<readonly MediaKind[]>(() => {
     if (!choosing) return NO_KINDS;
-    const added = attachments.attachments.map((item) => item.type ?? item.file.type);
+    const added = attachments.attachments.filter((item) => !item.showOnly).map((item) => item.type ?? item.file.type);
     if (added.length > 0) return mediaKindsOf(added);
     return keptFiles ? kindsAsked(messages) : NO_KINDS;
   }, [choosing, attachments.attachments, keptFiles, messages]);

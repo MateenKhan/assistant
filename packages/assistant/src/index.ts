@@ -75,6 +75,7 @@ export type {
   MessageKind,
   MessageListLabels,
   MessageListSettings,
+  MessageVideo,
   ModelLine,
 } from './chat/messages/message-types';
 export type { AssistantPanelProps, MessagesView } from './chat/panel/AssistantPanel';
@@ -122,9 +123,15 @@ export type { ComposerMessage, ComposerProps } from './chat/composer/Composer';
 export { Composer } from './chat/composer/Composer';
 export type { Attachment, ComposerSettings, MentionItem, ModelInfo } from './chat/composer/composer-settings';
 export { COMPOSER_DEFAULTS, resolveComposerSettings } from './chat/composer/composer-settings';
+export type { ShownKind } from './chat/media/media-kind';
+export type { MediaItem, MediaViewerProps } from './chat/media/MediaViewer';
+export { MediaViewer } from './chat/media/MediaViewer';
+export type { MessageMedia } from './chat/media/message-media';
+export { messageMedia } from './chat/media/message-media';
 export type { HeaderSource, ServerTransportSettings } from './browser/transport/server-transport';
 export { createServerTransport } from './browser/transport/server-transport';
 export type { AnswerCard } from './card-data/answer-card';
+export type { MakeCardsOptions } from './card-data/made-cards';
 export type { RenderCards } from './chat/messages/message-cards';
 export type {
   ChatAbout,

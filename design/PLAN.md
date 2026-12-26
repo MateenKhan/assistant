@@ -54,7 +54,9 @@ The step numbers match the build steps below.
 | Files and code editor | 5 |
 | Live preview, inspect, draw on a screenshot | 6 |
 | Build from templates, map of the app | 7 |
-| Pictures: view and create | 8 |
+| Pictures and videos: add, open large and play | Ready in 0.7.0 |
+| Cards made by the AI | Ready in 0.7.0 |
+| Pictures: create | 8 |
 | Git panel, optional Docker box for commands | 9 |
 | Tools for the AI (MCP), cost, database screen, alerts, help | 10 |
 | Account, chats on every device, Pro | 11 |
@@ -71,7 +73,7 @@ Nine screens are not in the design yet.
 | Compare two AIs | One question, two answers side by side. The library has this today | 1 |
 | No internet, or a limit is reached | What stopped, what is saved, and what to press | 2 |
 | Talk by voice | A mic button with a live sound line. The library has this today | 2 |
-| Video editor | The library has this today. Decide if the ready app needs it | 5 |
+| Video editor | Not in the chat. AI video editing is done by the Zelva video editor, and it is joined later only if it is needed | 5 |
 | Report a problem | A message with a picture, and the log only if the person agrees | 10 |
 | Pay for Pro | Pay by UPI or card on the platform, GST bill, payment failed, stop Pro | 11 |
 | Share with a team | Invite people, set their rights, remove them | 11 |
@@ -251,10 +253,12 @@ An embedding model finds the few files, pages or notes that fit the question, so
 | Search picks the project files for each sub AI | Step 4 |
 | Quick questions go to the cheapest AI | Step 1 |
 
-### Pictures
+### Pictures and videos
 
 - **View:** press any picture to see it large, zoom, move to the next one or download it. Pictures in answers show as pictures, not links.
 - **Create:** done with an OpenAI or Google key. The ChatGPT plan [does not allow creating pictures](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) in other apps during the preview.
+- **Videos:** upload, preview and normal play only. A video stays on the person's device, and the AI cannot watch it.
+- **Video editing by AI:** done by the Zelva video editor, not here. It is joined later only if it is needed.
 
 ## Safety rules
 
@@ -277,7 +281,7 @@ Each step ends with something you can open and try.
 5. **Files and code editor.** You can try: ask for a change and approve it.
 6. **Inspect and edit on the page.** You can try: click a button in your app and change it.
 7. **Build from templates.** You can try: make a shop from a starter and run it.
-8. **Pictures.** Add the large view first, then creating pictures.
+8. **Pictures.** The large view is ready in 0.7.0. Creating pictures comes next.
 9. **Git.** Add the Git panel and the optional Docker box.
 10. **Tools and history.** Add MCP, connected services, saved log tables, cost, GitHub Copilot and the small add-ons.
 11. **Account and payments.** Add the Jugaaadi login, profile and chats on every device, then Pro. You can try: start on the phone and finish on the laptop.

@@ -12,6 +12,7 @@ import {
   type MentionItem,
   type ModelInfo,
 } from './composer-settings';
+import { kindsTaken } from './file-check';
 import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
 import { ModelLine } from './ModelLine';
@@ -329,6 +330,11 @@ export function Composer({
           ))}
         </ul>
       ) : null}
+      {attachments.attachments.some((item) => item.showOnly) ? (
+        <p className="assistant-composer-note" role="status" data-quiet data-testid={`${testId}-video-note`}>
+          {words.say('media.stays-here')}
+        </p>
+      ) : null}
       {note ? (
         <p className="assistant-composer-note" role="status" data-testid={`${testId}-note`}>
           {note}
@@ -375,7 +381,7 @@ export function Composer({
                   type="file"
                   multiple
                   hidden
-                  accept={settings.acceptedKinds.join(',')}
+                  accept={kindsTaken(settings).join(',')}
                   data-testid={`${testId}-attach-input`}
                   onChange={onPick}
                 />

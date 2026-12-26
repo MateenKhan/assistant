@@ -8,6 +8,7 @@ import { useMessageSettings } from './message-list-settings';
 import type { MessageBodyProps } from './message-types';
 import { MessageTime } from './MessageTime';
 import { QuestionEditor } from './QuestionEditor';
+import { VideoClips } from './VideoClips';
 
 export function QuestionMessage({ message }: MessageBodyProps) {
   const { labels } = useMessageSettings();
@@ -30,6 +31,7 @@ export function QuestionMessage({ message }: MessageBodyProps) {
     <div className="assistant-question" data-testid="user-message">
       <div className="assistant-question-box">
         <ImageChips images={message.images} />
+        <VideoClips videos={message.videos} />
         <LongText text={message.text} />
       </div>
       <div className="assistant-actions" data-testid="message-actions">

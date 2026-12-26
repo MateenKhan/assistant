@@ -27,6 +27,10 @@
   overflow-wrap: anywhere;
 }
 
+.assistant-composer-note[data-quiet] {
+  color: var(--assistant-quiet-text);
+}
+
 .assistant-composer-model {
   display: flex;
   min-width: 0;
