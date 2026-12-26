@@ -15,6 +15,7 @@ import { HomePage } from './HomePage';
 import { MessagesSection } from './MessagesSection';
 import { MusicComposerPage } from './MusicComposerPage';
 import { OwnKeyChatPage } from './OwnKeyChatPage';
+import { OwnKeyFilesPage } from './OwnKeyFilesPage';
 import { PanelActionsSection } from './PanelActionsSection';
 import { PanelSection } from './PanelSection';
 import { PanelSourcesSection } from './PanelSourcesSection';
@@ -28,7 +29,7 @@ const DEMO_TITLE = 'Assistant demo';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('The demo page has no #root element.');
-const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/cards': CardsPage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/panel-sources': PanelSourcesSection,'/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection, '/video-editor': VideoEditorPage, '/music-composer': MusicComposerPage, '/panel-actions': PanelActionsSection, '/own-key': OwnKeyChatPage, '/chat-window': ChatWindowPage, '/chat-panel': ChatPanelPage, '/primitives': DemoPage };
+const PAGES: Readonly<Record<string, () => JSX.Element>> = { [BUILD_PROBE_PATH]: BuildProbePage, '/cards': CardsPage, '/compare': CompareSection, '/messages': MessagesSection, '/panel': PanelSection, '/panel-sources': PanelSourcesSection,'/search': SearchSection, '/voice': VoiceSection, '/changes': ChangesSection, '/settings': SettingsSection, '/video-editor': VideoEditorPage, '/music-composer': MusicComposerPage, '/panel-actions': PanelActionsSection, '/own-key': OwnKeyChatPage, '/own-key-files': OwnKeyFilesPage, '/chat-window': ChatWindowPage, '/chat-panel': ChatPanelPage, '/primitives': DemoPage };
 const demoPage = PAGES[window.location.pathname];
 const page = demoPage ?? HomePage;
 if (demoPage) {

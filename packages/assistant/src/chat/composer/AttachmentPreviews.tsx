@@ -18,7 +18,7 @@ export function AttachmentPreviews({ items, removeLabel, onRemove, 'data-testid'
             <img className="assistant-composer-preview-picture" src={item.previewUrl} alt={item.name} decoding="async" />
           ) : (
             <span className="assistant-composer-preview-file">
-              <Icon name="file" size={16} />
+              <Icon name={item.video ? 'video' : 'file'} size={16} />
               <span className="assistant-composer-preview-name">{item.name}</span>
             </span>
           )}

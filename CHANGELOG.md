@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.6.0 (2026-12-26)
+
+### Files with the person's own key
+
+- A question asked with the person's own key now takes its pictures and PDF files along. Until now they were shown in the chat but never reached the model.
+- Videos too: Gemini models read them. Put the video types in `acceptedKinds`, and set `maxVideoBytes` for a limit of their own.
+- Files that are together larger than 14 MB go to the file store of Google first, with the person's own key, and only once for the same file.
+- A follow-up question can be about the photo sent before: the files of the last question that had some are sent again. `earlierFiles` changes how many.
+- A question with a file and no words is sent.
+
+### Models by what they read
+
+- A table says which model reads pictures, PDF files and videos; `modelReads` corrects it. When the usual model cannot read a file, a model of another saved key that can is asked.
+- With `chooseInChat: true` in the AI settings the model stands beside the question box. Only models that read the attached files are offered, a line names the key to add when none can, and a key button shows until a key is saved. Off by default.
+- New model lists for own keys. `gpt-5`, `gpt-5-mini`, `claude-sonnet-4-5`, `deepseek-chat` and `deepseek-reasoner` are replaced by newer models, also where a person had saved one of them.
+
+### Changes proposed with the person's own key
+
+- `createOwnKeyTransport` takes `actions`, so the AI can propose changes without your server. The model is told in the next question what it proposed.
+- `system` can be a function, read again for every question, so that it can describe the present state of your app.
+- A note of the AI with nothing in it no longer draws an empty list of changes.
+
+### Changed
+
+- React 19 is supported beside React 18.
+- The page search of an own-key question gets the words only, no longer the files.
+- New icon: `video`. `Picker` takes `typing: false`, which keeps the keyboard of a phone closed.
+- `sections` in the AI settings chooses the parts the person sees, for example only the keys.
+- Escape in an open list closes the list, no longer the whole chat.
+- A file can be dropped anywhere on the chat window: also on the question box and on a new, empty chat.
+- In a low and narrow window the first line of an empty chat can be reached by scrolling.
+
 ## 0.5.0 (2026-12-26)
 
 ### Cards under an answer

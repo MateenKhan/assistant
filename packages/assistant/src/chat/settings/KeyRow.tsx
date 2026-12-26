@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { KeyCheck, KeyVerdict } from '../../browser/keys/key-check';
 import { KeyProblemError, type KeyVault, type MaskedKey } from '../../browser/keys/key-vault';
-import { DEFAULT_MODELS, type ProviderId } from '../../browser/keys/providers';
+import { DEFAULT_MODELS, liveModel, type ProviderId } from '../../browser/keys/providers';
 import { useChatWords } from '../../chat-language/use-chat-words';
 import type { Words } from '../../language/create-words';
 import { IconButton } from '../../ui/IconButton';
@@ -53,7 +53,7 @@ export function KeyRow({
   const [problem, setProblem] = useState('');
   const [check, setCheck] = useState<CheckState>({ kind: 'none' });
   const field = useRef<HTMLInputElement>(null);
-  const currentModel = model ?? DEFAULT_MODELS[provider];
+  const currentModel = model ? liveModel(model) : (models[0] ?? DEFAULT_MODELS[provider]);
 
   const save = async (): Promise<void> => {
     const input = field.current;

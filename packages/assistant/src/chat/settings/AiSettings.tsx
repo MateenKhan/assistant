@@ -10,6 +10,7 @@ import {
   aiSettingsTexts,
   resolveAiSettings,
   type AiSettingsInput,
+  type AiSettingsSection,
   type AiSettingsValue,
   type CreditInfo,
   type PayWith,
@@ -35,7 +36,8 @@ export function AiSettings({ settings: input, vault, keyCheck, credits, onChange
   const words = useChatWords();
   const texts = useMemo(() => aiSettingsTexts(settings, words), [settings, words]);
   const group = useId();
-  const choices = PAY_CHOICES.filter((choice) => PAY_ALLOWED[choice](settings));
+  const has = (section: AiSettingsSection): boolean => settings.sections.includes(section);
+  const choices = has('pay') ? PAY_CHOICES.filter((choice) => PAY_ALLOWED[choice](settings)) : [];
 
   return (
     <div className="assistant-settings" data-testid={testId}>
@@ -61,7 +63,7 @@ export function AiSettings({ settings: input, vault, keyCheck, credits, onChange
           </div>
         </section>
       ) : null}
-      {settings.allowCredits ? (
+      {has('pay') && settings.allowCredits ? (
         <CreditSection
           data-testid={`${testId}-credits`}
           credits={credits}
@@ -69,7 +71,7 @@ export function AiSettings({ settings: input, vault, keyCheck, credits, onChange
           onModel={(creditModel) => onChange({ ...settings, creditModel })}
         />
       ) : null}
-      {settings.allowOwnKey ? (
+      {has('keys') && settings.allowOwnKey ? (
         <OwnKeysSection data-testid={`${testId}-keys`} settings={settings} verdictWords={texts.verdictWords} vault={vault} keyCheck={keyCheck} />
       ) : null}
       <VoiceSearchSection data-testid={testId} settings={settings} onChange={onChange} />

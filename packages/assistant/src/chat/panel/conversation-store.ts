@@ -2,7 +2,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Proposal } from '../../actions/action-types';
 import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChatErrorCode, ChatEvent, ChatNoticeReason, ChatSource } from '../../chat-events';
-import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transport';
+import type { ChatMessage, ChatTransport, ChatWireChange, ChatWireFile, TransportReads } from '../../browser/keys/chat-transport';
 
 export type ConversationStatus = 'idle' | 'sending' | 'streaming' | 'refused' | 'failed';
 
@@ -82,6 +82,7 @@ const REFUSED_CODES: ReadonlySet<ChatErrorCode> = new Set<ChatErrorCode>([
   'chat_disabled',
   'not_configured',
   'no_key',
+  'cannot_read_files',
   'daily_limit',
   'monthly_cap',
   'no_credits',
@@ -100,13 +101,11 @@ function nextId(): string {
   return `m${Date.now().toString(36)}${LOAD_TAG}-${counter}`;
 }
 
-type QuestionExtras = { files?: readonly WireFile[]; pages?: readonly string[] };
-
-type WireFile = { name: string; type: string; size: number; data: string };
+type QuestionExtras = { files?: readonly ChatWireFile[]; pages?: readonly string[] };
 
 const BASE64_STEP = 0x8000;
 
-async function wireFile(file: SentFile): Promise<WireFile | null> {
+async function wireFile(file: SentFile): Promise<ChatWireFile | null> {
   if (!file.file) return null;
   try {
     const bytes = new Uint8Array(await file.file.arrayBuffer());
@@ -122,13 +121,23 @@ function hasFileData(question: PanelMessage): boolean {
   return question.files?.some((file) => file.file !== undefined) === true;
 }
 
-async function withFiles(question: PanelMessage): Promise<QuestionExtras> {
-  const read = await Promise.all((question.files ?? []).map(wireFile));
-  const files = read.filter((file): file is WireFile => file !== null);
+function blobFiles(message: PanelMessage): ChatWireFile[] {
+  return (message.files ?? []).flatMap(({ name, type, size, file }) => (file ? [{ name, type: type ?? file.type, size, data: '', blob: file }] : []));
+}
+
+async function withFiles(question: PanelMessage, reads: TransportReads | undefined): Promise<QuestionExtras> {
+  const read = reads?.blobs ? blobFiles(question) : await Promise.all((question.files ?? []).map(wireFile));
+  const files = read.filter((file): file is ChatWireFile => file !== null);
   return { ...(files.length > 0 ? { files } : {}), ...(question.pages?.length ? { pages: question.pages } : {}) };
 }
 
-function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}): ChatMessage[] {
+function changesTurn(proposal: Proposal): ChatMessage | null {
+  const changes = proposal.changes.map<ChatWireChange>(({ action, args }) => ({ action, args }));
+  const content = proposal.openQuestions.join('\n');
+  return content === '' && changes.length === 0 ? null : { role: 'assistant', content, changes };
+}
+
+function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}, reads: TransportReads = {}): ChatMessage[] {
   const question = messages[messages.length - 1];
   const wire: ChatMessage[] = [];
   for (const message of messages) {
@@ -136,8 +145,15 @@ function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}):
       if (wire.at(-1)?.role === 'user') wire.pop();
       continue;
     }
-    if (message.content === '' || message.proposal !== undefined) continue;
-    const turn: ChatMessage = { role: message.role, content: message.content };
+    if (message.proposal !== undefined) {
+      const turn = reads.changes ? changesTurn(message.proposal) : null;
+      if (turn) wire.push(turn);
+      continue;
+    }
+    const earlier = reads.blobs && message !== question ? blobFiles(message) : [];
+    const onlyFiles = reads.blobs === true && (earlier.length > 0 || (message === question && extras.files !== undefined));
+    if (message.content === '' && !onlyFiles) continue;
+    const turn: ChatMessage = { role: message.role, content: message.content, ...(earlier.length > 0 ? { files: earlier } : {}) };
     if (message === question && message.role === 'user') wire.push({ ...turn, ...extras } as ChatMessage);
     else wire.push(message.notePages?.length ? ({ ...turn, pages: message.notePages } as ChatMessage) : turn);
   }
@@ -257,9 +273,9 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       const report = (event: ChatEvent): void => options.observe?.({ kind: 'event', questionId: question.id, event, at: now() });
       try {
         const sendOptions = { ...options.sendExtras?.(), signal: mine.controller.signal };
-        const extras = hasFileData(question) ? await withFiles(question) : question.pages?.length ? { pages: question.pages } : {};
+        const extras = hasFileData(question) ? await withFiles(question, transport.reads) : question.pages?.length ? { pages: question.pages } : {};
         if (running !== mine) return;
-        for await (const event of transport.send(toWire(history, extras), sendOptions)) {
+        for await (const event of transport.send(toWire(history, extras, transport.reads), sendOptions)) {
           if (running !== mine) return;
           handle(event, set, get, now());
           report(event);

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
@@ -12,7 +12,7 @@ import { IconButton } from '../../ui/IconButton';
 import { Composer, type ComposerMessage, type LastAnswer } from '../composer/Composer';
 import { resolveComposerSettings, type ComposerSettings, type LoadMentions, type MentionItem, type ModelInfo } from '../composer/composer-settings';
 import type { MessageActions } from '../messages/message-actions';
-import { ChatWindow } from '../window/ChatWindow';
+import { ChatWindow, type WindowDropZone } from '../window/ChatWindow';
 import { ContextRing } from '../window/ContextRing';
 import type { WindowSize } from '../window/WindowHeader';
 import { resolveWindowSettings, type WindowSettingsInput } from '../window/window-settings';
@@ -22,6 +22,10 @@ import { usePanelSearch, type PanelSearch } from '../search/use-panel-search';
 import type { ChangeCardsSettingsInput } from '../changes/change-cards-settings';
 import type { ChangeFocus } from '../changes/change-types';
 import type { AiSettingsProps } from '../settings/AiSettings';
+import { resolveAiSettings } from '../settings/ai-settings-config';
+import { mediaKindsOf, type MediaKind } from '../../media/media-kinds';
+import { ModelChoice } from '../models/ModelChoice';
+import { useModelChoice } from '../models/use-model-choice';
 import { createConversationStore, type ConversationState, type ParseWithoutAI } from './conversation-store';
 import { PanelNotice } from './PanelNotice';
 import { resolvePanelSettings, type PanelSettingsInput } from './panel-settings';
@@ -98,6 +102,16 @@ function describe(message: ComposerMessage) {
   };
 }
 
+const NO_KINDS: readonly MediaKind[] = [];
+
+function kindsAsked(messages: ConversationState['messages']): MediaKind[] {
+  for (let at = messages.length - 1; at >= 0; at -= 1) {
+    const kept = (messages[at]!.files ?? []).filter((file) => file.file !== undefined);
+    if (kept.length > 0) return mediaKindsOf(kept.map((file) => file.type ?? file.file?.type ?? ''));
+  }
+  return [];
+}
+
 const BUSY = new Set<ConversationState['status']>(['sending', 'streaming']);
 
 function lastUserWords(messages: ConversationState['messages']): string | undefined {
@@ -162,6 +176,33 @@ function PanelInLanguage({
     [aiSettings, chosenVoice, resolved.dictationOnly],
   );
   const attachments = useAttachments(resolved);
+  const ownKeys = useMemo(() => resolveAiSettings(aiSettings?.settings), [aiSettings?.settings]);
+  const choosing = aiSettings !== undefined && ownKeys.chooseInChat && ownKeys.payWith === 'own-key';
+  const keptFiles = transport.reads?.blobs === true;
+  const kinds = useMemo<readonly MediaKind[]>(() => {
+    if (!choosing) return NO_KINDS;
+    const added = attachments.attachments.map((item) => item.type ?? item.file.type);
+    if (added.length > 0) return mediaKindsOf(added);
+    return keptFiles ? kindsAsked(messages) : NO_KINDS;
+  }, [choosing, attachments.attachments, keptFiles, messages]);
+  const choice = useModelChoice(choosing ? aiSettings.vault : null, ownKeys, kinds);
+  const refreshChoice = choice.refresh;
+  useEffect(() => {
+    if (!sheetOpen) refreshChoice();
+  }, [sheetOpen, refreshChoice]);
+  const modelChoice =
+    choosing && choice.value ? (
+      <ModelChoice options={choice.options} value={choice.value} onChoose={choice.choose} data-testid={`${testId}-model`} />
+    ) : choosing && choice.noKeys && panelSettings.showSettings ? (
+      <IconButton
+        icon="key"
+        tone="accent"
+        aria-label={words.say('models.add-key')}
+        data-testid={`${testId}-add-key`}
+        onPress={() => setSheetOpen(true)}
+      />
+    ) : null;
+  const modelNote = choice.missing ? words.say(`models.no-reader.${choice.missing.kind}`, { names: choice.missing.names }) : null;
   const online = useOnline();
   const [dismissed, setDismissed] = useState<typeof problem>(null);
   const [dragging, setDragging] = useState(false);
@@ -189,6 +230,7 @@ function PanelInLanguage({
   const lastQuestion = useCallback(() => lastUserWords(store.getState().messages), [store]);
 
   const onDrop = (event: DragEvent<HTMLDivElement>): void => {
+    if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
     setDragging(false);
     if (resolved.allowFiles) attachments.add(Array.from(event.dataTransfer.files));
@@ -199,6 +241,8 @@ function PanelInLanguage({
     event.preventDefault();
     if (!dragging && resolved.allowFiles) setDragging(true);
   };
+
+  const dropZone: WindowDropZone = { 'data-dragging': dragging || undefined, onDragOver, onDragLeave: () => setDragging(false), onDrop };
 
   const onSend = (message: ComposerMessage): void => {
     if (finder?.on) {
@@ -274,6 +318,7 @@ function PanelInLanguage({
             <SettingsSheet settings={sheetSettings} labels={labels} onClose={() => setSheetOpen(false)} data-testid={`${testId}-sheet`} />
           ) : null
         }
+        dropZone={dropZone}
         onOpenSettings={showSettings ? () => setSheetOpen(true) : undefined}
         onClose={windowInput.onClose}
         onSize={windowInput.onSize}
@@ -287,6 +332,8 @@ function PanelInLanguage({
             loadMentions={windowInput.loadMentions}
             model={model}
             lastAnswer={lastAnswer}
+            modelChoice={modelChoice}
+            note={modelNote}
             tools={<ContextRing value={windowInput.context ?? windowed.context} />}
             drafts={windowed.drafts}
             lastQuestion={lastQuestion}
@@ -300,11 +347,7 @@ function PanelInLanguage({
         <div
           className="assistant-panel-messages assistant-panel-window-messages"
           data-testid={`${testId}-messages`}
-          data-dragging={dragging || undefined}
           aria-live="polite"
-          onDragOver={onDragOver}
-          onDragLeave={() => setDragging(false)}
-          onDrop={onDrop}
         >
           {renderMessages(view)}
           {showsResults ? noticeElement : null}
@@ -326,10 +369,7 @@ function PanelInLanguage({
       <div
         className="assistant-panel-body"
         data-testid={`${testId}-drop`}
-        data-dragging={dragging || undefined}
-        onDragOver={onDragOver}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
+        {...dropZone}
       >
         {showSettings ? (
           <div className="assistant-panel-header" data-testid={`${testId}-header`}>
@@ -382,6 +422,8 @@ function PanelInLanguage({
           mentions={mentions}
           model={model}
           lastAnswer={lastAnswer}
+          modelChoice={modelChoice}
+          note={modelNote}
           session={store}
           onSend={onSend}
           onStop={() => store.getState().stop()}
