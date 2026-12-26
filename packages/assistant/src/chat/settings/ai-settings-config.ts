@@ -1,8 +1,9 @@
 import type { KeyVerdict } from '../../browser/keys/key-check';
-import { DEFAULT_MODELS, PROVIDER_IDS, type ProviderId } from '../../browser/keys/providers';
+import { KEY_MODELS, PROVIDER_IDS, type ProviderId } from '../../browser/keys/providers';
 import { chatWords } from '../../chat-language/chat-language';
 import type { Words } from '../../language/create-words';
 import { changedOnly } from '../../language/labels-of';
+import type { ModelReads } from '../../media/media-kinds';
 import { VOICE_DEFAULTS, type ReadAloudMode, type VoiceSettings } from '../../voice/voice-settings';
 import { VOICE_LANGUAGES } from './voice-languages';
 
@@ -27,6 +28,8 @@ export type AiSettingsValue = {
   providers: readonly ProviderId[];
   providerNames: Readonly<Record<ProviderId, string>>;
   keyModels: Readonly<Record<ProviderId, readonly string[]>>;
+  modelReads: ModelReads;
+  chooseInChat: boolean;
   voice: VoiceSettings;
   quietChoicesMs: readonly number[];
   languages: readonly string[];
@@ -65,12 +68,9 @@ export const AI_SETTINGS_DEFAULTS: Readonly<AiSettingsValue> = {
   creditModel: null,
   providers: PROVIDER_IDS,
   providerNames: { google: 'Gemini', anthropic: 'Claude', openai: 'OpenAI', deepseek: 'DeepSeek' },
-  keyModels: {
-    google: [DEFAULT_MODELS.google, 'gemini-2.5-pro'],
-    anthropic: [DEFAULT_MODELS.anthropic, 'claude-sonnet-4-5'],
-    openai: [DEFAULT_MODELS.openai, 'gpt-5'],
-    deepseek: [DEFAULT_MODELS.deepseek, 'deepseek-reasoner'],
-  },
+  keyModels: KEY_MODELS,
+  modelReads: {},
+  chooseInChat: false,
   voice: VOICE_DEFAULTS,
   quietChoicesMs: [1000, 1500, 2000, 3000],
   languages: ['', ...VOICE_LANGUAGES.map((language) => language.tag)],

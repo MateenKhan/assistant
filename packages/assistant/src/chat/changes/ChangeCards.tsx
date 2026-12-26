@@ -59,42 +59,46 @@ export function ChangeCards({ proposal, session, settings, onFocus = ignoreFocus
 
   return (
     <div ref={root} className="assistant-changes" data-layout={narrow ? 'phone' : 'desktop'} data-testid={testId}>
-      <ul className="assistant-change-list" aria-label={labels.list} data-testid={`${testId}-list`}>
-        {proposal.changes.map((change, index) => (
-          <ChangeRow
-            key={change.id}
-            change={change}
-            status={statuses[index] ?? 'waiting'}
-            labels={labels}
-            blockedReason={blockedFor(change)}
-            testId={testId}
-            onAction={(action, id) => ROW_ACTIONS[action](flow, id)}
-            onFocus={onFocus}
-          />
-        ))}
-      </ul>
+      {proposal.changes.length > 0 ? (
+        <ul className="assistant-change-list" aria-label={labels.list} data-testid={`${testId}-list`}>
+          {proposal.changes.map((change, index) => (
+            <ChangeRow
+              key={change.id}
+              change={change}
+              status={statuses[index] ?? 'waiting'}
+              labels={labels}
+              blockedReason={blockedFor(change)}
+              testId={testId}
+              onAction={(action, id) => ROW_ACTIONS[action](flow, id)}
+              onFocus={onFocus}
+            />
+          ))}
+        </ul>
+      ) : null}
       {flow.failure ? (
         <p className="assistant-change-failure" role="alert" data-testid={`${testId}-failure`}>
           {failureText(flow.failure, labels)}
         </p>
       ) : null}
-      <div className="assistant-change-all">
-        <IconButton
-          icon="check"
-          tone="accent"
-          aria-label={labels.approveAll}
-          data-testid={`${testId}-approve-all`}
-          disabledReason={allBlocked(!anyWaiting, labels.nothingWaiting)}
-          onPress={flow.approveAll}
-        />
-        <IconButton
-          icon="undo"
-          aria-label={labels.undoAll}
-          data-testid={`${testId}-undo-all`}
-          disabledReason={flow.busy ? labels.working : anyApplied ? undefined : labels.nothingApplied}
-          onPress={flow.undoAll}
-        />
-      </div>
+      {proposal.changes.length > 0 ? (
+        <div className="assistant-change-all">
+          <IconButton
+            icon="check"
+            tone="accent"
+            aria-label={labels.approveAll}
+            data-testid={`${testId}-approve-all`}
+            disabledReason={allBlocked(!anyWaiting, labels.nothingWaiting)}
+            onPress={flow.approveAll}
+          />
+          <IconButton
+            icon="undo"
+            aria-label={labels.undoAll}
+            data-testid={`${testId}-undo-all`}
+            disabledReason={flow.busy ? labels.working : anyApplied ? undefined : labels.nothingApplied}
+            onPress={flow.undoAll}
+          />
+        </div>
+      ) : null}
       <ProposalNotes proposal={proposal} labels={labels} testId={testId} />
     </div>
   );

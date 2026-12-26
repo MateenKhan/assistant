@@ -12,6 +12,7 @@ export type ChatErrorCode =
   | 'no_key'
   | 'cards_only'
   | 'key_refused'
+  | 'cannot_read_files'
   | 'aborted'
   | 'not_signed_in'
   | 'chat_disabled'

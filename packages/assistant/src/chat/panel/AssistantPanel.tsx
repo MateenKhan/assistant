@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
@@ -22,6 +22,10 @@ import { usePanelSearch, type PanelSearch } from '../search/use-panel-search';
 import type { ChangeCardsSettingsInput } from '../changes/change-cards-settings';
 import type { ChangeFocus } from '../changes/change-types';
 import type { AiSettingsProps } from '../settings/AiSettings';
+import { resolveAiSettings } from '../settings/ai-settings-config';
+import { mediaKindsOf, type MediaKind } from '../../media/media-kinds';
+import { ModelChoice } from '../models/ModelChoice';
+import { useModelChoice } from '../models/use-model-choice';
 import { createConversationStore, type ConversationState, type ParseWithoutAI } from './conversation-store';
 import { PanelNotice } from './PanelNotice';
 import { resolvePanelSettings, type PanelSettingsInput } from './panel-settings';
@@ -98,6 +102,16 @@ function describe(message: ComposerMessage) {
   };
 }
 
+const NO_KINDS: readonly MediaKind[] = [];
+
+function kindsAsked(messages: ConversationState['messages']): MediaKind[] {
+  for (let at = messages.length - 1; at >= 0; at -= 1) {
+    const kept = (messages[at]!.files ?? []).filter((file) => file.file !== undefined);
+    if (kept.length > 0) return mediaKindsOf(kept.map((file) => file.type ?? file.file?.type ?? ''));
+  }
+  return [];
+}
+
 const BUSY = new Set<ConversationState['status']>(['sending', 'streaming']);
 
 function lastUserWords(messages: ConversationState['messages']): string | undefined {
@@ -162,6 +176,33 @@ function PanelInLanguage({
     [aiSettings, chosenVoice, resolved.dictationOnly],
   );
   const attachments = useAttachments(resolved);
+  const ownKeys = useMemo(() => resolveAiSettings(aiSettings?.settings), [aiSettings?.settings]);
+  const choosing = aiSettings !== undefined && ownKeys.chooseInChat && ownKeys.payWith === 'own-key';
+  const keptFiles = transport.reads?.blobs === true;
+  const kinds = useMemo<readonly MediaKind[]>(() => {
+    if (!choosing) return NO_KINDS;
+    const added = attachments.attachments.map((item) => item.type ?? item.file.type);
+    if (added.length > 0) return mediaKindsOf(added);
+    return keptFiles ? kindsAsked(messages) : NO_KINDS;
+  }, [choosing, attachments.attachments, keptFiles, messages]);
+  const choice = useModelChoice(choosing ? aiSettings.vault : null, ownKeys, kinds);
+  const refreshChoice = choice.refresh;
+  useEffect(() => {
+    if (!sheetOpen) refreshChoice();
+  }, [sheetOpen, refreshChoice]);
+  const modelChoice =
+    choosing && choice.value ? (
+      <ModelChoice options={choice.options} value={choice.value} onChoose={choice.choose} data-testid={`${testId}-model`} />
+    ) : choosing && choice.noKeys && panelSettings.showSettings ? (
+      <IconButton
+        icon="key"
+        tone="accent"
+        aria-label={words.say('models.add-key')}
+        data-testid={`${testId}-add-key`}
+        onPress={() => setSheetOpen(true)}
+      />
+    ) : null;
+  const modelNote = choice.missing ? words.say(`models.no-reader.${choice.missing.kind}`, { names: choice.missing.names }) : null;
   const online = useOnline();
   const [dismissed, setDismissed] = useState<typeof problem>(null);
   const [dragging, setDragging] = useState(false);
@@ -287,6 +328,8 @@ function PanelInLanguage({
             loadMentions={windowInput.loadMentions}
             model={model}
             lastAnswer={lastAnswer}
+            modelChoice={modelChoice}
+            note={modelNote}
             tools={<ContextRing value={windowInput.context ?? windowed.context} />}
             drafts={windowed.drafts}
             lastQuestion={lastQuestion}
@@ -382,6 +425,8 @@ function PanelInLanguage({
           mentions={mentions}
           model={model}
           lastAnswer={lastAnswer}
+          modelChoice={modelChoice}
+          note={modelNote}
           session={store}
           onSend={onSend}
           onStop={() => store.getState().stop()}

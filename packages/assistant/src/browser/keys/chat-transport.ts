@@ -7,9 +7,14 @@ export type ChatMessage = {
   content: string;
   pages?: ChatNotePage[] | string[];
   files?: ChatWireFile[];
+  changes?: ChatWireChange[];
 };
 
-export type ChatWireFile = { name: string; type?: string; mediaType?: string; size?: number; data: string };
+export type ChatWireFile = { name: string; type?: string; mediaType?: string; size?: number; data: string; blob?: Blob };
+
+export type ChatWireChange = { action: string; args: Record<string, unknown> };
+
+export type TransportReads = { blobs?: boolean; changes?: boolean };
 
 export type SendOptions = {
   provider?: string;
@@ -25,5 +30,6 @@ export type SendOptions = {
 };
 
 export type ChatTransport = {
+  readonly reads?: TransportReads;
   send(messages: ChatMessage[], options?: SendOptions): AsyncIterable<ChatEvent>;
 };

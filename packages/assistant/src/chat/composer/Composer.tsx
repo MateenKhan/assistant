@@ -41,6 +41,8 @@ export type ComposerProps = {
   lastAnswer?: LastAnswer;
   voiceDevices?: VoiceDevices;
   tools?: ReactNode;
+  modelChoice?: ReactNode;
+  note?: string | null;
   drafts?: DraftKeeper;
   lastQuestion?: () => string | undefined;
   session?: string | object;
@@ -73,6 +75,8 @@ export function Composer({
   lastAnswer,
   voiceDevices,
   tools,
+  modelChoice,
+  note,
   drafts,
   lastQuestion,
   session,
@@ -259,7 +263,8 @@ export function Composer({
   const windowLook = settings.look === 'window';
   const canMention = settings.showMention && mentionSource;
   const canAttach = settings.showAttach && settings.allowFiles;
-  const hasTools = canAttach || canMention || (tools !== undefined && tools !== null);
+  const choiceInTools = windowLook && !dictation && modelChoice ? modelChoice : null;
+  const hasTools = canAttach || canMention || choiceInTools !== null || (tools !== undefined && tools !== null);
   const nothingToSend = draft.value.trim() === '' && attachments.attachments.length === 0;
 
   const startMention = (): void => {
@@ -296,7 +301,7 @@ export function Composer({
             <Chip
               key={item.id}
               label={item.name}
-              icon={item.picture ? 'image' : 'file'}
+              icon={item.picture ? 'image' : item.video ? 'video' : 'file'}
               data-testid={`${testId}-file-${item.id}`}
               onRemove={() => attachments.remove(item.id)}
             />
@@ -324,6 +329,12 @@ export function Composer({
           ))}
         </ul>
       ) : null}
+      {note ? (
+        <p className="assistant-composer-note" role="status" data-testid={`${testId}-note`}>
+          {note}
+        </p>
+      ) : null}
+      {modelChoice && choiceInTools === null ? <div className="assistant-composer-model">{modelChoice}</div> : null}
       <div className="assistant-composer-box">
         {windowLook && attachments.attachments.length > 0 ? (
           <AttachmentPreviews
@@ -374,6 +385,7 @@ export function Composer({
             {canMention ? (
               <IconButton icon="mention" aria-label={settings.mentionLabel} data-testid={`${testId}-mention`} onPress={startMention} />
             ) : null}
+            {choiceInTools}
             {tools}
           </div>
         ) : null}

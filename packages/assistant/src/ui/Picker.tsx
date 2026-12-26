@@ -11,6 +11,7 @@ export type PickerProps = {
   value: string | null;
   onChange: (value: string) => void;
   placeholder?: string;
+  typing?: boolean;
 };
 
 export function Picker({
@@ -20,6 +21,7 @@ export function Picker({
   value,
   onChange,
   placeholder,
+  typing = true,
 }: PickerProps) {
   const words = useUiWords();
   const listId = useId();
@@ -64,7 +66,9 @@ export function Picker({
         aria-autocomplete="list"
         aria-activedescendant={open && shown[active] ? `${listId}-${active}` : undefined}
         data-testid={`${testId}-input`}
-        value={open ? query : (selected?.label ?? '')}
+        readOnly={!typing}
+        inputMode={typing ? undefined : 'none'}
+        value={open && typing ? query : (selected?.label ?? '')}
         placeholder={selected?.label ?? placeholder}
         onFocus={() => {
           setOpen(true);

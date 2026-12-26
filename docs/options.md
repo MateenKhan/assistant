@@ -101,9 +101,10 @@ The other defaults are the same in both.
 | `enterSends` | `true` | Enter sends and Shift+Enter breaks the line. With `false`, Ctrl+Enter or Cmd+Enter sends |
 | `maxRows` | `8` | The box grows to this many lines, then scrolls |
 | `allowFiles` | `true` | Files can be dropped, pasted or attached. The server must allow [`files`](#server) too |
-| `acceptedKinds` | `["image/*"]` | File types taken, such as `"application/pdf"` |
+| `acceptedKinds` | `["image/*"]` | File types taken, such as `"application/pdf"` or `"video/mp4"`. Videos need a person's own key, see [which model reads what](#which-model-reads-what) |
 | `acceptedLabel` | `"pictures"` | Names those types when a file is refused |
 | `maxFileBytes` | `10485760` | Larger files are refused. The default is 10 MB |
+| `maxVideoBytes` | `0` | Larger videos are refused. `0` means the limit of `maxFileBytes` |
 | `maxFiles` | `0` | Files in one question. `0` means no limit |
 | `shrinkPicturesToPx` | `0` | Longest side of a picture before it is sent. `0` keeps the size |
 | `shrinkQuality` | `0.85` | JPEG quality of a smaller picture, from 0 to 1 |
@@ -201,7 +202,9 @@ Keys of `aiSettings.settings`. AI settings open from the settings button and sho
 | `creditModel` | `null` | Chosen credit model. Only stored. Your app reads it |
 | `providers` | `["google", "anthropic", "openai", "deepseek"]` | Providers a key can be added for |
 | `providerNames` | `{ "google": "Gemini", "anthropic": "Claude", "openai": "OpenAI", "deepseek": "DeepSeek" }` | Name of each provider. Your value replaces the whole list |
-| `keyModels` | see below | Models offered for a saved key. Your value replaces the whole list |
+| `keyModels` | see below | Models offered for a saved key. The first of a provider is used until the person picks one. Your value replaces the whole list |
+| `chooseInChat` | `false` | Shows the model beside the question box, and a key button until a key is saved. Only models that read the attached files are offered. Needs `payWith: "own-key"` |
+| `modelReads` | `{}` | Corrects [what a model reads](#which-model-reads-what), such as `{ "claude-next": ["picture", "pdf", "video"] }` |
 | `voice` | see [Voice](#voice) | Start values the person can change. With `dictationOnly`, only the language is shown |
 | `languages` | see below | Languages the person can speak. `""` is the browser language. `ai.spoken.pa-IN` in a [language file](languages.md) names one that is not in the list |
 | `quietChoicesMs` | `[1000, 1500, 2000, 3000]` | Choices for `sendAfterQuietMs` |
@@ -215,10 +218,10 @@ The defaults that are too long for the table are these.
 ```json
 {
   "keyModels": {
-    "google": ["gemini-2.5-flash", "gemini-2.5-pro"],
-    "anthropic": ["claude-haiku-5-5", "claude-sonnet-4-5"],
-    "openai": ["gpt-5-mini", "gpt-5"],
-    "deepseek": ["deepseek-chat", "deepseek-reasoner"]
+    "google": ["gemini-3.5-flash-lite", "gemini-3.8-flash"],
+    "anthropic": ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"],
+    "openai": ["gpt-6-luna", "gpt-6.3-astra"],
+    "deepseek": ["deepseek-flash", "deepseek-v4-pro"]
   },
   "languages": [
     "", "en-IN", "en-GB", "en-US", "en-AU", "hi-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN",
@@ -245,8 +248,12 @@ A person can pay with their own provider key. The key is encrypted in the browse
 | --- | --- | --- | --- |
 | `createKeyVault` | `databaseName` | `"airtajal-assistant-keys"` | Name of the browser database for keys |
 | | `minimumKeyLength` | `8` | Shorter keys are refused |
-| `createBrowserModels` | `defaultModels` | first model of each provider in `keyModels` above | Model used until the person picks one, such as `{ "openai": "gpt-5" }` |
-| `createOwnKeyTransport` | `system` | none | Your instructions to the model |
+| `createBrowserModels` | `defaultModels` | first model of each provider in `keyModels` above | Model used until the person picks one, such as `{ "openai": "gpt-6.3-astra" }` |
+| | `keyModels`, `modelReads` | as in AI settings | Pass the same values here when you change them there |
+| `createOwnKeyTransport` | `system` | none | Your instructions to the model, or a function that returns them, read again for every question |
+| | `actions` | none | `{ rows, settings }`: changes the AI may [propose](#proposed-changes) |
+| | `earlierFiles` | `1` | How many earlier questions send their files again, so that a follow-up can be about them. `0` sends only the files of the question itself |
+| | `modelReads` | `{}` | As in AI settings |
 | | `maxOutputTokens` | none | Longest answer. With `ground`, the server decides |
 | | `withoutKey` | `"ask"` | With `"cards"` and `ground`, a person without a key gets the closest page as it is |
 | | `readQuestion` | off | Same as under [your own pages](#your-own-pages). Needs `ground` |
@@ -254,6 +261,20 @@ A person can pay with their own provider key. The key is encrypted in the browse
 | | `maxOutputTokens` | `8` | Longest test answer |
 | | `timeoutMs` | `20000` | The test stops after this time |
 | | `keepFor` | 24 hours, 1 hour for `quota`, 0 for `failed` | How long a result is reused, in milliseconds, such as `{ "works": 86400000 }` |
+
+### Which model reads what
+
+A question asked with the person's own key takes its files along. When the usual model cannot read them, a model of another saved key that can is asked, for that question and its follow-ups. When no saved key can, the chat says so and nothing is sent.
+
+| Models | Pictures | PDF | Videos |
+| --- | --- | --- | --- |
+| Gemini | yes | yes | yes |
+| Claude | yes | yes | no |
+| OpenAI | yes | yes | no |
+| DeepSeek Flash | yes | no | no |
+| Other DeepSeek models | no | no | no |
+
+`modelReads` changes this for one model. Files that are together larger than 14 MB are first sent to the file store of Google with the person's own key; Google deletes them after 48 hours. The server route takes pictures and PDF files, and no videos.
 
 ## Messages
 
@@ -500,7 +521,7 @@ Short notes replace old messages, so long chats use fewer tokens. It is off by d
 
 ## Proposed changes
 
-The AI can propose changes that the person approves. Pass `actions` with `rows` to `createChatHandler` and `actionHost` to the panel. Rows hold functions, so they are written in code.
+The AI can propose changes that the person approves. Pass `actions` with `rows` to `createChatHandler`, or to `createOwnKeyTransport` for people who use their own key, and `actionHost` to the panel. Rows hold functions, so they are written in code.
 
 | Key of `actions.settings` | Default | What happens |
 | --- | --- | --- |

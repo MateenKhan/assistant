@@ -1,16 +1,16 @@
 # @jugaaadi/assistant
 
-An AI chat for React 18 apps, with a Node server part. You choose how it looks and works with JSON settings.
+An AI chat for React 18 and 19 apps, with a Node server part. You choose how it looks and works with JSON settings.
 
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
 ## Install
 
 ```sh
-npm install @jugaaadi/assistant react@18 react-dom@18
+npm install @jugaaadi/assistant react react-dom
 ```
 
-React and React DOM 18 are peer dependencies. The server part needs Node 18 or later.
+React and React DOM 18 or 19 are peer dependencies. The server part needs Node 18 or later.
 
 ## Use
 

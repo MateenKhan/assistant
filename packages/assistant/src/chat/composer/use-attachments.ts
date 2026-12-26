@@ -12,7 +12,7 @@ export type AttachmentsApi = {
 };
 
 export type AttachmentSettings = Pick<ComposerSettings, 'acceptedKinds' | 'acceptedLabel' | 'maxFileBytes'> &
-  Partial<Pick<ComposerSettings, 'maxFiles' | 'shrinkPicturesToPx' | 'shrinkQuality' | 'tooManyFiles' | 'wrongKind' | 'tooLarge' | 'pastedPicture'>>;
+  Partial<Pick<ComposerSettings, 'maxVideoBytes' | 'maxFiles' | 'shrinkPicturesToPx' | 'shrinkQuality' | 'tooManyFiles' | 'wrongKind' | 'tooLarge' | 'pastedPicture'>>;
 
 let counter = 0;
 
@@ -28,7 +28,7 @@ export function useAttachments(settings: AttachmentSettings): AttachmentsApi {
   const [attachments, setAttachments] = useState<readonly Attachment[]>([]);
   const [refusals, setRefusals] = useState<readonly string[]>([]);
   const held = useRef(0);
-  const { acceptedKinds, acceptedLabel, maxFileBytes, maxFiles = 0, shrinkPicturesToPx = 0, shrinkQuality = 0.85 } = settings;
+  const { acceptedKinds, acceptedLabel, maxFileBytes, maxVideoBytes = 0, maxFiles = 0, shrinkPicturesToPx = 0, shrinkQuality = 0.85 } = settings;
   const { tooManyFiles, wrongKind = COMPOSER_DEFAULTS.wrongKind, tooLarge = COMPOSER_DEFAULTS.tooLarge, pastedPicture = COMPOSER_DEFAULTS.pastedPicture } = settings;
 
   const add = useCallback(
@@ -38,7 +38,7 @@ export function useAttachments(settings: AttachmentSettings): AttachmentsApi {
       let tooMany = false;
       for (const file of files) {
         const shrinks = shrinkPicturesToPx > 0 && file.type.startsWith('image/');
-        const verdict = checkFile(file, { acceptedKinds, acceptedLabel, maxFileBytes: shrinks ? Number.POSITIVE_INFINITY : maxFileBytes, wrongKind, tooLarge });
+        const verdict = checkFile(file, { acceptedKinds, acceptedLabel, maxFileBytes: shrinks ? Number.POSITIVE_INFINITY : maxFileBytes, maxVideoBytes, wrongKind, tooLarge });
         if (!verdict.ok) {
           refused.push(verdict.reason);
         } else if (maxFiles > 0 && held.current + accepted.length >= maxFiles) {
@@ -54,9 +54,10 @@ export function useAttachments(settings: AttachmentSettings): AttachmentsApi {
         counter += 1;
         const id = `a${counter}`;
         const picture = file.type.startsWith('image/');
+        const video = file.type.startsWith('video/');
         const name = file.name || pastedPicture;
         const keep = (ready: File): void => {
-          const verdict = checkFile(ready, { acceptedKinds, acceptedLabel, maxFileBytes, wrongKind, tooLarge });
+          const verdict = checkFile(ready, { acceptedKinds, acceptedLabel, maxFileBytes, maxVideoBytes, wrongKind, tooLarge });
           if (!verdict.ok) {
             held.current = Math.max(0, held.current - 1);
             setRefusals((current) => [...current, verdict.reason]);
@@ -64,14 +65,14 @@ export function useAttachments(settings: AttachmentSettings): AttachmentsApi {
           }
           setAttachments((current) => [
             ...current,
-            { id, name, file: ready, picture, type: ready.type, size: ready.size, ...(picture ? { previewUrl: preview(ready) } : {}) },
+            { id, name, file: ready, picture, ...(video ? { video } : {}), type: ready.type, size: ready.size, ...(picture ? { previewUrl: preview(ready) } : {}) },
           ]);
         };
         if (picture && shrinkPicturesToPx > 0) void shrinkPicture(file, shrinkPicturesToPx, shrinkQuality).then(keep);
         else keep(file);
       }
     },
-    [acceptedKinds, acceptedLabel, maxFileBytes, maxFiles, shrinkPicturesToPx, shrinkQuality, tooManyFiles, wrongKind, tooLarge, pastedPicture],
+    [acceptedKinds, acceptedLabel, maxFileBytes, maxVideoBytes, maxFiles, shrinkPicturesToPx, shrinkQuality, tooManyFiles, wrongKind, tooLarge, pastedPicture],
   );
 
   const remove = useCallback((id: string) => {

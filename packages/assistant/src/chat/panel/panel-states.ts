@@ -9,6 +9,7 @@ export type PanelStateName =
   | 'noKey'
   | 'cardsOnly'
   | 'keyRefused'
+  | 'cannotRead'
   | 'providersDown'
   | 'offline';
 
@@ -23,6 +24,7 @@ export const PANEL_STATES: Readonly<Record<PanelStateName, PanelState>> = {
   noKey: { icon: 'settings', steps: ['openSettings', 'retry', 'dismiss'] },
   cardsOnly: { icon: 'settings', steps: ['openSettings', 'dismiss'] },
   keyRefused: { icon: 'settings', steps: ['openSettings', 'retry', 'dismiss'] },
+  cannotRead: { icon: 'info', steps: ['openSettings', 'retry', 'dismiss'] },
   providersDown: { icon: 'info', steps: ['retry', 'dismiss'] },
   offline: { icon: 'info', steps: ['retry', 'dismiss'] },
 };
@@ -54,6 +56,7 @@ const CODE_STATES: Readonly<Partial<Record<ChatErrorCode, PanelStateName>>> = {
   no_key: 'noKey',
   cards_only: 'cardsOnly',
   key_refused: 'keyRefused',
+  cannot_read_files: 'cannotRead',
   offline: 'offline',
   network: 'offline',
 };
