@@ -17,3 +17,5 @@ export function assertProviderId(value: unknown): ProviderId {
   if (!isProviderId(value)) throw new Error(`Unknown provider. Use one of: ${PROVIDER_IDS.join(', ')}.`);
   return value;
 }
+
+export const PROVIDERS_WITHOUT_PICTURES: ReadonlySet<ProviderId> = new Set<ProviderId>(['deepseek']);

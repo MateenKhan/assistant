@@ -159,6 +159,19 @@ createServer(toNodeHandler(chat)).listen(8787);
 
 The chat window shows the attach button by default, but the server refuses files by default. The examples above turn them off in the browser. To allow them, remove `allowFiles`, add `"shrinkPicturesToPx": 1500` to `settings` in `assistant.json` and add `"files": true` to `assistant.server.json`.
 
+From version 0.6.0, `messageMedia` draws the files in the chat. Import it and add one line to `showMessages`:
+
+```tsx
+text: message.content,
+...messageMedia(message.files),
+```
+
+- **Pictures** open over the whole screen with one press, before and after they are sent. A question may be a picture alone.
+- **Videos** are off. `"allowVideos": true` in `settings` lets people add them. A video plays with the normal controls of the browser. It stays on the person's device: the AI cannot watch it, and the question box says so. Which kinds of video play depends on the browser.
+- **After a reload** the videos are gone and only their names stay. Pictures stay as small copies when the chats store has `keepPreviews`.
+- **With a person's own key** pictures go to Anthropic, OpenAI and Google. DeepSeek gets only the words, because it does not read pictures.
+- **There is no video editing in the chat.** The [video editor](options.md#video-editor) is an add-on of its own.
+
 ## More parts
 
 - [All options](options.md)

@@ -12,6 +12,7 @@ import {
   type MentionItem,
   type ModelInfo,
 } from './composer-settings';
+import { kindsTaken } from './file-check';
 import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
 import { ModelLine } from './ModelLine';
@@ -296,7 +297,7 @@ export function Composer({
             <Chip
               key={item.id}
               label={item.name}
-              icon={item.picture ? 'image' : 'file'}
+              icon={item.picture ? 'image' : item.video ? 'video' : 'file'}
               data-testid={`${testId}-file-${item.id}`}
               onRemove={() => attachments.remove(item.id)}
             />
@@ -323,6 +324,11 @@ export function Composer({
             <li key={reason}>{reason}</li>
           ))}
         </ul>
+      ) : null}
+      {attachments.attachments.some((item) => item.video) ? (
+        <p className="assistant-composer-note" role="status" data-testid={`${testId}-video-note`}>
+          {words.say('media.stays-here')}
+        </p>
       ) : null}
       <div className="assistant-composer-box">
         {windowLook && attachments.attachments.length > 0 ? (
@@ -364,7 +370,7 @@ export function Composer({
                   type="file"
                   multiple
                   hidden
-                  accept={settings.acceptedKinds.join(',')}
+                  accept={kindsTaken(settings).join(',')}
                   data-testid={`${testId}-attach-input`}
                   onChange={onPick}
                 />

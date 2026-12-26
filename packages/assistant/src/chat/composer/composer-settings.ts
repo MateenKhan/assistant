@@ -8,6 +8,8 @@ export type ComposerSettings = VoiceSettings & {
   acceptedKinds: readonly string[];
   acceptedLabel: string;
   maxFileBytes: number;
+  allowVideos: boolean;
+  maxVideoBytes: number;
   maxFiles: number;
   maxMentions: number;
   shrinkPicturesToPx: number;
@@ -73,6 +75,8 @@ export const COMPOSER_DEFAULTS: Readonly<ComposerSettings> = {
   enterSends: true,
   acceptedKinds: ['image/*'],
   maxFileBytes: 10 * 1024 * 1024,
+  allowVideos: false,
+  maxVideoBytes: 100 * 1024 * 1024,
   maxFiles: 0,
   maxMentions: 0,
   shrinkPicturesToPx: 0,
@@ -93,10 +97,12 @@ export type MentionItem = { id: string; name: string };
 
 export type ModelInfo = { name: string; credits?: number };
 
-export type Attachment = { id: string; name: string; file: File; picture: boolean; type?: string; size?: number; previewUrl?: string };
+export type Attachment = { id: string; name: string; file: File; picture: boolean; video?: boolean; type?: string; size?: number; previewUrl?: string };
 
 export type LoadMentions = () => Promise<readonly MentionItem[]>;
 
 export function resolveComposerSettings(input: Partial<ComposerSettings> = {}, words: Words = chatWords()): ComposerSettings {
-  return { ...COMPOSER_DEFAULTS, ...composerTexts(words), ...changedOnly(input, COMPOSER_DEFAULTS) };
+  const changed = changedOnly(input, COMPOSER_DEFAULTS);
+  const both = changed.allowVideos && changed.acceptedKinds === undefined ? { acceptedLabel: words.say('media.pictures-and-videos') } : {};
+  return { ...COMPOSER_DEFAULTS, ...composerTexts(words), ...both, ...changed };
 }

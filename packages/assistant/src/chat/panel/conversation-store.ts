@@ -3,6 +3,7 @@ import type { Proposal } from '../../actions/action-types';
 import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChatErrorCode, ChatEvent, ChatNoticeReason, ChatSource } from '../../chat-events';
 import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transport';
+import { mediaKindOf } from '../media/media-kind';
 
 export type ConversationStatus = 'idle' | 'sending' | 'streaming' | 'refused' | 'failed';
 
@@ -118,12 +119,27 @@ async function wireFile(file: SentFile): Promise<WireFile | null> {
   }
 }
 
-function hasFileData(question: PanelMessage): boolean {
-  return question.files?.some((file) => file.file !== undefined) === true;
+function staysHere(file: SentFile): boolean {
+  return mediaKindOf(file.type ?? file.file?.type) === 'video';
+}
+
+function filesToSend(question: PanelMessage): readonly SentFile[] {
+  return (question.files ?? []).filter((file) => file.file !== undefined && !staysHere(file));
+}
+
+function onlyShows(question: PanelMessage): boolean {
+  return question.content.trim() === '' && question.files !== undefined && question.files.length > 0 && question.files.every(staysHere);
+}
+
+function wordsOf(message: PanelMessage, isQuestion: boolean): string | null {
+  if (message.role !== 'user') return message.content === '' ? null : message.content;
+  if (message.content.trim() !== '') return message.content;
+  if (isQuestion) return filesToSend(message).length > 0 ? '' : null;
+  return onlyShows(message) ? null : (message.attachments?.join(', ') ?? null);
 }
 
 async function withFiles(question: PanelMessage): Promise<QuestionExtras> {
-  const read = await Promise.all((question.files ?? []).map(wireFile));
+  const read = await Promise.all(filesToSend(question).map(wireFile));
   const files = read.filter((file): file is WireFile => file !== null);
   return { ...(files.length > 0 ? { files } : {}), ...(question.pages?.length ? { pages: question.pages } : {}) };
 }
@@ -136,8 +152,9 @@ function toWire(messages: readonly PanelMessage[], extras: QuestionExtras = {}):
       if (wire.at(-1)?.role === 'user') wire.pop();
       continue;
     }
-    if (message.content === '' || message.proposal !== undefined) continue;
-    const turn: ChatMessage = { role: message.role, content: message.content };
+    const content = wordsOf(message, message === question);
+    if (content === null || message.proposal !== undefined) continue;
+    const turn: ChatMessage = { role: message.role, content };
     if (message === question && message.role === 'user') wire.push({ ...turn, ...extras } as ChatMessage);
     else wire.push(message.notePages?.length ? ({ ...turn, pages: message.notePages } as ChatMessage) : turn);
   }
@@ -250,6 +267,12 @@ export function createConversationStore(transport: ChatTransport, options: Conve
     async function run(history: readonly PanelMessage[], reason: AskReason): Promise<void> {
       const question = history[history.length - 1]!;
       halt();
+      if (onlyShows(question)) {
+        options.observe?.({ kind: 'asked', question, reason, at: now() });
+        set({ messages: history, streaming: null, status: 'idle', problem: null });
+        settled(question.id, false, true);
+        return;
+      }
       const mine: Running = { controller: new AbortController(), questionId: question.id };
       running = mine;
       options.observe?.({ kind: 'asked', question, reason, at: now() });
@@ -257,7 +280,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       const report = (event: ChatEvent): void => options.observe?.({ kind: 'event', questionId: question.id, event, at: now() });
       try {
         const sendOptions = { ...options.sendExtras?.(), signal: mine.controller.signal };
-        const extras = hasFileData(question) ? await withFiles(question) : question.pages?.length ? { pages: question.pages } : {};
+        const extras = filesToSend(question).length > 0 ? await withFiles(question) : question.pages?.length ? { pages: question.pages } : {};
         if (running !== mine) return;
         for await (const event of transport.send(toWire(history, extras), sendOptions)) {
           if (running !== mine) return;

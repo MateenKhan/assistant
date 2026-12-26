@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { ChatEvent } from '../../../packages/assistant/src/chat-events';
 import type { ChatTransport } from '../../../packages/assistant/src/browser/keys/chat-transport';
 import { createChatsStore } from '../../../packages/assistant/src/browser/chats/chats-store';
+import { messageMedia } from '../../../packages/assistant/src/chat/media/message-media';
 import { MessageList } from '../../../packages/assistant/src/chat/messages/MessageList';
 import type { ChatMessage } from '../../../packages/assistant/src/chat/messages/message-types';
 import { AssistantPanel, type MessagesView, type PanelWindowInput } from '../../../packages/assistant/src/chat/panel/AssistantPanel';
@@ -39,7 +40,7 @@ const PAGES = [
   { id: '/guides/paint', name: 'Repainting a room' },
 ];
 
-const VOICE_TYPING = new URLSearchParams(window.location.search).get('voice') === 'typing' ? { dictationOnly: true } : undefined;
+const COMPOSER_SETTINGS = { allowVideos: true, dictationOnly: new URLSearchParams(window.location.search).get('voice') === 'typing' };
 
 const MESSAGE_SETTINGS = { look: 'window', showTime: true } as const;
 
@@ -53,10 +54,7 @@ function Messages({ messages, streaming, actions, waiting, ask }: MessagesView) 
     at: message.at,
     helpful: message.helpful,
     stopped: message.stopped,
-    images: message.files?.flatMap((file) => {
-      const url = file.previewUrl ?? file.preview;
-      return url ? [{ url, name: file.name }] : [];
-    }),
+    ...messageMedia(message.files),
   }));
   return (
     <MessageList
@@ -83,7 +81,7 @@ export function ChatPanelPage() {
   );
   return (
     <main className="demo-window-stage" data-testid="chat-panel-page">
-      <AssistantPanel transport={transport} renderMessages={Messages} settings={VOICE_TYPING} window={windowInput} className="demo-window" />
+      <AssistantPanel transport={transport} renderMessages={Messages} settings={COMPOSER_SETTINGS} window={windowInput} className="demo-window" />
     </main>
   );
 }

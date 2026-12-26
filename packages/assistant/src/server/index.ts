@@ -82,6 +82,7 @@ export type { CardsProblem } from '../card-data/read-cards';
 export { checkCards } from '../card-data/read-cards';
 export type { AnswerCardsOptions } from './chat/grounding/answer-cards';
 export { ANSWER_CARDS_MAX, howToCard } from './chat/grounding/answer-cards';
+export type { MakeCardsOptions } from '../card-data/made-cards';
 export type {
   GroundingMiss,
   GroundingMissReason,

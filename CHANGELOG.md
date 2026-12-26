@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 (2026-12-26)
+
+### Pictures and videos
+
+- `allowVideos` lets people add a video to a question, up to `maxVideoBytes` (100 MB). It is off by default. A video plays in the chat with the normal controls of the browser. It stays on the person's device: it is sent neither to your server nor to the AI, and the question box says so. A video sent without words makes no call.
+- A picture or a video opens over the whole screen with one press, before and after it is sent, with the next one and the one before. Escape, and Back on a phone, close it and leave the chat open. `MediaViewer` is exported.
+- `messageMedia(message.files)` gives a message of the list its pictures and videos.
+- New icons: `video`, `play` and `forward`.
+
+### Cards made by the AI
+
+- `makeCards` on `createChatHandler` and `createOwnKeyTransport` lets the AI make cards for an answer: facts, steps, options or a warning, with questions to ask next. It is off by default and needs no extra call. The price, the picture and the address of a card come only from your own pages, never from the AI.
+
+### Fixed
+
+- A picture sent without words now reaches the AI.
+- With a person's own key, pictures now go to the AI. Before, they were left out without a word. DeepSeek does not read pictures and gets the words.
+- On a phone, the small picture in the question box is larger, so that a tap on it does not hit its remove button.
+
 ## 0.5.0 (2026-12-26)
 
 ### Cards under an answer

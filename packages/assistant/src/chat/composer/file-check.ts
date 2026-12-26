@@ -1,5 +1,12 @@
 import { COMPOSER_DEFAULTS, type ComposerSettings } from './composer-settings';
 
+const VIDEO_KINDS = 'video/*';
+
+export function kindsTaken(settings: Pick<ComposerSettings, 'acceptedKinds'> & Partial<Pick<ComposerSettings, 'allowVideos'>>): readonly string[] {
+  const { acceptedKinds, allowVideos } = settings;
+  return !allowVideos || acceptedKinds.some((kind) => kind.startsWith('video/')) ? acceptedKinds : [...acceptedKinds, VIDEO_KINDS];
+}
+
 export type FileVerdict = { ok: true } | { ok: false; reason: string };
 
 export type FileRules = Pick<ComposerSettings, 'acceptedKinds' | 'acceptedLabel' | 'maxFileBytes'> & Partial<Pick<ComposerSettings, 'wrongKind' | 'tooLarge'>>;

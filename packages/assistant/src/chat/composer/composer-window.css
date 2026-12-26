@@ -146,6 +146,15 @@
   object-fit: cover;
 }
 
+.assistant-window[data-width='phone'] .assistant-composer-preview[data-picture] {
+  height: 6.5rem;
+}
+
+.assistant-window[data-width='phone'] .assistant-composer-preview[data-picture] .assistant-composer-preview-picture {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
 .assistant-composer-preview-file {
   display: flex;
   align-items: center;
@@ -180,6 +189,7 @@
   border-radius: var(--assistant-window-radius-round);
 }
 
+.assistant-composer[data-look='window'] .assistant-composer-note,
 .assistant-composer[data-look='window'] .assistant-composer-refusals {
   padding: 0 var(--assistant-window-space-2);
   font-size: var(--assistant-window-text-small);

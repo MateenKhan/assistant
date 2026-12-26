@@ -166,7 +166,7 @@ export function createLoadedChat(input: LoadedChatInput): LoadedChat {
     asked: (step) => {
       reason = step.reason === 'edit' ? 'edit' : 'retry';
       turn = startTurn(step.question.id, step.at);
-      nameFromQuestion(step.question.content);
+      nameFromQuestion(step.question.content.trim() === '' ? (step.question.attachments?.[0] ?? '') : step.question.content);
       void keepPreviews(step.question);
     },
     event: (step) => {

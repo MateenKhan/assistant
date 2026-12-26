@@ -86,7 +86,8 @@ export function withFiles(messages: ModelMessage[], files: readonly ChatFile[]):
   while (last >= 0 && messages[last]?.role !== 'user') last -= 1;
   return messages.map((message, index) => {
     if (index !== last || message.role !== 'user') return message;
-    const text: TextPart[] = typeof message.content === 'string' ? [{ type: 'text', text: message.content }] : [];
+    const words = typeof message.content === 'string' ? message.content : '';
+    const text: TextPart[] = words.trim() === '' ? [] : [{ type: 'text', text: words }];
     const kept = typeof message.content === 'string' ? [] : message.content;
     return { ...message, content: [...text, ...kept, ...fileParts(files)] };
   });
