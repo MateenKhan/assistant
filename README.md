@@ -2,7 +2,7 @@
 
 An AI chat for React 18 apps, with a Node server part. You choose how it looks and works with JSON settings.
 
-[Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
+[Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
 ## Install
 
@@ -14,7 +14,7 @@ React and React DOM 18 are peer dependencies. The server part needs Node 18 or l
 
 ## Use
 
-JSON holds the settings only. A React component and a Node server read it, and you write that code once. [Connect it to your app](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/connect.md) has all of it. That page is written for version 0.4.2.
+JSON holds the settings only. A React component and a Node server read it, and you write that code once. [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) has all of it. That page is written for version 0.5.0.
 
 ### 1. The chat
 
@@ -64,7 +64,7 @@ The mic now only types, and nothing is sent until the person presses Send. Liste
 
 Claude answers people who are signed in. Your code tells the server who is signed in, and until then everyone is refused. Keep the provider key in an environment variable such as `ANTHROPIC_API_KEY`, never in JSON.
 
-`"chatAccess": "everyone"` lets anyone chat at your cost, and there are no limits until you add them. Read [public access](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/connect.md#public-access) first.
+`"chatAccess": "everyone"` lets anyone chat at your cost, and there are no limits until you add them. Read [public access](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md#public-access) first.
 
 ## Common settings
 
@@ -83,11 +83,11 @@ Claude answers people who are signed in. Your code tells the server who is signe
 
 ## All settings
 
-- **Look** [panel](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#panel), [colours](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#colours), [chat window](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#chat-window), [messages](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#messages), [texts](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#texts)
-- **Input** [question box](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#question-box), [voice](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#voice), [AI settings](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#ai-settings), [own keys](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#own-keys), [chats store](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#chats-store)
-- **Server** [access and models](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#server), [limits and credits](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#limits-and-credits), [your own pages](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#your-own-pages), [page search](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#page-search), [chat memory](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#chat-memory), [proposed changes](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#proposed-changes)
-- **Other** [compare models](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#compare), [video editor](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#video-editor), [feature flags](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#feature-flags), [callbacks](https://github.com/MateenKhan/assistant/blob/08d37499d5dbd3fd3d47c767c105250f5dca00ca/docs/options.md#code-only)
-- **From version 0.5.0** [cards under an answer](https://github.com/MateenKhan/assistant/blob/main/docs/cards.md), [any language](https://github.com/MateenKhan/assistant/blob/main/docs/languages.md), [the greeting of an empty chat](https://github.com/MateenKhan/assistant/blob/main/docs/options.md#chat-window)
+- **Look** [panel](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#panel), [colours](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#colours), [chat window](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#chat-window), [messages](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#messages), [texts](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#texts)
+- **Input** [question box](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#question-box), [voice](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#voice), [AI settings](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#ai-settings), [own keys](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#own-keys), [chats store](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#chats-store)
+- **Server** [access and models](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#server), [limits and credits](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#limits-and-credits), [your own pages](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#your-own-pages), [page search](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#page-search), [chat memory](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#chat-memory), [proposed changes](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#proposed-changes)
+- **Other** [compare models](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#compare), [video editor](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#video-editor), [feature flags](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#feature-flags), [callbacks](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#code-only)
+- **From version 0.5.0** [cards under an answer](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/cards.md), [any language](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/languages.md), [the greeting of an empty chat](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#chat-window)
 
 ## What comes next
 
