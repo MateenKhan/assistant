@@ -39,6 +39,8 @@ const PAGES = [
   { id: '/guides/paint', name: 'Repainting a room' },
 ];
 
+const VOICE_TYPING = new URLSearchParams(window.location.search).get('voice') === 'typing' ? { dictationOnly: true } : undefined;
+
 const MESSAGE_SETTINGS = { look: 'window', showTime: true } as const;
 
 function Messages({ messages, streaming, actions, waiting, ask }: MessagesView) {
@@ -81,7 +83,7 @@ export function ChatPanelPage() {
   );
   return (
     <main className="demo-window-stage" data-testid="chat-panel-page">
-      <AssistantPanel transport={transport} renderMessages={Messages} window={windowInput} className="demo-window" />
+      <AssistantPanel transport={transport} renderMessages={Messages} settings={VOICE_TYPING} window={windowInput} className="demo-window" />
     </main>
   );
 }

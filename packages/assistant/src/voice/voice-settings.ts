@@ -4,6 +4,8 @@ export type ReadAloudMode = 'hands-free' | 'always' | 'never';
 
 export type VoiceSettings = {
   voiceOn: boolean;
+  dictationOnly?: boolean;
+  dictationMaxMs?: number;
   sendAfterQuietMs: number;
   handsFree: boolean;
   readAloud: ReadAloudMode;
@@ -14,8 +16,14 @@ export type VoiceSettings = {
   codeNote: string;
 };
 
+const DICTATION_MAX_MS = 120_000;
+
+const LONGEST_TIMER_MS = 2_147_483_647;
+
 export const VOICE_DEFAULTS: Readonly<VoiceSettings> = {
   voiceOn: true,
+  dictationOnly: false,
+  dictationMaxMs: DICTATION_MAX_MS,
   sendAfterQuietMs: 1500,
   handsFree: false,
   readAloud: 'hands-free',
@@ -34,8 +42,22 @@ const READS: Readonly<Record<ReadAloudMode, (handsFree: boolean) => boolean>> = 
   never: () => false,
 };
 
-export function readsAloud(settings: Pick<VoiceSettings, 'readAloud' | 'handsFree'>): boolean {
-  return READS[settings.readAloud](settings.handsFree);
+export function isDictationOnly(settings: Pick<VoiceSettings, 'dictationOnly'>): boolean {
+  return settings.dictationOnly === true;
+}
+
+export function dictationMaxMsOf(settings: Pick<VoiceSettings, 'dictationMaxMs'>): number {
+  const asked = settings.dictationMaxMs;
+  if (asked === undefined || !Number.isFinite(asked) || asked <= 0) return DICTATION_MAX_MS;
+  return Math.min(asked, LONGEST_TIMER_MS);
+}
+
+export function isHandsFree(settings: Pick<VoiceSettings, 'handsFree' | 'dictationOnly'>): boolean {
+  return settings.handsFree && !isDictationOnly(settings);
+}
+
+export function readsAloud(settings: Pick<VoiceSettings, 'readAloud' | 'handsFree' | 'dictationOnly'>): boolean {
+  return READS[settings.readAloud](isHandsFree(settings));
 }
 
 export function languageOf(settings: Pick<VoiceSettings, 'voiceLanguage'>): string {

@@ -70,6 +70,7 @@ export function Picker({
           setOpen(true);
           setActive(0);
         }}
+        onClick={() => setOpen(true)}
         onBlur={close}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -101,9 +102,11 @@ export function Picker({
               data-testid={`${testId}-option-${option.value}`}
               onPointerEnter={() => setActive(index)}
               onPointerDown={(event) => {
+                if (event.pointerType === 'touch') return;
                 event.preventDefault();
                 commit(option);
               }}
+              onClick={() => commit(option)}
             >
               {option.label}
             </li>

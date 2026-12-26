@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useChatWords } from '../chat-language/use-chat-words';
 import { IconButton } from '../ui/IconButton';
 import { SoundLine } from './SoundLine';
@@ -26,12 +26,29 @@ export function VoiceBox({ voice, barEveryMs, 'data-testid': testId }: VoiceBoxP
     return () => clearInterval(timer);
   }, [voice.startedAt]);
 
+  const wordsBox = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const box = wordsBox.current;
+    if (box && voice.dictationOnly) box.scrollTop = box.scrollHeight;
+  }, [voice.words, voice.dictationOnly]);
+
   const showBars = voice.meter === 'bars' && voice.levels !== null;
 
   return (
-    <div className="assistant-voice-box" data-testid={testId}>
-      <p className="assistant-voice-words" aria-live="polite" data-testid={`${testId}-words`} data-empty={voice.words === '' || undefined}>
-        {voice.words === '' ? words.say('voice.listening') : voice.words}
+    <div
+      className="assistant-voice-box"
+      data-testid={testId}
+      data-dictation={voice.dictationOnly || undefined}
+      data-finishing={voice.finishing || undefined}
+    >
+      <p
+        ref={wordsBox}
+        className="assistant-voice-words"
+        aria-live="polite"
+        data-testid={`${testId}-words`}
+        data-empty={voice.words === '' || undefined}
+      >
+        {voice.words === '' ? words.say(voice.finishing ? 'voice.finishing' : 'voice.listening') : voice.words}
       </p>
       <div className="assistant-voice-row">
         {showBars && voice.levels ? (
@@ -42,8 +59,24 @@ export function VoiceBox({ voice, barEveryMs, 'data-testid': testId }: VoiceBoxP
         <span className="assistant-voice-timer" data-testid={`${testId}-timer`}>
           {clock(seconds)}
         </span>
-        <IconButton icon="close" aria-label={words.say('voice.cancel')} data-testid={`${testId}-cancel`} onPress={voice.cancel} />
-        <IconButton icon="send" tone="accent" aria-label={words.say('voice.send')} data-testid={`${testId}-send`} onPress={voice.stopAndSend} />
+        <IconButton
+          icon="close"
+          aria-label={words.say(voice.dictationOnly ? 'voice.discard' : 'voice.cancel')}
+          data-testid={`${testId}-cancel`}
+          onPress={voice.cancel}
+        />
+        {voice.dictationOnly ? (
+          <IconButton
+            icon="check"
+            tone="accent"
+            aria-label={words.say('voice.add')}
+            disabledReason={voice.finishing ? words.say('voice.finishing-words') : undefined}
+            data-testid={`${testId}-accept`}
+            onPress={voice.stopAndSend}
+          />
+        ) : (
+          <IconButton icon="send" tone="accent" aria-label={words.say('voice.send')} data-testid={`${testId}-send`} onPress={voice.stopAndSend} />
+        )}
       </div>
       <p className="assistant-voice-note" data-testid={`${testId}-note`}>
         {words.say('voice.privacy')}

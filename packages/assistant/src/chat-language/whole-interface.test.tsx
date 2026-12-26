@@ -20,6 +20,7 @@ import type { ChatMessage, MessageLook } from '../chat/messages/message-types';
 import { AssistantPanel, type AssistantPanelProps, type MessagesView } from '../chat/panel/AssistantPanel';
 import type { PanelChatsState } from '../chat/panel/panel-chats';
 import type { AiSettingsProps } from '../chat/settings/AiSettings';
+import { VOICE_LANGUAGES } from '../chat/settings/voice-languages';
 import { WINDOW_LABELS } from '../chat/window/window-settings';
 import type { CompareEvent } from '../compare/compare-events';
 import { CompareView } from '../compare/CompareView';
@@ -28,6 +29,7 @@ import type { LanguageFile } from '../language/language-file';
 import { LanguageScope } from '../language/LanguageScope';
 import controlsEnglish from '../ui/languages/en.json';
 import type { VoiceDevices } from '../voice/voice-devices';
+import { VOICE_DEFAULTS } from '../voice/voice-settings';
 import english from './languages/en.json';
 import hindi from './languages/hi.json';
 
@@ -42,7 +44,7 @@ const MARKED: LanguageFile = {
 };
 const LANGUAGES = [MARKED];
 const TEXT_ATTRIBUTES = ['aria-label', 'aria-description', 'title', 'placeholder', 'alt'];
-const NAMES = /Gemini|Claude|OpenAI|DeepSeek|Markdown|JSON|\b(?:en-US|en-GB|en-IN|hi-IN|es-ES|fr-FR|de-DE|ar-SA)\b|(?:gemini|claude|gpt|deepseek)-[\w.-]+|\b[kM]B\b/g;
+const NAMES = /Gemini|Claude|OpenAI|DeepSeek|Markdown|JSON|(?:gemini|claude|gpt|deepseek)-[\w.-]+|\b[kM]B\b/g;
 
 let host: HTMLDivElement;
 let root: Root;
@@ -264,6 +266,20 @@ describe('the whole interface in another language', () => {
     expect(seen.size).toBeGreaterThan(50);
   });
 
+  it.each<[string, boolean]>([
+    ['a conversation', false],
+    ['voice typing', true],
+  ])('shows the voice settings of %s and every language in them with no fixed text', async (_, dictationOnly) => {
+    const vault = createKeyVault({ indexedDB: new IDBFactory(), databaseName: 'words' });
+    act(() => root.render(panel({ aiSettings: { ...aiSettings(vault), settings: { voice: { dictationOnly } } } })));
+    await press('assistant-panel-settings');
+    clean();
+    act(() => must('ai-settings-language-input').focus());
+    expect(host.querySelectorAll('[data-testid^="ai-settings-language-option-"]')).toHaveLength(VOICE_LANGUAGES.length + 1);
+    expect(must('ai-settings-language-option-ta-IN').textContent).toBe(`${OPEN}தமிழ் (Tamil)${CLOSE}`);
+    clean();
+  });
+
   it('shows the search of the app with no fixed text', async () => {
     const entries = ['tool', 'setting', 'steps', 'word', 'page', 'x'].map((kind) => ({ id: kind, kind, title: 'ράφι', href: '#' }));
     act(() => root.render(panel({ search: { entries: entries as never } })));
@@ -332,6 +348,29 @@ describe('the whole interface in another language', () => {
     clean();
   });
 
+  it('shows voice typing, listening and finishing, with no fixed text', async () => {
+    const devices = {
+      recognition: class {
+        start(): void {}
+        stop(): void {}
+        abort(): void {}
+      },
+    } as unknown as VoiceDevices;
+    function Box() {
+      const settings = { ...COMPOSER_DEFAULTS, voiceOn: true, dictationOnly: true };
+      const files = useAttachments(settings);
+      return <Composer settings={settings} busy={false} attachments={files} onSend={() => undefined} onStop={() => undefined} voiceDevices={devices} data-testid="box" />;
+    }
+    show(<Box />);
+    await press('box-mic');
+    expect(must('box-voice-words').textContent).toBe(`${OPEN}Listening${CLOSE}`);
+    expect(must('box-voice-accept').getAttribute('aria-label')).toBe(`${OPEN}Stop and add to your message${CLOSE}`);
+    clean();
+    await press('box-voice-accept');
+    expect(must('box-voice-words').textContent).toBe(`${OPEN}Finishing${CLOSE}`);
+    clean();
+  });
+
   it('shows the models side by side with no fixed text', async () => {
     const events: CompareEvent[] = [
       { type: 'models', leader: 'a', models: ['a', 'b', 'c'].map((id, costRank) => ({ id, provider: 'π', label: 'μ', costRank })) },
@@ -383,6 +422,19 @@ describe('languages given to the panel', () => {
     act(() => root.render(panel({ languages: undefined })));
     expect(field().placeholder).toBe('Ask anything');
     expect(must('assistant-panel').hasAttribute('dir')).toBe(false);
+  });
+
+  it('keep the voice choices of the person, and the words of the language', async () => {
+    const vault = createKeyVault({ indexedDB: new IDBFactory(), databaseName: 'words' });
+    const chosen = { ...aiSettings(vault), settings: { voice: { ...VOICE_DEFAULTS, dictationOnly: true } } };
+    act(() => root.render(panel({ languages: [HINDI], aiSettings: chosen })));
+    expect(must('assistant-panel-composer').hasAttribute('data-dictation')).toBe(true);
+    expect(must('assistant-panel-composer-mic').getAttribute('aria-label')).toBe('बोलकर संदेश दें');
+    await press('assistant-panel-settings');
+    expect(must('ai-settings-voice').querySelector('h3')?.textContent).toBe('बोलकर लिखना');
+    expect((must('ai-settings-language-input') as HTMLInputElement).value).toBe('ब्राउज़र की भाषा');
+    act(() => root.render(panel({ languages: [HINDI], aiSettings: chosen, settings: { dictationOnly: false } })));
+    expect(must('assistant-panel-composer').hasAttribute('data-dictation')).toBe(false);
   });
 
   it('keep what is typed when the language changes', async () => {

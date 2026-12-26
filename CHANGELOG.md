@@ -21,6 +21,7 @@
 - `LanguageScope` gives the languages to parts used outside the panel; `CompareView` and `CardList` also take `languages`, and so does the saved chats store.
 - The English texts are the same as before, and `labels` given by the app still win.
 - New texts that had no setting until now: the notices, the AI settings, voice problems, refused files and the empty list of a picker.
+- Voice typing has its texts in the language files too, and the list of spoken languages is named in the language of the chat. `ai.spoken.<code>` in a file names a language that is not in the list.
 - A key that cannot be saved throws a `KeyProblemError` with a `problem` code, so an app can word it.
 
 ### An empty chat greets the person
@@ -33,6 +34,23 @@
 
 - "1 seconds" in the AI settings reads "1 second".
 - The row of buttons under the last answer was cut off at the end of the list on a desktop.
+
+## 0.4.2 (2026-12-26)
+
+### Voice typing
+
+- New voice setting `dictationOnly`, off by default. The mic then only adds the spoken words to the end of the message being written: typed text, files and chosen pages stay, nothing is sent until the person sends it, and hands free and reading aloud do not run. Changing chats while the mic is on stops it.
+- With `dictationOnly` the mic stops after `dictationMaxMs`, 120000 ms (2 minutes) by default, and keeps the words.
+- With `dictationOnly` the question box is one row with the mic directly before Send, in the panel and in the chat window. A window under 22rem wide that shows both the attach and the @ button puts the buttons on their own row.
+- AI settings show only the language and the privacy note for voice when `dictationOnly` is on. The language list has names instead of codes and more languages, among them Bengali, Gujarati, Kannada, Malayalam, Marathi, Tamil, Telugu and Urdu (`VOICE_LANGUAGES`).
+- `useKeptAiSettings(base, storageName)` keeps the person's choices from AI settings in the browser. It never keeps a key.
+
+### Changed
+
+- `AssistantPanel` now uses `aiSettings.settings.voice` for its question box, so the voice choices in AI settings take effect. A value in the `settings` prop still goes first.
+- `aiSettings.settings.voice` may hold only some of the voice settings; the defaults fill in the rest.
+- A list in AI settings can be scrolled by touch without choosing the row under the finger, and opens again when its field is pressed a second time.
+- AI settings no longer show an empty box at the end when there is no note to show.
 
 ## 0.4.1 (2026-12-23)
 

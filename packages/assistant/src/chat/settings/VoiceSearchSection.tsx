@@ -4,6 +4,7 @@ import { Picker } from '../../ui/Picker';
 import { Toggle } from '../../ui/Toggle';
 import type { ReadAloudMode, VoiceSettings } from '../../voice/voice-settings';
 import { readAloudWords, type AiSettingsValue } from './ai-settings-config';
+import { languageChoices } from './voice-languages';
 
 export type VoiceSearchSectionProps = {
   'data-testid': string;
@@ -29,63 +30,70 @@ export function VoiceSearchSection({ 'data-testid': testId, settings, onChange }
   const readAloud = readAloudWords(words);
   const voices = useSystemVoices();
   const voice = settings.voice;
+  const conversation = !voice.dictationOnly;
   const setVoice = (patch: Partial<VoiceSettings>): void => onChange({ ...settings, voice: { ...voice, ...patch } });
 
   return (
     <>
       <section className="assistant-settings-section" data-testid={`${testId}-voice`} aria-labelledby={`${testId}-voice-title`}>
         <h3 className="assistant-settings-heading" id={`${testId}-voice-title`}>
-          {words.say('ai.voice')}
+          {words.say(conversation ? 'ai.voice' : 'ai.voice-typing')}
         </h3>
+        {conversation ? (
+          <>
+            <div className="assistant-settings-row">
+              <span className="assistant-settings-label">{words.say('ai.hands-free')}</span>
+              <Toggle
+                aria-label={words.say('ai.hands-free')}
+                data-testid={`${testId}-hands-free`}
+                checked={voice.handsFree}
+                onChange={(handsFree) => setVoice({ handsFree })}
+              />
+            </div>
+            <div className="assistant-settings-row">
+              <span className="assistant-settings-label">{words.say('ai.quiet')}</span>
+              <Picker
+                aria-label={words.say('ai.quiet')}
+                data-testid={`${testId}-quiet`}
+                options={settings.quietChoicesMs.map((ms) => ({ value: String(ms), label: words.count('ai.seconds', ms / 1000) }))}
+                value={String(voice.sendAfterQuietMs)}
+                onChange={(next) => setVoice({ sendAfterQuietMs: Number(next) })}
+              />
+            </div>
+            <div className="assistant-settings-row">
+              <span className="assistant-settings-label">{words.say('ai.read-aloud')}</span>
+              <Picker
+                aria-label={words.say('ai.read-answers')}
+                data-testid={`${testId}-read-aloud`}
+                options={Object.entries(readAloud).map(([value, label]) => ({ value, label }))}
+                value={voice.readAloud}
+                onChange={(next) => setVoice({ readAloud: next as ReadAloudMode })}
+              />
+            </div>
+          </>
+        ) : null}
         <div className="assistant-settings-row">
-          <span className="assistant-settings-label">{words.say('ai.hands-free')}</span>
-          <Toggle
-            aria-label={words.say('ai.hands-free')}
-            data-testid={`${testId}-hands-free`}
-            checked={voice.handsFree}
-            onChange={(handsFree) => setVoice({ handsFree })}
-          />
-        </div>
-        <div className="assistant-settings-row">
-          <span className="assistant-settings-label">{words.say('ai.quiet')}</span>
+          <span className="assistant-settings-label">{words.say(conversation ? 'ai.language' : 'ai.spoken-language')}</span>
           <Picker
-            aria-label={words.say('ai.quiet')}
-            data-testid={`${testId}-quiet`}
-            options={settings.quietChoicesMs.map((ms) => ({ value: String(ms), label: words.count('ai.seconds', ms / 1000) }))}
-            value={String(voice.sendAfterQuietMs)}
-            onChange={(next) => setVoice({ sendAfterQuietMs: Number(next) })}
-          />
-        </div>
-        <div className="assistant-settings-row">
-          <span className="assistant-settings-label">{words.say('ai.read-aloud')}</span>
-          <Picker
-            aria-label={words.say('ai.read-answers')}
-            data-testid={`${testId}-read-aloud`}
-            options={Object.entries(readAloud).map(([value, label]) => ({ value, label }))}
-            value={voice.readAloud}
-            onChange={(next) => setVoice({ readAloud: next as ReadAloudMode })}
-          />
-        </div>
-        <div className="assistant-settings-row">
-          <span className="assistant-settings-label">{words.say('ai.language')}</span>
-          <Picker
-            aria-label={words.say('ai.voice-language')}
+            aria-label={words.say(conversation ? 'ai.voice-language' : 'ai.spoken-language')}
             data-testid={`${testId}-language`}
-            options={settings.languages.map((code) => ({ value: code, label: code === '' ? words.say('ai.browser-language') : code }))}
+            options={languageChoices(settings.languages, voice.voiceLanguage, words)}
             value={voice.voiceLanguage}
             onChange={(voiceLanguage) => setVoice({ voiceLanguage })}
           />
         </div>
-        <div className="assistant-settings-row">
-          <span className="assistant-settings-label">{words.say('ai.voice-name')}</span>
-          <Picker
-            aria-label={words.say('ai.reading-voice')}
-            data-testid={`${testId}-voice-name`}
-            options={[{ value: '', label: words.say('ai.browser-voice') }, ...voices.map((name) => ({ value: name, label: name }))]}
-            value={voice.voiceName}
-            onChange={(voiceName) => setVoice({ voiceName })}
-          />
-        </div>
+        {conversation ? (
+          <div className="assistant-settings-row">
+            <span className="assistant-settings-label">{words.say('ai.voice-name')}</span>
+            <Picker
+              aria-label={words.say('ai.reading-voice')}
+              data-testid={`${testId}-voice-name`}
+              options={[{ value: '', label: words.say('ai.browser-voice') }, ...voices.map((name) => ({ value: name, label: name }))]}
+              value={voice.voiceName}
+              onChange={(voiceName) => setVoice({ voiceName })}
+            />
+          </div>
+        ) : null}
         <p className="assistant-settings-note" data-testid={`${testId}-voice-privacy`}>
           {words.say('voice.privacy')}
         </p>

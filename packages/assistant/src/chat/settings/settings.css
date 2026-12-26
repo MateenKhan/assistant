@@ -178,6 +178,17 @@
     min-height: 2.75rem;
   }
 
+  .assistant-settings .assistant-picker-input {
+    font-size: 1rem;
+  }
+
+  .assistant-settings .assistant-picker-option {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+  }
+
   .assistant-settings .assistant-toggle::after {
     position: absolute;
     inset: -0.75rem -1px;
