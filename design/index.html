@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jugaaadi Assistant design</title>
+<meta name="claude:search" content="A clickable design of Jugaaadi Assistant, an open source AI assistant. Choose Mobile, Tablet or PC and use the chat, team of AIs, task board, code editor, logs and other screens. All data is an example. Also called a prototype or app mock-up.">
+<meta name="claude:search" content="A working preview of the Jugaaadi Assistant chat app with example data. Buttons on top show the same running app in mobile, tablet and PC size, turn it sideways or start it again, and a list opens any screen. In it a person chats, runs and changes a small shop page, drags tasks on a board and joins steps in a workflow. It looks like a dark stand holding a white device, similar to a responsive preview tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#26292e;color:#fff;font:400 15px/1.4 'Instrument Sans',Arial,sans-serif;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 16px;background:#17191c}
+h1{margin:0;font-size:16px;font-weight:600;white-space:nowrap}
+.sizes{display:flex;padding:3px;border-radius:12px;background:#2f3339}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#d5dae1;font:inherit;font-weight:500;cursor:pointer}
+button:hover{color:#fff;background:#3a3f47}
+.sizes button{min-height:40px}
+.sizes button[aria-pressed=true]{background:#fff;color:#17191c}
+:is(button,select):focus-visible{outline:2px solid #fff;outline-offset:2px}
+.only{padding:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+select{min-height:44px;max-width:220px;padding:0 10px;border:1px solid #4a5059;border-radius:10px;background:#2f3339;color:#fff;font:inherit;font-size:16px}
+#size{color:#b9c0ca;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gap{flex:1}
+main{flex:1;position:relative;overflow:hidden}
+#device{position:absolute;overflow:hidden;background:#fff;transform-origin:0 0}
+#device.frame{border-radius:22px;box-shadow:0 0 0 9px #0d0e10,0 0 0 11px #4a5059,0 22px 60px rgba(0,0,0,.5)}
+#device.pc{border-radius:8px;box-shadow:0 0 0 7px #0d0e10,0 0 0 9px #4a5059,0 22px 60px rgba(0,0,0,.5)}
+iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+@media(max-width:760px){header{padding:6px 8px;gap:4px}h1,#size,.sizes span,.gap{display:none}.sizes button{padding:0 10px}select{flex:1;max-width:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Jugaaadi Assistant design</h1>
+<div class="sizes" role="group" aria-label="Screen size">
+<button type="button" id="mobile" aria-label="Mobile" title="Mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg><span>Mobile</span></button>
+<button type="button" id="tablet" aria-label="Tablet" title="Tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM11 17h2"/></svg><span>Tablet</span></button>
+<button type="button" id="pc" aria-label="PC" title="PC"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM9 20h6M12 16v4"/></svg><span>PC</span></button>
+</div>
+<button type="button" class="only" id="turn" aria-label="Turn sideways" title="Turn sideways"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l5-5 11 11-5 5zM20 9a7 7 0 0 0-6-6M4 15a7 7 0 0 0 6 6"/></svg></button>
+<button type="button" class="only" id="again" aria-label="Start again" title="Start again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.6 4M20 5v6h-6"/></svg></button>
+<span id="size"></span>
+<span class="gap"></span>
+<select id="open" aria-label="Open a screen">
+<option value="">Screens</option>
+<option value="all">All features, with search</option>
+<optgroup label="Chat"><option value="chat">Empty chat</option><option value="chats">Your chats</option><option value="menu">Everything you can open</option><option value="signin">Sign in</option><option value="account">Account and AIs</option><option value="plans">Free and Pro</option></optgroup>
+<optgroup label="Your project"><option value="make">Templates</option><option value="run">Project running</option><option value="log">Logs with search</option><option value="check">Check the work</option><option value="health">Health</option><option value="projects">Projects</option><option value="setup">Suggest a team</option><option value="tools">Connections</option><option value="settings">Settings and help</option><option value="inspect">Inspect and change</option><option value="draw">Draw on a picture</option></optgroup>
+<optgroup label="Team of AIs"><option value="team">Team at work</option><option value="board">Board</option><option value="flow">Workflow</option><option value="roles">Roles and rights</option></optgroup>
+<optgroup label="Code and data"><option value="files">Files and code</option><option value="find">Search the code</option><option value="git">Git</option><option value="term">Terminal</option><option value="data">Database</option><option value="map">Map of the app</option></optgroup>
+<optgroup label="Control"><option value="cost">Speed and cost</option><option value="knows">What the AI knows</option><option value="safety">Safety and limits</option><option value="alerts">Alerts</option></optgroup>
+</select>
+</header>
+<main id="stage"><div id="device"><iframe id="app" src="app.html" title="Jugaaadi Assistant, example data"></iframe></div></main>
+<script>
+{
+  const sizes = { mobile: [390, 844], tablet: [820, 1180], pc: [1440, 900] };
+  const at = (id) => document.getElementById(id);
+  const stage = at('stage'); const device = at('device'); const frame = at('app');
+  const kept = () => { try { return localStorage.getItem('preview-size'); } catch { return null; } };
+  const wanted = location.hash.slice(1);
+  let kind = sizes[wanted] ? wanted : sizes[kept()] ? kept() : innerWidth < 1000 ? 'mobile' : 'pc';
+  let turned = false;
+  const draw = () => {
+    const room = [stage.clientWidth, stage.clientHeight]; const small = innerWidth <= 760;
+    let [w, h] = sizes[kind]; if (turned) [w, h] = [h, w];
+    const whole = innerWidth < 500 && kind === 'mobile' && !turned;
+    if (whole) [w, h] = room;
+    const edge = whole ? 0 : small ? 12 : 26;
+    const scale = Math.min(1, (room[0] - edge * 2) / w, (room[1] - edge * 2) / h);
+    device.className = whole ? '' : kind === 'pc' ? 'pc' : 'frame';
+    device.style.cssText = `width:${w}px;height:${h}px;left:${Math.round((room[0] - w * scale) / 2)}px;top:${Math.round(Math.max(edge, (room[1] - h * scale) / 2))}px;transform:scale(${scale})`;
+    at('size').textContent = `${w} × ${h}, shown at ${Math.round(scale * 100)}%`;
+    for (const one of Object.keys(sizes)) at(one).setAttribute('aria-pressed', String(one === kind));
+    at('turn').setAttribute('aria-pressed', String(turned));
+  };
+  for (const one of Object.keys(sizes)) at(one).addEventListener('click', () => { kind = one; turned = false; try { localStorage.setItem('preview-size', one); } catch { } draw(); });
+  at('turn').addEventListener('click', () => { turned = !turned; draw(); });
+  at('again').addEventListener('click', () => { frame.src = 'app.html'; });
+  at('open').addEventListener('change', (event) => { frame.contentWindow.postMessage({ show: event.target.value }, '*'); event.target.value = ''; });
+  const watch = new ResizeObserver(draw); watch.observe(stage);
+  draw();
+}
+</script>
+</body>
+</html>

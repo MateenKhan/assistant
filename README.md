@@ -354,6 +354,10 @@ Give the editor a container with a height. Without React, `mountVideoEditor(elem
 
 The paid features (60 fps export, films over 10 minutes, the music maker and the event list) are included. By default each shows a lock whose tooltip links to [Zelva's online editor](https://zelva.jugaaadi.com/video-editor/); `OPEN_PLAN` unlocks them all.
 
+## What comes next
+
+The [design](design/README.md) shows the coming ready app as a page you can click, with example data. The [plan](design/PLAN.md) says what it will do, step by step.
+
 ## Theming
 
 `mode` is `light`, `dark` or `auto`. `colours` sets any colour role, for example `colours={{ accent: '#0a7d5a' }}`. Each role is also a CSS variable, such as `--assistant-accent`, that your own stylesheet can set.
