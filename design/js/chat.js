@@ -36,13 +36,12 @@
     go: ({ card }) => html`<div class="btns"><${T} go=${() => app.show(card.to, card.more)}>${card.label}<//></div>`,
     saved: ({ card }) => html`<div class="box2 pad flat"><span style="color: #0b6b43"><${Icon} name="check" /></span><span class="grow"><b>${card.text}</b><small>${card.hint}</small></span><${B} icon="git" label="Open Git" go=${() => app.show('git')} /></div>`,
     diff: ({ card, id }) => html`<div class="box2"><header><b class="mono">${card.name}</b></header><pre class="cut">- ${card.before.trim()}</pre><pre class="add">+ ${card.after.trim()}</pre><footer>${card.done ? html`<p class="ok"><${Icon} name="check" />${card.done}</p>` : card.fix ? html`<${T} cls="dark" go=${() => { card.fix(); app.settle(id, 'Fixed'); }}>Fix it<//>` : html`<${T} go=${() => { app.write(card.name, app.state.files[card.name].replace(card.after, card.before)); app.settle(id, 'Taken back'); }} icon="undo">Take back<//>`}<${T} go=${() => app.see(card.name.split(',')[0].includes('/') ? card.name : 'src/' + card.name.split(',')[0], card.fix ? 10 : 6)}>See the code<//></footer></div>`,
-    marks: ({ card }) => html`<div class="box2 marks"><${AP.Marks} strokes=${card.strokes} small /></div>`,
-    picture: ({ card }) => html`<img class="sent" src=${card.src} alt="The picture you added" />`
+    marks: ({ card }) => html`<div class="box2 marks"><${AP.Marks} strokes=${card.strokes} small /></div>`
   };
   AP.cards = cards;
   const Msg = ({ msg }) => {
     const Card = msg.card && cards[msg.card.kind];
-    return html`<div class=${'msg' + (msg.me ? ' me' : '')}>${msg.text && html`<p>${msg.me ? msg.text : bold(msg.text)}</p>`}${Card && html`<${Card} card=${msg.card} id=${msg.id} />`}${!msg.me && msg.by && html`<small class="by">${msg.by}</small>`}</div>`;
+    return html`<div class=${'msg' + (msg.me ? ' me' : '')}>${msg.media && html`<${AP.Shown} list=${msg.media} />`}${msg.text && html`<p>${msg.me ? msg.text : bold(msg.text)}</p>`}${Card && html`<${Card} card=${msg.card} id=${msg.id} />`}${!msg.me && msg.by && html`<small class="by">${msg.by}</small>`}</div>`;
   };
 
   const Menu = () => {
@@ -62,8 +61,8 @@
       if (event.key === 'Escape') app.setState({ menu: false });
       if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); if (s.menu) AP.pickMenu(); else app.send(); }
     };
-    const picture = (event) => { const one = event.target.files[0]; event.target.value = ''; if (!one) return; const read = new FileReader(); read.onload = () => { app.push({ me: true, text: '', card: { kind: 'picture', src: read.result } }); setTimeout(() => app.reply('I have your picture. In this example I cannot really look at it, but in the real app I can use it.', null, 'picture'), 600); }; read.readAsDataURL(one); };
-    return html`<div class="say3">${s.menu && html`<${Menu} />`}<div class="box3"><input id="message" type="text" aria-label="Message" autocomplete="off" placeholder=${hint || (s.lang !== 'English' ? 'कुछ भी पूछिए' : s.msgs.length ? 'Ask for a change' : 'Ask Jugaaadi Assistant')} value=${s.typed} onChange=${type} onKeyDown=${key} /><div><${B} icon="plus" label="Open everything" on=${s.menu} go=${() => app.setState({ menu: !s.menu, pick: 0 })} /><${B} icon="clip" label="Add a picture" go=${() => file.current.click()} /><input ref=${file} type="file" accept="image/*" hidden onChange=${picture} aria-label="Picture" /><span class="grow"></span><select class="ai" aria-label="Which AI answers" value=${s.pickAi} onChange=${(event) => app.setState({ pickAi: event.target.value })}><option value="">Auto</option>${s.ais.filter((one) => one.on).map((one) => html`<option key=${one.id} value=${one.name}>${one.name}</option>`)}</select><${B} icon="up" label="Send" cls="dark" go=${() => app.send()} /></div></div></div>`;
+    const picture = (event) => { app.take([...event.target.files]); event.target.value = ''; };
+    return html`<div class="say3">${s.menu && html`<${Menu} />`}<div class="box3"><${AP.Adds} /><input id="message" type="text" aria-label="Message" autocomplete="off" placeholder=${hint || (s.lang !== 'English' ? 'कुछ भी पूछिए' : s.msgs.length ? 'Ask for a change' : 'Ask Jugaaadi Assistant')} value=${s.typed} onChange=${type} onKeyDown=${key} /><div><${B} icon="plus" label="Open everything" on=${s.menu} go=${() => app.setState({ menu: !s.menu, pick: 0 })} /><${B} icon="clip" label="Add a picture or a video" go=${() => file.current.click()} /><input ref=${file} type="file" accept="image/*,video/*" multiple hidden onChange=${picture} aria-label="Pictures and videos" /><span class="grow"></span><select class="ai" aria-label="Which AI answers" value=${s.pickAi} onChange=${(event) => app.setState({ pickAi: event.target.value })}><option value="">Auto</option>${s.ais.filter((one) => one.on).map((one) => html`<option key=${one.id} value=${one.name}>${one.name}</option>`)}</select><${B} icon="up" label="Send" cls="dark" go=${() => app.send()} /></div></div></div>`;
   });
   const hello = () => { const hour = new Date().getHours(); if (app.state.lang !== 'English') return hour < 12 && hour > 4 ? 'सुप्रभात' : 'नमस्ते'; return hour < 5 || hour >= 22 ? 'Working late' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'; };
   AP.Chat = () => {

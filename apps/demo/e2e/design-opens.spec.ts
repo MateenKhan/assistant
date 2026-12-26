@@ -31,7 +31,7 @@ test('the design opens from the folder and starts with an empty chat', async ({ 
   await page.locator('#open').selectOption('board');
   await expect(app.locator('.panel')).toContainText('Order page');
   await page.locator('#open').selectOption('all');
-  await expect(app.locator('.farea li')).toHaveCount(232);
+  await expect(app.locator('.farea li')).toHaveCount(238);
   const sideways = await app.locator('.fbody').evaluate((node) => node.scrollWidth - node.clientWidth);
   expect(sideways).toBe(0);
   expect(problems).toEqual([]);

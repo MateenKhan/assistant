@@ -76,12 +76,15 @@
 
     send(given) {
       const text = (given === undefined ? this.state.typed : given).trim();
-      if (!text || this.state.busy) return;
+      const media = given === undefined ? this.state.adds : [];
+      if ((!text && !media.length) || this.state.busy) return;
       if (text === '/') { this.setState({ menu: true }); return; }
       const first = this.state.msgs.length === 0;
-      this.push({ me: true, text });
-      this.setState({ typed: '', menu: false, busy: true, ...(first ? { name: text.length > 34 ? text.slice(0, 33).trim() + '…' : text } : {}) });
-      setTimeout(() => { this.setState({ busy: false }); AP.think(this, text); }, 620);
+      const name = text || media[0].name; const quiet = !text && media.every((one) => one.kind === 'video');
+      this.push({ me: true, text, ...(media.length ? { media } : {}) });
+      this.setState({ typed: '', menu: false, busy: !quiet, ...(media.length ? { adds: [] } : {}), ...(first ? { name: name.length > 34 ? name.slice(0, 33).trim() + '…' : name } : {}) });
+      if (quiet) return;
+      setTimeout(() => { this.setState({ busy: false }); if (media.some((one) => one.kind === 'picture')) this.reply('I have your picture. In this example I cannot really look at it, but in the real app I can use it.', null, 'picture'); else AP.think(this, text); }, 620);
     }
 
     question(text) { this.setState({ ask: text, result: sql(text, this.state.tables) }); return this.state.result; }
