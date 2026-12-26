@@ -12,7 +12,7 @@ import { IconButton } from '../../ui/IconButton';
 import { Composer, type ComposerMessage, type LastAnswer } from '../composer/Composer';
 import { resolveComposerSettings, type ComposerSettings, type LoadMentions, type MentionItem, type ModelInfo } from '../composer/composer-settings';
 import type { MessageActions } from '../messages/message-actions';
-import { ChatWindow } from '../window/ChatWindow';
+import { ChatWindow, type WindowDropZone } from '../window/ChatWindow';
 import { ContextRing } from '../window/ContextRing';
 import type { WindowSize } from '../window/WindowHeader';
 import { resolveWindowSettings, type WindowSettingsInput } from '../window/window-settings';
@@ -230,6 +230,7 @@ function PanelInLanguage({
   const lastQuestion = useCallback(() => lastUserWords(store.getState().messages), [store]);
 
   const onDrop = (event: DragEvent<HTMLDivElement>): void => {
+    if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
     setDragging(false);
     if (resolved.allowFiles) attachments.add(Array.from(event.dataTransfer.files));
@@ -240,6 +241,8 @@ function PanelInLanguage({
     event.preventDefault();
     if (!dragging && resolved.allowFiles) setDragging(true);
   };
+
+  const dropZone: WindowDropZone = { 'data-dragging': dragging || undefined, onDragOver, onDragLeave: () => setDragging(false), onDrop };
 
   const onSend = (message: ComposerMessage): void => {
     if (finder?.on) {
@@ -315,6 +318,7 @@ function PanelInLanguage({
             <SettingsSheet settings={sheetSettings} labels={labels} onClose={() => setSheetOpen(false)} data-testid={`${testId}-sheet`} />
           ) : null
         }
+        dropZone={dropZone}
         onOpenSettings={showSettings ? () => setSheetOpen(true) : undefined}
         onClose={windowInput.onClose}
         onSize={windowInput.onSize}
@@ -343,11 +347,7 @@ function PanelInLanguage({
         <div
           className="assistant-panel-messages assistant-panel-window-messages"
           data-testid={`${testId}-messages`}
-          data-dragging={dragging || undefined}
           aria-live="polite"
-          onDragOver={onDragOver}
-          onDragLeave={() => setDragging(false)}
-          onDrop={onDrop}
         >
           {renderMessages(view)}
           {showsResults ? noticeElement : null}
@@ -369,10 +369,7 @@ function PanelInLanguage({
       <div
         className="assistant-panel-body"
         data-testid={`${testId}-drop`}
-        data-dragging={dragging || undefined}
-        onDragOver={onDragOver}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
+        {...dropZone}
       >
         {showSettings ? (
           <div className="assistant-panel-header" data-testid={`${testId}-header`}>

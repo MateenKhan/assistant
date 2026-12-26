@@ -124,3 +124,17 @@ test('nothing in the question box is cut off or scrolls sideways with the model 
   for (const part of ['attach', 'send']) await expect(page.getByTestId(`${PANEL}-composer-${part}`)).toBeInViewport({ ratio: 1 });
   await expect(model(page)).toBeInViewport({ ratio: 1 });
 });
+
+for (const place of ['composer-input', 'empty', 'header'] as const) {
+  test(`a photo dropped on the ${place} of a new chat is attached and never opens in place of the page`, async ({ page }) => {
+    await open(page);
+    const handled = await page.getByTestId(`${PANEL}-${place}`).evaluate((element, base64) => {
+      const bytes = Uint8Array.from(atob(base64), (one) => one.charCodeAt(0));
+      const data = new DataTransfer();
+      data.items.add(new File([bytes], 'dropped.png', { type: 'image/png' }));
+      return ['dragenter', 'dragover', 'drop'].map((type) => element.dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true })));
+    }, PNG.toString('base64'));
+    expect(handled.slice(1)).toEqual([false, false]);
+    await expect(page.getByTestId(`${PANEL}-composer-previews`).getByRole('button')).toHaveCount(1);
+  });
+}

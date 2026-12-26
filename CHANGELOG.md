@@ -29,6 +29,7 @@
 - New icon: `video`. `Picker` takes `typing: false`, which keeps the keyboard of a phone closed.
 - `sections` in the AI settings chooses the parts the person sees, for example only the keys.
 - Escape in an open list closes the list, no longer the whole chat.
+- A file can be dropped anywhere on the chat window: also on the question box and on a new, empty chat.
 - In a low and narrow window the first line of an empty chat can be reached by scrolling.
 
 ## 0.5.0 (2026-12-26)
