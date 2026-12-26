@@ -76,7 +76,7 @@ export const COMPOSER_DEFAULTS: Readonly<ComposerSettings> = {
   acceptedKinds: ['image/*'],
   maxFileBytes: 10 * 1024 * 1024,
   allowVideos: false,
-  maxVideoBytes: 100 * 1024 * 1024,
+  maxVideoBytes: 0,
   maxFiles: 0,
   maxMentions: 0,
   shrinkPicturesToPx: 0,
@@ -97,7 +97,7 @@ export type MentionItem = { id: string; name: string };
 
 export type ModelInfo = { name: string; credits?: number };
 
-export type Attachment = { id: string; name: string; file: File; picture: boolean; video?: boolean; type?: string; size?: number; previewUrl?: string };
+export type Attachment = { id: string; name: string; file: File; picture: boolean; video?: boolean; showOnly?: boolean; type?: string; size?: number; previewUrl?: string };
 
 export type LoadMentions = () => Promise<readonly MentionItem[]>;
 

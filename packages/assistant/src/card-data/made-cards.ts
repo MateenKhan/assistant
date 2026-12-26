@@ -48,8 +48,10 @@ const GIVEN_CARD: SchemaNode = {
 
 const GIVEN_CARDS: SchemaNode = { type: 'object', properties: { cards: { type: 'array', items: GIVEN_CARD } }, required: ['cards'] };
 
-export function makeCardsSettings(options: MakeCardsOptions | true): MakeCardsSettings {
-  return options === true ? MAKE_CARDS_DEFAULTS : { ...MAKE_CARDS_DEFAULTS, ...options };
+export function makeCardsSettings(options: MakeCardsOptions | true, taken: ReadonlySet<string> = new Set()): MakeCardsSettings {
+  const settings = options === true ? MAKE_CARDS_DEFAULTS : { ...MAKE_CARDS_DEFAULTS, ...options };
+  if (taken.has(settings.toolName)) throw new Error(`makeCards: the tool name "${settings.toolName}" is already used by another tool. Set makeCards.toolName.`);
+  return settings;
 }
 
 export function cardsTool(settings: MakeCardsSettings): CardsTool {

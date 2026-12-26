@@ -54,8 +54,8 @@ The step numbers match the build steps below.
 | Files and code editor | 5 |
 | Live preview, inspect, draw on a screenshot | 6 |
 | Build from templates, map of the app | 7 |
-| Pictures and videos: add, open large and play | Ready in 0.6.0 |
-| Cards made by the AI | Ready in 0.6.0 |
+| Pictures and videos: add, open large and play | Ready in 0.7.0 |
+| Cards made by the AI | Ready in 0.7.0 |
 | Pictures: create | 8 |
 | Git panel, optional Docker box for commands | 9 |
 | Tools for the AI (MCP), cost, database screen, alerts, help | 10 |
@@ -281,7 +281,7 @@ Each step ends with something you can open and try.
 5. **Files and code editor.** You can try: ask for a change and approve it.
 6. **Inspect and edit on the page.** You can try: click a button in your app and change it.
 7. **Build from templates.** You can try: make a shop from a starter and run it.
-8. **Pictures.** The large view is ready in 0.6.0. Creating pictures comes next.
+8. **Pictures.** The large view is ready in 0.7.0. Creating pictures comes next.
 9. **Git.** Add the Git panel and the optional Docker box.
 10. **Tools and history.** Add MCP, connected services, saved log tables, cost, GitHub Copilot and the small add-ons.
 11. **Account and payments.** Add the Jugaaadi login, profile and chats on every device, then Pro. You can try: start on the phone and finish on the laptop.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import type { ColourRole, ThemeMode } from '../../config/assistant-config';
 import { useChatWords } from '../../chat-language/use-chat-words';
 import { languageMarks, useLanguages } from '../../language/language-context';
@@ -22,7 +22,10 @@ import './window.css';
 
 export type UndoAction = (() => void) | void;
 
+export type WindowDropZone = Pick<HTMLAttributes<HTMLDivElement>, 'onDragOver' | 'onDragLeave' | 'onDrop'> & { 'data-dragging'?: boolean };
+
 export type ChatWindowProps = {
+  dropZone?: WindowDropZone;
   chats: readonly ChatEntry[];
   activeId: string | null;
   children: ReactNode;
@@ -78,6 +81,7 @@ function menuRows(items: readonly WindowMenuItem[], formats: readonly ExportForm
 }
 
 export function ChatWindow({
+  dropZone,
   chats,
   activeId,
   children,
@@ -251,6 +255,7 @@ export function ChatWindow({
         data-empty-middle={(showEmpty && settings.emptyChatInMiddle) || undefined}
         data-wider={size.wider || undefined}
         data-taller={size.taller || undefined}
+        {...dropZone}
         onKeyDown={onKeyDown}
       >
         {beside ? list : null}

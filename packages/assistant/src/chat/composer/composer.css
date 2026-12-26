@@ -22,9 +22,49 @@
 
 .assistant-composer-note {
   margin: 0;
-  color: var(--assistant-quiet-text);
+  color: var(--assistant-waiting);
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
+}
+
+.assistant-composer-note[data-quiet] {
+  color: var(--assistant-quiet-text);
+}
+
+.assistant-composer-model {
+  display: flex;
+  min-width: 0;
+}
+
+.assistant-model-choice {
+  flex: 0 1 13rem;
+  min-width: 0;
+}
+
+.assistant-model-choice .assistant-picker-input {
+  min-height: 2.25rem;
+  padding-inline: 0.5rem 1.75rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--assistant-quiet-text);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.assistant-model-choice .assistant-picker-list {
+  top: auto;
+  bottom: calc(100% + 0.25rem);
+  inset-inline-end: auto;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(18rem, 80cqi);
+}
+
+@media (pointer: coarse) {
+  .assistant-model-choice .assistant-picker-input {
+    min-height: 2.75rem;
+  }
 }
 
 .assistant-composer-box {

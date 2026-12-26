@@ -133,3 +133,7 @@ body {
   border: 0;
   border-radius: 0;
 }
+
+.demo-files-chat {
+  height: min(40rem, 80dvh);
+}

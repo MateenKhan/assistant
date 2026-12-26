@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { COMPOSER_DEFAULTS, type Attachment, type ComposerSettings } from './composer-settings';
-import { mediaKindOf } from '../media/media-kind';
-import { checkFile, kindsTaken } from './file-check';
+import { shownKindOf } from '../media/media-kind';
+import { checkFile, onlyShown } from './file-check';
 import { shrinkPicture } from './shrink-picture';
 
 export type AttachmentsApi = {
@@ -13,7 +13,7 @@ export type AttachmentsApi = {
 };
 
 export type AttachmentSettings = Pick<ComposerSettings, 'acceptedKinds' | 'acceptedLabel' | 'maxFileBytes'> &
-  Partial<Pick<ComposerSettings, 'maxFiles' | 'allowVideos' | 'maxVideoBytes' | 'shrinkPicturesToPx' | 'shrinkQuality' | 'tooManyFiles' | 'wrongKind' | 'tooLarge' | 'pastedPicture'>>;
+  Partial<Pick<ComposerSettings, 'allowVideos' | 'maxVideoBytes' | 'maxFiles' | 'shrinkPicturesToPx' | 'shrinkQuality' | 'tooManyFiles' | 'wrongKind' | 'tooLarge' | 'pastedPicture'>>;
 
 let counter = 0;
 
@@ -29,19 +29,17 @@ export function useAttachments(settings: AttachmentSettings): AttachmentsApi {
   const [attachments, setAttachments] = useState<readonly Attachment[]>([]);
   const [refusals, setRefusals] = useState<readonly string[]>([]);
   const held = useRef(0);
-  const { acceptedKinds: listedKinds, allowVideos = false, acceptedLabel, maxFileBytes, maxVideoBytes = COMPOSER_DEFAULTS.maxVideoBytes, maxFiles = 0, shrinkPicturesToPx = 0, shrinkQuality = 0.85 } = settings;
+  const { acceptedKinds, allowVideos = false, acceptedLabel, maxFileBytes, maxVideoBytes = 0, maxFiles = 0, shrinkPicturesToPx = 0, shrinkQuality = 0.85 } = settings;
   const { tooManyFiles, wrongKind = COMPOSER_DEFAULTS.wrongKind, tooLarge = COMPOSER_DEFAULTS.tooLarge, pastedPicture = COMPOSER_DEFAULTS.pastedPicture } = settings;
 
   const add = useCallback(
     (files: Iterable<File>) => {
-      const acceptedKinds = kindsTaken({ acceptedKinds: listedKinds, allowVideos });
-      const mostBytes = (file: File): number => (mediaKindOf(file.type) === 'video' ? maxVideoBytes : maxFileBytes);
       const accepted: File[] = [];
       const refused: string[] = [];
       let tooMany = false;
       for (const file of files) {
         const shrinks = shrinkPicturesToPx > 0 && file.type.startsWith('image/');
-        const verdict = checkFile(file, { acceptedKinds, acceptedLabel, maxFileBytes: shrinks ? Number.POSITIVE_INFINITY : mostBytes(file), wrongKind, tooLarge });
+        const verdict = checkFile(file, { acceptedKinds, allowVideos, acceptedLabel, maxFileBytes: shrinks ? Number.POSITIVE_INFINITY : maxFileBytes, maxVideoBytes, wrongKind, tooLarge });
         if (!verdict.ok) {
           refused.push(verdict.reason);
         } else if (maxFiles > 0 && held.current + accepted.length >= maxFiles) {
@@ -56,11 +54,12 @@ export function useAttachments(settings: AttachmentSettings): AttachmentsApi {
       for (const file of accepted) {
         counter += 1;
         const id = `a${counter}`;
-        const kind = mediaKindOf(file.type);
+        const kind = shownKindOf(file.type);
         const picture = kind === 'picture';
+        const marks = { ...(kind === 'video' ? { video: true } : {}), ...(onlyShown(file.type, { acceptedKinds, allowVideos }) ? { showOnly: true } : {}) };
         const name = file.name || pastedPicture;
         const keep = (ready: File): void => {
-          const verdict = checkFile(ready, { acceptedKinds, acceptedLabel, maxFileBytes: mostBytes(ready), wrongKind, tooLarge });
+          const verdict = checkFile(ready, { acceptedKinds, allowVideos, acceptedLabel, maxFileBytes, maxVideoBytes, wrongKind, tooLarge });
           if (!verdict.ok) {
             held.current = Math.max(0, held.current - 1);
             setRefusals((current) => [...current, verdict.reason]);
@@ -68,14 +67,14 @@ export function useAttachments(settings: AttachmentSettings): AttachmentsApi {
           }
           setAttachments((current) => [
             ...current,
-            { id, name, file: ready, picture, type: ready.type, size: ready.size, ...(kind === 'video' ? { video: true } : {}), ...(kind ? { previewUrl: preview(ready) } : {}) },
+            { id, name, file: ready, picture, ...marks, type: ready.type, size: ready.size, ...(kind ? { previewUrl: preview(ready) } : {}) },
           ]);
         };
         if (picture && shrinkPicturesToPx > 0) void shrinkPicture(file, shrinkPicturesToPx, shrinkQuality).then(keep);
         else keep(file);
       }
     },
-    [listedKinds, allowVideos, acceptedLabel, maxFileBytes, maxVideoBytes, maxFiles, shrinkPicturesToPx, shrinkQuality, tooManyFiles, wrongKind, tooLarge, pastedPicture],
+    [acceptedKinds, allowVideos, acceptedLabel, maxFileBytes, maxVideoBytes, maxFiles, shrinkPicturesToPx, shrinkQuality, tooManyFiles, wrongKind, tooLarge, pastedPicture],
   );
 
   const remove = useCallback((id: string) => {

@@ -1,18 +1,17 @@
-export type MediaKind = 'picture' | 'video';
+import { mediaKindOf, type MediaKind } from '../../media/media-kinds';
 
-const KIND_STARTS: Readonly<Record<MediaKind, string>> = { picture: 'image/', video: 'video/' };
+export type ShownKind = Exclude<MediaKind, 'pdf'>;
 
-const SAFE_ADDRESS: Readonly<Record<MediaKind, RegExp>> = {
+const SAFE_ADDRESS: Readonly<Record<ShownKind, RegExp>> = {
   picture: /^(?:https?:|blob:|data:image\/(?:png|jpe?g|gif|webp|avif);)/i,
   video: /^(?:https?:|blob:|data:video\/(?:mp4|webm|ogg|quicktime);)/i,
 };
 
-export function mediaKindOf(type: string | undefined): MediaKind | null {
-  if (!type) return null;
-  if (type.startsWith(KIND_STARTS.video)) return 'video';
-  return type.startsWith(KIND_STARTS.picture) ? 'picture' : null;
+export function shownKindOf(type: string | undefined): ShownKind | null {
+  const kind = type ? mediaKindOf(type) : null;
+  return kind === 'pdf' ? null : kind;
 }
 
-export function canShow(kind: MediaKind, url: string | undefined): url is string {
+export function canShow(kind: ShownKind, url: string | undefined): url is string {
   return url !== undefined && SAFE_ADDRESS[kind].test(url);
 }

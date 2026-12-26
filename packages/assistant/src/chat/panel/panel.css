@@ -139,7 +139,7 @@
   min-height: 0;
 }
 
-.assistant-panel-window-messages[data-dragging] {
+.assistant-window[data-dragging] {
   outline: 2px dashed var(--assistant-accent);
   outline-offset: -4px;
 }

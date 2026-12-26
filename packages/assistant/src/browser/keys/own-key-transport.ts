@@ -1,22 +1,29 @@
-import type { JSONSchema7, LanguageModel, ModelMessage } from 'ai';
+import type { LanguageModel, ModelMessage, ToolSet } from 'ai';
+import { eventForCalls } from '../../actions/action-event';
+import { resolveActionSettings } from '../../actions/action-rows';
+import type { ActionRow, ActionSettings, ToolCall } from '../../actions/action-types';
+import { renderActionsPrompt } from '../../actions/prompt-section';
 import type { AnswerCard, CardDevice } from '../../card-data/answer-card';
-import { cardsTool, joinCards, madeCards, makeCardsPrompt, makeCardsSettings, pagesOf, type CardsTool, type MakeCardsOptions } from '../../card-data/made-cards';
+import type { CardMaker } from '../../card-data/card-maker';
 import { deviceByPointer } from '../../card-data/device-by-pointer';
+import { joinCards, makeCardsPrompt, makeCardsSettings, pagesOf, type MakeCardsOptions, type MakeCardsSettings } from '../../card-data/made-cards';
 import type { ChatCard } from '../../chat-events';
+import type { ModelReads } from '../../media/media-kinds';
 import type { QuestionReading, ReadQuestionOptions } from '../../question/read-question';
 import { meteredStep, noticeInLanguage, readQuestionWith, type StepEvent, type TextStep } from '../../question/run-steps';
 import { MODEL_CALL_OPTIONS, stepCallSettings, type CallOptions } from '../../question/step-call';
 import type { Ground, GroundGate, GroundingReply } from '../transport/server-grounding';
-import type { BrowserModelFactory } from './browser-models';
+import type { BrowserModel, BrowserModelFactory } from './browser-models';
 import type { ChatErrorCode, ChatEvent, ChatMessage, ChatTransport, SendOptions } from './chat-transport';
 import { failureKind } from './failure-kind';
-import { PROVIDERS_WITHOUT_PICTURES, assertProviderId, type ProviderId } from './providers';
+import { filesUnreadable, mediaWanted, ownKeyMessages } from './own-key-messages';
+import { assertProviderId, type ProviderId } from './providers';
 
 export type StreamPart =
   | { type: 'text'; delta: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | { type: 'tool-call'; call: ToolCall }
   | { type: 'length' }
-  | { type: 'tool'; name: string; input: unknown }
   | { type: 'error'; error: unknown };
 
 export type { CallOptions } from '../../question/step-call';
@@ -24,20 +31,25 @@ export { MODEL_CALL_OPTIONS } from '../../question/step-call';
 
 export type StreamRequest = {
   model: LanguageModel;
-  messages: ChatMessage[];
+  messages: ModelMessage[];
   system?: string;
+  tools?: ToolSet;
   maxOutputTokens?: number;
   providerOptions?: CallOptions;
   abortSignal?: AbortSignal;
-  tools?: readonly CardsTool[];
 };
 
 export type StreamRunner = (request: StreamRequest) => AsyncIterable<StreamPart>;
 
 export type { CardDevice };
 
+export type OwnKeyActions = { rows: readonly ActionRow[]; settings?: Partial<ActionSettings> };
+
 export type OwnKeyTransportSettings = {
-  system?: string;
+  system?: string | (() => string);
+  actions?: OwnKeyActions;
+  modelReads?: ModelReads;
+  earlierFiles?: number;
   maxOutputTokens?: number;
   run?: StreamRunner;
   ground?: Ground;
@@ -49,7 +61,9 @@ export type OwnKeyTransportSettings = {
 
 type Spent = { inputTokens: number; outputTokens: number };
 
-type Chosen = { model: LanguageModel; modelId: string };
+type Chosen = Pick<BrowserModel, 'model' | 'modelId'>;
+
+const EARLIER_FILES = 1;
 
 export function cardMarkdown(card: ChatCard, device: CardDevice): string {
   const steps = card.steps?.[device] ?? [];
@@ -57,36 +71,22 @@ export function cardMarkdown(card: ChatCard, device: CardDevice): string {
   return [`**${card.title}**`, card.text, ...(list ? [list] : [])].join('\n\n');
 }
 
-function withPictures(messages: readonly ChatMessage[]): ModelMessage[] {
-  return messages.map((message) => {
-    const files = message.role === 'user' ? (message.files ?? []) : [];
-    if (files.length === 0 || message.role !== 'user') return { role: message.role, content: message.content };
-    const parts = files.map((file) => ({ type: 'file' as const, data: file.data, mediaType: file.mediaType ?? file.type ?? 'image/*' }));
-    return { role: 'user', content: message.content.trim() === '' ? parts : [{ type: 'text' as const, text: message.content }, ...parts] };
-  });
-}
-
-function withoutFiles(messages: readonly ChatMessage[]): ChatMessage[] {
-  return messages.map(({ files: _files, ...message }) => message);
-}
-
 async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPart> {
-  const { jsonSchema, streamText, tool } = await import('ai');
-  const tools = request.tools?.map(({ name, description, schema }) => [name, tool({ description, inputSchema: jsonSchema(structuredClone(schema) as JSONSchema7) })] as const);
+  const { streamText } = await import('ai');
   const result = streamText({
     model: request.model,
-    messages: withPictures(request.messages),
+    messages: request.messages,
     ...(request.system ? { system: request.system } : {}),
+    ...(request.tools ? { tools: request.tools } : {}),
     ...(request.maxOutputTokens ? { maxOutputTokens: request.maxOutputTokens } : {}),
     ...(request.providerOptions ? { providerOptions: request.providerOptions } : {}),
     ...(request.abortSignal ? { abortSignal: request.abortSignal } : {}),
-    ...(tools ? { tools: Object.fromEntries(tools) } : {}),
     maxRetries: 0,
     onError: () => undefined,
   });
   for await (const part of result.fullStream) {
     if (part.type === 'text-delta') yield { type: 'text', delta: part.text };
-    else if (part.type === 'tool-call') yield { type: 'tool', name: part.toolName, input: part.input };
+    else if (part.type === 'tool-call') yield { type: 'tool-call', call: { toolCallId: part.toolCallId, toolName: part.toolName, input: part.input } };
     else if (part.type === 'finish') {
       if (part.finishReason === 'length') yield { type: 'length' };
       yield {
@@ -108,17 +108,21 @@ function chosenProvider(options: SendOptions): ProviderId | undefined {
   return options.provider === undefined ? undefined : assertProviderId(options.provider);
 }
 
+function wordsOnly({ files: _files, changes: _changes, ...words }: ChatMessage): ChatMessage {
+  return words;
+}
+
 async function groundSafely(
   ground: Ground,
-  messages: ChatMessage[],
+  asked: ChatMessage[],
   signal: AbortSignal | undefined,
   query?: string,
   gate?: GroundGate,
 ): Promise<GroundingReply> {
-  const asked = withoutFiles(messages);
+  const messages = asked.map(wordsOnly);
   try {
-    if (gate?.about !== undefined) return await ground(asked, signal, query, gate);
-    return query === undefined ? await ground(asked, signal) : await ground(asked, signal, query);
+    if (gate?.about !== undefined) return await ground(messages, signal, query, gate);
+    return query === undefined ? await ground(messages, signal) : await ground(messages, signal, query);
   } catch {
     return { kind: 'error', code: signal?.aborted ? 'aborted' : 'grounding_unavailable' };
   }
@@ -138,7 +142,7 @@ function ownKeyStep(run: StreamRunner, chosen: Chosen, outer: AbortSignal | unde
       });
       for await (const part of parts) {
         if (part.type === 'error') throw part.error;
-        if (part.type !== 'tool') yield part;
+        if (part.type !== 'tool-call') yield part;
       }
     },
     outer,
@@ -152,14 +156,37 @@ function gateOf(reading: QuestionReading | null): GroundGate | undefined {
 }
 
 function joinSystem(...parts: readonly (string | undefined)[]): string | undefined {
-  const given = parts.filter((part) => part !== undefined && part !== '');
-  return given.length > 0 ? given.join('\n\n') : undefined;
+  const filled = parts.filter((part) => part !== undefined && part !== '');
+  return filled.length === 0 ? undefined : filled.join('\n\n');
 }
+
+function resolveActions(actions: OwnKeyActions | undefined) {
+  if (!actions || actions.rows.length === 0) return null;
+  const settings = resolveActionSettings(actions.settings);
+  return { rows: actions.rows, settings, prompt: renderActionsPrompt(actions.rows, settings), names: new Set(actions.rows.map((row) => row.name)) };
+}
+
+async function toolsFor(actions: ReturnType<typeof resolveActions>): Promise<ToolSet | undefined> {
+  if (!actions) return undefined;
+  const { actionToolSet } = await import('../../actions/tool-set');
+  return actionToolSet(actions.rows, actions.settings);
+}
+
+async function cardMakerFor(settings: MakeCardsSettings | null): Promise<CardMaker | null> {
+  if (!settings) return null;
+  const { createCardMaker } = await import('../../card-data/card-maker');
+  return createCardMaker(settings);
+}
+
+const NO_ACTIONS: ReadonlySet<string> = new Set();
 
 export function createOwnKeyTransport(models: BrowserModelFactory, settings: OwnKeyTransportSettings = {}): ChatTransport {
   const run = settings.run ?? streamWithAiSdk;
   const device = settings.device ?? deviceByPointer;
-  const maker = settings.makeCards ? makeCardsSettings(settings.makeCards) : null;
+  const earlierFiles = settings.earlierFiles ?? EARLIER_FILES;
+  const actions = resolveActions(settings.actions);
+  const makeCards = settings.makeCards ? makeCardsSettings(settings.makeCards, actions?.names) : null;
+  const systemNow = (): string | undefined => (typeof settings.system === 'function' ? settings.system() : settings.system);
 
   async function* cardsWithoutKey(ground: Ground, messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
     const reply = await groundSafely(ground, messages, options.signal);
@@ -185,10 +212,16 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
 
   async function* answer(messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
     try {
-      const chosen = await models.fromVault(chosenProvider(options), options.model);
+      const wanted = mediaWanted(messages, earlierFiles);
+      const chosen = await models.fromVault(chosenProvider(options), options.model, wanted);
       if (!chosen) {
         if (settings.withoutKey === 'cards' && settings.ground) yield* cardsWithoutKey(settings.ground, messages, options);
         else yield { type: 'error', code: 'no_key' };
+        return;
+      }
+      const reader = { provider: chosen.provider, modelId: chosen.modelId, ...(settings.modelReads ? { modelReads: settings.modelReads } : {}) };
+      if (filesUnreadable(messages, reader)) {
+        yield { type: 'error', code: 'cannot_read_files' };
         return;
       }
       const reads = settings.ground ? settings.readQuestion : undefined;
@@ -208,22 +241,31 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       if (reply) yield { type: 'sources', sources: reply.sources };
       if (reply?.answerCards) yield { type: 'cards', cards: reply.answerCards };
       yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
-      const system = joinSystem(options.system ?? settings.system, maker ? makeCardsPrompt(maker) : undefined, reply?.system);
-      const picked: readonly AnswerCard[] = reply?.answerCards ?? [];
-      const given: unknown[] = [];
-      const cardsMade = (): ChatEvent[] => {
-        const made = maker ? madeCards(given.splice(0), pagesOf(reply?.sources ?? [], picked), maker) : [];
-        return made.length > 0 ? [{ type: 'cards', cards: joinCards(made, picked) }] : [];
-      };
+      const system = joinSystem(options.system ?? systemNow(), reply?.system, actions?.prompt, makeCards ? makeCardsPrompt(makeCards) : undefined);
+      const maker = await cardMakerFor(makeCards);
+      const tools = actions || maker ? { ...(await toolsFor(actions)), ...maker?.tools } : undefined;
       const cap = reply ? reply.maxOutputTokens : settings.maxOutputTokens;
       const callOptions = Object.hasOwn(MODEL_CALL_OPTIONS, chosen.modelId) ? MODEL_CALL_OPTIONS[chosen.modelId] : undefined;
+      const calls: ToolCall[] = [];
+      const cardCalls: ToolCall[] = [];
+      const picked: readonly AnswerCard[] = reply?.answerCards ?? [];
+      const cardsMade = (): ChatEvent[] => {
+        const made = maker?.make(cardCalls.splice(0), pagesOf(reply?.sources ?? [], picked)) ?? [];
+        return made.length > 0 ? [{ type: 'cards', cards: joinCards(made, picked) }] : [];
+      };
       const parts = run({
         model: chosen.model,
-        messages: PROVIDERS_WITHOUT_PICTURES.has(chosen.provider) ? withoutFiles(messages) : messages,
+        messages: await ownKeyMessages(messages, {
+          ...reader,
+          earlierFiles,
+          actionNames: actions?.names ?? NO_ACTIONS,
+          ...(chosen.placeFile ? { placeFile: chosen.placeFile } : {}),
+          ...(options.signal ? { signal: options.signal } : {}),
+        }),
         ...(system ? { system } : {}),
+        ...(tools ? { tools } : {}),
         ...(cap ? { maxOutputTokens: cap } : {}),
         ...(callOptions ? { providerOptions: callOptions } : {}),
-        ...(maker ? { tools: [cardsTool(maker)] } : {}),
         ...(options.signal ? { abortSignal: options.signal } : {}),
       });
       for await (const part of parts) {
@@ -232,8 +274,8 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
           return;
         }
         if (part.type === 'length') continue;
-        if (part.type === 'tool') {
-          if (part.name === maker?.toolName) given.push(part.input);
+        if (part.type === 'tool-call') {
+          (maker?.isMine(part.call) ? cardCalls : calls).push(part.call);
           continue;
         }
         if (part.type === 'usage') {
@@ -242,6 +284,8 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
         } else yield part;
       }
       yield* cardsMade();
+      const proposed = actions ? eventForCalls(actions.rows, actions.settings, calls) : null;
+      if (proposed) yield proposed;
     } catch (error) {
       yield { type: 'error', code: codeFor(error, options.signal) };
     }
@@ -252,5 +296,5 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
     yield { type: 'done' };
   }
 
-  return { send };
+  return { reads: { blobs: true, changes: actions !== null }, send };
 }

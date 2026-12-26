@@ -1,49 +1,67 @@
 import { describe, expect, it } from 'vitest';
+import type { Proposal } from '../../actions/action-types';
+import type { ChatEvent } from '../../chat-events';
 import type { ChatMessage, ChatTransport } from '../../browser/keys/chat-transport';
-import { createConversationStore, type ConversationStep, type SentFile } from './conversation-store';
+import { createConversationStore } from './conversation-store';
 
-const PICTURE: SentFile = { name: 'kitchen.png', size: 3, type: 'image/png', file: new Blob(['abc'], { type: 'image/png' }) };
-const VIDEO: SentFile = { name: 'walk.mp4', size: 4, type: 'video/mp4', file: new Blob(['film'], { type: 'video/mp4' }) };
+const WIDER: Proposal = {
+  changes: [{ id: 'w1', action: 'set_width', args: { width: 2400 }, label: 'Width to 2400 mm' }],
+  assumptions: [],
+  openQuestions: ['How high?'],
+  understoodWithoutAI: false,
+};
 
-function setUp() {
-  const sent: ChatMessage[][] = [];
-  const steps: ConversationStep[] = [];
+type Call = { messages: ChatMessage[] };
+
+function transportWith(reads: ChatTransport['reads'], events: readonly ChatEvent[] = [{ type: 'text', delta: 'Ok' }, { type: 'done' }]) {
+  const calls: Call[] = [];
   const transport: ChatTransport = {
+    ...(reads ? { reads } : {}),
     async *send(messages) {
-      sent.push(messages);
-      yield { type: 'text', delta: 'A tiled wall.' };
-      yield { type: 'done' };
+      calls.push({ messages });
+      yield* events;
     },
   };
-  return { sent, steps, store: createConversationStore(transport, { observe: (step) => steps.push(step) }) };
+  return { calls, transport };
 }
 
-describe('files of a question', () => {
-  it('reach the AI also when the person writes no words', async () => {
-    const { sent, store } = setUp();
-    await store.getState().send({ text: '', files: [PICTURE] });
-    expect(sent).toEqual([[{ role: 'user', content: '', files: [{ name: 'kitchen.png', type: 'image/png', size: 3, data: 'YWJj' }] }]]);
-    await store.getState().send({ text: 'And the floor?' });
-    expect(sent[1]?.map(({ role, content }) => [role, content])).toEqual([['user', 'kitchen.png'], ['assistant', 'A tiled wall.'], ['user', 'And the floor?']]);
+const photo = () => {
+  const file = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
+  return { name: 'room.png', size: 3, type: 'image/png', file };
+};
+
+describe('conversation store with files', () => {
+  it('hands the file itself to a transport that reads files, also of the earlier questions', async () => {
+    const { calls, transport } = transportWith({ blobs: true });
+    const store = createConversationStore(transport);
+    const file = photo();
+    await store.getState().send({ text: 'What is this?', files: [file] });
+    await store.getState().send({ text: 'And the door?' });
+    const sent = { name: 'room.png', type: 'image/png', size: 3, data: '', blob: file.file };
+    expect(calls[0]?.messages).toEqual([{ role: 'user', content: 'What is this?', files: [sent] }]);
+    expect(calls[1]?.messages[0]).toEqual({ role: 'user', content: 'What is this?', files: [sent] });
   });
 
-  it('never send a video: only the words and the pictures go', async () => {
-    const { sent, store } = setUp();
-    await store.getState().send({ text: 'Which wall?', files: [VIDEO, PICTURE] });
-    expect(sent[0]?.[0]?.files?.map((file) => file.name)).toEqual(['kitchen.png']);
-    expect(store.getState().messages[0]?.files?.map((file) => file.name)).toEqual(['walk.mp4', 'kitchen.png']);
-    await store.getState().send({ text: 'Again', files: [VIDEO] });
-    expect(sent[1]?.at(-1)).toEqual({ role: 'user', content: 'Again' });
+  it('sends a file without words to a transport that reads files', async () => {
+    const { calls, transport } = transportWith({ blobs: true });
+    await createConversationStore(transport).getState().send({ text: '', files: [photo()] });
+    expect(calls[0]?.messages).toHaveLength(1);
   });
 
-  it('show a video sent alone in the chat, with no call to the AI', async () => {
-    const { sent, steps, store } = setUp();
-    await store.getState().send({ text: ' ', files: [VIDEO] });
-    expect(sent).toEqual([]);
-    expect(store.getState()).toMatchObject({ status: 'idle', streaming: null, problem: null });
-    expect(store.getState().messages.map((message) => [message.role, message.files?.[0]?.name])).toEqual([['user', 'walk.mp4']]);
-    expect(steps.map((step) => [step.kind, step.kind === 'settled' && step.withoutModel])).toEqual([['asked', false], ['settled', true]]);
-    await store.getState().send({ text: 'Is it wide?' });
-    expect(sent[0]).toEqual([{ role: 'user', content: 'Is it wide?' }]);
+  it('keeps sending base64 of the last question only to any other transport', async () => {
+    const { calls, transport } = transportWith(undefined);
+    const store = createConversationStore(transport);
+    await store.getState().send({ text: 'What is this?', files: [photo()] });
+    await store.getState().send({ text: 'And the door?' });
+    expect(calls[0]?.messages[0]?.files).toEqual([{ name: 'room.png', type: 'image/png', size: 3, data: 'AQID' }]);
+    expect(calls[1]?.messages[0]).toEqual({ role: 'user', content: 'What is this?' });
+  });
+
+  it('tells a transport that reads changes what was proposed', async () => {
+    const { calls, transport } = transportWith({ changes: true }, [{ type: 'proposal', proposal: WIDER }, { type: 'done' }]);
+    const store = createConversationStore(transport);
+    await store.getState().send({ text: 'make it wider' });
+    await store.getState().send({ text: '9 ft' });
+    expect(calls[1]?.messages[1]).toEqual({ role: 'assistant', content: 'How high?', changes: [{ action: 'set_width', args: { width: 2400 } }] });
   });
 });

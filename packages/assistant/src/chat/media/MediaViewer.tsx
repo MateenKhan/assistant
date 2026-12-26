@@ -2,12 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { useChatWords } from '../../chat-language/use-chat-words';
 import { IconButton } from '../../ui/IconButton';
 import { useBackCloses } from '../window/use-back-closes';
-import type { MediaKind } from './media-kind';
+import type { ShownKind } from './media-kind';
 import { VideoPlayer } from './VideoPlayer';
 import '../window/window-tokens.css';
 import './media.css';
 
-export type MediaItem = { readonly kind: MediaKind; readonly name: string; readonly url: string };
+export type MediaItem = { readonly kind: ShownKind; readonly name: string; readonly url: string };
 
 export type MediaViewerProps = {
   items: readonly MediaItem[];

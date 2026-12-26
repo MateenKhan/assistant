@@ -37,7 +37,7 @@ createChatHandler({ chain, grounding: { search, embedder, appName: 'My App', ans
 
 ## Cards the AI makes
 
-From version 0.6.0 the AI can make a card itself, such as steps to follow, facts, options side by side or a warning. Switch it on where the model is called:
+From version 0.7.0 the AI can make a card itself, such as steps to follow, facts, options side by side or a warning. Switch it on where the model is called:
 
 ```ts
 createChatHandler({ chain, makeCards: { max: 3, when: 'Make a card for each product you suggest.' } });

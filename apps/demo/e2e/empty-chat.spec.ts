@@ -56,3 +56,13 @@ test('example questions given by the app stay above the question box on a low sc
   await page.getByTestId('chat-window-empty-greeting').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('chat-window-empty-greeting')).toBeInViewport({ ratio: 1 });
 });
+
+test('in a low and narrow window nothing above the examples is out of reach', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 420 });
+  await openAt(page, '19:00', '/chat-window?state=empty');
+  const list = page.getByTestId('chat-window-empty');
+  expect(await list.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await list.evaluate((element) => element.scrollTo(0, 0));
+  const first = await list.evaluate((element) => element.firstElementChild!.getBoundingClientRect().top - element.getBoundingClientRect().top);
+  expect(first).toBeGreaterThanOrEqual(0);
+});

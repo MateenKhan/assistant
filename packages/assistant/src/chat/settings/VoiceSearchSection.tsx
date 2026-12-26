@@ -35,83 +35,87 @@ export function VoiceSearchSection({ 'data-testid': testId, settings, onChange }
 
   return (
     <>
-      <section className="assistant-settings-section" data-testid={`${testId}-voice`} aria-labelledby={`${testId}-voice-title`}>
-        <h3 className="assistant-settings-heading" id={`${testId}-voice-title`}>
-          {words.say(conversation ? 'ai.voice' : 'ai.voice-typing')}
-        </h3>
-        {conversation ? (
-          <>
-            <div className="assistant-settings-row">
-              <span className="assistant-settings-label">{words.say('ai.hands-free')}</span>
-              <Toggle
-                aria-label={words.say('ai.hands-free')}
-                data-testid={`${testId}-hands-free`}
-                checked={voice.handsFree}
-                onChange={(handsFree) => setVoice({ handsFree })}
-              />
-            </div>
-            <div className="assistant-settings-row">
-              <span className="assistant-settings-label">{words.say('ai.quiet')}</span>
-              <Picker
-                aria-label={words.say('ai.quiet')}
-                data-testid={`${testId}-quiet`}
-                options={settings.quietChoicesMs.map((ms) => ({ value: String(ms), label: words.count('ai.seconds', ms / 1000) }))}
-                value={String(voice.sendAfterQuietMs)}
-                onChange={(next) => setVoice({ sendAfterQuietMs: Number(next) })}
-              />
-            </div>
-            <div className="assistant-settings-row">
-              <span className="assistant-settings-label">{words.say('ai.read-aloud')}</span>
-              <Picker
-                aria-label={words.say('ai.read-answers')}
-                data-testid={`${testId}-read-aloud`}
-                options={Object.entries(readAloud).map(([value, label]) => ({ value, label }))}
-                value={voice.readAloud}
-                onChange={(next) => setVoice({ readAloud: next as ReadAloudMode })}
-              />
-            </div>
-          </>
-        ) : null}
-        <div className="assistant-settings-row">
-          <span className="assistant-settings-label">{words.say(conversation ? 'ai.language' : 'ai.spoken-language')}</span>
-          <Picker
-            aria-label={words.say(conversation ? 'ai.voice-language' : 'ai.spoken-language')}
-            data-testid={`${testId}-language`}
-            options={languageChoices(settings.languages, voice.voiceLanguage, words)}
-            value={voice.voiceLanguage}
-            onChange={(voiceLanguage) => setVoice({ voiceLanguage })}
-          />
-        </div>
-        {conversation ? (
+      {settings.sections.includes('voice') ? (
+        <section className="assistant-settings-section" data-testid={`${testId}-voice`} aria-labelledby={`${testId}-voice-title`}>
+          <h3 className="assistant-settings-heading" id={`${testId}-voice-title`}>
+            {words.say(conversation ? 'ai.voice' : 'ai.voice-typing')}
+          </h3>
+          {conversation ? (
+            <>
+              <div className="assistant-settings-row">
+                <span className="assistant-settings-label">{words.say('ai.hands-free')}</span>
+                <Toggle
+                  aria-label={words.say('ai.hands-free')}
+                  data-testid={`${testId}-hands-free`}
+                  checked={voice.handsFree}
+                  onChange={(handsFree) => setVoice({ handsFree })}
+                />
+              </div>
+              <div className="assistant-settings-row">
+                <span className="assistant-settings-label">{words.say('ai.quiet')}</span>
+                <Picker
+                  aria-label={words.say('ai.quiet')}
+                  data-testid={`${testId}-quiet`}
+                  options={settings.quietChoicesMs.map((ms) => ({ value: String(ms), label: words.count('ai.seconds', ms / 1000) }))}
+                  value={String(voice.sendAfterQuietMs)}
+                  onChange={(next) => setVoice({ sendAfterQuietMs: Number(next) })}
+                />
+              </div>
+              <div className="assistant-settings-row">
+                <span className="assistant-settings-label">{words.say('ai.read-aloud')}</span>
+                <Picker
+                  aria-label={words.say('ai.read-answers')}
+                  data-testid={`${testId}-read-aloud`}
+                  options={Object.entries(readAloud).map(([value, label]) => ({ value, label }))}
+                  value={voice.readAloud}
+                  onChange={(next) => setVoice({ readAloud: next as ReadAloudMode })}
+                />
+              </div>
+            </>
+          ) : null}
           <div className="assistant-settings-row">
-            <span className="assistant-settings-label">{words.say('ai.voice-name')}</span>
+            <span className="assistant-settings-label">{words.say(conversation ? 'ai.language' : 'ai.spoken-language')}</span>
             <Picker
-              aria-label={words.say('ai.reading-voice')}
-              data-testid={`${testId}-voice-name`}
-              options={[{ value: '', label: words.say('ai.browser-voice') }, ...voices.map((name) => ({ value: name, label: name }))]}
-              value={voice.voiceName}
-              onChange={(voiceName) => setVoice({ voiceName })}
+              aria-label={words.say(conversation ? 'ai.voice-language' : 'ai.spoken-language')}
+              data-testid={`${testId}-language`}
+              options={languageChoices(settings.languages, voice.voiceLanguage, words)}
+              value={voice.voiceLanguage}
+              onChange={(voiceLanguage) => setVoice({ voiceLanguage })}
             />
           </div>
-        ) : null}
-        <p className="assistant-settings-note" data-testid={`${testId}-voice-privacy`}>
-          {words.say('voice.privacy')}
-        </p>
-      </section>
-      <section className="assistant-settings-section" data-testid={`${testId}-search`} aria-labelledby={`${testId}-search-title`}>
-        <h3 className="assistant-settings-heading" id={`${testId}-search-title`}>
-          {words.say('ai.search')}
-        </h3>
-        <div className="assistant-settings-row">
-          <span className="assistant-settings-label">{words.say('ai.search-fallback')}</span>
-          <Toggle
-            aria-label={words.say('ai.search-fallback')}
-            data-testid={`${testId}-search-fallback`}
-            checked={settings.searchWhenAiCannot}
-            onChange={(searchWhenAiCannot) => onChange({ ...settings, searchWhenAiCannot })}
-          />
-        </div>
-      </section>
+          {conversation ? (
+            <div className="assistant-settings-row">
+              <span className="assistant-settings-label">{words.say('ai.voice-name')}</span>
+              <Picker
+                aria-label={words.say('ai.reading-voice')}
+                data-testid={`${testId}-voice-name`}
+                options={[{ value: '', label: words.say('ai.browser-voice') }, ...voices.map((name) => ({ value: name, label: name }))]}
+                value={voice.voiceName}
+                onChange={(voiceName) => setVoice({ voiceName })}
+              />
+            </div>
+          ) : null}
+          <p className="assistant-settings-note" data-testid={`${testId}-voice-privacy`}>
+            {words.say('voice.privacy')}
+          </p>
+        </section>
+      ) : null}
+      {settings.sections.includes('search') ? (
+        <section className="assistant-settings-section" data-testid={`${testId}-search`} aria-labelledby={`${testId}-search-title`}>
+          <h3 className="assistant-settings-heading" id={`${testId}-search-title`}>
+            {words.say('ai.search')}
+          </h3>
+          <div className="assistant-settings-row">
+            <span className="assistant-settings-label">{words.say('ai.search-fallback')}</span>
+            <Toggle
+              aria-label={words.say('ai.search-fallback')}
+              data-testid={`${testId}-search-fallback`}
+              checked={settings.searchWhenAiCannot}
+              onChange={(searchWhenAiCannot) => onChange({ ...settings, searchWhenAiCannot })}
+            />
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

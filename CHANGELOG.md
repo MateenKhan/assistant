@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.6.0 (2026-12-26)
+## 0.7.0 (2026-12-27)
 
-### Pictures and videos
+### Pictures and videos in the chat
 
-- `allowVideos` lets people add a video to a question, up to `maxVideoBytes` (100 MB). It is off by default. A video plays in the chat with the normal controls of the browser. It stays on the person's device: it is sent neither to your server nor to the AI, and the question box says so. A video sent without words makes no call.
 - A picture or a video opens over the whole screen with one press, before and after it is sent, with the next one and the one before. Escape, and Back on a phone, close it and leave the chat open. `MediaViewer` is exported.
-- `messageMedia(message.files)` gives a message of the list its pictures and videos.
-- New icons: `video`, `play` and `forward`.
+- A video plays in the chat with the normal controls of the browser. `messageMedia(message.files)` gives a message of the list its pictures and videos.
+- `allowVideos` lets people add videos that only show: such a video stays on the person's device, no model is asked to read it, and the question box says so. Up to 100 MB, or `maxVideoBytes`. Off by default. Video types named in `acceptedKinds` still go to a model that reads them.
+- New icons: `play` and `forward`.
 
 ### Cards made by the AI
 
@@ -15,9 +15,40 @@
 
 ### Fixed
 
-- A picture sent without words now reaches the AI.
-- With a person's own key, pictures now go to the AI. Before, they were left out without a word. DeepSeek does not read pictures and gets the words.
+- With your own server, a picture sent without words now reaches the AI.
 - On a phone, the small picture in the question box is larger, so that a tap on it does not hit its remove button.
+
+## 0.6.0 (2026-12-26)
+
+### Files with the person's own key
+
+- A question asked with the person's own key now takes its pictures and PDF files along. Until now they were shown in the chat but never reached the model.
+- Videos too: Gemini models read them. Put the video types in `acceptedKinds`, and set `maxVideoBytes` for a limit of their own.
+- Files that are together larger than 14 MB go to the file store of Google first, with the person's own key, and only once for the same file.
+- A follow-up question can be about the photo sent before: the files of the last question that had some are sent again. `earlierFiles` changes how many.
+- A question with a file and no words is sent.
+
+### Models by what they read
+
+- A table says which model reads pictures, PDF files and videos; `modelReads` corrects it. When the usual model cannot read a file, a model of another saved key that can is asked.
+- With `chooseInChat: true` in the AI settings the model stands beside the question box. Only models that read the attached files are offered, a line names the key to add when none can, and a key button shows until a key is saved. Off by default.
+- New model lists for own keys. `gpt-5`, `gpt-5-mini`, `claude-sonnet-4-5`, `deepseek-chat` and `deepseek-reasoner` are replaced by newer models, also where a person had saved one of them.
+
+### Changes proposed with the person's own key
+
+- `createOwnKeyTransport` takes `actions`, so the AI can propose changes without your server. The model is told in the next question what it proposed.
+- `system` can be a function, read again for every question, so that it can describe the present state of your app.
+- A note of the AI with nothing in it no longer draws an empty list of changes.
+
+### Changed
+
+- React 19 is supported beside React 18.
+- The page search of an own-key question gets the words only, no longer the files.
+- New icon: `video`. `Picker` takes `typing: false`, which keeps the keyboard of a phone closed.
+- `sections` in the AI settings chooses the parts the person sees, for example only the keys.
+- Escape in an open list closes the list, no longer the whole chat.
+- A file can be dropped anywhere on the chat window: also on the question box and on a new, empty chat.
+- In a low and narrow window the first line of an empty chat can be reached by scrolling.
 
 ## 0.5.0 (2026-12-26)
 

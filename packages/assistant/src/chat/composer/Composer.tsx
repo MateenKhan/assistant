@@ -42,6 +42,8 @@ export type ComposerProps = {
   lastAnswer?: LastAnswer;
   voiceDevices?: VoiceDevices;
   tools?: ReactNode;
+  modelChoice?: ReactNode;
+  note?: string | null;
   drafts?: DraftKeeper;
   lastQuestion?: () => string | undefined;
   session?: string | object;
@@ -74,6 +76,8 @@ export function Composer({
   lastAnswer,
   voiceDevices,
   tools,
+  modelChoice,
+  note,
   drafts,
   lastQuestion,
   session,
@@ -260,7 +264,8 @@ export function Composer({
   const windowLook = settings.look === 'window';
   const canMention = settings.showMention && mentionSource;
   const canAttach = settings.showAttach && settings.allowFiles;
-  const hasTools = canAttach || canMention || (tools !== undefined && tools !== null);
+  const choiceInTools = windowLook && !dictation && modelChoice ? modelChoice : null;
+  const hasTools = canAttach || canMention || choiceInTools !== null || (tools !== undefined && tools !== null);
   const nothingToSend = draft.value.trim() === '' && attachments.attachments.length === 0;
 
   const startMention = (): void => {
@@ -325,11 +330,17 @@ export function Composer({
           ))}
         </ul>
       ) : null}
-      {attachments.attachments.some((item) => item.video) ? (
-        <p className="assistant-composer-note" role="status" data-testid={`${testId}-video-note`}>
+      {attachments.attachments.some((item) => item.showOnly) ? (
+        <p className="assistant-composer-note" role="status" data-quiet data-testid={`${testId}-video-note`}>
           {words.say('media.stays-here')}
         </p>
       ) : null}
+      {note ? (
+        <p className="assistant-composer-note" role="status" data-testid={`${testId}-note`}>
+          {note}
+        </p>
+      ) : null}
+      {modelChoice && choiceInTools === null ? <div className="assistant-composer-model">{modelChoice}</div> : null}
       <div className="assistant-composer-box">
         {windowLook && attachments.attachments.length > 0 ? (
           <AttachmentPreviews
@@ -380,6 +391,7 @@ export function Composer({
             {canMention ? (
               <IconButton icon="mention" aria-label={settings.mentionLabel} data-testid={`${testId}-mention`} onPress={startMention} />
             ) : null}
+            {choiceInTools}
             {tools}
           </div>
         ) : null}
