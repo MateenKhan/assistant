@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 (2026-12-27)
+
+- Fixed ChatGPT sign-in for local apps. OpenAI requires a UUID host ID to start with `urn:uuid:`. Existing installations keep the same identifier and accounts.
+
 ## 0.8.0 (2026-12-27)
 
 ### ChatGPT plan sign-in for local apps

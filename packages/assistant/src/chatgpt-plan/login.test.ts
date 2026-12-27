@@ -31,8 +31,8 @@ function stream(truncated: boolean) {
   });
 }
 
-function setup() {
-  let record: string | undefined;
+function setup(initial?: string) {
+  let record = initial;
   const store = { read: async () => record, write: async (value: string) => { record = value; } };
   const create = () => createChatGPTPlan({ enabled: true, appName: 'My local app', origin: ORIGIN, store });
   const plan = create();
@@ -100,6 +100,7 @@ it('opens a local callback, validates identity, reuses a registration after logo
   expect(account).toEqual({ subject: 'person', clientId: CLIENT, email: 'test@example.org', signedIn: true });
   const first = fixture.params();
   expect(first.get('agent_name_hint')).toBe('My local app');
+  expect(first.get('ext_agent_host_id')).toMatch(/^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   expect(first.get('client_id')).toBe('dynamic_agent_client');
   expect(first.get('code_challenge_method')).toBe('S256');
   const again = fixture.create();
@@ -113,6 +114,16 @@ it('opens a local callback, validates identity, reuses a registration after logo
   expect(fixture.params().has('agent_name_hint')).toBe(false);
   expect(fixture.params().get('ext_agent_host_id')).toBe(first.get('ext_agent_host_id'));
   for (const key of ['state', 'nonce', 'code_challenge']) expect(fixture.params().get(key)).not.toBe(first.get(key));
+});
+
+it('upgrades a 0.8.0 host UUID in place and reuses the URI across restarts', async () => {
+  const hostId = '00842192-069b-45d6-8164-de28311d3396';
+  const fixture = setup(JSON.stringify({ hostId, accounts: [] }));
+  await fixture.login();
+  expect(fixture.params().get('ext_agent_host_id')).toBe('urn:uuid:' + hostId);
+  const restarted = setup(fixture.record());
+  await restarted.login(CLIENT);
+  expect(restarted.params().get('ext_agent_host_id')).toBe('urn:uuid:' + hostId);
 });
 
 it('rejects denial, wrong state, missing grants, mismatched nonce and changed accounts', async () => {

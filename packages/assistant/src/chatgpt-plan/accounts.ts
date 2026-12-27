@@ -19,12 +19,17 @@ export function createSessions(appName: string, store: PlanStore) {
     const work = async () => {
       const stored = await store.read();
       if (stored === undefined) {
-        const fresh = { hostId: randomUUID(), accounts: [] };
+        const fresh = { hostId: 'urn:uuid:' + randomUUID(), accounts: [] };
         await save(fresh);
         return run(fresh);
       }
       const state: State = JSON.parse(stored);
       if (!state.hostId || !Array.isArray(state.accounts)) throw new Error('Invalid ChatGPT account store');
+      // Version 0.8.0 persisted bare UUIDs. Keep the same host identity on upgrade.
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(state.hostId)) {
+        state.hostId = 'urn:uuid:' + state.hostId;
+        await save(state);
+      }
       return run(state);
     };
     const job = tail.then(() => store.exclusive ? store.exclusive(work) : work());
