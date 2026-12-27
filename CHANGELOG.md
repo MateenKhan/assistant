@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (2026-12-28)
+
+- Added removable composer selections with per-item actions and approval checks for changed targets.
+- Added provider logos, model selection, account avatars, inline usage and reported reset times. Private provider quota details are opt-in on shared servers.
+- Added optional icons for example prompts.
+
 ## 0.9.0 (2026-12-28)
 
 - Added an optional chat resize handle with configurable limits, remembered width, keyboard controls and double-click reset. Chat and video editor panes use the same drag logic.

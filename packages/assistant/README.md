@@ -4,6 +4,32 @@ An AI chat for React 18 and 19 apps, with a Node server part. You choose how it 
 
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
+## Composer context
+
+On `AssistantPanel`, pass a controlled selection and optional provider controls. A host can use any object kind, such as a wall, cupboard, audio track or video clip.
+
+```tsx
+<AssistantPanel
+  transport={transport}
+  renderMessages={renderMessages}
+  selection={selected ? {
+    item: { ref: selected.id, kind: selected.kind, name: selected.name,
+            revision: String(selected.version), actions: ['resize'] },
+    onClear: () => clearSelection(),
+  } : undefined}
+  providerControl={{
+    provider: 'chatgpt-plan', model, models: [{ id: model, label: model }, ...otherModels],
+    onModelChange: setModel, account: { name, photo, onSignOut: signOut },
+  }}
+  settings={{ showMention: false }}
+  window={{ settings: { examples: ['Resize it'], exampleIcon: () => <ResizeIcon /> } }}
+/>
+```
+
+Register action rows with the same names as the actions allowed on each item. Set `requiresSelection: true` on rows that need a target. Only matching registered rows are offered for the selection. The local parser also receives the selection as its second argument. The panel captures it on send and rechecks the reference, kind, revision and action on approval. A custom renderer must do this check itself with `selectionAllows`. Resolve `change.selection.ref` against the host store and verify permissions, current revision and arguments before making a change. Treat every incoming field as untrusted. Use only public references and names since this information can reach the model and chat history.
+
+Without an override the panel follows the current provider and model. Use `providerControl={false}` to hide the row. The built-in logos cover ChatGPT, OpenAI, Google, Anthropic and DeepSeek. Supply `logo` for other providers. Usage shows the latest request and any reported limits. Custom integrations can pass `limits` with a label and optional `usedPercent`, `remaining` and `resetsAt` in Unix milliseconds. Missing quota data is left unknown. Browser keys and the local ChatGPT plan read supported headers. Only enable `exposeProviderLimits` on a private server where the user owns the quota. Shared server keys keep it off by default.
+
 ## Install
 
 ```sh

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
+import type { ProviderControlInput } from '../composer/ProviderControl';
+import type { SelectionInput } from '../../actions/selection';
 import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
 import type { ChatTransport } from '../../browser/keys/chat-transport';
@@ -67,6 +69,8 @@ const SAVING_LABEL: Readonly<Record<string, 'storageFull' | 'storageUnavailable'
 const WINDOW_COMPOSER: Partial<ComposerSettings> = { look: 'window', showAttach: true, showMention: true, enterOnTouch: 'newline' };
 
 export type AssistantPanelProps = {
+  selection?: SelectionInput;
+  providerControl?: ProviderControlInput | false;
   transport: ChatTransport;
   renderMessages: (view: MessagesView) => ReactNode;
   settings?: Partial<ComposerSettings>;
@@ -91,6 +95,7 @@ export type AssistantPanelProps = {
 function describe(message: ComposerMessage) {
   return {
     text: message.text,
+    ...(message.selection && { selection: message.selection }),
     attachments: message.attachments.map((item) => item.name),
     mentions: message.mentions.map((item) => item.name),
     files: message.attachments.map((item) => ({
@@ -133,6 +138,8 @@ export function AssistantPanel({ languages, ...panel }: AssistantPanelProps) {
 function PanelInLanguage({
   transport,
   renderMessages,
+  selection,
+  providerControl,
   settings,
   mentions,
   model,
@@ -157,7 +164,7 @@ function PanelInLanguage({
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);
   const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput?.onFeedback);
   const store = windowed.store;
-  const renderChanges = usePanelChanges({ actionHost, onFocusChange, changeCards, labels });
+  const renderChanges = usePanelChanges({ selection: selection?.item, actionHost, onFocusChange, changeCards, labels });
   const [sheetOpen, setSheetOpen] = useState(false);
   const settingsButton = useRef<HTMLSpanElement>(null);
   const messages = useStore(store, (state) => state.messages);
@@ -205,6 +212,15 @@ function PanelInLanguage({
         onPress={() => setSheetOpen(true)}
       />
     ) : null;
+  const usage = useStore(store, (state) => state.usage);
+  const source = providerControl ?? (choosing ? choice.value ?? chosenModel : chosenModel);
+  const same = source && source.provider === chosenModel?.provider && source.model === chosenModel.model;
+  const reset = problem?.resetsAt ? Date.parse(problem.resetsAt) : undefined;
+  const provider = source ? {
+    ...(same && usage ? usage : {}),
+    ...(same && reset ? { limits: [{ label: words.say('provider.retry'), resetsAt: reset }] } : {}),
+    ...source,
+  } : undefined;
   const modelNote = choice.missing ? words.say(`models.no-reader.${choice.missing.kind}`, { names: choice.missing.names }) : null;
   const online = useOnline();
   const [dismissed, setDismissed] = useState<typeof problem>(null);
@@ -224,7 +240,7 @@ function PanelInLanguage({
     const last = messages[messages.length - 1];
     return last?.role === 'assistant' ? { id: last.id, text: last.content, done: true } : undefined;
   }, [messages, streaming]);
-  const ask = useCallback((question: string) => void store.getState().send({ text: question }), [store]);
+  const ask = useCallback((question: string) => void store.getState().send({ text: question, ...(selection && { selection: selection.item }) }), [store, selection]);
   const waiting = status === 'sending' && (streaming === null || streaming.content === '') ? labels.waiting : undefined;
   const view = useMemo<MessagesView>(
     () => ({ messages, streaming, status, model: chosenModel, renderChanges, ask, window: inWindow, actions: windowed.actions, waiting }),
@@ -334,6 +350,8 @@ function PanelInLanguage({
             attachments={attachments}
             mentions={mentions}
             loadMentions={windowInput.loadMentions}
+            selection={finder?.on ? undefined : selection}
+            providerControl={provider}
             model={model}
             lastAnswer={lastAnswer}
             modelChoice={modelChoice}
@@ -424,6 +442,8 @@ function PanelInLanguage({
           busy={BUSY.has(status)}
           attachments={attachments}
           mentions={mentions}
+          selection={finder?.on ? undefined : selection}
+          providerControl={provider}
           model={model}
           lastAnswer={lastAnswer}
           modelChoice={modelChoice}

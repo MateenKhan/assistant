@@ -33,6 +33,7 @@ export function createChatGPTPlan({ enabled, appName, origin, store }: ChatGPTPl
   function chat({ clientId, model, ...settings }: PlanChatOptions): ChatHandler {
     const id = 'chatgpt-plan';
     const handle = createChatHandler({
+      exposeProviderLimits: true,
       ...settings,
       chain: [{ provider: id, model }],
       providers: [{ id, managed: true, models: [], create: () => api.model(clientId, model) }],

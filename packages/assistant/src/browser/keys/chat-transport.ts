@@ -17,6 +17,7 @@ export type ChatWireChange = { action: string; args: Record<string, unknown> };
 export type TransportReads = { blobs?: boolean; changes?: boolean };
 
 export type SendOptions = {
+  selection?: import('../../actions/selection').ChatSelection;
   provider?: string;
   model?: string;
   system?: string;

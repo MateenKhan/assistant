@@ -84,6 +84,26 @@
   min-width: 0;
 }
 
+.assistant-composer-selection {
+  display: flex;
+  flex-basis: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.5rem 0;
+}
+
+.assistant-composer-selection .assistant-chip {
+  max-width: 100%;
+  box-sizing: border-box;
+  border-color: var(--assistant-accent);
+  background: color-mix(in srgb, var(--assistant-accent) 14%, var(--assistant-panel));
+}
+
+.assistant-composer-selection .assistant-chip-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .assistant-composer-input {
   display: block;
   box-sizing: border-box;

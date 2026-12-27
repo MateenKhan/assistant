@@ -93,6 +93,7 @@ export type WindowSettings = {
   readonly assistantName: string;
   readonly personName: string;
   readonly examples: readonly string[];
+  readonly exampleIcon?: (question: string, index: number) => import('react').ReactNode;
   readonly maxExamples: number;
   readonly phoneBelowPx: number;
   readonly tabsFromPx: number;
