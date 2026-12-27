@@ -14,6 +14,7 @@ import { resolveComposerSettings, type ComposerSettings, type LoadMentions, type
 import type { MessageActions } from '../messages/message-actions';
 import { ChatWindow, type WindowDropZone } from '../window/ChatWindow';
 import { ContextRing } from '../window/ContextRing';
+import type { ChatResizeOptions } from '../window/ChatResizeHandle';
 import type { WindowSize } from '../window/WindowHeader';
 import { resolveWindowSettings, type WindowSettingsInput } from '../window/window-settings';
 import { useAttachments } from '../composer/use-attachments';
@@ -53,6 +54,7 @@ export type PanelWindowInput = {
   loadMentions?: LoadMentions;
   onClose?: () => void;
   onSize?: (size: WindowSize) => void;
+  resize?: ChatResizeOptions;
   onFeedback?: (messageId: string, helpful: boolean | null) => void;
 };
 
@@ -323,6 +325,7 @@ function PanelInLanguage({
         onOpenSettings={showSettings ? () => setSheetOpen(true) : undefined}
         onClose={windowInput.onClose}
         onSize={windowInput.onSize}
+        resize={windowInput.resize}
         onAsk={ask}
         composer={
           <Composer

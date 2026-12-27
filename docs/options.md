@@ -172,7 +172,7 @@ Keys of `window.settings`. Tabs, the list and new chats need a [chats store](#ch
 | `menu` | `["rename", "info", "export", "clear", "delete", "settings"]` | Rows of the menu, in this order. A row shows only when it can work |
 | `exportFormats` | `[{ "id": "md", "label": "Markdown" }, { "id": "json", "label": "JSON" }]` | Export rows of the menu |
 | `close` | `true` | Shows the close button when you pass `onClose` |
-| `wider` | `true` | Shows the wider button. It only calls `onSize`, and your app changes the size |
+| `wider` | `true` | Shows the wider button. With resizing enabled it toggles the expanded and remembered widths. Otherwise set the width through `onSize`. |
 | `taller` | `true` | Shows the taller button. It only calls `onSize`, and your app changes the size |
 | `emptyChat` | `true` | An empty chat shows a greeting, one quiet line and the examples |
 | `greeting` | `true` | Greets by the time of day. `false` leaves the line alone |
@@ -352,6 +352,12 @@ Pass only the texts you change. Each link shows every key and its default.
 | `settings.labels` of `<MessageList>` | [`MESSAGE_LIST_LABELS`](../packages/assistant/src/chat/messages/message-list-settings.ts) |
 
 A text that holds a name or number, such as `exportAs`, is a function. Set it in code.
+
+## Resize the chat
+
+Set `window.resize` on AssistantPanel or `resize` on ChatWindow. For example, use `{ storageKey: 'designer-chat', initialPx: 420, minPx: 320, maxPx: 1100, expandedPx: 1100 }`. Give each pane its own storage key. Drag the left edge, use Left or Right, or double-click or press Home to reset. The expand button preserves the previous width. Phones keep their existing layout.
+
+For a docked panel, supply its ref as `host` and set its CSS width to `min(100vw, var(--assistant-chat-width, 420px))`. A custom panel can render ChatResizeHandle with `expanded` and `onRestore`, or use the same usePaneSize hook as the editor for horizontal and vertical splitters.
 
 ## Server
 

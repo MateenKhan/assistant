@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 (2026-12-28)
+
+- Added an optional chat resize handle with configurable limits, remembered width, keyboard controls and double-click reset. Chat and video editor panes use the same drag logic.
+- Includes the 0.8.1 host ID fix. Aligned the exported library version with the package version.
+
 ## 0.8.1 (2026-12-27)
 
 - Fixed ChatGPT sign-in for local apps. OpenAI requires a UUID host ID to start with `urn:uuid:`. Existing installations keep the same identifier and accounts.
