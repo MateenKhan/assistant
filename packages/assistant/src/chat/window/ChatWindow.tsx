@@ -18,6 +18,7 @@ import { WindowHeader, type WindowSize } from './WindowHeader';
 import type { MenuRow } from './WindowMenu';
 import { resolveWindowSettings, type ExportFormat, type WindowLabels, type WindowMenuItem, type WindowSettingsInput } from './window-settings';
 import './window-tokens.css';
+import { ChatResizeHandle, type ChatResizeOptions } from './ChatResizeHandle';
 import './window.css';
 
 export type UndoAction = (() => void) | void;
@@ -51,6 +52,7 @@ export type ChatWindowProps = {
   onOpenInfo?: (id: string) => void;
   onClose?: () => void;
   onSize?: (size: WindowSize) => void;
+  resize?: ChatResizeOptions;
   onAsk?: (question: string) => void;
   'data-testid'?: string;
 };
@@ -107,6 +109,7 @@ export function ChatWindow({
   onOpenInfo,
   onClose,
   onSize,
+  resize: sizing,
   onAsk,
   'data-testid': testId = 'chat-window',
 }: ChatWindowProps) {
@@ -258,6 +261,10 @@ export function ChatWindow({
         {...dropZone}
         onKeyDown={onKeyDown}
       >
+        {sizing && width !== 'phone' && !fullScreen ? (
+          <ChatResizeHandle {...sizing} expanded={size.wider} data-testid={testId + '-resize'}
+            onRestore={() => { if (size.wider) resize({ ...size, wider: false }); }} />
+        ) : null}
         {beside ? list : null}
         <div className="assistant-window-main">
           {settings.header ? (

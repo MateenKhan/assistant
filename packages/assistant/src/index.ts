@@ -183,6 +183,8 @@ export type { PanelLabels, PanelSettings, PanelSettingsInput } from './chat/pane
 export { PANEL_DEFAULTS, PANEL_LABELS, resolvePanelSettings } from './chat/panel/panel-settings';
 export type { PanelChangesInput, RenderChanges } from './chat/panel/PanelChanges';
 
+export { ChatResizeHandle, type ChatResizeOptions } from './chat/window/ChatResizeHandle';
+export { usePaneSize, type PaneSizeOptions, type PaneHandle, type PaneAxis } from './use-pane-size';
 export type { ChatWindowProps, UndoAction } from './chat/window/ChatWindow';
 export { ChatWindow } from './chat/window/ChatWindow';
 export type { ChatEntry, ChatGroup, ChatGroupName } from './chat/window/chat-entry';

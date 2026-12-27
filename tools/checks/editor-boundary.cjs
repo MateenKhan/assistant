@@ -6,6 +6,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const PACKAGE_DIR = 'packages/assistant';
 const SOURCE_DIR = `${PACKAGE_DIR}/src/`;
 const EDITOR_DIR = `${PACKAGE_DIR}/src/video-editor/`;
+// keep: One React-only pane primitive is shared by the separately bundled entry points.
+const PANE = SOURCE_DIR + 'use-pane-size';
 const FORBIDDEN = /^(three|@react-three\/[^/]+)$/;
 const TEST_FILE = /\.test\.tsx?$/;
 const SPECIFIERS = [
@@ -39,6 +41,7 @@ function resolvedPath(file, specifier) {
 function editorProblem(file, specifier, packages) {
   if (specifier.startsWith('.')) {
     const target = resolvedPath(file, specifier);
+    if (target === PANE) return null;
     return target.startsWith(EDITOR_DIR) ? null : `${file} reaches outside the editor: ${specifier}`;
   }
   const name = packageOf(specifier);
@@ -59,6 +62,7 @@ function run() {
   for (const file of files) {
     const inEditor = file.startsWith(EDITOR_DIR);
     for (const specifier of specifiersOf(readRepoFile(file))) {
+      if (file === PANE + '.ts' && specifier !== 'react') failures.push(`${file} must depend only on React: ${specifier}`);
       const problem = inEditor ? editorProblem(file, specifier, packages) : libraryProblem(file, specifier);
       if (problem) failures.push(problem);
     }
