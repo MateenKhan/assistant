@@ -93,6 +93,7 @@ Claude answers people who are signed in. Your code tells the server who is signe
 ## What comes next
 
 The [design](design/README.md) shows the coming ready app as a page you can click, with example data. The [plan](design/PLAN.md) says what it will do, step by step.
+- **From version 0.8.0** [ChatGPT plan sign-in for local apps](https://github.com/MateenKhan/assistant/blob/main/docs/chatgpt-plan.md)
 
 ## Used in
 

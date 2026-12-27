@@ -108,6 +108,9 @@ importers:
       ai:
         specifier: ^7.1.5
         version: 7.1.5(zod@4.6.7)
+      jose:
+        specifier: ^5.10.0
+        version: 5.10.0
       markdown-to-jsx:
         specifier: ^7.7.17
         version: 7.7.17(react@18.3.1)
@@ -641,6 +644,9 @@ packages:
 
   is-potential-custom-element-name@1.0.1:
     resolution: {integrity: sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==}
+
+  jose@5.10.0:
+    resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -1458,6 +1464,8 @@ snapshots:
       safer-buffer: 2.1.2
 
   is-potential-custom-element-name@1.0.1: {}
+
+  jose@5.10.0: {}
 
   js-tokens@4.0.0: {}
 

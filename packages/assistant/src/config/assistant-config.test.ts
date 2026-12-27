@@ -5,7 +5,7 @@ describe('assistant config defaults', () => {
   it('fills every field when nothing is given', () => {
     expect(resolveAssistantConfig()).toEqual({
       chatAccess: 'signed-in',
-      features: { files: false, compare: false, pictures: false, videoEditor: false },
+      features: { files: false, compare: false, pictures: false, videoEditor: false, chatGPTPlan: false },
       colours: {},
       themeMode: 'auto',
     });
@@ -14,7 +14,7 @@ describe('assistant config defaults', () => {
   it('keeps the defaults for fields the caller leaves out', () => {
     const resolved = resolveAssistantConfig({ features: { compare: true }, colours: { accent: '#0a7' } });
     expect(resolved.chatAccess).toBe(DEFAULT_ASSISTANT_CONFIG.chatAccess);
-    expect(resolved.features).toEqual({ files: false, compare: true, pictures: false, videoEditor: false });
+    expect(resolved.features).toEqual({ files: false, compare: true, pictures: false, videoEditor: false, chatGPTPlan: false });
     expect(resolved.colours).toEqual({ accent: '#0a7' });
     expect(resolved.themeMode).toBe('auto');
   });

@@ -1,6 +1,6 @@
 export type ChatAccess = 'everyone' | 'signed-in' | 'nobody';
 
-export type FeatureName = 'files' | 'compare' | 'pictures' | 'videoEditor';
+export type FeatureName = 'files' | 'compare' | 'pictures' | 'videoEditor' | 'chatGPTPlan';
 
 export type ColourRole =
   | 'page'
@@ -67,6 +67,7 @@ export const DEFAULT_ASSISTANT_CONFIG: Readonly<ResolvedAssistantConfig> = {
     compare: false,
     pictures: false,
     videoEditor: false,
+    chatGPTPlan: false,
   },
   colours: {},
   themeMode: 'auto',

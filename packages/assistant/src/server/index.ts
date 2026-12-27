@@ -17,7 +17,7 @@ export type { NodeHandler } from './chat/node-handler';
 export { toNodeHandler } from './chat/node-handler';
 export type { ChatErrorCode, ChatEvent } from './chat/events';
 export type { ChatLogger } from './chat/safe-log';
-export type { ChainLink } from './providers/chain';
+export type { ChainLink, ChatProvider } from './providers/chain';
 export type { ModelChoice, ModelDefaults, ProviderId } from './providers/model-defaults';
 export { DEFAULT_MODELS, withModelOverrides } from './providers/model-defaults';
 export type { ProviderRow } from './providers/registry';

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-27)
+
+### ChatGPT plan sign-in for local apps
+
+- Added the opt-in Node entry `@jugaaadi/assistant/chatgpt-plan` for eligible local apps. It opens OpenAI's sign-in flow through the host browser and lists models for the chosen account.
+- The local chat handler uses the existing grounding, streamed answers, cards and action proposals. Requests stay on the selected plan and never fall back to a paid API key.
+- Added account switching, token renewal, sign-out and a pause when the account reaches a plan usage limit. [Connection guide](docs/chatgpt-plan.md).
+
 ## 0.7.0 (2026-12-27)
 
 ### Pictures and videos in the chat

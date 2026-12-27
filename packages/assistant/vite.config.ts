@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 
 const ENTRIES: Record<string, string> = {
   index: 'src/index.ts',
+  'chatgpt-plan/index': 'src/chatgpt-plan/index.ts',
   'server/index': 'src/server/index.ts',
   'server/embed-bin': 'src/server/knowledge/embed-bin.ts',
   'files/index': 'src/files/index.ts',
@@ -22,7 +23,7 @@ const VIDEO_EDITOR_ENTRIES: Record<string, string> = {
 
 const CSS_FILE_NAMES: Record<string, string> = { [VIDEO_EDITOR_MODE]: 'video-editor' };
 
-const EXTERNAL = /^(react|react-dom|zustand|mediabunny|react-colorful|@jugaaadi\/advance-scroll-input|ai|@ai-sdk\/[^/]+|markdown-to-jsx)(\/|$)/;
+const EXTERNAL = /^(react|react-dom|zustand|jose|mediabunny|react-colorful|@jugaaadi\/advance-scroll-input|ai|@ai-sdk\/[^/]+|markdown-to-jsx)(\/|$)/;
 
 const NO_INLINE_QUERY = 'no-inline';
 const ASSET_URL_IMPORT = /(['"])([^'"\n]+\.(?:woff2?|ttf|otf|js|wasm))\?url\1/g;
