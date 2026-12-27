@@ -6,8 +6,8 @@ import type { QuestionReading, ReadQuestionOptions } from '../../question/read-q
 import { noticeInLanguage, readQuestionWith } from '../../question/run-steps';
 import { OPEN_GATE, type CallContext, type CallGate, type CallUsage, type LimitDecision } from '../call-gate';
 import { withOffTopicRule } from '../fence';
-import { readyLinks, type ChainLink, type ReadyLink } from '../providers/chain';
-import { PROVIDER_ROWS, type ProviderRow } from '../providers/registry';
+import { readyLinks, type ChainLink, type ChatProvider, type ReadyLink } from '../providers/chain';
+import { PROVIDER_ROWS } from '../providers/registry';
 import { admitChatRequest, type Authorize, type ChatAccess, type ChatIdentity } from './access';
 import { contextBlock, toModelMessages, type ChatBody } from './body';
 import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatActions } from './chat-actions';
@@ -56,7 +56,7 @@ export type ChatHandlerOptions = {
   gate?: CallGate;
   tools?: ToolSet;
   actions?: ChatActions;
-  providers?: readonly ProviderRow[];
+  providers?: readonly ChatProvider[];
   offTopicRule?: boolean;
   fenceUserText?: boolean;
   maxRetriesPerProvider?: number;

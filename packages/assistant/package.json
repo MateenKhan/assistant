@@ -1,6 +1,6 @@
 {
   "name": "@jugaaadi/assistant",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "An in-app AI assistant for React apps: a chat panel, a Node server part, and add-ons that load only when imported.",
   "keywords": [
     "react",
@@ -35,6 +35,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./chatgpt-plan": {
+      "types": "./dist/chatgpt-plan/index.d.ts",
+      "import": "./dist/chatgpt-plan/index.js"
     },
     "./server": {
       "types": "./dist/server/index.d.ts",
@@ -102,6 +106,7 @@
     "@fontsource/satisfy": "^5.0.0",
     "@jugaaadi/advance-scroll-input": "^0.0.3",
     "ai": "^7.1.5",
+    "jose": "^5.10.0",
     "markdown-to-jsx": "^7.7.17",
     "mediabunny": "^1.66.0",
     "react-colorful": "^5.6.1",

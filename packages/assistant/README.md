@@ -89,6 +89,7 @@ Claude answers people who are signed in. Your code tells the server who is signe
 - **Other** [compare models](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#compare), [video editor](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#video-editor), [feature flags](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#feature-flags), [callbacks](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#code-only)
 - **From version 0.5.0** [cards under an answer](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/cards.md), [any language](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/languages.md), [the greeting of an empty chat](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md#chat-window)
 - **From version 0.7.0** [pictures and videos](https://github.com/MateenKhan/assistant/blob/main/docs/connect.md#files), [cards made by the AI](https://github.com/MateenKhan/assistant/blob/main/docs/cards.md#cards-the-ai-makes)
+- **From version 0.8.0** [ChatGPT plan sign-in for local apps](https://github.com/MateenKhan/assistant/blob/main/docs/chatgpt-plan.md)
 
 ## Used in
 
