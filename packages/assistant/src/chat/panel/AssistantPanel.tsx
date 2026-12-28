@@ -272,7 +272,7 @@ function PanelInLanguage({
     void store.getState().send(describe(message));
   };
 
-  const showSettings = panelSettings.showSettings && aiSettings !== undefined;
+  const showSettings = panelSettings.showSettings && (aiSettings !== undefined || (inWindow && !!provider));
   const noticeElement = notice ? (
     <PanelNotice
       state={notice}
@@ -285,6 +285,9 @@ function PanelInLanguage({
     />
   ) : null;
   const searchQuery = finder?.query ?? fallbackQuery;
+  useEffect(() => {
+    if (!showSettings) setSheetOpen(false);
+  }, [showSettings]);
   const closeSheet = (): void => {
     setSheetOpen(false);
     requestAnimationFrame(() => settingsButton.current?.querySelector('button')?.focus());
@@ -333,8 +336,8 @@ function PanelInLanguage({
           )
         }
         overlay={
-          showSettings && sheetOpen && sheetSettings ? (
-            <SettingsSheet settings={sheetSettings} labels={labels} onClose={() => setSheetOpen(false)} data-testid={`${testId}-sheet`} />
+          showSettings && sheetOpen ? (
+            <SettingsSheet settings={sheetSettings} provider={provider} labels={labels} onClose={closeSheet} data-testid={`${testId}-sheet`} />
           ) : null
         }
         dropZone={dropZone}

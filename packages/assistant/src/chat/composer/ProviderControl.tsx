@@ -55,11 +55,35 @@ function usageText(limit: ProviderLimit, now: number, say: ReturnType<typeof use
   return [limit.label, amount, limit.resetsAt ? say('provider.reset', { duration: resetText(limit.resetsAt, now) }) : ''].filter(Boolean).join(' · ');
 }
 
-export function ProviderControl({ value, 'data-testid': testId = 'assistant-provider' }: {
+type ModelProps = {
+  value: ProviderControlInput;
+  picker?: ReactNode;
+  'data-testid': string;
+};
+
+export function ProviderModel({ value, picker, 'data-testid': testId }: ModelProps) {
+  const { provider, model, models, onModelChange } = value;
+  const { say } = useChatWords();
+  const label = models?.find((row) => row.id === model)?.label ?? model;
+  return (
+    <div className="assistant-provider-picker" data-testid={testId}>
+      {value.logo ?? <ProviderLogo provider={provider} />}
+      {picker ?? (models?.length && onModelChange ? (
+        <select aria-label={say('provider.choose')} title={label} value={model} disabled={value.disabled}
+          data-testid={testId + '-model'} onChange={(event) => onModelChange(event.currentTarget.value)}>
+          {models.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      ) : <span className="assistant-provider-model" title={label}>{label}</span>)}
+    </div>
+  );
+}
+
+export function ProviderControl({ value, expanded = false, 'data-testid': testId = 'assistant-provider' }: {
+  expanded?: boolean;
   value: ProviderControlInput;
   'data-testid'?: string;
 }) {
-  const { provider, model, account, models, onModelChange, limits, inputTokens, outputTokens } = value;
+  const { provider, model, account, models, limits, inputTokens, outputTokens } = value;
   const [open, setOpen] = useState(false);
   const { say } = useChatWords();
   const id = useId();
@@ -81,26 +105,31 @@ export function ProviderControl({ value, 'data-testid': testId = 'assistant-prov
       if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); }
     }}>
       <div className="assistant-provider-row">
-        {value.logo ?? <ProviderLogo provider={provider} />}
-        {models?.length && onModelChange ? (
-          <select aria-label={say('provider.choose')} value={model} disabled={value.disabled}
-            data-testid={testId + '-model'} onChange={(event) => onModelChange(event.currentTarget.value)}>
-            {models.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-          </select>
-        ) : <span className="assistant-provider-model" title={label}>{label}</span>}
-        <button type="button" className="assistant-provider-summary" aria-controls={id} aria-expanded={open}
-          data-testid={testId + '-usage'} onClick={() => setOpen(!open)} title={say(account ? 'provider.account' : 'provider.usage')}>
-          <span>{brief}</span>
-          {account ? <AccountIcon {...account} /> : null}
-        </button>
+        {expanded ? (
+          <>
+            {value.logo ?? <ProviderLogo provider={provider} />}
+            <strong className="assistant-provider-model" title={label}>{label}</strong>
+            {account ? <AccountIcon {...account} /> : null}
+          </>
+        ) : (
+          <>
+            <ProviderModel value={value} data-testid={testId + '-picker'} />
+            <button type="button" className="assistant-provider-summary" aria-controls={id} aria-expanded={open}
+              data-testid={testId + '-usage'} onClick={() => setOpen(!open)} title={say(account ? 'provider.account' : 'provider.usage')}>
+              <span>{brief}</span>
+              {account ? <AccountIcon {...account} /> : null}
+            </button>
+          </>
+        )}
       </div>
-      <div id={id} className="assistant-provider-details" hidden={!open}>
+      <div id={id} className="assistant-provider-details" hidden={!expanded && !open}>
+        {expanded ? <h3>{say('provider.usage')}</h3> : null}
         {current.map((limit, index) => <div key={index}>{usageText(limit, now, say)}</div>)}
         {count !== undefined ? <div>{say('provider.last', { input: inputTokens ?? 0, output: outputTokens ?? 0 })}</div> : null}
         {value.credits !== undefined ? <div>{say('provider.credits', { n: value.credits })}</div> : null}
         {!current.length ? <div>{say('provider.unavailable')}</div> : null}
         {value.details}
-        {account?.onSignOut ? <button type="button" disabled={value.disabled} onClick={account.onSignOut}>{say('provider.logout')}</button> : null}
+        {account?.onSignOut ? <button type="button" data-testid={testId + '-sign-out'} disabled={value.disabled} onClick={account.onSignOut}>{say('provider.logout')}</button> : null}
       </div>
     </div>
   );

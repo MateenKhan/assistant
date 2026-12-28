@@ -1,16 +1,18 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { IconButton } from '../../ui/IconButton';
+import { ProviderControl, type ProviderControlInput } from '../composer/ProviderControl';
 import { AiSettings, type AiSettingsProps } from '../settings/AiSettings';
 import type { PanelLabels } from './panel-settings';
 
 export type SettingsSheetProps = {
-  settings: AiSettingsProps;
+  settings?: AiSettingsProps;
+  provider?: ProviderControlInput;
   labels: PanelLabels;
   onClose: () => void;
   'data-testid': string;
 };
 
-export function SettingsSheet({ settings, labels, onClose, 'data-testid': testId }: SettingsSheetProps) {
+export function SettingsSheet({ settings, provider, labels, onClose, 'data-testid': testId }: SettingsSheetProps) {
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
     sheet.current?.querySelector<HTMLElement>('button, input, select, textarea, [tabindex]')?.focus();
@@ -35,7 +37,8 @@ export function SettingsSheet({ settings, labels, onClose, 'data-testid': testId
         <IconButton icon="close" aria-label={labels.closeSettings} data-testid={`${testId}-close`} onPress={onClose} />
       </div>
       <div className="assistant-panel-sheet-body">
-        <AiSettings {...settings} />
+        {provider ? <ProviderControl value={provider} expanded data-testid={testId + '-provider'} /> : null}
+        {settings ? <AiSettings {...settings} /> : null}
       </div>
     </div>
   );
