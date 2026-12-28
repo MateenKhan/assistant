@@ -180,6 +180,7 @@ export function createLoadedChat(input: LoadedChatInput): LoadedChat {
 
   const conversation = createConversationStore(input.transport, {
     ...(settings.parseWithoutAI ? { parseWithoutAI: settings.parseWithoutAI } : {}),
+    actionInputs: settings.actionInputs,
     initialMessages: firstPanel,
     now: settings.now,
     observe: (step) => (STEPS[step.kind] as (step: ConversationStep) => void)(step),

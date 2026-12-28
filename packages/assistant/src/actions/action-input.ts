@@ -1,0 +1,52 @@
+import type { ChatSelection } from './selection';
+
+/** A host-supplied vocabulary for local actions. Only listed values may fill slots.
+ * The original question stays in the transcript and goes to the model on fallback.
+ */
+export type ActionInput = {
+  readonly phrases: readonly string[];
+  readonly command: string;
+  readonly values?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /** Restrict these phrases to a live selection that permits this action. */
+  readonly requiresAction?: string;
+};
+
+const slot = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
+const fold = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+const literal = (text: string) => text.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+
+export function actionInputFor(rules: readonly ActionInput[]) {
+  const patterns = rules.flatMap(({ phrases, command, values, requiresAction }) => {
+    const choices = new Map(Object.entries(values ?? {}).map(([key, entries]) => {
+      const options = new Map(Object.entries(entries).map(([label, value]) => [fold(label), value] as const));
+      if (!options.size || options.has('')) throw new Error('Empty action input options for ' + key);
+      return [key, options] as const;
+    }));
+    return phrases.map((phrase) => {
+      const names: string[] = [];
+      const parts = phrase.trim().replace(/\s+/g, ' ').split(slot);
+      const source = parts.map((part, index) => {
+        if (index % 2 === 0) return literal(part.toLowerCase());
+        const options = choices.get(part);
+        if (!options || names.includes(part)) throw new Error('Unknown or repeated action input slot: ' + part);
+        names.push(part);
+        return '(' + [...options.keys()].map(literal).join('|') + ')';
+      }).join('');
+      if (!source || !command.trim() || [...command.matchAll(slot)].some(([, key]) => !names.includes(key!))) {
+        throw new Error('Invalid action input template: ' + phrase);
+      }
+      return { pattern: new RegExp('^' + source + '$', 'u'), names, choices, command, requiresAction };
+    });
+  });
+  return (text: string, selection?: ChatSelection): string => {
+    const input = fold(text).replace(/[.!]$/, '').trimEnd();
+    for (const { pattern, names, choices, command, requiresAction } of patterns) {
+      if (requiresAction !== undefined && !selection?.actions.includes(requiresAction)) continue;
+      const match = pattern.exec(input);
+      if (!match) continue;
+      const values = new Map(names.map((name, index) => [name, choices.get(name)!.get(match[index + 1]!)!]));
+      return command.replace(slot, (_, name: string) => values.get(name)!);
+    }
+    return text;
+  };
+}

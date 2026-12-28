@@ -4,6 +4,26 @@ An AI chat for React 18 and 19 apps, with a Node server part. You choose how it 
 
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
+## Configuring local action inputs
+
+Pass `actionInputs` alongside `parseWithoutAI` on `AssistantPanel` or `createConversationStore`. When a window uses a shared chats store, pass both options to `createChatsStore` when you create it.
+
+```ts
+const chats = createChatsStore(transport, {
+  parseWithoutAI: parseDocumentCommand,
+  actionInputs: [{
+    requiresAction: 'move',
+    phrases: ['file this in {folder}', 'move this to {folder}'],
+    values: { folder: { personal: 'private', work: 'team' } },
+    command: 'move selection into {folder}',
+  }],
+});
+```
+
+The first matching phrase supplies the text for the host parser. Phrases match the whole message, ignoring case, repeated whitespace and a final period or exclamation mark. Each slot accepts only the labels listed for it. Use `requiresAction` to restrict a rule to selections that allow a particular action. Omit it for commands that need no selection.
+
+The transcript keeps the original wording. If the parser returns `null`, the normal model path also receives the original wording. Your parser and action handler remain responsible for validation, confirmation and execution.
+
 ## Composer context
 
 On `AssistantPanel`, pass a controlled selection and optional provider controls. A host can use any object kind, such as a wall, cupboard, audio track or video clip.

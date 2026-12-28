@@ -29,6 +29,7 @@ import { resolveAiSettings } from '../settings/ai-settings-config';
 import { mediaKindsOf, type MediaKind } from '../../media/media-kinds';
 import { ModelChoice } from '../models/ModelChoice';
 import { useModelChoice } from '../models/use-model-choice';
+import type { ActionInput } from '../../actions/action-input';
 import { createConversationStore, type ConversationState, type ParseWithoutAI } from './conversation-store';
 import { PanelNotice } from './PanelNotice';
 import { resolvePanelSettings, type PanelSettingsInput } from './panel-settings';
@@ -84,6 +85,7 @@ export type AssistantPanelProps = {
   onFocusChange?: ChangeFocus;
   changeCards?: ChangeCardsSettingsInput;
   parseWithoutAI?: ParseWithoutAI;
+  actionInputs?: readonly ActionInput[];
   aiSettings?: AiSettingsProps;
   panel?: PanelSettingsInput;
   window?: PanelWindowInput;
@@ -151,6 +153,7 @@ function PanelInLanguage({
   onFocusChange,
   changeCards,
   parseWithoutAI,
+  actionInputs,
   aiSettings,
   panel,
   window: windowInput,
@@ -158,7 +161,7 @@ function PanelInLanguage({
   'data-testid': testId = 'assistant-panel',
 }: Omit<AssistantPanelProps, 'languages'>) {
   const words = useChatWords();
-  const ownStore = useMemo(() => createConversationStore(transport, { parseWithoutAI }), [transport, parseWithoutAI]);
+  const ownStore = useMemo(() => createConversationStore(transport, { parseWithoutAI, actionInputs }), [transport, parseWithoutAI, actionInputs]);
   const panelSettings = useMemo(() => resolvePanelSettings(panel, words), [panel, words]);
   const { labels } = panelSettings;
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);
