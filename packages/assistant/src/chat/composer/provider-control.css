@@ -95,6 +95,48 @@
   overflow-wrap: anywhere;
 }
 
+.assistant-provider-active-model {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--assistant-line);
+}
+
+.assistant-provider-active-model span,
+.assistant-provider-totals dd {
+  color: var(--assistant-text);
+}
+
+.assistant-provider-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0.5rem 0;
+  gap: 0.5rem;
+}
+
+.assistant-provider-totals div {
+  background: var(--assistant-panel);
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--assistant-radius);
+  font-size: 0.8125rem;
+}
+
+.assistant-provider-totals dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.assistant-provider-manage {
+  display: block;
+  width: fit-content;
+  margin-top: 0.75rem;
+  color: var(--assistant-accent);
+  text-underline-offset: 0.2em;
+}
+
 .assistant-provider-details h3 {
   margin-block: 0.75rem 0.125rem;
   color: var(--assistant-text);

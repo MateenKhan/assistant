@@ -28,7 +28,7 @@ export function createChatGPTPlan({ enabled, appName, origin, store }: ChatGPTPl
     throw new Error('Use an HTTP loopback origin');
   }
   const sessions = createSessions(appName, store ?? localStore(appName, origin));
-  const api = planApi(sessions.access);
+  const api = planApi(sessions.access, sessions.record);
 
   function chat({ clientId, model, ...settings }: PlanChatOptions): ChatHandler {
     const id = 'chatgpt-plan';
