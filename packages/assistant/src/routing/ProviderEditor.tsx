@@ -1,3 +1,4 @@
+import { GroqHelp } from './GroqHelp';
 import { DEFAULT_KEY_CHECK_SETTINGS } from '../browser/keys/key-check';
 import { SavedKey } from './SavedKey';
 import { useEffect, useRef, useState } from 'react';
@@ -166,10 +167,11 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
       </header>
       {testStatus && <div role="status" data-testid="provider-test-result">{testStatus}</div>}
       {problem && <div role="alert">{problem}</div>}
+      {row.id === 'groq' && <GroqHelp model={model} problem={problem} />}
       <header>
-        <small>{row.saved ? 'Check the provider’s key page for the issue date.' : 'Save on this device'}</small>
+        <small>{row.saved ? 'Check the provider’s key page for the issue date.' : 'Save to include this key in downloads, even when disabled.'}</small>
         {row.saved && <button type="button" disabled={busy} data-testid="remove-provider" aria-label="Remove saved key" title="Remove saved key" onClick={() => { if (window.confirm('Remove the saved key for ' + info.label + '?')) void save(true); }}>−</button>}
-        <button type="submit" disabled={busy} data-testid="save-provider" aria-label="Save provider" title="Save provider">✓</button>
+        <button type="submit" disabled={busy} data-testid="save-provider" aria-label="Save provider" title="Save provider" className="ap-retrieve">✓ Save</button>
       </header>
     </form>
   );

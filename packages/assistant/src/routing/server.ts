@@ -13,7 +13,8 @@ export type ServerPoolOptions = Omit<RouterSettings, 'routes'> & Partial<ModelOp
 
 export function createServerPool(options: ServerPoolOptions = {}) {
   const settings = readRoutingEnv();
-  const routes = options.routes ?? JSON.parse(settings.routes ?? '[]') as Route[];
+  const configured = options.allowPaid ? settings.paidRoutes ?? settings.routes : settings.routes;
+  const routes = options.routes ?? JSON.parse(configured ?? '[]') as Route[];
   if (!Array.isArray(routes)) throw new Error('Invalid routes');
   const selected = routes.map(row => {
     const { id, access } = provider(row.id);

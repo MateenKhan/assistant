@@ -33,7 +33,7 @@ function ProviderDemo({ pools, suite }: { pools: DevicePool[]; suite?: Suite }) 
           {i ? 'Paid API' : 'Free & trials'} · {item.rows().length}
         </label>)}
       </nav>
-      <ProviderSettings key={pool.tier} pool={pool} suite={suite} />
+      <ProviderSettings key={pool.tier} pool={pool} exportPools={pools} suite={suite} />
       <form onSubmit={event => {
         event.preventDefault();
         void send(String(new FormData(event.currentTarget).get('message') ?? ''));

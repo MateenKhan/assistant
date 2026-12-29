@@ -1,3 +1,4 @@
+import { groqDenial } from './groq-denial';
 import type { LanguageModelV4, LanguageModelV4StreamPart } from '@ai-sdk/provider';
 import { provider, type Route, type ProviderId } from './catalogue';
 import { type Attempt, type Router } from './router';
@@ -46,8 +47,15 @@ async function client(route: Route, options: ModelOptions, router?: Router): Pro
 }
 
 export async function checkModel(route: Route, options: ModelOptions, signal: AbortSignal) {
+  let denial: string | undefined;
+  const send = options.fetch ?? globalThis.fetch;
+  const fetch: typeof globalThis.fetch = async (url, init) => {
+    const response = await send(url, init);
+    if (route.id === 'groq' && response.status === 403) denial = await groqDenial(response.clone());
+    return response;
+  };
   try {
-    const model = await client(route, options);
+    const model = await client(route, { ...options, fetch });
     signal.throwIfAborted();
     const result = await model.doGenerate({
       prompt: [{ role: 'user', content: [{ type: 'text', text: DEFAULT_KEY_CHECK_SETTINGS.prompt }] }],
@@ -59,6 +67,7 @@ export async function checkModel(route: Route, options: ModelOptions, signal: Ab
     return null;
   } catch (error) {
     if (signal.aborted) return 'The test timed out. Check your connection and try again.';
+    if (denial) return denial;
     const status = failureStatus(error);
     if (!status) return 'Could not reach the provider. Check the connection and whether it allows browser requests.';
     const hints: Record<number, string> = {

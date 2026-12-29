@@ -61,6 +61,7 @@ export function readServiceUrl(name: ServiceUrlName): string | undefined {
 export function readRoutingEnv() {
   return {
     routes: process.env.ASSISTANT_ROUTES,
+    paidRoutes: process.env.ASSISTANT_PAID_ROUTES,
     keys: {
       google: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
       groq: process.env.GROQ_API_KEY,

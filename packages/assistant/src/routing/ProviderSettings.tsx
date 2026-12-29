@@ -1,3 +1,4 @@
+import { EnvironmentExport } from './EnvironmentExport';
 import { SavedKey } from './SavedKey';
 import { BenchmarkPanel, Score } from './BenchmarkPanel';
 import type { Suite } from './benchmark';
@@ -79,11 +80,13 @@ function ProviderLine({ pool, row, index, edit, suite }: {
   );
 }
 
-export function ProviderSettings({ pool, suite, theme = 'light' }: { suite?: Suite; pool: DevicePool; theme?: 'light' | 'dark' }) {
+export function ProviderSettings({ pool, suite, exportPools, theme = 'light' }: { exportPools?: readonly DevicePool[]; suite?: Suite; pool: DevicePool; theme?: 'light' | 'dark' }) {
   const [, update] = useReducer(count => count + 1, 0);
   const [editing, edit] = useState<DeviceRow>();
-  const [error, setError] = useState(false);
-  useEffect(() => pool.subscribe(update), [pool]);
+  useEffect(() => {
+    const stops = (exportPools ?? [pool]).map(entry => entry.subscribe(update));
+    return () => stops.forEach(stop => stop());
+  }, [pool, exportPools]);
   const columns = useMemo<ColumnDef<DeviceRow>[]>(() => [{
     id: 'route',
     header: 'Priority',
@@ -96,30 +99,13 @@ export function ProviderSettings({ pool, suite, theme = 'light' }: { suite?: Sui
   const next = pool.router.next();
   const retry = pool.router.nextTime();
   const rows = pool.rows();
-  const download = async (secrets: boolean) => {
-    if (secrets && !window.confirm('Download enabled API keys in plaintext? Anyone with the file can use them. Keep it outside source control and public folders.')) return;
-    setError(false);
-    try {
-      const text = await pool.exportEnv(secrets);
-      const link = document.createElement('a');
-      link.download = secrets ? 'assistant.env' : 'assistant.env.example';
-      link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    } catch {
-      setError(true);
-    }
-  };
   return (
     <section className="assistant-root ap-pool" data-assistant-theme={theme} aria-label="AI providers">
-      <header>
+      <EnvironmentExport pools={exportPools ?? [pool]}>
         <div><h2>AI providers</h2><small aria-live="polite">{next ? 'Next · ' + provider(next.id).label : retry ? 'Next retry ' + new Date(retry).toLocaleString() : 'No provider ready'}</small></div>
-        <button type="button" disabled={!rows.some(row => row.saved && row.enabled)} aria-label="Download environment template" title="Download environment template" data-testid="export-template" onClick={() => void download(false)}>⤓</button>
-        <button type="button" disabled={!rows.some(row => row.saved && row.enabled)} aria-label="Download environment with keys" title="Download environment with keys" data-testid="export-keys" onClick={() => void download(true)}>⚿</button>
-      </header>
+      </EnvironmentExport>
       <p>Drag a handle or use its arrow keys. Open a provider to get its key. Only enabled providers receive prompts. Check billing caps and data terms first.</p>
       {suite && <BenchmarkPanel pool={pool} suite={suite} />}
-      {error && <p role="alert">Export failed. Check the saved keys.</p>}
       {editing && <ProviderEditor key={editing.id} row={rows.find(row => row.id === editing.id) ?? editing} pool={pool} close={() => edit(undefined)} />}
       <ListTable
         columns={columns}

@@ -111,14 +111,18 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     persist(rows().map(row => row.id === id ? { ...row, enabled: false } : row));
   }
 
-  async function exportEnv(includeSecrets = false) {
+  async function exportEnv(includeSecrets = false, separatePaid = false) {
     const selected = routes();
     const config = selected.map(({ id, model, account }) => ({ id, model, ...(id === 'cloudflare' && { account }) }));
-    const lines = ["ASSISTANT_ROUTES='" + JSON.stringify(config) + "'"];
-    for (const { id } of selected) {
+    const name = separatePaid && tier === 'paid' ? 'ASSISTANT_PAID_ROUTES' : 'ASSISTANT_ROUTES';
+    const lines = [name + "='" + JSON.stringify(config) + "'"];
+    const savedIds = new Set(await vault.savedProviders());
+    for (const { id } of rows()) {
+      if (!savedIds.has(id)) continue;
       const value = includeSecrets ? await vault.readKey(id) : '';
-      if (includeSecrets && (!value || !/^[A-Za-z0-9._+/=:-]+$/.test(value))) throw new Error('Cannot safely export key');
-      lines.push(provider(id).env + '=' + value);
+      if (includeSecrets && (!value || /[\r\n\0']/.test(value))) throw new Error('Cannot safely export key');
+      const literal = value && !/^[A-Za-z0-9._+/=:-]+$/.test(value) ? "'" + value + "'" : value;
+      lines.push(provider(id).env + '=' + literal);
     }
     return lines.join('\n') + '\n';
   }

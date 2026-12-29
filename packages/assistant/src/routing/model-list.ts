@@ -1,3 +1,4 @@
+import { groqDenial } from './groq-denial';
 import { retryAt } from '../provider-usage';
 import type { ModelPrice } from '../token-cost';
 import { provider, validRoute, type ProviderId } from './catalogue';
@@ -64,6 +65,7 @@ export async function listModels(id: ProviderId, key: string, account: string | 
   const choices = new Map<string, ModelChoice>();
   for (let page = 1; page <= 10; page++) {
     const response = await send(url.href, { headers, signal, redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+    if (id === 'groq' && response.status === 403) throw new ModelListError(await groqDenial(response));
     if (!response.ok) throw problem(response);
     const data = await response.json();
     const items = data?.models ?? data?.data ?? data?.result;

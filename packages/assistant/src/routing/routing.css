@@ -76,3 +76,32 @@
 }
 .ap-editor header .ap-retrieve { font: inherit; padding: 6px 12px; color: var(--assistant-accent); }
 .ap-facts { font-size: 13px; padding: 10px; border-radius: 8px; background: var(--assistant-page); overflow-wrap: anywhere; }
+.ap-help { font-size: 13px; overflow-wrap: anywhere; }
+.ap-help summary { color: var(--assistant-accent); font-weight: 600; cursor: pointer; }
+.ap-help ol { padding-inline-start: 20px; margin-block: 8px; }
+.ap-help li + li { margin-top: 6px; }
+.ap-env { border: 1px solid var(--assistant-line); border-radius: 12px; padding: 12px; margin-block: 12px; }
+.ap-env header { gap: 6px; }
+.assistant-code { margin-block: 10px; min-width: 0; }
+.assistant-code header { margin-bottom: 8px; flex-wrap: wrap; }
+.assistant-code header > strong { overflow-wrap: anywhere; }
+.assistant-code .cm-editor {
+  border: 1px solid var(--assistant-line); border-radius: 8px; overflow: hidden;
+  color: var(--assistant-text); background: var(--assistant-page); font-size: 13px;
+}
+.assistant-code .cm-content { caret-color: var(--assistant-text); min-height: 12em; }
+.assistant-code .cm-scroller { max-height: min(46vh, 450px); }
+.assistant-code .cm-gutters, .assistant-code .cm-panels {
+  background: var(--assistant-panel); color: var(--assistant-quiet-text); border-color: var(--assistant-line);
+}
+.assistant-code .cm-search { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; padding-right: 26px; }
+.assistant-code .cm-search .cm-textfield, .assistant-code .cm-search .cm-button {
+  color: var(--assistant-text); background: var(--assistant-page); border: 1px solid var(--assistant-line);
+  max-width: 100%; border-radius: 5px; padding: 5px;
+}
+.assistant-code .cm-search button { cursor: pointer; color: var(--assistant-text); }
+.assistant-code .assistant-code-name { color: var(--assistant-accent); font-weight: 600; }
+.assistant-code .cm-searchMatch, .assistant-code .cm-selectionMatch {
+  background: color-mix(in srgb, var(--assistant-accent) 23%, transparent);
+}
+.assistant-code .cm-searchMatch-selected { outline: 2px solid var(--assistant-accent); }
