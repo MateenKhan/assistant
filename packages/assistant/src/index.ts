@@ -211,6 +211,7 @@ export type { DayPart } from './chat/window/day-part';
 export type { SavedFile } from './chat/window/save-file';
 export { saveFile } from './chat/window/save-file';
 export type { PanelWindowInput } from './chat/panel/AssistantPanel';
+export type { ResponseFeedback } from './chat/panel/use-panel-window';
 export type { PanelChatInfo, PanelChatsState, PanelSaving } from './chat/panel/panel-chats';
 export type { MessageActions } from './chat/messages/message-actions';
 export type { AnswerActionsProps } from './chat/messages/AnswerActions';

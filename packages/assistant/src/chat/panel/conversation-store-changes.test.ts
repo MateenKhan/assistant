@@ -21,6 +21,33 @@ function scripted(events: readonly ChatEvent[], calls: ChatMessage[][] = []): Ch
 }
 
 describe('conversation store with changes', () => {
+  it('reconsiders a downvoted local proposal through AI without replacing it or leaking later turns', async () => {
+    const calls: ChatMessage[][] = [];
+    const store = createConversationStore(scripted([{ type: 'text', delta: 'Which size?' }, { type: 'done' }], calls), {
+      parseWithoutAI: () => WIDER,
+    });
+    const { send, rate } = store.getState();
+    await send({ text: 'make it wider' });
+    const id = store.getState().messages[1]!.id;
+    await send({ text: 'later turn' });
+    const retry = { retryFeedbackFor: id, text: 'Try again with AI' };
+    rate(id, true);
+    await send(retry);
+    expect(calls).toHaveLength(0);
+    rate(id, false);
+    await Promise.all([send(retry), send(retry)]);
+    rate(id, false, 'Wrong value');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toHaveLength(1);
+    expect(calls[0]![0]!.content).toContain('make it wider');
+    expect(calls[0]![0]!.content).toContain('Width to 2400 mm');
+    expect(store.getState().messages[1]).toMatchObject({ id, helpful: false, helpfulNote: 'Wrong value' });
+    expect(store.getState().messages[2]?.content).toBe('later turn');
+    expect(store.getState().messages.at(-1)?.content).toBe('Which size?');
+    rate(id, null);
+    expect(store.getState().messages[1]?.helpfulNote).toBeUndefined();
+  });
+
   it('files the text, then a changes message for a proposal event', async () => {
     const store = createConversationStore(
       scripted([{ type: 'text', delta: 'Making it wider.' }, { type: 'proposal', proposal: WIDER }, { type: 'done' }]),

@@ -58,6 +58,8 @@ export type ConversationOptions = {
 export type ConversationProblem = { code: ChatErrorCode; resetsAt?: string };
 
 export type OutgoingMessage = {
+  /** Request another answer to this downvoted message, bypassing local recognition. */
+  retryFeedbackFor?: string;
   selection?: ChatSelection;
   text: string;
   attachments?: readonly string[];
@@ -291,7 +293,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       if (active) settled(active.questionId, true);
     }
 
-    async function run(history: readonly PanelMessage[], reason: AskReason): Promise<void> {
+    async function run(history: readonly PanelMessage[], reason: AskReason, context = history): Promise<void> {
       const question = history[history.length - 1]!;
       halt();
       if (onlyShows(question)) {
@@ -310,7 +312,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
         const sendOptions = { ...options.sendExtras?.(), ...(item ? { selection: item } : {}), signal: mine.controller.signal };
         const extras = filesToSend(question).length > 0 ? await withFiles(question, transport.reads) : question.pages?.length ? { pages: question.pages } : {};
         if (running !== mine) return;
-        for await (const event of transport.send(toWire(history, extras, transport.reads), sendOptions)) {
+        for await (const event of transport.send(toWire(context, extras, transport.reads), sendOptions)) {
           if (running !== mine) return;
           let checked = event;
           if (event.type === 'proposal' && item) {
@@ -349,6 +351,31 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       return Promise.resolve();
     }
 
+    function retryFeedback(id: string, label: string): Promise<void> {
+      const { messages } = get();
+      const index = messages.findIndex(m => m.id === id && m.role === 'assistant' && m.helpful === false);
+      const at = questionBefore(messages, index);
+      const source = messages[at];
+      if (running || !source) return Promise.resolve();
+
+      // Keep the vote and later turns on screen. Only send context from the rejected turn.
+      const prefix = label + ' · ';
+      const request = source.content.startsWith(prefix) ? source.content.slice(prefix.length) : source.content;
+      const question: PanelMessage = { ...source, id: nextId(), at: now(), content: prefix + request };
+      const item = selections.get(source);
+      if (item) selections.set(question, item);
+      const rejected = messages[index]!;
+      const previous = rejected.content || rejected.proposal?.changes.map(change => change.label).join(', ');
+      const instruction = [
+        'My previous answer was unhelpful. Reconsider the original request in its language.',
+        'Do not repeat a rejected change or assume it was applied. Ask for clarification if intent is unclear.',
+        previous && 'Rejected response (for context only) ' + JSON.stringify(previous.slice(0, 1200)),
+        'Original request', request,
+      ].filter(Boolean).join('\n');
+      const context = [...messages.slice(0, at), { ...question, content: instruction }];
+      return run([...messages, question], 'send', context);
+    }
+
     function again(index: number): Promise<void> {
       const messages = get().messages;
       const question = questionBefore(messages, index);
@@ -363,6 +390,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       problem: null,
       model: null,
       send: (outgoing) => {
+        if (outgoing.retryFeedbackFor) return retryFeedback(outgoing.retryFeedbackFor, outgoing.text);
         const names = outgoing.attachments?.length ? outgoing.attachments : outgoing.files?.map((file) => file.name);
         const message: PanelMessage = {
           id: nextId(),

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
 import { createConversationStore } from './conversation-store';
 import { AssistantPanel } from './AssistantPanel';
+import { AnswerActions } from '../messages/AnswerActions';
 import { createServerTransport } from '../../browser/transport/server-transport';
 import { parseChatBody } from '../../server/chat/body';
 import { bindSelection, readSelection, selectedRows, selectionAllows } from '../../actions/selection';
@@ -69,6 +70,49 @@ it('reads provider-specific reset windows and excludes unrelated headers', () =>
   expect(safe.has('x-private')).toBe(false);
   expect(providerLimits(Object.fromEntries(safe))).toEqual([{ label: '5h', usedPercent: 18, resetsAt: 2000000000000 }]);
   expect(providerLimits({})).toEqual([]);
+});
+
+it('delivers only the rated turn, retries a downvote once and honours withdrawal', async () => {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  const onResponseFeedback = vi.fn();
+  let calls = 0;
+  try {
+    await act(async () => root.render(<AssistantPanel
+      transport={{ async *send() {
+        calls++;
+        yield { type: 'text', delta: 'A fresh answer' };
+        yield { type: 'done' };
+      } }}
+      window={{ settings: { emptyChat: false }, retryOnDownvote: true, feedbackReasons: ['Wrong item'], onResponseFeedback }}
+      parseWithoutAI={() => proposal}
+      renderMessages={({ messages, ask, actions }) => {
+        const first = messages[1];
+        return first ? <AnswerActions feedbackOnly message={{ ...first, text: first.content }} actions={actions} /> :
+          <button id="ask" onClick={() => ask('paint it')}>Ask</button>;
+      }}
+    />));
+    const click = (selector: string) => act(async () => host.querySelector<HTMLButtonElement>(selector)!.click());
+    await click('#ask');
+    await click('[data-testid="message-helpful"]');
+    expect(calls).toBe(0);
+    expect(onResponseFeedback).toHaveBeenCalledWith(expect.objectContaining({
+      request: 'paint it', response: 'Paint', source: 'local', helpful: true,
+    }));
+    await click('[data-testid="message-not-helpful"]');
+    expect(calls).toBe(1);
+    const reasons = host.querySelector<HTMLSelectElement>('[data-testid="message-feedback-reason"]')!;
+    reasons.value = 'Wrong item';
+    await act(async () => { reasons.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(onResponseFeedback).toHaveBeenLastCalledWith(expect.objectContaining({ helpful: false, reason: 'Wrong item' }));
+    await click('[data-testid="message-not-helpful"]');
+    expect(onResponseFeedback).toHaveBeenLastCalledWith(expect.objectContaining({ helpful: null }));
+    expect(calls).toBe(1);
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+  }
 });
 
 it('renders a removable chip and the model picker inside the input and keeps the account private', () => {

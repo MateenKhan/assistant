@@ -39,7 +39,7 @@ import { SettingsSheet } from './SettingsSheet';
 import { usePanelChanges, type RenderChanges } from './PanelChanges';
 import { useOnline } from './use-online';
 import type { PanelChatsState } from './panel-chats';
-import { usePanelWindow } from './use-panel-window';
+import { type FeedbackOptions, usePanelWindow } from './use-panel-window';
 import './panel.css';
 
 export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 'status' | 'model'> & {
@@ -50,7 +50,7 @@ export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 's
   waiting: string | undefined;
 };
 
-export type PanelWindowInput = {
+export type PanelWindowInput = FeedbackOptions & {
   settings?: WindowSettingsInput;
   chats?: StoreApi<PanelChatsState>;
   context?: number;
@@ -59,7 +59,6 @@ export type PanelWindowInput = {
   onClose?: () => void;
   onSize?: (size: WindowSize) => void;
   resize?: ChatResizeOptions;
-  onFeedback?: (messageId: string, helpful: boolean | null) => void;
 };
 
 const SAVING_LABEL: Readonly<Record<string, 'storageFull' | 'storageUnavailable' | 'picturesLeftOut' | undefined>> = {
@@ -171,7 +170,7 @@ function PanelInLanguage({
   const panelSettings = useMemo(() => resolvePanelSettings(panel, words), [panel, words]);
   const { labels } = panelSettings;
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);
-  const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput?.onFeedback);
+  const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput);
   const store = windowed.store;
   const renderChanges = usePanelChanges({ selection: selection?.item, actionHost, onFocusChange, changeCards, labels });
   const [sheetOpen, setSheetOpen] = useState(false);
