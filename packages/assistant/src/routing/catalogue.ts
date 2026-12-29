@@ -71,12 +71,33 @@ export const PROVIDERS = [
   },
 ] as const;
 
-export type Provider = typeof PROVIDERS[number];
+export const PAID_PROVIDERS = [
+  {
+    id: 'openai', label: 'OpenAI GPT', env: 'OPENAI_API_KEY', model: 'gpt-5.4-mini', access: 'paid',
+    keys: 'https://platform.openai.com/api-keys', limits: 'https://openai.com/api/pricing/',
+    terms: 'OpenAI API billing is separate from a ChatGPT login.', url: 'https://api.openai.com/v1',
+  },
+  {
+    id: 'deepseek', label: 'DeepSeek', env: 'DEEPSEEK_API_KEY', model: 'deepseek-flash', access: 'paid',
+    keys: 'https://platform.deepseek.com/api_keys', limits: 'https://api-docs.deepseek.com/quick_start/pricing/',
+    terms: 'Check your balance and the selected model price.', url: 'https://api.deepseek.com',
+  },
+  {
+    id: 'anthropic', label: 'Anthropic Claude', env: 'ANTHROPIC_API_KEY', model: 'claude-haiku-5-5', access: 'paid',
+    keys: 'https://platform.claude.com/settings/keys', limits: 'https://claude.com/pricing',
+    terms: 'Use a restricted device key or run from a trusted server.', url: 'https://api.anthropic.com/v1',
+  },
+  { ...PROVIDERS[0], id: 'google-paid', env: 'GEMINI_PAID_API_KEY', access: 'paid', terms: 'Use a separate billing-enabled project.' },
+  { ...PROVIDERS[2], id: 'openrouter-paid', env: 'OPENROUTER_PAID_API_KEY', access: 'paid', model: '', terms: 'Choose a specific model and verify its billing rate.' },
+] as const;
+
+const ALL = [...PROVIDERS, ...PAID_PROVIDERS];
+export type Provider = typeof ALL[number];
 export type ProviderId = Provider['id'];
 export type Route = { id: ProviderId; model: string; account?: string };
 
 export function provider(id: string): Provider {
-  const row = PROVIDERS.find(item => item.id === id);
+  const row = ALL.find(item => item.id === id);
   if (!row) throw new Error('Unknown provider');
   return row;
 }

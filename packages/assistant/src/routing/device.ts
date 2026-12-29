@@ -1,11 +1,12 @@
 import { createScopedVault, type KeyVaultSettings } from '../browser/keys/key-vault';
 import { createOwnKeyTransport, type OwnKeyTransportSettings } from '../browser/keys/own-key-transport';
-import { PROVIDERS, provider, validRoute, type ProviderId, type Route } from './catalogue';
-import { routedModel, type ModelOptions } from './model';
+import { PAID_PROVIDERS, PROVIDERS, type Provider, provider, validRoute, type ProviderId, type Route } from './catalogue';
+import { probeModel, routedModel, type ModelOptions } from './model';
 import { createRouter, type RouterSettings } from './router';
 import type { Health } from './failure';
 
 export type DeviceOptions = Omit<RouterSettings, 'routes'> & Omit<ModelOptions, 'readKey'> & {
+  tier?: 'free' | 'paid';
   namespace?: string;
   vault?: KeyVaultSettings;
   storage?: Storage;
@@ -14,12 +15,12 @@ export type DeviceOptions = Omit<RouterSettings, 'routes'> & Omit<ModelOptions, 
 export type DeviceRow = Route & { enabled: boolean; saved: boolean };
 export type DevicePool = Awaited<ReturnType<typeof createDevicePool>>;
 
-function baseRows(): DeviceRow[] {
-  return PROVIDERS.map(({ id, model }) => ({ id, model, enabled: false, saved: false }));
+function baseRows(entries: readonly Provider[]): DeviceRow[] {
+  return entries.map(({ id, model }) => ({ id, model, enabled: false, saved: false }));
 }
 
-function rowsFrom(raw: string | null): DeviceRow[] {
-  const defaults = baseRows();
+function rowsFrom(raw: string | null, entries: readonly Provider[]): DeviceRow[] {
+  const defaults = baseRows(entries);
   if (!raw) return defaults;
   const items: unknown = JSON.parse(raw);
   if (!Array.isArray(items)) throw new Error('Invalid routing settings');
@@ -38,11 +39,13 @@ function rowsFrom(raw: string | null): DeviceRow[] {
 }
 
 export async function createDevicePool(options: DeviceOptions = {}) {
-  const name = options.namespace ?? 'assistant.providers.v1';
+  const tier = options.tier ?? 'free';
+  const entries: readonly Provider[] = tier === 'paid' ? PAID_PROVIDERS : PROVIDERS;
+  const name = (options.namespace ?? 'assistant.providers.v1') + (tier === 'paid' ? '.paid' : '');
   const storage = options.storage ?? globalThis.localStorage;
-  const vault = createScopedVault({ databaseName: name, ...options.vault }, PROVIDERS.map(p => p.id), id => provider(id).id);
+  const vault = createScopedVault({ databaseName: name, ...options.vault }, entries.map(p => p.id), id => provider(id).id);
   let saved = new Set(await vault.savedProviders());
-  const rows = () => rowsFrom(storage.getItem(name)).map(row => ({ ...row, saved: saved.has(row.id) }));
+  const rows = () => rowsFrom(storage.getItem(name), entries).map(row => ({ ...row, saved: saved.has(row.id) }));
   const routes = () => rows().filter(row => row.enabled && row.saved);
   const state = options.state ?? {
     read(id: ProviderId): Health | undefined {
@@ -56,7 +59,7 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     },
   };
   const router = createRouter({ ...options, state, routes });
-  const model = routedModel(router, { ...options, readKey: vault.readKey });
+  const model = routedModel(router, { ...options, device: true, readKey: vault.readKey });
   const transport = (settings?: OwnKeyTransportSettings) => createOwnKeyTransport({
     async fromVault() {
       if (!routes().length) return null;
@@ -82,7 +85,7 @@ export async function createDevicePool(options: DeviceOptions = {}) {
 
   async function configure(route: Route & { enabled: boolean }, key?: string) {
     const { id, model, account, enabled } = route;
-    provider(id);
+    if (!entries.some(entry => entry.id === id)) throw new Error('Invalid tier');
     if (enabled && !validRoute(route)) throw new Error('Invalid model or account');
     if (key) {
       const write = () => vault.setKey(id, key);
@@ -96,6 +99,7 @@ export async function createDevicePool(options: DeviceOptions = {}) {
   }
 
   async function remove(id: ProviderId) {
+    if (!entries.some(entry => entry.id === id)) throw new Error('Invalid tier');
     await vault.removeKey(id);
     saved.delete(id);
     router.reset(id);
@@ -128,5 +132,16 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     };
   }
 
-  return { router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
+  function probe(row: Route, instructions: string, prompt: string, signal: AbortSignal) {
+    return probeModel(router, { ...options, device: true, readKey: vault.readKey }, row, instructions, prompt, signal);
+  }
+
+  function prioritize(ids: ProviderId[]) {
+    const list = rows();
+    const sorted = [...new Set(ids)].map(id => list.find(item => item.id === id && item.saved && item.enabled))
+      .filter((item): item is DeviceRow => !!item);
+    persist([...sorted, ...list.filter(item => !sorted.includes(item))]);
+  }
+
+  return { tier, storage, name, probe, prioritize, router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
 }

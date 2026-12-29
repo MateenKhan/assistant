@@ -16,7 +16,7 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
     const key = String(data.get('secret') ?? '').trim();
     const enabled = data.has('enabled');
     const route = { id: row.id, model, enabled, ...(account && { account }) };
-    if (!remove && enabled && !validRoute(route)) return message('Check the free model ID and account details.');
+    if (!remove && enabled && !validRoute(route)) return message('Check the model ID and account details.');
     wait(true);
     try {
       if (remove) await pool.remove(row.id);
@@ -38,8 +38,8 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
       <div><a href={info.keys} target="_blank" rel="noreferrer">Get key ↗</a> · <a href={info.limits} target="_blank" rel="noreferrer">Check limits ↗</a></div>
       <label>API key<input name="secret" type="password" autoComplete="off" data-testid="provider-secret" required={!row.saved} placeholder={row.saved ? 'Saved · leave blank to keep' : 'Paste your key here'} /></label>
       {row.id === 'cloudflare' && <label>Account ID<input name="account" data-testid="provider-account" defaultValue={row.account} /></label>}
-      <label>Model ID<input name="model" data-testid="provider-model" defaultValue={row.model} placeholder="Copy the free model ID from the provider" /></label>
-      <label><input type="checkbox" name="enabled" data-testid="enable-provider" defaultChecked={row.enabled} /> I verified the allowance and permit this provider to receive requests.</label>
+      <label>Model ID<input name="model" data-testid="provider-model" defaultValue={row.model} placeholder="Copy the model ID from the provider" /></label>
+      <label><input type="checkbox" name="enabled" data-testid="enable-provider" defaultChecked={row.enabled} /> I verified the price and allowance and permit this provider to receive requests.</label>
       {problem && <div role="alert">{problem}</div>}
       <header>
         <small>Saved on this device</small>

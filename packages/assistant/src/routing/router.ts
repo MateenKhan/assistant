@@ -52,8 +52,9 @@ export function createRouter(settings: RouterSettings) {
     return { busy, limits, reason: cooling ? health.reason : undefined, until: cooling ? health.until : undefined };
   }
 
-  function next(skip = new Set<ProviderId>()) {
+  function next(skip = new Set<ProviderId>(), pinned?: Route) {
     return settings.routes().find(row => {
+      if (pinned && (row.id !== pinned.id || row.model !== pinned.model || row.account !== pinned.account)) return false;
       if (!validRoute(row) || skip.has(row.id)) return false;
       const current = status(row.id);
       return !current.busy && !current.reason;
@@ -127,11 +128,11 @@ export function createRouter(settings: RouterSettings) {
     }
   }
 
-  async function run<T>(task: (row: Route, attempt: Attempt) => PromiseLike<T>, signal?: AbortSignal): Promise<T> {
+  async function run<T>(task: (row: Route, attempt: Attempt) => PromiseLike<T>, signal?: AbortSignal, pinned?: Route): Promise<T> {
     const seen = new Set<ProviderId>();
     while (seen.size < attempts) {
       if (signal?.aborted) throw new RoutingError('aborted');
-      const row = next(seen);
+      const row = next(seen, pinned);
       if (!row) break;
       const { id } = row;
       seen.add(id);

@@ -72,6 +72,11 @@ export function readRoutingEnv() {
       cohere: process.env.COHERE_API_KEY,
       cerebras: process.env.CEREBRAS_API_KEY,
       alibaba: process.env.DASHSCOPE_API_KEY,
+      openai: process.env.OPENAI_API_KEY,
+      deepseek: process.env.DEEPSEEK_API_KEY,
+      anthropic: process.env.ANTHROPIC_API_KEY,
+      'google-paid': process.env.GEMINI_PAID_API_KEY,
+      'openrouter-paid': process.env.OPENROUTER_PAID_API_KEY,
     },
   };
 }

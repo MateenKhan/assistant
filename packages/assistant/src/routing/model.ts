@@ -6,6 +6,7 @@ import { RoutingError } from './failure';
 export type KeyReader = (id: ProviderId) => string | null | undefined | Promise<string | null | undefined>;
 export type ModelOptions = {
   readKey: KeyReader;
+  device?: boolean;
   fetch?: typeof globalThis.fetch;
   onRoute?: (route: Route) => void;
 };
@@ -28,13 +29,38 @@ async function client(route: Route, options: ModelOptions, router: Router): Prom
     if (response.ok && !init?.signal?.aborted) router.observe(route.id, response.headers);
     return response;
   };
-  if (row.id === 'google') {
+  if (row.id === 'anthropic') {
+    const { createAnthropic } = await import('@ai-sdk/anthropic');
+    const headers = options.device ? (await import('../browser/keys/browser-models')).BROWSER_HEADERS.anthropic : undefined;
+    return createAnthropic({ apiKey, fetch: request, headers })(route.model);
+  }
+  if (row.id === 'google' || row.id === 'google-paid') {
     const { createGoogle } = await import('@ai-sdk/google');
     return createGoogle({ apiKey, fetch: request })(route.model);
   }
   const { createOpenAI } = await import('@ai-sdk/openai');
   const baseURL = row.url.replace('{account}', route.account ?? '');
   return createOpenAI({ apiKey, baseURL, fetch: request, name: row.id }).chat(route.model);
+}
+
+export function probeModel(router: Router, options: ModelOptions, route: Route, instructions: string, prompt: string, signal: AbortSignal) {
+  return router.run(async (row, attempt) => {
+    const model = await client(row, options, router);
+    attempt.signal.throwIfAborted();
+    const result = await model.doGenerate({
+      prompt: [
+        { role: 'system', content: instructions },
+        { role: 'user', content: [{ type: 'text', text: prompt }] },
+      ],
+      abortSignal: attempt.signal,
+      maxOutputTokens: 1024,
+    });
+    const { inputTokens, outputTokens } = result.usage;
+    return {
+      text: result.content.map(part => part.type === 'text' ? part.text : '').join(''),
+      usage: { in: inputTokens.total, out: outputTokens.total, cacheRead: inputTokens.cacheRead, cacheWrite: inputTokens.cacheWrite },
+    };
+  }, signal, route);
 }
 
 async function protect(stream: ReadableStream<LanguageModelV4StreamPart>, attempt: Attempt) {

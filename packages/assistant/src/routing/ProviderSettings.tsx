@@ -1,3 +1,5 @@
+import { BenchmarkPanel, Score } from './BenchmarkPanel';
+import type { Suite } from './benchmark';
 import { ListTable, type ColumnDef } from '@jugaaadi/table/list';
 import '@jugaaadi/table/list.css';
 import { useEffect, useMemo, useReducer, useState, type PointerEvent } from 'react';
@@ -12,7 +14,8 @@ function handleDrop(event: PointerEvent, pool: DevicePool, id: ProviderId) {
   if (target) pool.move(id, target.id);
 }
 
-function ProviderLine({ pool, row, index, edit }: {
+function ProviderLine({ pool, row, index, edit, suite }: {
+  suite?: Suite;
   pool: DevicePool;
   row: DeviceRow;
   index: number;
@@ -57,6 +60,7 @@ function ProviderLine({ pool, row, index, edit }: {
       <div className="ap-name">
         <strong>{info.label}</strong>
         <small>{row.model || 'Select model'} · {info.access}</small>
+        {suite && <Score pool={pool} suite={suite} row={row} />}
       </div>
       <span className="ap-status">
         {status}
@@ -73,7 +77,7 @@ function ProviderLine({ pool, row, index, edit }: {
   );
 }
 
-export function ProviderSettings({ pool, theme = 'light' }: { pool: DevicePool; theme?: 'light' | 'dark' }) {
+export function ProviderSettings({ pool, suite, theme = 'light' }: { suite?: Suite; pool: DevicePool; theme?: 'light' | 'dark' }) {
   const [, update] = useReducer(count => count + 1, 0);
   const [editing, edit] = useState<DeviceRow>();
   const [error, setError] = useState(false);
@@ -85,8 +89,8 @@ export function ProviderSettings({ pool, theme = 'light' }: { pool: DevicePool; 
     enableColumnFilter: false,
     enableResizing: false,
     meta: { wrap: true },
-    cell: ({ row }) => <ProviderLine row={row.original} index={row.index} pool={pool} edit={edit} />,
-  }], [pool]);
+    cell: ({ row }) => <ProviderLine row={row.original} index={row.index} pool={pool} edit={edit} suite={suite} />,
+  }], [pool, suite]);
   const next = pool.router.next();
   const retry = pool.router.nextTime();
   const rows = pool.rows();
@@ -112,6 +116,7 @@ export function ProviderSettings({ pool, theme = 'light' }: { pool: DevicePool; 
         <button type="button" disabled={!rows.some(row => row.saved && row.enabled)} aria-label="Download environment with keys" title="Download environment with keys" data-testid="export-keys" onClick={() => void download(true)}>⚿</button>
       </header>
       <p>Drag a handle or use its arrow keys. Open a provider to get its key. Only enabled providers receive prompts. Check billing caps and data terms first.</p>
+      {suite && <BenchmarkPanel pool={pool} suite={suite} />}
       {error && <p role="alert">Export failed. Check the saved keys.</p>}
       {editing && <ProviderEditor key={editing.id} row={editing} pool={pool} close={() => edit(undefined)} />}
       <ListTable

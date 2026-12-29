@@ -42,6 +42,18 @@ const settings = <ProviderSettings pool={pool} />;
 
 Create one pool per account in the browser, outside React rendering. Supply its transport to chat and mount the settings only where intended. For knowledge or actions, pass the existing own-key transport settings to `pool.transport(options)`. Browser API requests go directly to providers and depend on their CORS policy. Use server mode for site-owned credentials. Browser keys use the Assistant IndexedDB vault with a non-exportable AES-GCM key. The browser origin can still access it. Isolate trusted local setup from untrusted scripts. See the [OWASP browser storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html). Preferences and cooldowns in local storage contain no credentials. Changing host, port or browser profile changes the storage origin.
 
+## Paid accounts and host benchmarks
+
+Use `createDevicePool({ tier: 'paid' })` for a separate list with its own vault, rates, results and priority. It accepts OpenAI GPT, DeepSeek, Claude, paid Gemini and paid OpenRouter. Verify the exact model ID and its availability to your key before enabling it. Use `createServerPool({ allowPaid: true })` on the server with the environment exported from that list. Server pools reject mixed billing tiers. Free requests never escalate to a paid pool.
+
+Pass a host-owned `Suite` to `<ProviderSettings pool={pool} suite={suite} />`. For local demo use, copy the host JSON to `apps/demo/.tmp/benchmark.json` and reload `/providers.html`. This ignored demo file must contain only non-sensitive test fixtures. A suite defines a title, instructions, and cases with prompt, optional context, expected JSON object, integer level from 1 to 5 and optional critical flag. An optional project supplies a name and a positive budgetUsd. Mark each project case with its stage. Leave stage out for diagnostics.
+
+- Each selected provider receives the same independent instructions, context and prompt once per case. Expected objects stay local. Calls run one at a time for up to 30 seconds each by default with up to 1,024 output tokens, no fallback and no execution. Stop cancels the current request. Provider errors interrupt that model. Completed records are stored on this device by tier, suite, provider, account and model. A practice level does not overwrite them.
+- Quality is 90 times the share of difficulty weight passed plus 10 times the share returning JSON objects. The check compares keys, values, types and array order exactly. A failed critical check, zero passes or incomplete run prevents ranking. Lower median elapsed time wins ties. This compares action planning in the fixtures, without testing retrieval, rendering or real user edits.
+- Enter current USD prices per million input and output tokens and optional cache rates for each model. Enter zero only when verified. Cached reads and writes replace the matching portion of input tokens. Unknown rates or missing totals leave the estimate unknown. Saved counts are repriced on edits. Check the provider invoice separately for taxes, time-varying rates, fixed fees, tools and other charges.
+- A completed project needs every staged case to pass. Its price sums those tasks only. Diagnostics still use tokens and count toward the full benchmark expense. In cost mode eligible models earn 85% of quality plus 15 divided by (1 + project price / budgetUsd). Half of the 15 points are available at the configured reference price. It is a scoring parameter, never a spend cap.
+- Review scores and apply the ranked order explicitly. Other enabled providers remain fallbacks after ranked ones. Disable any you do not trust. Drag to override priority. Re-run after changing a model, account or conditions.
+
 ## Shared server
 
 ```ts
@@ -73,6 +85,8 @@ Supply your synchronous SQLite connection, authentication, metrics, status and e
 4. Follow [action setup](../packages/assistant/README.md#finding-actions-by-meaning) for selection, retrieval and confirmation. The chat model reads the question, the embedder retrieves relevant tools and knowledge, and the chat model proposes an answer or action. The application validates, applies and reads the result back.
 
 ## TODO
+
+- [x] Isolate paid accounts and add opt-in five-level action benchmarks with task costs, project totals and cost-adjusted ranking.
 
 - [x] Provider links, editable models, user consent, encrypted local keys, removal, priority and environment export.
 - [x] Shared health records, deadline worker, bounded retry, parallel slots, pre-output fallback and cancellation.

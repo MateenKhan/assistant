@@ -41,3 +41,31 @@
   .ap-status { max-width: none; grid-area: 2 / 3 / 3 / 5; }
   .ap-row button:last-child { grid-area: 1 / 4; }
 }
+.ap-bench {
+  background: var(--assistant-panel); border: 1px solid var(--assistant-line);
+  padding: 14px; border-radius: 14px; margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.ap-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-block: 10px; }
+.ap-actions button, .ap-actions select {
+  font: inherit; color: inherit; background: var(--assistant-page); border: 1px solid var(--assistant-line);
+  border-radius: 8px; min-height: 36px; padding-inline: 10px; cursor: pointer;
+}
+.ap-actions button { background: var(--assistant-accent); color: var(--assistant-page); min-width: 38px; }
+.ap-score summary, .ap-bench summary { color: var(--assistant-accent); font-weight: 600; cursor: pointer; font-size: 13px; }
+.ap-case { padding-block: 8px; margin-bottom: 6px; border-bottom: 1px solid var(--assistant-line); }
+.ap-case code { display: block; font-size: 12px; color: var(--assistant-quiet-text); white-space: pre-wrap; }
+.ap-bench details { margin-top: 10px; }
+.ap-score { margin-top: 3px; }
+.ap-actions span { min-width: 0; flex: 1; }
+.ap-project { margin-top: 8px; font-size: 13px; }
+.ap-rates { margin-top: 3px; font-size: 12px; }
+.ap-rates summary { cursor: pointer; color: var(--assistant-quiet-text); }
+.ap-rates form { display: grid; gap: 6px; padding-block: 8px; }
+.ap-rates form > div { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(80px,100%), 1fr)); }
+.ap-rates input {
+  font: inherit; color: inherit; background: var(--assistant-page); border: 1px solid var(--assistant-line);
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 5px; border-radius: 6px;
+}
+.ap-rates button { justify-self: start; }
+.ap-score > details { margin-block: 6px; }

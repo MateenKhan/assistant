@@ -107,3 +107,43 @@ test('after first text, failures never replay the request on a second provider',
   await expect(read()).rejects.toThrow('Provider stream interrupted');
   expect(calls).toBe(1);
 });
+
+test('paid pools are isolated, need explicit server permission and cannot rescue a failed benchmark', async () => {
+  const hosts: string[] = [];
+  const options = { storage: mockStorage(), vault: { indexedDB: new IDBFactory() }, fetch: async (url: RequestInfo | URL) => {
+    hosts.push(new URL(String(url)).host);
+    return new Response('{}', { status: 429 });
+  } };
+  const free = await createDevicePool(options);
+  const paid = await createDevicePool({ ...options, tier: 'paid' });
+  const route = { id: 'openai', model: 'gpt-5.4-mini', enabled: true } as const;
+  expect(() => createServerPool({ routes: [route], allowEvaluation: true })).toThrow();
+  expect(createServerPool({ routes: [route], allowPaid: true }).router.next()?.id).toBe('openai');
+  await expect(free.configure(route, 'fixture-value-gpt')).rejects.toThrow();
+  await paid.configure(route, 'fixture-value-gpt');
+  await paid.configure({ id: 'deepseek', model: 'deepseek-flash', enabled: true }, 'fixture-value-second');
+  expect(free.router.next()).toBeUndefined();
+  expect(paid.rows().every(row => !PROVIDERS.some(item => item.id === row.id))).toBe(true);
+  await expect(paid.probe(route, 'Test', 'Hello', new AbortController().signal)).rejects.toThrow();
+  expect(hosts).toEqual(['api.openai.com']);
+  expect(paid.router.next()?.id).toBe('deepseek');
+  expect(await paid.exportEnv()).toContain('OPENAI_API_KEY=');
+  expect(await free.exportEnv()).not.toContain('OPENAI_API_KEY');
+});
+
+test('pinned probes use device headers for Claude and reject mixed server pools', async () => {
+  const options = { storage: mockStorage(), vault: { indexedDB: new IDBFactory() }, tier: 'paid' as const };
+  let headers = new Headers();
+  let body = '';
+  const pool = await createDevicePool({ ...options, fetch: async (_, request) => {
+    headers = new Headers(request?.headers);
+    body = String(request?.body);
+    return new Response('{}', { status: 400 });
+  } });
+  const row = { id: 'anthropic', model: 'claude-haiku-5-5', enabled: true } as const;
+  await pool.configure(row, 'fixture-value-claude');
+  await expect(pool.probe(row, 'instructions', 'my prompt', new AbortController().signal)).rejects.toThrow();
+  expect(body).toContain('my prompt');
+  expect(headers.get('anthropic-dangerous-direct-browser-access')).toBe('true');
+  expect(() => createServerPool({ allowPaid: true, routes: [row, { id: 'google', model: 'demo' }] })).toThrow();
+});
