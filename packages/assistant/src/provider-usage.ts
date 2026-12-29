@@ -7,6 +7,13 @@ export type ProviderLimit = {
   readonly resetsAt?: number;
 };
 
+export type RecordedUsage = {
+  readonly since: number;
+  readonly requests: number;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+};
+
 export type ProviderUsage = {
   readonly provider: string;
   readonly model: string;

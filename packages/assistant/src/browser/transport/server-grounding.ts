@@ -7,7 +7,7 @@ import { resolveHeaders, type HeaderSource } from './server-transport';
 
 export type GroundingReply =
   | { kind: 'notice'; events: ChatEvent[] }
-  | { kind: 'answer'; sources: ChatSource[]; cards?: ChatCard[]; answerCards?: AnswerCard[]; system: string; maxOutputTokens: number }
+  | { kind: 'answer'; actionNames?: string[]; sources: ChatSource[]; cards?: ChatCard[]; answerCards?: AnswerCard[]; system: string; maxOutputTokens: number }
   | { kind: 'error'; code: ChatErrorCode };
 
 export type GroundGate = { about?: ChatAbout; sorry?: string };
@@ -75,6 +75,7 @@ export function parseGroundingReply(value: unknown): GroundingReply {
   return {
     kind: 'answer',
     sources,
+    ...(isTextList(value.actionNames) ? { actionNames: value.actionNames } : {}),
     ...(isCards(cards) ? { cards } : {}),
     ...(shown.length > 0 ? { answerCards: shown } : {}),
     system,

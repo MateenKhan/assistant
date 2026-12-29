@@ -16,7 +16,7 @@ import {
 import { kindsTaken } from './file-check';
 import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
-import { ProviderControl, type ProviderControlInput } from './ProviderControl';
+import { ProviderControl, ProviderModel, type ProviderControlInput } from './ProviderControl';
 import { ModelLine } from './ModelLine';
 import type { AttachmentsApi } from './use-attachments';
 import { useChatWords } from '../../chat-language/use-chat-words';
@@ -272,7 +272,8 @@ export function Composer({
   const windowLook = settings.look === 'window';
   const canMention = settings.showMention && mentionSource;
   const canAttach = settings.showAttach && settings.allowFiles;
-  const choiceInTools = windowLook && !dictation && modelChoice ? modelChoice : null;
+  const compactProvider = windowLook && providerControl;
+  const choiceInTools = windowLook && !dictation && !compactProvider && modelChoice ? modelChoice : null;
   const hasTools = canAttach || canMention || choiceInTools !== null || (tools !== undefined && tools !== null);
   const nothingToSend = draft.value.trim() === '' && attachments.attachments.length === 0;
 
@@ -301,6 +302,7 @@ export function Composer({
       className="assistant-composer"
       data-look={windowLook ? 'window' : undefined}
       data-dictation={dictation || undefined}
+      data-with-provider={!!compactProvider || undefined}
       data-tools={Number(canAttach) + Number(canMention)}
       data-testid={testId}
     >
@@ -348,7 +350,7 @@ export function Composer({
           {note}
         </p>
       ) : null}
-      {modelChoice && choiceInTools === null ? <div className="assistant-composer-model">{modelChoice}</div> : null}
+      {modelChoice && !compactProvider && choiceInTools === null ? <div className="assistant-composer-model">{modelChoice}</div> : null}
       <div className="assistant-composer-box">
         {windowLook && attachments.attachments.length > 0 ? (
           <AttachmentPreviews
@@ -411,6 +413,9 @@ export function Composer({
             {tools}
           </div>
         ) : null}
+        {compactProvider && !listening ? (
+          <ProviderModel value={compactProvider} picker={modelChoice} data-testid={testId + '-provider'} />
+        ) : null}
         <div className="assistant-composer-actions" hidden={listening} data-idle={nothingToSend || undefined}>
           {voice.phase === 'speaking' ? (
             <IconButton icon="mute" aria-label={settings.stopReadingLabel} data-testid={`${testId}-stop-reading`} onPress={voice.stopSpeaking} />
@@ -426,7 +431,7 @@ export function Composer({
             <IconButton icon={windowLook ? 'arrow-up' : 'send'} tone="accent" aria-label={settings.sendLabel} data-testid={`${testId}-send`} onPress={send} />
           )}
         </div>
-        {providerControl ? <ProviderControl value={providerControl} data-testid={testId + '-provider'} /> : null}
+        {providerControl && !windowLook ? <ProviderControl value={providerControl} data-testid={testId + '-provider'} /> : null}
       </div>
       {model && !windowLook ? <ModelLine model={model} creditWord={settings.creditWord} data-testid={`${testId}-model`} /> : null}
     </div>

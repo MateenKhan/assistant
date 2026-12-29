@@ -185,7 +185,11 @@ async function cardMakerFor(settings: MakeCardsSettings | null): Promise<CardMak
 
 const NO_ACTIONS: ReadonlySet<string> = new Set();
 
-export function createOwnKeyTransport(models: BrowserModelFactory, settings: OwnKeyTransportSettings = {}): ChatTransport {
+type ModelSource = {
+  fromVault(...args: Parameters<BrowserModelFactory['fromVault']>): Promise<(Omit<BrowserModel, 'provider'> & { provider: string }) | null>;
+};
+
+export function createOwnKeyTransport(models: ModelSource, settings: OwnKeyTransportSettings = {}): ChatTransport {
   const run = settings.run ?? streamWithAiSdk;
   const device = settings.device ?? deviceByPointer;
   const earlierFiles = settings.earlierFiles ?? EARLIER_FILES;
@@ -219,8 +223,6 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
     try {
       const item = readSelection(options.selection);
       if (options.selection !== undefined && !item) throw new Error('Invalid chat selection');
-      const rows = selectedRows(registered?.rows ?? [], item);
-      const actions = rows.length === registered?.rows.length ? registered : resolveActions({ rows, settings: registered?.settings });
       const wanted = mediaWanted(messages, earlierFiles);
       const chosen = await models.fromVault(chosenProvider(options), options.model, wanted);
       if (!chosen) {
@@ -250,8 +252,11 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       if (reply) yield { type: 'sources', sources: reply.sources };
       if (reply?.answerCards) yield { type: 'cards', cards: reply.answerCards };
       yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
-      const system = joinSystem(options.system ?? systemNow(), reply?.system, actions?.prompt, selectionPrompt(item, rows), makeCards ? makeCardsPrompt(makeCards) : undefined);
-      const maker = await cardMakerFor(makeCards);
+      const planning = reply?.actionNames;
+      const rows = selectedRows(registered?.rows ?? [], item).filter(row => !reads?.recognizeActions || planning?.includes(row.name));
+      const actions = rows.length ? resolveActions({ rows, settings: registered?.settings }) : null;
+      const system = joinSystem(planning ? undefined : options.system ?? systemNow(), reply?.system, actions?.prompt, selectionPrompt(item, rows), !planning && makeCards ? makeCardsPrompt(makeCards) : undefined);
+      const maker = planning ? null : await cardMakerFor(makeCards);
       const tools = actions || maker ? { ...(await toolsFor(actions)), ...maker?.tools } : undefined;
       const cap = reply ? reply.maxOutputTokens : settings.maxOutputTokens;
       const callOptions = Object.hasOwn(MODEL_CALL_OPTIONS, chosen.modelId) ? MODEL_CALL_OPTIONS[chosen.modelId] : undefined;
@@ -264,7 +269,7 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       };
       const parts = run({
         model: chosen.model,
-        messages: await ownKeyMessages(messages, {
+        messages: await ownKeyMessages(planning ? messages.slice(-1) : messages, {
           ...reader,
           earlierFiles,
           actionNames: actions?.names ?? NO_ACTIONS,

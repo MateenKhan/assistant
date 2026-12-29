@@ -25,7 +25,9 @@ export function planBody(body: Input) {
   };
 }
 
-function checkedStream(response: Response): Response {
+type RecordUsage = (input: number, output: number) => Promise<void>;
+
+function checkedStream(response: Response, onUsage: RecordUsage): Response {
   if (!response.body) throw new Error('Empty ChatGPT response');
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
@@ -33,7 +35,7 @@ function checkedStream(response: Response): Response {
   let complete = false;
   let held = '';
   const stream = response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
-    transform(chunk, controller) {
+    async transform(chunk, controller) {
       pending += decoder.decode(chunk, { stream: true });
       const frames = pending.split(/\r?\n\r?\n/);
       pending = frames.pop()!;
@@ -46,6 +48,12 @@ function checkedStream(response: Response): Response {
         }
         const record = frame + '\n\n';
         if (event.type === 'response.completed') {
+          const input = event.response?.usage?.input_tokens;
+          const output = event.response?.usage?.output_tokens;
+          if (!complete && Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0) {
+            // keep: A local counter write must never discard a completed answer or trigger a paid retry.
+            await onUsage(input, output).catch(() => undefined);
+          }
           complete = true;
           controller.enqueue(encoder.encode(held + record));
           held = '';
@@ -67,7 +75,10 @@ function checkedStream(response: Response): Response {
 
 export type PlanModel = { slug: string; displayName: string };
 
-export function planApi(access: (clientId: string) => Promise<string>) {
+export function planApi(
+  access: (clientId: string) => Promise<string>,
+  record: (clientId: string, input: number, output: number) => Promise<void>,
+) {
   const paused = new Set<string>();
 
   async function request(clientId: string, path: 'responses' | 'models', init: RequestInit) {
@@ -98,7 +109,7 @@ export function planApi(access: (clientId: string) => Promise<string>) {
         if (init?.method !== 'POST' || typeof init.body !== 'string') throw new Error('Invalid Responses request');
         const body = planBody(JSON.parse(init.body));
         const response = await request(clientId, 'responses', { method: 'POST', body: JSON.stringify(body), signal: init.signal });
-        if (response.ok) return checkedStream(response);
+        if (response.ok) return checkedStream(response, (input, output) => record(clientId, input, output));
         await response.body?.cancel();
         return Response.json({ error: { message: 'ChatGPT plan request failed', type: 'plan_error' } }, { status: response.status, headers: planHeaders(response.headers) });
       },

@@ -1,6 +1,6 @@
 {
   "name": "@jugaaadi/assistant",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "An in-app AI assistant for React apps: a chat panel, a Node server part, and add-ons that load only when imported.",
   "keywords": [
     "react",
@@ -52,6 +52,10 @@
       "types": "./dist/compare/index.d.ts",
       "import": "./dist/compare/index.js"
     },
+    "./actions": {
+      "types": "./dist/actions/command-actions.d.ts",
+      "import": "./dist/actions/command-actions.js"
+    },
     "./cards": {
       "types": "./dist/cards/index.d.ts",
       "import": "./dist/cards/index.js"
@@ -67,7 +71,23 @@
     },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json",
-    "./video-editor.css": "./dist/video-editor.css"
+    "./video-editor.css": "./dist/video-editor.css",
+    "./routing": {
+      "types": "./dist/routing/index.d.ts",
+      "import": "./dist/routing/index.js"
+    },
+    "./routing/device": {
+      "types": "./dist/routing/device.d.ts",
+      "import": "./dist/routing/device.js"
+    },
+    "./routing/settings": {
+      "types": "./dist/routing/settings.d.ts",
+      "import": "./dist/routing/settings.js"
+    },
+    "./routing/server": {
+      "types": "./dist/routing/server.d.ts",
+      "import": "./dist/routing/server.js"
+    }
   },
   "files": [
     "dist",
@@ -91,6 +111,10 @@
     "@ai-sdk/google": "^4.0.139",
     "@ai-sdk/openai": "^4.0.134",
     "@ai-sdk/provider": "^4.0.40",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "@fontsource/allura": "^5.0.0",
     "@fontsource/bebas-neue": "^5.0.0",
     "@fontsource/cormorant-garamond": "^5.0.0",
@@ -105,6 +129,7 @@
     "@fontsource/sacramento": "^5.0.0",
     "@fontsource/satisfy": "^5.0.0",
     "@jugaaadi/advance-scroll-input": "^0.0.3",
+    "@jugaaadi/table": "0.5.0",
     "ai": "^7.1.5",
     "jose": "^5.10.0",
     "markdown-to-jsx": "^7.7.17",

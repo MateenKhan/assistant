@@ -111,6 +111,17 @@
   transition: opacity var(--assistant-window-motion) var(--assistant-window-ease);
 }
 
+.assistant-actions select {
+  max-width: 100%;
+  padding: 3px 6px;
+  font: inherit;
+  font-size: 0.85em;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+
 .assistant-answer .assistant-actions {
   margin-top: var(--assistant-window-space-1);
   margin-inline-start: calc(-1 * var(--assistant-window-space-1));

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 (2026-12-30)
+
+- Added configurable local commands, typo correction and protected values. Hosts can retrieve multilingual actions and validate model proposals against the selected item.
+- Added feedback on action cards, optional feedback callbacks and an opt-in AI retry for downvotes. Votes and earlier turns stay in the chat.
+- Added provider routing, encrypted device settings, model discovery, connection checks, editable key exports and benchmarks for accuracy and project cost.
+- Moved model selection into the composer toolbar and account and usage details into settings.
+
 ## 0.10.0 (2026-12-28)
 
 - Added removable composer selections with per-item actions and approval checks for changed targets.

@@ -4,6 +4,75 @@ An AI chat for React 18 and 19 apps, with a Node server part. You choose how it 
 
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
+## Provider routing
+
+Use the optional routing add-on for device keys or a shared server pool. See the [provider directory, setup guide and TODO](../../docs/provider-routing.md). The local demo is at `/providers.html`.
+
+## Finding actions by meaning
+
+Use `commandActions` from `@jugaaadi/assistant/actions` for a host that already has a command parser and a review screen. Define the catalogue once, then share it between client and server.
+
+```ts
+const catalogue = commandActions([{
+  name: 'move_document',
+  description: 'Move the selected document into a folder.',
+  requiresSelection: true,
+  template: 'move selection into {folder}',
+  fields: {
+    folder: { description: 'Destination folder', choices: { personal: 'private', work: 'team' } },
+  },
+}]);
+```
+
+1. Include `actionDocuments(catalogue.rows)` from the server entry point in the same vector sync as your help documents. Reserve IDs beginning with `assistant:action:` for those rows. Keep the help search entries separate. Both searches use the same question vector. The optional `sqliteVectors(db, entries, hash)` adapter accepts a synchronous SQLite connection and a hash function matching your sync.
+2. Set `grounding.actionSearch` to `actionSearch(catalogue.rows, sync.vectors(), 3)`, provide the query embedder and enable `recognizeActions: true` in `readQuestion`. Pass `actions: catalogue` to the chat handler. For browser keys, use the same read settings and actions with server grounding. A normal question continues to use the answer and card settings. An explicit request can use the retrieved tools allowed by the selection. Without a usable vector, no retrieved tools are offered.
+3. Wrap the host transport with `reviewCommands`. Supply `commands: catalogue.commands`, a synchronous `turn` callback returning the chat ID and a validity check, `snapshot`, `unchanged`, `available`, `selectionRef`, the host's `parse` callback and an `accept` callback for the rebuilt proposal. Include both the registered tool and the host proposal action in the selection permissions.
+4. The adapter accepts one change at a time. Choices map to configured values. Numeric fields must match the quantities in the source text in order. Literal fields require a full pattern match and the original text, unless mapped through an explicit alias. Keep authorization, final validation, confirmation, execution and result reporting with the host. Use `parseWithoutAI` for optional local shortcuts or omit it to route all requests through the model.
+
+## Configuring local action inputs
+
+Pass `actionInputs` alongside `parseWithoutAI` on `AssistantPanel` or `createConversationStore`. When a window uses a shared chats store, pass both options to `createChatsStore` when you create it.
+
+```ts
+const chats = createChatsStore(transport, {
+  parseWithoutAI: parseDocumentCommand,
+  actionInputs: [{
+    requiresAction: 'move',
+    phrases: ['file this in {folder}', 'move this to {folder}'],
+    values: { folder: { personal: 'private', work: 'team' } },
+    command: 'move selection into {folder}',
+  }],
+});
+```
+
+The first matching phrase supplies the text for the host parser. Phrases match the whole message, ignoring case, repeated whitespace and a final period or exclamation mark. Each slot accepts only the labels listed for it. Use `requiresAction` to restrict a rule to selections that allow a particular action. Omit it for commands that need no selection.
+
+The transcript keeps the original wording. If the parser returns `null`, the normal model path also receives the original wording. Your parser and action handler remain responsible for validation, confirmation and execution.
+
+### Protecting input and allowing spelling corrections
+
+Pass `actionRecognition` next to `actionInputs` in the same settings. The following example uses document names from the host.
+
+```ts
+const actionRecognition = {
+  protectedWords: ['cancel', 'never', 'archive', 'Project Atlas'],
+  protectedPatterns: [/\p{N}+/u, /\bREF-[A-Z0-9]+\b/u],
+  getProtectedWords: () => documents.map(document => document.title),
+  fuzzy: {
+    vocabulary: ['move', 'file', 'folder', 'into', 'this'],
+    minLength: 4,
+    maxEdits: 1,
+    maxCorrections: 2,
+  },
+} as const;
+```
+
+Protection applies to both phrase expansion and spelling. Register literal words or phrases, regular expressions for values and a callback for names that can change between messages. The selected name and reference are included automatically when this option is supplied. If an expansion would change a protected value, the parser gets the original wording. These rules operate locally. The host still validates the target, permission and values of every proposal, including proposals from a model.
+
+Omit `fuzzy` to keep protection alone. With `fuzzy` enabled, the host parser gets the first opportunity to recognise an exact command. A refusal or clarification stands. On a miss, the library uses each rule’s phrases and input labels to look for a unique correction. The optional `vocabulary` covers additional words in the host’s own command grammar. The example shows the defaults for the three limits. Setting `maxEdits` to 2 allows a second edit for words of at least eight characters. A swapped adjacent pair counts as one edit. An unresolved tie falls through to the normal chat path with the original message.
+
+The parser may be called twice on a miss. Return a proposal for review and leave execution to the confirmation handler.
+
 ## Composer context
 
 On `AssistantPanel`, pass a controlled selection and optional provider controls. A host can use any object kind, such as a wall, cupboard, audio track or video clip.
@@ -28,7 +97,18 @@ On `AssistantPanel`, pass a controlled selection and optional provider controls.
 
 Register action rows with the same names as the actions allowed on each item. Set `requiresSelection: true` on rows that need a target. Only matching registered rows are offered for the selection. The local parser also receives the selection as its second argument. The panel captures it on send and rechecks the reference, kind, revision and action on approval. A custom renderer must do this check itself with `selectionAllows`. Resolve `change.selection.ref` against the host store and verify permissions, current revision and arguments before making a change. Treat every incoming field as untrusted. Use only public references and names since this information can reach the model and chat history.
 
-Without an override the panel follows the current provider and model. Use `providerControl={false}` to hide the row. The built-in logos cover ChatGPT, OpenAI, Google, Anthropic and DeepSeek. Supply `logo` for other providers. Usage shows the latest request and any reported limits. Custom integrations can pass `limits` with a label and optional `usedPercent`, `remaining` and `resetsAt` in Unix milliseconds. Missing quota data is left unknown. Browser keys and the local ChatGPT plan read supported headers. Only enable `exposeProviderLimits` on a private server where the user owns the quota. Shared server keys keep it off by default.
+Without an override the panel follows the current provider and model. In a chat window, the logo and model share the bottom toolbar. Open the chat menu and choose AI settings for the account, usage, available reset times and sign-out. The settings menu works even without a key vault. Use `providerControl={false}` to hide provider controls. The built-in logos cover ChatGPT, OpenAI, Google, Anthropic and DeepSeek. Supply `logo` for other providers. Usage shows the latest request and any reported limits. Custom integrations can pass `limits` with a label and optional `usedPercent`, `remaining` and `resetsAt` in Unix milliseconds. Missing quota data is left unknown. Browser keys and the local ChatGPT plan read supported headers. Only enable `exposeProviderLimits` on a private server where the user owns the quota. Shared server keys keep it off by default.
+
+## Feedback and retries
+
+Pass these optional settings in the `window` prop of `AssistantPanel`. The host decides whether votes leave the browser.
+
+- `onResponseFeedback` receives the message ID, original request, response, source, vote and optional reason. A positive vote is `true`, a negative vote is `false` and withdrawing the vote sends `null`. Callbacks run in order. Handle withdrawals in the host's storage.
+- `feedbackText` supplies the visible answer for a custom card. Include only text the user has agreed to share. Attachments and other turns are excluded from the callback.
+- `feedbackReasons` lists choices for a negative vote. Updating the reason does not send another model request.
+- `retryOnDownvote` defaults to `false`. Enabling it sends a new model request on a negative vote, even for locally recognised commands. This can use credits. The chat keeps the original reply and later turns. The retry uses the rejected turn and its preceding context. Review any new proposal before applying it.
+
+When rendering custom action cards, pass the message and the panel's actions to `AnswerActions` with `feedbackOnly` to show voting controls without copy and regenerate buttons.
 
 ## Install
 

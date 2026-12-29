@@ -57,3 +57,27 @@ export function readApiKey(name: ApiKeyName): string | undefined {
 export function readServiceUrl(name: ServiceUrlName): string | undefined {
   return readNamed(SERVICE_URL_READERS, name)?.trim();
 }
+
+export function readRoutingEnv() {
+  return {
+    routes: process.env.ASSISTANT_ROUTES,
+    paidRoutes: process.env.ASSISTANT_PAID_ROUTES,
+    keys: {
+      google: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+      groq: process.env.GROQ_API_KEY,
+      openrouter: process.env.OPENROUTER_API_KEY,
+      zai: process.env.ZAI_API_KEY,
+      cloudflare: process.env.CLOUDFLARE_API_TOKEN,
+      siliconflow: process.env.SILICONFLOW_API_KEY,
+      nvidia: process.env.NVIDIA_API_KEY,
+      cohere: process.env.COHERE_API_KEY,
+      cerebras: process.env.CEREBRAS_API_KEY,
+      alibaba: process.env.DASHSCOPE_API_KEY,
+      openai: process.env.OPENAI_API_KEY,
+      deepseek: process.env.DEEPSEEK_API_KEY,
+      anthropic: process.env.ANTHROPIC_API_KEY,
+      'google-paid': process.env.GEMINI_PAID_API_KEY,
+      'openrouter-paid': process.env.OPENROUTER_PAID_API_KEY,
+    },
+  };
+}

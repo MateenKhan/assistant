@@ -1,15 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { loginCallback, type LoginOptions } from './loopback';
 import { exchange, Reconnect, type Registration, renew, revoke, type Session } from './oauth';
+import type { RecordedUsage } from '../provider-usage';
 import type { PlanStore } from './storage';
 
-type Saved = Registration & { tokens?: Session };
+type Saved = Registration & { tokens?: Session; recorded?: RecordedUsage };
 type State = { hostId: string; accounts: Saved[] };
 
-export type PlanAccount = Registration & { signedIn: boolean };
+export type PlanAccount = Registration & { signedIn: boolean; recorded?: RecordedUsage };
 
-function publicAccount({ clientId, subject, email, tokens }: Saved): PlanAccount {
-  return { clientId, subject, email, signedIn: !!tokens };
+function publicAccount({ clientId, subject, email, tokens, recorded }: Saved): PlanAccount {
+  return { clientId, subject, email, signedIn: !!tokens, ...(tokens && recorded ? { recorded } : {}) };
 }
 
 export function createSessions(appName: string, store: PlanStore) {
@@ -58,6 +59,21 @@ export function createSessions(appName: string, store: PlanStore) {
     });
   }
 
+  function record(clientId: string, input: number, output: number) {
+    return withStore(async (state) => {
+      const account = state.accounts.find((item) => item.clientId === clientId);
+      if (!account?.tokens) return;
+      const previous = account.recorded;
+      account.recorded = {
+        since: previous?.since ?? Date.now(),
+        requests: (previous?.requests ?? 0) + 1,
+        inputTokens: (previous?.inputTokens ?? 0) + input,
+        outputTokens: (previous?.outputTokens ?? 0) + output,
+      };
+      await save(state);
+    });
+  }
+
   function access(clientId: string) {
     return withStore(async (state) => {
       const account = state.accounts.find((item) => item.clientId === clientId);
@@ -84,10 +100,11 @@ export function createSessions(appName: string, store: PlanStore) {
       if (!account?.tokens) return { revoked: true };
       const revoked = await revoke(clientId, account.tokens.refresh);
       delete account.tokens;
+      delete account.recorded;
       await save(state);
       return { revoked };
     });
   }
 
-  return { accounts, signIn, signOut, access };
+  return { accounts, signIn, signOut, access, record };
 }

@@ -1,8 +1,8 @@
+import { tokenCost, type ModelPrice } from '../../token-cost';
 import type { SavedChat, SavedMessage, SavedSummary } from './chat-format';
 import { countWords, firstWords } from './chat-words';
 
-export type ModelPrice = { in: number; out: number; cacheRead?: number; cacheWrite?: number };
-
+export type { ModelPrice } from '../../token-cost';
 export type PriceTable = { currency: string; perTokens: number; models: Readonly<Record<string, ModelPrice>> };
 
 export type InfoOptions = { prices?: PriceTable; contextLimit?: number };
@@ -36,12 +36,7 @@ function answerCost(message: SavedMessage, prices: PriceTable): number | null {
   if (!answer || answer.model === null || answer.tokens.in === null) return null;
   const price = priceOf(prices, answer.provider, answer.model);
   if (!price) return null;
-  const read = answer.tokens.cacheRead ?? 0;
-  const written = answer.tokens.cacheWrite ?? 0;
-  const fresh = Math.max(0, answer.tokens.in - read - written);
-  const total =
-    fresh * price.in + read * (price.cacheRead ?? price.in) + written * (price.cacheWrite ?? price.in) + (answer.tokens.out ?? 0) * price.out;
-  return total / prices.perTokens;
+  return tokenCost({ ...answer.tokens, in: answer.tokens.in, out: answer.tokens.out ?? 0 }, price, prices.perTokens);
 }
 
 function contextOf(chat: SavedChat, fallbackLimit: number | undefined): ChatInfo['context'] {

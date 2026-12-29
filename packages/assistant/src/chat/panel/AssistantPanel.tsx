@@ -29,6 +29,8 @@ import { resolveAiSettings } from '../settings/ai-settings-config';
 import { mediaKindsOf, type MediaKind } from '../../media/media-kinds';
 import { ModelChoice } from '../models/ModelChoice';
 import { useModelChoice } from '../models/use-model-choice';
+import type { ActionInput } from '../../actions/action-input';
+import type { ActionRecognition } from '../../actions/action-recognition';
 import { createConversationStore, type ConversationState, type ParseWithoutAI } from './conversation-store';
 import { PanelNotice } from './PanelNotice';
 import { resolvePanelSettings, type PanelSettingsInput } from './panel-settings';
@@ -37,7 +39,7 @@ import { SettingsSheet } from './SettingsSheet';
 import { usePanelChanges, type RenderChanges } from './PanelChanges';
 import { useOnline } from './use-online';
 import type { PanelChatsState } from './panel-chats';
-import { usePanelWindow } from './use-panel-window';
+import { type FeedbackOptions, usePanelWindow } from './use-panel-window';
 import './panel.css';
 
 export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 'status' | 'model'> & {
@@ -48,7 +50,7 @@ export type MessagesView = Pick<ConversationState, 'messages' | 'streaming' | 's
   waiting: string | undefined;
 };
 
-export type PanelWindowInput = {
+export type PanelWindowInput = FeedbackOptions & {
   settings?: WindowSettingsInput;
   chats?: StoreApi<PanelChatsState>;
   context?: number;
@@ -57,7 +59,6 @@ export type PanelWindowInput = {
   onClose?: () => void;
   onSize?: (size: WindowSize) => void;
   resize?: ChatResizeOptions;
-  onFeedback?: (messageId: string, helpful: boolean | null) => void;
 };
 
 const SAVING_LABEL: Readonly<Record<string, 'storageFull' | 'storageUnavailable' | 'picturesLeftOut' | undefined>> = {
@@ -84,6 +85,8 @@ export type AssistantPanelProps = {
   onFocusChange?: ChangeFocus;
   changeCards?: ChangeCardsSettingsInput;
   parseWithoutAI?: ParseWithoutAI;
+  actionInputs?: readonly ActionInput[];
+  actionRecognition?: ActionRecognition;
   aiSettings?: AiSettingsProps;
   panel?: PanelSettingsInput;
   window?: PanelWindowInput;
@@ -151,6 +154,8 @@ function PanelInLanguage({
   onFocusChange,
   changeCards,
   parseWithoutAI,
+  actionInputs,
+  actionRecognition,
   aiSettings,
   panel,
   window: windowInput,
@@ -158,11 +163,14 @@ function PanelInLanguage({
   'data-testid': testId = 'assistant-panel',
 }: Omit<AssistantPanelProps, 'languages'>) {
   const words = useChatWords();
-  const ownStore = useMemo(() => createConversationStore(transport, { parseWithoutAI }), [transport, parseWithoutAI]);
+  const ownStore = useMemo(
+    () => createConversationStore(transport, { parseWithoutAI, actionInputs, actionRecognition }),
+    [transport, parseWithoutAI, actionInputs, actionRecognition],
+  );
   const panelSettings = useMemo(() => resolvePanelSettings(panel, words), [panel, words]);
   const { labels } = panelSettings;
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);
-  const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput?.onFeedback);
+  const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput);
   const store = windowed.store;
   const renderChanges = usePanelChanges({ selection: selection?.item, actionHost, onFocusChange, changeCards, labels });
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -272,7 +280,7 @@ function PanelInLanguage({
     void store.getState().send(describe(message));
   };
 
-  const showSettings = panelSettings.showSettings && aiSettings !== undefined;
+  const showSettings = panelSettings.showSettings && (aiSettings !== undefined || (inWindow && !!provider));
   const noticeElement = notice ? (
     <PanelNotice
       state={notice}
@@ -285,6 +293,9 @@ function PanelInLanguage({
     />
   ) : null;
   const searchQuery = finder?.query ?? fallbackQuery;
+  useEffect(() => {
+    if (!showSettings) setSheetOpen(false);
+  }, [showSettings]);
   const closeSheet = (): void => {
     setSheetOpen(false);
     requestAnimationFrame(() => settingsButton.current?.querySelector('button')?.focus());
@@ -333,8 +344,8 @@ function PanelInLanguage({
           )
         }
         overlay={
-          showSettings && sheetOpen && sheetSettings ? (
-            <SettingsSheet settings={sheetSettings} labels={labels} onClose={() => setSheetOpen(false)} data-testid={`${testId}-sheet`} />
+          showSettings && sheetOpen ? (
+            <SettingsSheet settings={sheetSettings} provider={provider} labels={labels} onClose={closeSheet} data-testid={`${testId}-sheet`} />
           ) : null
         }
         dropZone={dropZone}

@@ -1,6 +1,8 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { bindSelection, readSelection, type ChatSelection } from '../../actions/selection';
 import type { Proposal } from '../../actions/action-types';
+import type { ActionInput } from '../../actions/action-input';
+import { localRecognizer, type ActionRecognition } from '../../actions/action-recognition';
 import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChatErrorCode, ChatEvent, ChatNoticeReason, ChatSource } from '../../chat-events';
 import type { ChatMessage, ChatTransport, ChatWireChange, ChatWireFile, TransportReads } from '../../browser/keys/chat-transport';
@@ -45,6 +47,8 @@ export type ConversationStep =
 
 export type ConversationOptions = {
   parseWithoutAI?: ParseWithoutAI;
+  actionInputs?: readonly ActionInput[];
+  actionRecognition?: ActionRecognition;
   initialMessages?: readonly PanelMessage[];
   observe?: (step: ConversationStep) => void;
   sendExtras?: () => Record<string, unknown>;
@@ -54,6 +58,7 @@ export type ConversationOptions = {
 export type ConversationProblem = { code: ChatErrorCode; resetsAt?: string };
 
 export type OutgoingMessage = {
+  retryFeedbackFor?: string;
   selection?: ChatSelection;
   text: string;
   attachments?: readonly string[];
@@ -271,6 +276,7 @@ type Running = { controller: AbortController; questionId: string };
 export function createConversationStore(transport: ChatTransport, options: ConversationOptions = {}): StoreApi<ConversationState> {
   let running: Running | null = null;
   const now = options.now ?? Date.now;
+  const recognise = options.parseWithoutAI && localRecognizer(options.parseWithoutAI, options.actionInputs ?? [], options.actionRecognition);
   // keep: Only live turns can retry with the original reference. Do not inject it into later turns.
   const selections = new WeakMap<PanelMessage, ChatSelection>();
 
@@ -286,7 +292,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       if (active) settled(active.questionId, true);
     }
 
-    async function run(history: readonly PanelMessage[], reason: AskReason): Promise<void> {
+    async function run(history: readonly PanelMessage[], reason: AskReason, context = history): Promise<void> {
       const question = history[history.length - 1]!;
       halt();
       if (onlyShows(question)) {
@@ -305,7 +311,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
         const sendOptions = { ...options.sendExtras?.(), ...(item ? { selection: item } : {}), signal: mine.controller.signal };
         const extras = filesToSend(question).length > 0 ? await withFiles(question, transport.reads) : question.pages?.length ? { pages: question.pages } : {};
         if (running !== mine) return;
-        for await (const event of transport.send(toWire(history, extras, transport.reads), sendOptions)) {
+        for await (const event of transport.send(toWire(context, extras, transport.reads), sendOptions)) {
           if (running !== mine) return;
           let checked = event;
           if (event.type === 'proposal' && item) {
@@ -332,7 +338,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
 
     function ask(history: readonly PanelMessage[], message: PanelMessage, reason: AskReason): Promise<void> {
       const item = selections.get(message);
-      const local = options.parseWithoutAI?.(message.content, item);
+      const local = recognise?.(message.content, item);
       const understood = local && bindSelection(local, item);
       if (!understood) return run([...history, message], reason);
       halt();
@@ -342,6 +348,30 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       set({ messages: [...history, message, answer], streaming: null, status: 'idle', problem: null });
       settled(message.id, false, true);
       return Promise.resolve();
+    }
+
+    function retryFeedback(id: string, label: string): Promise<void> {
+      const { messages } = get();
+      const index = messages.findIndex(m => m.id === id && m.role === 'assistant' && m.helpful === false);
+      const at = questionBefore(messages, index);
+      const source = messages[at];
+      if (running || !source) return Promise.resolve();
+
+      const prefix = label + ' · ';
+      const request = source.content.startsWith(prefix) ? source.content.slice(prefix.length) : source.content;
+      const question: PanelMessage = { ...source, id: nextId(), at: now(), content: prefix + request };
+      const item = selections.get(source);
+      if (item) selections.set(question, item);
+      const rejected = messages[index]!;
+      const previous = rejected.content || rejected.proposal?.changes.map(change => change.label).join(', ');
+      const instruction = [
+        'My previous answer was unhelpful. Reconsider the original request in its language.',
+        'Do not repeat a rejected change or assume it was applied. Ask for clarification if intent is unclear.',
+        previous && 'Rejected response (for context only) ' + JSON.stringify(previous.slice(0, 1200)),
+        'Original request', request,
+      ].filter(Boolean).join('\n');
+      const context = [...messages.slice(0, at), { ...question, content: instruction }];
+      return run([...messages, question], 'send', context);
     }
 
     function again(index: number): Promise<void> {
@@ -358,6 +388,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       problem: null,
       model: null,
       send: (outgoing) => {
+        if (outgoing.retryFeedbackFor) return retryFeedback(outgoing.retryFeedbackFor, outgoing.text);
         const names = outgoing.attachments?.length ? outgoing.attachments : outgoing.files?.map((file) => file.name);
         const message: PanelMessage = {
           id: nextId(),

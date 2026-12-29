@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useChatWords } from '../../chat-language/use-chat-words';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { DraftKeeper } from '../composer/composer-settings';
@@ -7,8 +8,25 @@ import type { ChatWindowProps } from '../window/ChatWindow';
 import type { WindowInfo } from '../window/InfoSheet';
 import { saveFile, type SavedFile } from '../window/save-file';
 import type { WindowLabels } from '../window/window-settings';
-import type { ConversationState } from './conversation-store';
+import type { ConversationState, PanelMessage } from './conversation-store';
 import type { PanelChatInfo, PanelChatsState, PanelSaving } from './panel-chats';
+
+export type ResponseFeedback = Readonly<{
+  messageId: string;
+  request: string;
+  response: string;
+  source: 'local' | 'model' | 'unknown';
+  helpful: boolean | null;
+  reason?: string;
+}>;
+
+export type FeedbackOptions = {
+  onFeedback?: MessageActions['onFeedback'];
+  onResponseFeedback?: (feedback: ResponseFeedback) => void | Promise<void>;
+  feedbackText?: (message: PanelMessage) => string | undefined;
+  retryOnDownvote?: boolean;
+  feedbackReasons?: readonly string[];
+};
 
 export type PanelWindowParts = {
   readonly store: StoreApi<ConversationState>;
@@ -63,8 +81,9 @@ export function usePanelWindow(
   chatsStore: StoreApi<PanelChatsState> | undefined,
   fallback: StoreApi<ConversationState>,
   labels: InfoLabels,
-  onFeedback: ((messageId: string, helpful: boolean | null) => void) | undefined,
+  { onFeedback, retryOnDownvote = false, feedbackReasons, onResponseFeedback, feedbackText }: FeedbackOptions = {},
 ): PanelWindowParts {
+  const retryLabel = useChatWords().say('feedback.retry');
   const chats = chatsStore ?? NO_CHATS;
   const list = useStore(chats, (state) => state.chats);
   const activeId = useStore(chats, (state) => state.activeId);
@@ -123,16 +142,51 @@ export function usePanelWindow(
     return { key: activeId, get: (key) => state.getDraft?.(key) ?? '', set: (key, text) => state.setDraft?.(key, text) };
   }, [chats, activeId]);
 
+  const delivery = useRef(Promise.resolve());
+  const [feedbackFailedId, setFeedbackFailedId] = useState<string>();
   const actions = useMemo<MessageActions>(
     () => ({
-      onFeedback: (id, helpful) => {
-        store.getState().rate(id, helpful);
-        onFeedback?.(id, helpful);
+      retryOnDownvote,
+      feedbackReasons,
+      feedbackFailedId,
+      feedbackBusy: retryOnDownvote && (status === 'sending' || status === 'streaming'),
+      onFeedback: (id, helpful, note) => {
+        const state = store.getState();
+        const index = state.messages.findIndex(m => m.id === id && m.role === 'assistant');
+        const answer = state.messages[index];
+        if (!answer) return;
+        const retry = retryOnDownvote && helpful === false && answer.helpful !== false;
+        if (retry && state.streaming) return;
+        state.rate(id, helpful, note);
+        if (retry) void state.send({ retryFeedbackFor: id, text: retryLabel });
+        if (onResponseFeedback) {
+          const question = state.messages.slice(0, index).reverse().find(m => m.role === 'user');
+          if (question) {
+            const proposal = answer.proposal;
+            const feedback: ResponseFeedback = {
+              messageId: id, helpful,
+              request: question.content,
+              response: feedbackText?.(answer) || answer.content || proposal?.changes.map(change => change.label).join(', ') || answer.notice?.text || '',
+              source: proposal?.understoodWithoutAI ? 'local' : proposal || answer.content ? 'model' : 'unknown',
+              ...(helpful === false && note ? { reason: note } : {}),
+            };
+            delivery.current = delivery.current.then(async () => {
+              try {
+                await onResponseFeedback(feedback);
+                setFeedbackFailedId(current => current === id ? undefined : current);
+              } catch {
+                setFeedbackFailedId(id);
+              }
+            });
+          }
+        }
+        if (note === undefined) onFeedback?.(id, helpful);
+        else onFeedback?.(id, helpful, note);
       },
       onAnswerAgain: (id) => void store.getState().answerAgain(id),
       onEditQuestion: (id, text) => void store.getState().editQuestion(id, text),
     }),
-    [store, onFeedback],
+    [store, onFeedback, retryOnDownvote, feedbackReasons, status, onResponseFeedback, feedbackText, feedbackFailedId, retryLabel],
   );
 
   const context = info && info.id === activeId ? info.info.context?.share : undefined;

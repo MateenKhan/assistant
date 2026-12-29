@@ -119,6 +119,46 @@
   }
 }
 
+/* keep: Reserve the whole first line for text. The model sits immediately before the voice and send controls. */
+.assistant-composer[data-look='window'][data-with-provider] .assistant-composer-box {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
+  grid-template-areas:
+    'previews previews previews previews'
+    'field field field field'
+    'tools selection provider actions';
+  align-items: center;
+  padding: var(--assistant-window-space-1);
+}
+
+.assistant-composer[data-with-provider] .assistant-composer-selection {
+  padding: 0 var(--assistant-window-space-1);
+}
+
+.assistant-composer[data-with-provider] .assistant-composer-input {
+  min-height: 2rem;
+  padding-block: var(--assistant-window-space-1);
+}
+
+.assistant-composer[data-with-provider] .assistant-provider-picker {
+  grid-area: provider;
+  max-width: min(16rem, 44cqi);
+  margin-inline-end: var(--assistant-window-space-1);
+}
+
+.assistant-composer[data-with-provider] .assistant-voice-box {
+  grid-column: 1 / -1;
+}
+
+@container (max-width: 32rem) {
+  .assistant-composer[data-look='window'][data-with-provider] .assistant-composer-box {
+    grid-template-areas:
+      'previews previews previews previews'
+      'selection selection selection selection'
+      'field field field field'
+      'tools . provider actions';
+  }
+}
+
 .assistant-composer-previews {
   display: flex;
   flex-wrap: wrap;

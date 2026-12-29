@@ -44,6 +44,7 @@ export type ChatMessage = {
   readonly notice?: MessageNotice;
   readonly at?: number;
   readonly helpful?: boolean;
+  readonly helpfulNote?: string;
   readonly stopped?: boolean;
 };
 

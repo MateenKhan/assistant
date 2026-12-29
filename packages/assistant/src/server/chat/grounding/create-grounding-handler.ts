@@ -15,7 +15,7 @@ export type GroundingHandlerOptions = {
 
 export type GroundingReplyBody =
   | { kind: 'notice'; events: ChatEvent[] }
-  | { kind: 'answer'; sources: ChatSource[]; cards: ChatCard[]; answerCards?: AnswerCard[]; system: string; maxOutputTokens: number };
+  | { kind: 'answer'; actionNames?: string[]; sources: ChatSource[]; cards: ChatCard[]; answerCards?: AnswerCard[]; system: string; maxOutputTokens: number };
 
 const MAX_TURNS = 100;
 
@@ -38,6 +38,7 @@ export function createGroundingHandler(options: GroundingHandlerOptions): (reque
         : {
             kind: 'answer',
             sources: finding.sources,
+            ...(finding.actionNames ? { actionNames: finding.actionNames } : {}),
             cards: finding.cards,
             ...(finding.answerCards.length > 0 ? { answerCards: finding.answerCards } : {}),
             system: finding.system,

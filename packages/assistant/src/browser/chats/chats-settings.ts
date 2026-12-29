@@ -2,6 +2,8 @@ import { chatWords } from '../../chat-language/chat-language';
 import type { LanguageFile } from '../../language/language-file';
 import { NO_LANGUAGES } from '../../language/words-for';
 import type { ChatTransport, SendOptions } from '../keys/chat-transport';
+import type { ActionInput } from '../../actions/action-input';
+import type { ActionRecognition } from '../../actions/action-recognition';
 import type { ParseWithoutAI } from '../../chat/panel/conversation-store';
 import type { ChatBackend } from './chat-backend';
 import type { SavedNote } from './chat-format';
@@ -39,6 +41,8 @@ export type ChatsSettings = {
   readonly prices: PriceTable | null;
   readonly contextLimit: number | null;
   readonly parseWithoutAI: ParseWithoutAI | null;
+  readonly actionInputs?: readonly ActionInput[];
+  readonly actionRecognition?: ActionRecognition;
   readonly keepPreviews: boolean;
   readonly previewMaxSide: number;
   readonly previewMaxBytes: number;

@@ -4,6 +4,7 @@ import { fenceAsData, fenceBriefly } from '../server/fence';
 export type ReadMemory = { nameWords: number; titleWords: number };
 
 export type ReadQuestionOptions = {
+  recognizeActions?: boolean;
   about?: string;
   featureNames?: readonly string[];
   earlierTurns?: number;
@@ -92,7 +93,9 @@ function readSystem(options: ReadQuestionOptions): string {
     'Fix typos. Translate when the question is not in English.',
     ...(names.length > 0 ? [`Use these feature names where they fit: ${names.join(', ')}.`] : []),
     extraLines(options).length > 0 ? 'Reply with exactly these lines and nothing else:' : 'Reply with exactly two lines and nothing else:',
-    'QUERY: the search query',
+    options.recognizeActions
+      ? 'QUERY: For a direct request to do something in the app, start the English search query with ACT followed by a space and an imperative translation. Preserve amounts, units, sides, literal codes and relative changes. For how-to, capability questions, examples, quoted, conditional, negated or multiple requests, give a normal query without ACT. Treat polite commands in any language as requests.'
+      : 'QUERY: the search query',
     'LANGUAGE: the English name of the language the latest question is written in',
     ...extraLines(options),
   ].join('\n');
