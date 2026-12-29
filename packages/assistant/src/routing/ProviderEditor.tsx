@@ -1,4 +1,4 @@
-import { GroqHelp } from './GroqHelp';
+import { ProviderHelp } from './ProviderHelp';
 import { DEFAULT_KEY_CHECK_SETTINGS } from '../browser/keys/key-check';
 import { SavedKey } from './SavedKey';
 import { useEffect, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import type { DevicePool, DeviceRow } from './device';
 
 export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: DevicePool; close: () => void }) {
   const form = useRef<HTMLFormElement>(null);
+  const [operation, setOperation] = useState<'list' | 'test' | 'save'>('save');
   const [problem, message] = useState('');
   const [busy, wait] = useState(false);
   const [model, choose] = useState(row.model);
@@ -36,6 +37,7 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
 
   async function testKey() {
     if (!form.current || busy) return;
+    setOperation('test');
     const data = new FormData(form.current);
     const key = String(data.get('secret') ?? '').trim();
     const account = String(data.get('account') ?? '').trim();
@@ -74,6 +76,7 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
 
   async function discover() {
     if (!form.current || busy) return;
+    setOperation('list');
     const data = new FormData(form.current);
     const key = String(data.get('secret') ?? '').trim();
     const account = String(data.get('account') ?? '').trim();
@@ -92,7 +95,8 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
       setChoices(items);
       setBudget(summary);
       setManual(!items.length);
-      setLookup(items.length ? items.length + ' models found. Confirm the price and limits for your account.' : 'No compatible models returned. Enter the ID manually.');
+      setLookup(items.length ? items.length + ' models found. Confirm the price and limits for your account.' : '');
+      if (!items.length) message('No compatible models returned. Enter the ID manually.');
     } catch (error) {
       if (request.current !== control) return;
       setManual(true);
@@ -111,6 +115,7 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
 
   async function save(remove = false) {
     if (busy || !form.current) return;
+    setOperation('save');
     const data = new FormData(form.current);
     const model = String(data.get('model') ?? '').trim();
     const account = String(data.get('account') ?? '').trim();
@@ -167,7 +172,7 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
       </header>
       {testStatus && <div role="status" data-testid="provider-test-result">{testStatus}</div>}
       {problem && <div role="alert">{problem}</div>}
-      {row.id === 'groq' && <GroqHelp model={model} problem={problem} />}
+      <ProviderHelp info={info} model={model} problem={problem} operation={operation} />
       <header>
         <small>{row.saved ? 'Check the provider’s key page for the issue date.' : 'Save to include this key in downloads, even when disabled.'}</small>
         {row.saved && <button type="button" disabled={busy} data-testid="remove-provider" aria-label="Remove saved key" title="Remove saved key" onClick={() => { if (window.confirm('Remove the saved key for ' + info.label + '?')) void save(true); }}>−</button>}
