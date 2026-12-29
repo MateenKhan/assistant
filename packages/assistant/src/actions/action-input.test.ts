@@ -26,6 +26,17 @@ describe('host action inputs', () => {
     expect(input(text)).toBe(text);
     expect(input(text, { ...selection, actions: [] })).toBe(text);
   });
+  it('copies declared decimal slots verbatim and leaves malformed values for the host', () => {
+    const count = actionInputFor([{
+      phrases: ['{amount} units please'], numbers: ['amount'], command: 'set units {amount}',
+    }]);
+    expect(count('12.50 units please।')).toBe('set units 12.50');
+    for (const value of ['-1', '12.3.4', '1e4', '3 or 5', '1,200']) {
+      const text = value + ' units please';
+      expect(count(text)).toBe(text);
+    }
+    expect(() => actionInputFor([{ ...rules[0]!, numbers: ['item'] }])).toThrow();
+  });
   it('rejects missing slot declarations', () => {
     expect(() => actionInputFor([{ phrases: ['pin {item}'], command: 'pin' }])).toThrow();
     expect(() => actionInputFor([{ phrases: ['pin'], command: 'pin {item}' }])).toThrow();

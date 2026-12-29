@@ -6,6 +6,8 @@ import type { ChatSelection } from './selection';
 export type ActionInput = {
   readonly phrases: readonly string[];
   readonly command: string;
+  /** Copy these unsigned decimal slots verbatim. The host still checks range and units. */
+  readonly numbers?: readonly string[];
   readonly values?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /* keep: Restrict these phrases to a live selection that permits this action. */
   readonly requiresAction?: string;
@@ -21,20 +23,22 @@ export function actionInputFor(rules: readonly ActionInput[]) {
 }
 
 export function actionInputMatcher(rules: readonly ActionInput[]) {
-  const patterns = rules.flatMap(({ phrases, command, values, requiresAction }) => {
+  const patterns = rules.flatMap(({ phrases, command, values, numbers = [], requiresAction }) => {
     const choices = new Map(Object.entries(values ?? {}).map(([key, entries]) => {
       const options = new Map(Object.entries(entries).map(([label, value]) => [fold(label), value] as const));
       if (!options.size || options.has('')) throw new Error('Empty action input options for ' + key);
       return [key, options] as const;
     }));
+    if (numbers.some(name => choices.has(name))) throw new Error('Conflicting numeric and named action input slots');
     return phrases.map((phrase) => {
       const names: string[] = [];
       const parts = phrase.trim().replace(/\s+/g, ' ').split(slot);
       const source = parts.map((part, index) => {
         if (index % 2 === 0) return literal(part.toLowerCase());
         const options = choices.get(part);
-        if (!options || names.includes(part)) throw new Error('Unknown or repeated action input slot: ' + part);
+        if ((!options && !numbers.includes(part)) || names.includes(part)) throw new Error('Unknown or repeated action input slot: ' + part);
         names.push(part);
+        if (!options) return '(\\d{1,12}(?:\\.\\d{1,8})?)';
         return '(' + [...options.keys()].map(literal).join('|') + ')';
       }).join('');
       if (!source || !command.trim() || [...command.matchAll(slot)].some(([, key]) => !names.includes(key!))) {
@@ -44,12 +48,12 @@ export function actionInputMatcher(rules: readonly ActionInput[]) {
     });
   });
   return (text: string, selection?: ChatSelection): string | undefined => {
-    const input = fold(text).replace(/[.!]$/, '').trimEnd();
+    const input = fold(text).replace(/[.!।]$/, '').trimEnd();
     for (const { pattern, names, choices, command, requiresAction } of patterns) {
       if (requiresAction !== undefined && !selection?.actions.includes(requiresAction)) continue;
       const match = pattern.exec(input);
       if (!match) continue;
-      const values = new Map(names.map((name, index) => [name, choices.get(name)!.get(match[index + 1]!)!]));
+      const values = new Map(names.map((name, index) => [name, choices.get(name)?.get(match[index + 1]!) ?? match[index + 1]!]));
       return command.replace(slot, (_, name: string) => values.get(name)!);
     }
     return undefined;
