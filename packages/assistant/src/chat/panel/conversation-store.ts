@@ -1,7 +1,8 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { bindSelection, readSelection, type ChatSelection } from '../../actions/selection';
 import type { Proposal } from '../../actions/action-types';
-import { actionInputFor, type ActionInput } from '../../actions/action-input';
+import type { ActionInput } from '../../actions/action-input';
+import { localRecognizer, type ActionRecognition } from '../../actions/action-recognition';
 import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChatErrorCode, ChatEvent, ChatNoticeReason, ChatSource } from '../../chat-events';
 import type { ChatMessage, ChatTransport, ChatWireChange, ChatWireFile, TransportReads } from '../../browser/keys/chat-transport';
@@ -47,6 +48,7 @@ export type ConversationStep =
 export type ConversationOptions = {
   parseWithoutAI?: ParseWithoutAI;
   actionInputs?: readonly ActionInput[];
+  actionRecognition?: ActionRecognition;
   initialMessages?: readonly PanelMessage[];
   observe?: (step: ConversationStep) => void;
   sendExtras?: () => Record<string, unknown>;
@@ -273,7 +275,7 @@ type Running = { controller: AbortController; questionId: string };
 export function createConversationStore(transport: ChatTransport, options: ConversationOptions = {}): StoreApi<ConversationState> {
   let running: Running | null = null;
   const now = options.now ?? Date.now;
-  const interpret = options.actionInputs?.length ? actionInputFor(options.actionInputs) : undefined;
+  const recognise = options.parseWithoutAI && localRecognizer(options.parseWithoutAI, options.actionInputs ?? [], options.actionRecognition);
   // keep: Only live turns can retry with the original reference. Do not inject it into later turns.
   const selections = new WeakMap<PanelMessage, ChatSelection>();
 
@@ -335,8 +337,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
 
     function ask(history: readonly PanelMessage[], message: PanelMessage, reason: AskReason): Promise<void> {
       const item = selections.get(message);
-      const text = interpret?.(message.content, item) ?? message.content;
-      const local = options.parseWithoutAI?.(text, item);
+      const local = recognise?.(message.content, item);
       const understood = local && bindSelection(local, item);
       if (!understood) return run([...history, message], reason);
       halt();

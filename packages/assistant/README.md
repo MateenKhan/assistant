@@ -49,6 +49,30 @@ The first matching phrase supplies the text for the host parser. Phrases match t
 
 The transcript keeps the original wording. If the parser returns `null`, the normal model path also receives the original wording. Your parser and action handler remain responsible for validation, confirmation and execution.
 
+### Protecting input and allowing spelling corrections
+
+Pass `actionRecognition` next to `actionInputs` in the same settings. The following example uses document names from the host.
+
+```ts
+const actionRecognition = {
+  protectedWords: ['cancel', 'never', 'archive', 'Project Atlas'],
+  protectedPatterns: [/\p{N}+/u, /\bREF-[A-Z0-9]+\b/u],
+  getProtectedWords: () => documents.map(document => document.title),
+  fuzzy: {
+    vocabulary: ['move', 'file', 'folder', 'into', 'this'],
+    minLength: 4,
+    maxEdits: 1,
+    maxCorrections: 2,
+  },
+} as const;
+```
+
+Protection applies to both phrase expansion and spelling. Register literal words or phrases, regular expressions for values and a callback for names that can change between messages. The selected name and reference are included automatically when this option is supplied. If an expansion would change a protected value, the parser gets the original wording. These rules operate locally. The host still validates the target, permission and values of every proposal, including proposals from a model.
+
+Omit `fuzzy` to keep protection alone. With `fuzzy` enabled, the host parser gets the first opportunity to recognise an exact command. A refusal or clarification stands. On a miss, the library uses each rule’s phrases and input labels to look for a unique correction. The optional `vocabulary` covers additional words in the host’s own command grammar. The example shows the defaults for the three limits. Setting `maxEdits` to 2 allows a second edit for words of at least eight characters. A swapped adjacent pair counts as one edit. An unresolved tie falls through to the normal chat path with the original message.
+
+The parser may be called twice on a miss. Return a proposal for review and leave execution to the confirmation handler.
+
 ## Composer context
 
 On `AssistantPanel`, pass a controlled selection and optional provider controls. A host can use any object kind, such as a wall, cupboard, audio track or video clip.

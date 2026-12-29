@@ -30,6 +30,7 @@ import { mediaKindsOf, type MediaKind } from '../../media/media-kinds';
 import { ModelChoice } from '../models/ModelChoice';
 import { useModelChoice } from '../models/use-model-choice';
 import type { ActionInput } from '../../actions/action-input';
+import type { ActionRecognition } from '../../actions/action-recognition';
 import { createConversationStore, type ConversationState, type ParseWithoutAI } from './conversation-store';
 import { PanelNotice } from './PanelNotice';
 import { resolvePanelSettings, type PanelSettingsInput } from './panel-settings';
@@ -86,6 +87,7 @@ export type AssistantPanelProps = {
   changeCards?: ChangeCardsSettingsInput;
   parseWithoutAI?: ParseWithoutAI;
   actionInputs?: readonly ActionInput[];
+  actionRecognition?: ActionRecognition;
   aiSettings?: AiSettingsProps;
   panel?: PanelSettingsInput;
   window?: PanelWindowInput;
@@ -154,6 +156,7 @@ function PanelInLanguage({
   changeCards,
   parseWithoutAI,
   actionInputs,
+  actionRecognition,
   aiSettings,
   panel,
   window: windowInput,
@@ -161,7 +164,10 @@ function PanelInLanguage({
   'data-testid': testId = 'assistant-panel',
 }: Omit<AssistantPanelProps, 'languages'>) {
   const words = useChatWords();
-  const ownStore = useMemo(() => createConversationStore(transport, { parseWithoutAI, actionInputs }), [transport, parseWithoutAI, actionInputs]);
+  const ownStore = useMemo(
+    () => createConversationStore(transport, { parseWithoutAI, actionInputs, actionRecognition }),
+    [transport, parseWithoutAI, actionInputs, actionRecognition],
+  );
   const panelSettings = useMemo(() => resolvePanelSettings(panel, words), [panel, words]);
   const { labels } = panelSettings;
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);

@@ -16,6 +16,11 @@ const fold = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
 const literal = (text: string) => text.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
 
 export function actionInputFor(rules: readonly ActionInput[]) {
+  const match = actionInputMatcher(rules);
+  return (text: string, selection?: ChatSelection) => match(text, selection) ?? text;
+}
+
+export function actionInputMatcher(rules: readonly ActionInput[]) {
   const patterns = rules.flatMap(({ phrases, command, values, requiresAction }) => {
     const choices = new Map(Object.entries(values ?? {}).map(([key, entries]) => {
       const options = new Map(Object.entries(entries).map(([label, value]) => [fold(label), value] as const));
@@ -38,7 +43,7 @@ export function actionInputFor(rules: readonly ActionInput[]) {
       return { pattern: new RegExp('^' + source + '$', 'u'), names, choices, command, requiresAction };
     });
   });
-  return (text: string, selection?: ChatSelection): string => {
+  return (text: string, selection?: ChatSelection): string | undefined => {
     const input = fold(text).replace(/[.!]$/, '').trimEnd();
     for (const { pattern, names, choices, command, requiresAction } of patterns) {
       if (requiresAction !== undefined && !selection?.actions.includes(requiresAction)) continue;
@@ -47,6 +52,6 @@ export function actionInputFor(rules: readonly ActionInput[]) {
       const values = new Map(names.map((name, index) => [name, choices.get(name)!.get(match[index + 1]!)!]));
       return command.replace(slot, (_, name: string) => values.get(name)!);
     }
-    return text;
+    return undefined;
   };
 }
