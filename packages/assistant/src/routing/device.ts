@@ -1,8 +1,8 @@
 import { retrieveDetails } from './model-list';
-import { createScopedVault, type KeyVaultSettings } from '../browser/keys/key-vault';
+import { createScopedVault, type KeyVaultSettings, type MaskedKey } from '../browser/keys/key-vault';
 import { createOwnKeyTransport, type OwnKeyTransportSettings } from '../browser/keys/own-key-transport';
 import { PAID_PROVIDERS, PROVIDERS, type Provider, provider, validRoute, type ProviderId, type Route } from './catalogue';
-import { probeModel, routedModel, type ModelOptions } from './model';
+import { checkModel, probeModel, routedModel, type ModelOptions } from './model';
 import { createRouter, type RouterSettings } from './router';
 import type { Health } from './failure';
 
@@ -13,7 +13,7 @@ export type DeviceOptions = Omit<RouterSettings, 'routes'> & Omit<ModelOptions, 
   storage?: Storage;
 };
 
-export type DeviceRow = Route & { enabled: boolean; saved: boolean };
+export type DeviceRow = Route & { enabled: boolean; saved: boolean; keyInfo?: MaskedKey<ProviderId> };
 export type DevicePool = Awaited<ReturnType<typeof createDevicePool>>;
 
 function baseRows(entries: readonly Provider[]): DeviceRow[] {
@@ -45,8 +45,12 @@ export async function createDevicePool(options: DeviceOptions = {}) {
   const name = (options.namespace ?? 'assistant.providers.v1') + (tier === 'paid' ? '.paid' : '');
   const storage = options.storage ?? globalThis.localStorage;
   const vault = createScopedVault({ databaseName: name, ...options.vault }, entries.map(p => p.id), id => provider(id).id);
-  let saved = new Set(await vault.savedProviders());
-  const rows = () => rowsFrom(storage.getItem(name), entries).map(row => ({ ...row, saved: saved.has(row.id) }));
+  async function savedKeys() {
+    const masked = await vault.maskedKeys({ includeSavedAt: true });
+    return new Map(masked.map(item => [item.provider, item]));
+  }
+  let saved = await savedKeys();
+  const rows = (): DeviceRow[] => rowsFrom(storage.getItem(name), entries).map(row => ({ ...row, saved: saved.has(row.id), keyInfo: saved.get(row.id) }));
   const routes = () => rows().filter(row => row.enabled && row.saved);
   const state = options.state ?? {
     read(id: ProviderId): Health | undefined {
@@ -92,7 +96,7 @@ export async function createDevicePool(options: DeviceOptions = {}) {
       const write = () => vault.setKey(id, key);
       if (globalThis.navigator?.locks) await navigator.locks.request(name + '.vault', write);
       else await write();
-      saved.add(id);
+      saved = await savedKeys();
     }
     if (router.status(id).reason === 'credentials') router.reset(id);
     if (enabled && !saved.has(id)) throw new Error('Missing key');
@@ -122,8 +126,8 @@ export async function createDevicePool(options: DeviceOptions = {}) {
   function subscribe(listener: () => void) {
     const stop = router.startWorker(listener);
     const sync = async (event: StorageEvent) => {
-      if (event.key && !event.key.startsWith(name)) return;
-      saved = new Set(await vault.savedProviders());
+      if (event.key && event.key !== name && !event.key.startsWith(name + '.')) return;
+      if (!event.key || event.key === name) saved = await savedKeys();
       router.refresh();
     };
     globalThis.window?.addEventListener('storage', sync);
@@ -138,6 +142,11 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     return retrieveDetails(id, key.trim() || await vault.readKey(id) || '', account, signal, options.fetch);
   }
 
+  async function testKey(route: Route, key: string, signal: AbortSignal) {
+    if (!entries.some(entry => entry.id === route.id) || !validRoute(route)) throw new Error('Invalid provider or model');
+    return checkModel(route, { fetch: options.fetch, device: true, readKey: id => key.trim() || vault.readKey(id) }, signal);
+  }
+
   function probe(row: Route, instructions: string, prompt: string, signal: AbortSignal) {
     return probeModel(router, { ...options, device: true, readKey: vault.readKey }, row, instructions, prompt, signal);
   }
@@ -149,5 +158,5 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     persist([...sorted, ...list.filter(item => !sorted.includes(item))]);
   }
 
-  return { tier, storage, name, discover, probe, prioritize, router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
+  return { tier, storage, name, discover, testKey, probe, prioritize, router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
 }

@@ -1,6 +1,8 @@
 import type { LanguageModelV4, LanguageModelV4StreamPart } from '@ai-sdk/provider';
 import { provider, type Route, type ProviderId } from './catalogue';
 import { type Attempt, type Router } from './router';
+import { DEFAULT_KEY_CHECK_SETTINGS } from '../browser/keys/key-check';
+import { failureStatus } from '../browser/keys/failure-kind';
 import { RoutingError } from './failure';
 
 export type KeyReader = (id: ProviderId) => string | null | undefined | Promise<string | null | undefined>;
@@ -19,14 +21,14 @@ function notify(options: ModelOptions, route: Route) {
   }
 }
 
-async function client(route: Route, options: ModelOptions, router: Router): Promise<LanguageModelV4> {
+async function client(route: Route, options: ModelOptions, router?: Router): Promise<LanguageModelV4> {
   const row = provider(route.id);
   const apiKey = await options.readKey(row.id);
   if (!apiKey) throw { statusCode: 401 };
   const send = options.fetch ?? globalThis.fetch;
   const request: typeof globalThis.fetch = async (input, init) => {
     const response = await send(input, { ...init, redirect: 'error' });
-    if (response.ok && !init?.signal?.aborted) router.observe(route.id, response.headers);
+    if (response.ok && !init?.signal?.aborted) router?.observe(route.id, response.headers);
     return response;
   };
   if (row.id === 'anthropic') {
@@ -41,6 +43,34 @@ async function client(route: Route, options: ModelOptions, router: Router): Prom
   const { createOpenAI } = await import('@ai-sdk/openai');
   const baseURL = row.url.replace('{account}', route.account ?? '');
   return createOpenAI({ apiKey, baseURL, fetch: request, name: row.id }).chat(route.model);
+}
+
+export async function checkModel(route: Route, options: ModelOptions, signal: AbortSignal) {
+  try {
+    const model = await client(route, options);
+    signal.throwIfAborted();
+    const result = await model.doGenerate({
+      prompt: [{ role: 'user', content: [{ type: 'text', text: DEFAULT_KEY_CHECK_SETTINGS.prompt }] }],
+      maxOutputTokens: 64,
+      abortSignal: signal,
+    });
+    const text = result.content.some(part => part.type === 'text' && part.text.trim());
+    if (!text) return 'The provider accepted the request but returned no text. Check the model or try a different one.';
+    return null;
+  } catch (error) {
+    if (signal.aborted) return 'The test timed out. Check your connection and try again.';
+    const status = failureStatus(error);
+    if (!status) return 'Could not reach the provider. Check the connection and whether it allows browser requests.';
+    const hints: Record<number, string> = {
+      400: 'Check the model ID and API key. This model may not support chat.',
+      401: 'The provider rejected this key. Check it or use a new one.',
+      402: 'Check your account balance or billing setup.',
+      403: 'Check key permissions and access to this model.',
+      404: 'Model unavailable. Retrieve details and select another model.',
+      429: 'Rate limit or quota reached. Check your allowance before retrying.',
+    };
+    return 'HTTP ' + status + ' · ' + (hints[status] ?? 'The provider could not complete the test. Try again later.');
+  }
 }
 
 export function probeModel(router: Router, options: ModelOptions, route: Route, instructions: string, prompt: string, signal: AbortSignal) {

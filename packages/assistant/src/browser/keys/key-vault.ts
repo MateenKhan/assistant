@@ -13,6 +13,7 @@ export type MaskedKey<P extends string = ProviderId> = {
   provider: P;
   lastFour: string;
   masked: string;
+  savedAt?: number;
 };
 
 export type KeyVault<P extends string = ProviderId> = {
@@ -22,7 +23,7 @@ export type KeyVault<P extends string = ProviderId> = {
   hasKey(provider: P): Promise<boolean>;
   readKey(provider: P): Promise<string | null>;
   savedProviders(): Promise<P[]>;
-  maskedKeys(): Promise<MaskedKey<P>[]>;
+  maskedKeys(options?: { includeSavedAt?: boolean }): Promise<MaskedKey<P>[]>;
   defaultProvider(): Promise<P | null>;
   setDefaultProvider(provider: P): Promise<void>;
   preferredModel(provider: P): Promise<string | null>;
@@ -30,6 +31,7 @@ export type KeyVault<P extends string = ProviderId> = {
 };
 
 type SealedKey = {
+  savedAt?: number;
   iv: Uint8Array<ArrayBuffer>;
   sealed: ArrayBuffer;
 };
@@ -128,7 +130,7 @@ export function createScopedVault<P extends string>(
       await master(),
       encoder.encode(plain),
     );
-    return { iv, sealed };
+    return { iv, sealed, savedAt: Date.now() };
   }
 
   async function unseal(provider: P, record: SealedKey): Promise<string | null> {
@@ -177,13 +179,16 @@ export function createScopedVault<P extends string>(
     },
     readKey,
     savedProviders,
-    async maskedKeys() {
+    async maskedKeys(options) {
       const masked: MaskedKey<P>[] = [];
       for (const provider of await savedProviders()) {
-        const key = await readKey(provider);
+        const record = await environment().store.get<SealedKey>('secrets', check(provider));
+        if (!record) continue;
+        const key = await unseal(provider, record);
         if (key === null) continue;
         const lastFour = key.slice(-4);
-        masked.push({ provider, lastFour, masked: `${MASK}${lastFour}` });
+        const savedAt = options?.includeSavedAt ? record.savedAt : undefined;
+        masked.push({ provider, lastFour, masked: MASK + lastFour, ...(savedAt && { savedAt }) });
       }
       return masked;
     },

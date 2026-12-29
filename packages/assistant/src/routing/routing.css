@@ -74,5 +74,5 @@
   width: 100%; min-width: 0; padding: 8px; font: inherit; color: inherit;
   background: var(--assistant-page); border: 1px solid var(--assistant-line); border-radius: 7px;
 }
-.ap-model header .ap-retrieve { font: inherit; padding: 6px 12px; color: var(--assistant-accent); }
+.ap-editor header .ap-retrieve { font: inherit; padding: 6px 12px; color: var(--assistant-accent); }
 .ap-facts { font-size: 13px; padding: 10px; border-radius: 8px; background: var(--assistant-page); overflow-wrap: anywhere; }

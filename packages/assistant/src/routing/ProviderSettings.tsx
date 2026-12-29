@@ -1,3 +1,4 @@
+import { SavedKey } from './SavedKey';
 import { BenchmarkPanel, Score } from './BenchmarkPanel';
 import type { Suite } from './benchmark';
 import { ListTable, type ColumnDef } from '@jugaaadi/table/list';
@@ -60,6 +61,7 @@ function ProviderLine({ pool, row, index, edit, suite }: {
       <div className="ap-name">
         <strong>{info.label}</strong>
         <small>{row.model || 'Select model'} · {info.access}</small>
+        <SavedKey row={row} />
         {suite && <Score pool={pool} suite={suite} row={row} />}
       </div>
       <span className="ap-status">
@@ -118,7 +120,7 @@ export function ProviderSettings({ pool, suite, theme = 'light' }: { suite?: Sui
       <p>Drag a handle or use its arrow keys. Open a provider to get its key. Only enabled providers receive prompts. Check billing caps and data terms first.</p>
       {suite && <BenchmarkPanel pool={pool} suite={suite} />}
       {error && <p role="alert">Export failed. Check the saved keys.</p>}
-      {editing && <ProviderEditor key={editing.id} row={editing} pool={pool} close={() => edit(undefined)} />}
+      {editing && <ProviderEditor key={editing.id} row={rows.find(row => row.id === editing.id) ?? editing} pool={pool} close={() => edit(undefined)} />}
       <ListTable
         columns={columns}
         data={rows}

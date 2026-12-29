@@ -108,6 +108,9 @@ export async function retrieveDetails(id: ProviderId, key: string, account: stri
     if (!res.ok) throw problem(res);
     const data = (await res.json())?.data;
     const info = [];
+    if (typeof data?.created_at === 'string' && Number.isFinite(Date.parse(data.created_at))) {
+      info.push('Key created ' + new Date(data.created_at).toLocaleString());
+    }
     if (Number.isFinite(data?.limit_remaining)) info.push('Key budget remaining $' + data.limit_remaining);
     if (Number.isFinite(data?.usage_daily)) info.push('Key spend today $' + data.usage_daily);
     return { choices, account: info.join(' · ') || undefined };
