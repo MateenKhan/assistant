@@ -4,6 +4,10 @@ An AI chat for React 18 and 19 apps, with a Node server part. You choose how it 
 
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
+## Provider routing
+
+Use the optional routing add-on for device keys or a shared server pool. See the [provider directory, setup guide and TODO](../../docs/provider-routing.md). The local demo is at `/providers.html`.
+
 ## Finding actions by meaning
 
 Use `commandActions` from `@jugaaadi/assistant/actions` for a host that already has a command parser and a review screen. Define the catalogue once, then share it between client and server.

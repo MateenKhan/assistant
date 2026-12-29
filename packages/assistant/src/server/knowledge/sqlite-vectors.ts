@@ -1,6 +1,6 @@
 import type { VectorStore, StoredVector } from './store';
 
-// Accept a synchronous SQLite connection without imposing a driver on other hosts.
+// keep: Accept a synchronous SQLite connection without imposing a driver on other hosts.
 type Database = {
   exec(sql: string): void;
   prepare(sql: string): {
@@ -28,7 +28,7 @@ export function sqliteVectors(db: Database, entries: readonly { id: string; text
     async put(model, rows) {
       for (const row of rows) put.run(model, row.hash, new Uint8Array(Float32Array.from(row.vector).buffer));
     },
-    // Hashes are shared across entries. Only return matches for the active catalogue above.
+    // keep: Hashes are shared across entries. Only return matches for the active catalogue above.
     remove: async () => undefined,
   };
 }

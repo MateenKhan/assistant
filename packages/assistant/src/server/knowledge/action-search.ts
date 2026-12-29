@@ -8,7 +8,7 @@ export function actionDocuments(rows: readonly ActionRow[]) {
   }));
 }
 
-// Share the application's knowledge sync and its model/text invalidation.
+// keep: Share the application's knowledge sync and its model/text invalidation.
 export function actionSearch(rows: readonly ActionRow[], vectors: ReadonlyMap<string, Float32Array>, limit = 3) {
   const entries = actionDocuments(rows).map(({ id }, i) => ({ id, name: rows[i]!.name }));
   return (query: Float32Array) => entries.flatMap(({ id, name }) => {

@@ -73,8 +73,8 @@ type Review<Mark> = {
   accept: (event: Extract<ChatEvent, { type: 'proposal' }>) => ChatEvent;
 };
 
-// Never pass a provider proposal to the UI directly. Rebuild it with the host's
-// normal validator after the stream completes, while the original target is still current.
+// keep: Never pass a provider proposal to the UI directly. Rebuild it with the host's
+// keep: normal validator after the stream completes, while the original target is still current.
 export function reviewCommands<Mark>(transport: ChatTransport, config: Review<Mark>): ChatTransport {
   return {
     ...transport,

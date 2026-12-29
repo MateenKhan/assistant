@@ -1,13 +1,13 @@
 import type { ChatSelection } from './selection';
 
-/** A host-supplied vocabulary for local actions. Only listed values may fill slots.
+/* keep: A host-supplied vocabulary for local actions. Only listed values may fill slots.
  * The original question stays in the transcript and goes to the model on fallback.
  */
 export type ActionInput = {
   readonly phrases: readonly string[];
   readonly command: string;
   readonly values?: Readonly<Record<string, Readonly<Record<string, string>>>>;
-  /** Restrict these phrases to a live selection that permits this action. */
+  /* keep: Restrict these phrases to a live selection that permits this action. */
   readonly requiresAction?: string;
 };
 

@@ -185,7 +185,11 @@ async function cardMakerFor(settings: MakeCardsSettings | null): Promise<CardMak
 
 const NO_ACTIONS: ReadonlySet<string> = new Set();
 
-export function createOwnKeyTransport(models: BrowserModelFactory, settings: OwnKeyTransportSettings = {}): ChatTransport {
+type ModelSource = {
+  fromVault(...args: Parameters<BrowserModelFactory['fromVault']>): Promise<(Omit<BrowserModel, 'provider'> & { provider: string }) | null>;
+};
+
+export function createOwnKeyTransport(models: ModelSource, settings: OwnKeyTransportSettings = {}): ChatTransport {
   const run = settings.run ?? streamWithAiSdk;
   const device = settings.device ?? deviceByPointer;
   const earlierFiles = settings.earlierFiles ?? EARLIER_FILES;

@@ -71,7 +71,23 @@
     },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json",
-    "./video-editor.css": "./dist/video-editor.css"
+    "./video-editor.css": "./dist/video-editor.css",
+    "./routing": {
+      "types": "./dist/routing/index.d.ts",
+      "import": "./dist/routing/index.js"
+    },
+    "./routing/device": {
+      "types": "./dist/routing/device.d.ts",
+      "import": "./dist/routing/device.js"
+    },
+    "./routing/settings": {
+      "types": "./dist/routing/settings.d.ts",
+      "import": "./dist/routing/settings.js"
+    },
+    "./routing/server": {
+      "types": "./dist/routing/server.d.ts",
+      "import": "./dist/routing/server.js"
+    }
   },
   "files": [
     "dist",
@@ -109,6 +125,7 @@
     "@fontsource/sacramento": "^5.0.0",
     "@fontsource/satisfy": "^5.0.0",
     "@jugaaadi/advance-scroll-input": "^0.0.3",
+    "@jugaaadi/table": "0.5.0",
     "ai": "^7.1.5",
     "jose": "^5.10.0",
     "markdown-to-jsx": "^7.7.17",

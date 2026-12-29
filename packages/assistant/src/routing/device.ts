@@ -1,0 +1,132 @@
+import { createScopedVault, type KeyVaultSettings } from '../browser/keys/key-vault';
+import { createOwnKeyTransport, type OwnKeyTransportSettings } from '../browser/keys/own-key-transport';
+import { PROVIDERS, provider, validRoute, type ProviderId, type Route } from './catalogue';
+import { routedModel, type ModelOptions } from './model';
+import { createRouter, type RouterSettings } from './router';
+import type { Health } from './failure';
+
+export type DeviceOptions = Omit<RouterSettings, 'routes'> & Omit<ModelOptions, 'readKey'> & {
+  namespace?: string;
+  vault?: KeyVaultSettings;
+  storage?: Storage;
+};
+
+export type DeviceRow = Route & { enabled: boolean; saved: boolean };
+export type DevicePool = Awaited<ReturnType<typeof createDevicePool>>;
+
+function baseRows(): DeviceRow[] {
+  return PROVIDERS.map(({ id, model }) => ({ id, model, enabled: false, saved: false }));
+}
+
+function rowsFrom(raw: string | null): DeviceRow[] {
+  const defaults = baseRows();
+  if (!raw) return defaults;
+  const items: unknown = JSON.parse(raw);
+  if (!Array.isArray(items)) throw new Error('Invalid routing settings');
+  const ordered: DeviceRow[] = [];
+  for (const item of items) {
+    const index = defaults.findIndex(row => row.id === item?.id);
+    if (index < 0) continue;
+    const [row] = defaults.splice(index, 1);
+    if (!row) continue;
+    if (typeof item.model === 'string') row.model = item.model;
+    if (row.id === 'cloudflare' && typeof item.account === 'string') row.account = item.account;
+    row.enabled = item.enabled === true && validRoute(row);
+    ordered.push(row);
+  }
+  return [...ordered, ...defaults];
+}
+
+export async function createDevicePool(options: DeviceOptions = {}) {
+  const name = options.namespace ?? 'assistant.providers.v1';
+  const storage = options.storage ?? globalThis.localStorage;
+  const vault = createScopedVault({ databaseName: name, ...options.vault }, PROVIDERS.map(p => p.id), id => provider(id).id);
+  let saved = new Set(await vault.savedProviders());
+  const rows = () => rowsFrom(storage.getItem(name)).map(row => ({ ...row, saved: saved.has(row.id) }));
+  const routes = () => rows().filter(row => row.enabled && row.saved);
+  const state = options.state ?? {
+    read(id: ProviderId): Health | undefined {
+      const raw = storage.getItem(name + '.health.' + id);
+      return raw ? JSON.parse(raw) as Health : undefined;
+    },
+    write(id: ProviderId, value?: Health) {
+      const key = name + '.health.' + id;
+      if (value) storage.setItem(key, JSON.stringify(value));
+      else storage.removeItem(key);
+    },
+  };
+  const router = createRouter({ ...options, state, routes });
+  const model = routedModel(router, { ...options, readKey: vault.readKey });
+  const transport = (settings?: OwnKeyTransportSettings) => createOwnKeyTransport({
+    async fromVault() {
+      if (!routes().length) return null;
+      return { provider: model.provider, modelId: model.modelId, model };
+    },
+  }, settings);
+
+  function persist(list: DeviceRow[]) {
+    const records = list.map(({ id, model, account, enabled }) => ({ id, model, account, enabled }));
+    storage.setItem(name, JSON.stringify(records));
+    router.refresh();
+  }
+
+  function move(id: ProviderId, target: ProviderId) {
+    const list = rows();
+    const from = list.findIndex(row => row.id === id);
+    const to = list.findIndex(row => row.id === target);
+    if (from < 0 || to < 0 || from === to) return;
+    const [row] = list.splice(from, 1);
+    if (row) list.splice(to, 0, row);
+    persist(list);
+  }
+
+  async function configure(route: Route & { enabled: boolean }, key?: string) {
+    const { id, model, account, enabled } = route;
+    provider(id);
+    if (enabled && !validRoute(route)) throw new Error('Invalid model or account');
+    if (key) {
+      const write = () => vault.setKey(id, key);
+      if (globalThis.navigator?.locks) await navigator.locks.request(name + '.vault', write);
+      else await write();
+      saved.add(id);
+    }
+    if (router.status(id).reason === 'credentials') router.reset(id);
+    if (enabled && !saved.has(id)) throw new Error('Missing key');
+    persist(rows().map(row => row.id === id ? { ...row, model, account, enabled } : row));
+  }
+
+  async function remove(id: ProviderId) {
+    await vault.removeKey(id);
+    saved.delete(id);
+    router.reset(id);
+    persist(rows().map(row => row.id === id ? { ...row, enabled: false } : row));
+  }
+
+  async function exportEnv(includeSecrets = false) {
+    const selected = routes();
+    const config = selected.map(({ id, model, account }) => ({ id, model, ...(id === 'cloudflare' && { account }) }));
+    const lines = ["ASSISTANT_ROUTES='" + JSON.stringify(config) + "'"];
+    for (const { id } of selected) {
+      const value = includeSecrets ? await vault.readKey(id) : '';
+      if (includeSecrets && (!value || !/^[A-Za-z0-9._+/=:-]+$/.test(value))) throw new Error('Cannot safely export key');
+      lines.push(provider(id).env + '=' + value);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  function subscribe(listener: () => void) {
+    const stop = router.startWorker(listener);
+    const sync = async (event: StorageEvent) => {
+      if (event.key && !event.key.startsWith(name)) return;
+      saved = new Set(await vault.savedProviders());
+      router.refresh();
+    };
+    globalThis.window?.addEventListener('storage', sync);
+    return () => {
+      stop();
+      globalThis.window?.removeEventListener('storage', sync);
+    };
+  }
+
+  return { router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
+}

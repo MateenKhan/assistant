@@ -105,6 +105,9 @@ importers:
       '@jugaaadi/advance-scroll-input':
         specifier: ^0.0.3
         version: 0.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@jugaaadi/table':
+        specifier: 0.5.0
+        version: 0.5.0(react-colorful@5.9.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       ai:
         specifier: ^7.1.5
         version: 7.1.5(zod@4.6.7)
@@ -280,6 +283,38 @@ packages:
       react: '>=17'
       react-dom: '>=17'
 
+  '@jugaaadi/table@0.5.0':
+    resolution: {integrity: sha512-ZzlyJzEuIQhhCFmTA0IEyzQWRANIbevbCrHNw+hM9+P3KJpSYggwNNXD6zCtBZOPtxS8KeOJAKSyO+uXFLnqZA==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@tanstack/match-sorter-utils': ^8.19.4
+      date-fns: ^4.4.0
+      framer-motion: ^12.42.2
+      lucide-react: ^0.469.0
+      lz-string: ^1.5.0
+      react: '>=18'
+      react-colorful: ^5.8.0
+      react-day-picker: ^9.14.0
+      react-dom: '>=18'
+      react-dropzone: ^14.4.1
+    peerDependenciesMeta:
+      '@tanstack/match-sorter-utils':
+        optional: true
+      date-fns:
+        optional: true
+      framer-motion:
+        optional: true
+      lucide-react:
+        optional: true
+      lz-string:
+        optional: true
+      react-colorful:
+        optional: true
+      react-day-picker:
+        optional: true
+      react-dropzone:
+        optional: true
+
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
 
@@ -394,6 +429,17 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
+  '@tanstack/react-table@8.21.3':
+    resolution: {integrity: sha512-5nNMTSETP4ykGegmVkhjcS8tTLW6Vl4axfEGQN3v0zdHYbK4UfoqfPChclTrJ4EoK9QynqAu9oUf8VEmrpZ5Ww==}
+    engines: {node: '>=12'}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@tanstack/table-core@8.21.3':
+    resolution: {integrity: sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg==}
+    engines: {node: '>=12'}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -1171,6 +1217,14 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
+  '@jugaaadi/table@0.5.0(react-colorful@5.9.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      '@tanstack/react-table': 8.21.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react: 18.3.1
+      react-dom: 18.3.1(react@18.3.1)
+    optionalDependencies:
+      react-colorful: 5.9.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+
   '@oxc-project/types@0.161.0': {}
 
   '@playwright/test@1.66.0':
@@ -1230,6 +1284,14 @@ snapshots:
   '@rolldown/pluginutils@1.1.2': {}
 
   '@standard-schema/spec@1.1.0': {}
+
+  '@tanstack/react-table@8.21.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      '@tanstack/table-core': 8.21.3
+      react: 18.3.1
+      react-dom: 18.3.1(react@18.3.1)
+
+  '@tanstack/table-core@8.21.3': {}
 
   '@types/chai@5.2.3':
     dependencies:

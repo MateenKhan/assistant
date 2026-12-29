@@ -1,0 +1,84 @@
+# Provider routing and setup TODO
+
+This add-on is opt-in. Start with one key and a non-sensitive prompt. Add a second provider only when the host permits sending the same prompt, history, retrieved documents and action descriptions to either service. Enabling fallback can change who processes that data. Prices, model IDs and availability can change. A free allowance does not guarantee a free deployment.
+
+## Key directory and initial order
+
+Each row links to the provider and its current limits. These are starting points for an account owner. No key is created automatically. The runtime list lives in [catalogue.ts](../packages/assistant/src/routing/catalogue.ts).
+
+| Priority | Provider | Key or console | Server variable | Access and limits |
+|---|---|---|---|---|
+| 1 | Google Gemini | [Open](https://aistudio.google.com/apikey) | `GOOGLE_GENERATIVE_AI_API_KEY` | [free](https://ai.google.dev/gemini-api/docs/pricing) · Check project quotas, geographic restrictions and data terms. |
+| 2 | Groq | [Open](https://console.groq.com/keys) | `GROQ_API_KEY` | [free](https://console.groq.com/docs/rate-limits) · Free plan limits vary by model and organisation. |
+| 3 | OpenRouter | [Open](https://openrouter.ai/settings/keys) | `OPENROUTER_API_KEY` | [free](https://openrouter.ai/docs/api-reference/limits) · Use the free router or a :free model. Requests can go to other inference providers. |
+| 4 | Z.ai | [Open](https://z.ai/manage-apikey/apikey-list) | `ZAI_API_KEY` | [free](https://docs.z.ai/guides/overview/pricing) · Select a Flash model listed at zero cost. FlashX is separate. |
+| 5 | Cloudflare Workers AI | [Open](https://dash.cloudflare.com/profile/api-tokens) | `CLOUDFLARE_API_TOKEN` | [free](https://developers.cloudflare.com/workers-ai/platform/pricing/) · 10,000 neurons per day shared across the account. Use Workers Free to stop at the allowance. |
+| 6 | SiliconFlow | [Open](https://cloud.siliconflow.com/account/ak) | `SILICONFLOW_API_KEY` | [free](https://docs.siliconflow.com/en/userguide/rate-limits/rate-limit-and-upgradation) · Select a zero-price chat model in the international console. Account limits apply. |
+| 7 | NVIDIA NIM | [Open](https://build.nvidia.com/explore/discover?modal=api-key) | `NVIDIA_API_KEY` | [development](https://build.nvidia.com/explore/discover) · Free endpoints for development. Check model licence. |
+| 8 | Cohere | [Open](https://dashboard.cohere.com/api-keys) | `COHERE_API_KEY` | [development](https://docs.cohere.com/v2/docs/rate-limits) · Trial key for evaluation, up to 1,000 calls per month with model limits. |
+| 9 | Cerebras | [Open](https://cloud.cerebras.ai/) | `CEREBRAS_API_KEY` | [trial](https://inference-docs.cerebras.ai/support/rate-limits) · Trial credits require a verified payment method and expire after 30 days. |
+| 10 | Alibaba Model Studio | [Open](https://modelstudio.console.alibabacloud.com/?tab=globalset#/apikey) | `DASHSCOPE_API_KEY` | [trial](https://www.alibabacloud.com/help/en/model-studio/new-free-quota) · Eligible new users only. Singapore endpoint. Enable free quota only and verify model expiry. |
+
+- **Google first.** Review the [Gemini terms](https://ai.google.dev/gemini-api/terms). Unpaid prompts may be reviewed or used to improve products. Paid access is required to serve users in the EEA, Switzerland or UK. Respect age and region restrictions.
+- Choose a free text model in the provider console. The settings require a model ID where there is no fixed suggestion. OpenRouter accepts `openrouter/free` or a `:free` suffix. Z.ai accepts the listed free Flash variants. For other vendors the user verifies the account and exact model. A paid account can bill automatically. For strict zero spend, enable hard provider caps and omit routes that cannot enforce them.
+- On Cloudflare, create a scoped Workers AI token and enter the account ID. On Cerebras, go to API Keys. Use Singapore credentials for Alibaba and switch on Free Quota Only. Leave trial and development entries off for production. Review model licenses, CORS and provider-specific support for streaming and tools.
+- Providers sharing a project or upstream service can share limits. Use independent approved providers. Never rotate keys to get around a project's cap.
+
+## Device setup
+
+Run the demo with `pnpm -C packages/assistant build` and `pnpm -C apps/demo dev` using an available TEST_PORT. Visit `/providers.html` on that loopback origin. Choose the settings icon, open **Get key**, sign in at the provider, create a restricted credential and paste it back into the password field. Confirm the allowance, enable the entry and save. Drag the grip or use Up and Down. Connect only accounts you control.
+
+The down arrow downloads a redacted environment template. The key icon requires confirmation and exports the enabled keys in plaintext. Keep that file private and outside version control. Use it only for a trusted server's environment. The one-line `ASSISTANT_ROUTES` array preserves enabled order, models and the Cloudflare account ID. Key names are fixed. Revoke exposed credentials.
+
+```tsx
+import '@jugaaadi/assistant/styles.css';
+import { createDevicePool } from '@jugaaadi/assistant/routing/device';
+import { ProviderSettings } from '@jugaaadi/assistant/routing/settings';
+
+const pool = await createDevicePool({ namespace: 'private-demo' });
+const transport = pool.transport();
+const settings = <ProviderSettings pool={pool} />;
+```
+
+Create one pool per account in the browser, outside React rendering. Supply its transport to chat and mount the settings only where intended. For knowledge or actions, pass the existing own-key transport settings to `pool.transport(options)`. Browser API requests go directly to providers and depend on their CORS policy. Use server mode for site-owned credentials. Browser keys use the Assistant IndexedDB vault with a non-exportable AES-GCM key. The browser origin can still access it. Isolate trusted local setup from untrusted scripts. See the [OWASP browser storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html). Preferences and cooldowns in local storage contain no credentials. Changing host, port or browser profile changes the storage origin.
+
+## Shared server
+
+```ts
+import { createServerPool, sqliteHealth } from '@jugaaadi/assistant/routing/server';
+import { createChatHandler } from '@jugaaadi/assistant/server';
+
+const pool = createServerPool({
+  state: sqliteHealth(db, 'website-owner'),
+  timeoutMs: 30000,
+  parallelPerProvider: 1,
+  onFailure: (id, health) => metrics.record(id, health.reason),
+});
+const handler = createChatHandler({ ...pool.chat, authorize, grounding, actions });
+const stop = pool.router.startWorker(next => status.set(next?.id));
+```
+
+Supply your synchronous SQLite connection, authentication, metrics, status and existing grounding options. Load the exported environment on the server. Create one pool per credential set at startup and share it across requests. The default server excludes trials and development endpoints unless explicitly opted in with `allowEvaluation`. Configure `routes` and a vault-backed `readKey` for other secret managers. For different permission groups use separate routes and scopes. Only public metadata may be returned to visitors.
+
+- The next-provider worker wakes on state changes, at a cooldown deadline and every 15 seconds for shared state. It checks local timestamps, never spends tokens probing models. Call `stop()` on shutdown. Selection rechecks current eligibility on each request, even with the worker off.
+- Each attempt reserves a provider slot. Run independent calls in parallel with `Promise.allSettled`. Once slots are occupied, another request tries the next provider. If none qualify the router returns an unavailable error and a retry time when known. Concurrency reservations are local to the pool. SQLite shares cooldowns across restarts and processes on the same database. Multi-host coordination needs a shared store and distributed leases.
+- The router tries a provider once per call. HTTP 429, server failures and timeouts move to the next eligible row. Retry-After and supported rate reset headers take precedence over bounded backoff. An estimated retry time is not a guaranteed account reset. A 402 without a reset waits for manual review. Fix credentials, permissions or model IDs after 401, 403 or 404. Call `pool.router.reset(id)` after remediation. Cancellation and invalid requests stop. A stream that already started cannot safely replay. Use only retry-safe model work inside `router.run`, and keep host side effects outside it.
+- Disable SDK retries above the router. Use `onRoute` for actual provider and model attribution. The composite model is named `assistant-router/auto`. Set an appropriate allowlist for each workload. A free text model may not support tools or images. Never send an action to the host without validation and confirmation.
+
+## Embedding setup
+
+1. Choose a multilingual embedder such as Harrier and a persistent SQLite file for a single server. The HTTP service should expose `GET /info` and `POST /v1/embeddings`. Put `EMBEDDINGS_BASE_URL` and `EMBEDDINGS_API_KEY` on the server. Chat credentials and embedding credentials are independent.
+2. Use `createHttpEmbedder` with the deployed model ID, the model-specific query prefix (`HARRIER_QUERY_PROMPT` for Harrier) and the service variable names. Pin revision, dimensions, prefixes and normalisation. Re-embed on any change to that identity. The gateway computes vectors. The application must sync the content into its vector store.
+3. Combine help entries and `actionDocuments(catalogue.rows)` for `startKnowledgeSync`. Use `sqliteVectors(db, entries, hash)` with a stable content hash. Keep the vector database on a persistent volume. On deploy inspect sync status and counts before enabling retrieval. Filter documents by access scope.
+4. Follow [action setup](../packages/assistant/README.md#finding-actions-by-meaning) for selection, retrieval and confirmation. The chat model reads the question, the embedder retrieves relevant tools and knowledge, and the chat model proposes an answer or action. The application validates, applies and reads the result back.
+
+## TODO
+
+- [x] Provider links, editable models, user consent, encrypted local keys, removal, priority and environment export.
+- [x] Shared health records, deadline worker, bounded retry, parallel slots, pre-output fallback and cancellation.
+- [x] Separate browser and server entry points, optional SQLite storage and demo.
+- [ ] Verify each operator-supplied key with a minimal opt-in prompt and record tool support, response headers and browser access. Recheck pricing before production.
+- [ ] Add scoped provider usage APIs where offered and distinguish reported balances from estimates. Include trend and cost reporting without prompt content.
+- [ ] Support provider-issued authorization flows where explicitly available. Keep manual key creation for other vendors.
+- [ ] Add distributed reservations for multiple web servers, per-tenant budgets, region rules and a provider capability matrix.
+- [ ] Exercise every allowed provider with multilingual tools, retrieval, midstream disconnects and billing caps before routing real traffic.

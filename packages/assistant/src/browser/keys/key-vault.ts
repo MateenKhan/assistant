@@ -9,24 +9,24 @@ export type KeyVaultSettings = {
   crypto?: Crypto;
 };
 
-export type MaskedKey = {
-  provider: ProviderId;
+export type MaskedKey<P extends string = ProviderId> = {
+  provider: P;
   lastFour: string;
   masked: string;
 };
 
-export type KeyVault = {
-  setKey(provider: ProviderId, apiKey: string): Promise<void>;
-  removeKey(provider: ProviderId): Promise<void>;
+export type KeyVault<P extends string = ProviderId> = {
+  setKey(provider: P, apiKey: string): Promise<void>;
+  removeKey(provider: P): Promise<void>;
   removeAll(): Promise<void>;
-  hasKey(provider: ProviderId): Promise<boolean>;
-  readKey(provider: ProviderId): Promise<string | null>;
-  savedProviders(): Promise<ProviderId[]>;
-  maskedKeys(): Promise<MaskedKey[]>;
-  defaultProvider(): Promise<ProviderId | null>;
-  setDefaultProvider(provider: ProviderId): Promise<void>;
-  preferredModel(provider: ProviderId): Promise<string | null>;
-  setPreferredModel(provider: ProviderId, model: string | null): Promise<void>;
+  hasKey(provider: P): Promise<boolean>;
+  readKey(provider: P): Promise<string | null>;
+  savedProviders(): Promise<P[]>;
+  maskedKeys(): Promise<MaskedKey<P>[]>;
+  defaultProvider(): Promise<P | null>;
+  setDefaultProvider(provider: P): Promise<void>;
+  preferredModel(provider: P): Promise<string | null>;
+  setPreferredModel(provider: P, model: string | null): Promise<void>;
 };
 
 type SealedKey = {
@@ -56,7 +56,7 @@ const DEFAULT_PROVIDER = 'defaultProvider';
 const MASK = '••••';
 const IV_BYTES = 12;
 
-function modelPref(provider: ProviderId): string {
+function modelPref(provider: string): string {
   return `model:${provider}`;
 }
 
@@ -78,6 +78,14 @@ function requireEnvironment(settings: KeyVaultSettings): { factory: IDBFactory; 
 }
 
 export function createKeyVault(settings: KeyVaultSettings = {}): KeyVault {
+  return createScopedVault(settings, PROVIDER_IDS, assertProviderId);
+}
+
+export function createScopedVault<P extends string>(
+  settings: KeyVaultSettings,
+  providers: readonly P[],
+  check: (id: P) => P,
+): KeyVault<P> {
   const databaseName = settings.databaseName ?? DEFAULT_KEY_VAULT_SETTINGS.databaseName;
   const minimumLength = settings.minimumKeyLength ?? DEFAULT_KEY_VAULT_SETTINGS.minimumKeyLength;
   const encoder = new TextEncoder();
@@ -112,7 +120,7 @@ export function createKeyVault(settings: KeyVaultSettings = {}): KeyVault {
     return masterKey;
   }
 
-  async function seal(provider: ProviderId, plain: string): Promise<SealedKey> {
+  async function seal(provider: P, plain: string): Promise<SealedKey> {
     const { crypto } = environment();
     const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
     const sealed = await crypto.subtle.encrypt(
@@ -123,7 +131,7 @@ export function createKeyVault(settings: KeyVaultSettings = {}): KeyVault {
     return { iv, sealed };
   }
 
-  async function unseal(provider: ProviderId, record: SealedKey): Promise<string | null> {
+  async function unseal(provider: P, record: SealedKey): Promise<string | null> {
     const { crypto } = environment();
     try {
       const plain = await crypto.subtle.decrypt(
@@ -137,25 +145,25 @@ export function createKeyVault(settings: KeyVaultSettings = {}): KeyVault {
     }
   }
 
-  async function readKey(provider: ProviderId): Promise<string | null> {
-    const checked = assertProviderId(provider);
+  async function readKey(provider: P): Promise<string | null> {
+    const checked = check(provider);
     const record = await environment().store.get<SealedKey>('secrets', checked);
     return record ? unseal(checked, record) : null;
   }
 
-  async function savedProviders(): Promise<ProviderId[]> {
+  async function savedProviders(): Promise<P[]> {
     const saved = new Set(await environment().store.keys('secrets'));
-    return PROVIDER_IDS.filter((provider) => saved.has(provider));
+    return providers.filter((provider) => saved.has(provider));
   }
 
   return {
     async setKey(provider, apiKey) {
-      const checked = assertProviderId(provider);
+      const checked = check(provider);
       const clean = cleanKey(apiKey, minimumLength);
       await environment().store.set('secrets', checked, await seal(checked, clean));
     },
     async removeKey(provider) {
-      await environment().store.remove('secrets', assertProviderId(provider));
+      await environment().store.remove('secrets', check(provider));
     },
     async removeAll() {
       const { store: db } = environment();
@@ -165,12 +173,12 @@ export function createKeyVault(settings: KeyVaultSettings = {}): KeyVault {
       masterKey = null;
     },
     async hasKey(provider) {
-      return (await environment().store.get('secrets', assertProviderId(provider))) !== undefined;
+      return (await environment().store.get('secrets', check(provider))) !== undefined;
     },
     readKey,
     savedProviders,
     async maskedKeys() {
-      const masked: MaskedKey[] = [];
+      const masked: MaskedKey<P>[] = [];
       for (const provider of await savedProviders()) {
         const key = await readKey(provider);
         if (key === null) continue;
@@ -186,13 +194,13 @@ export function createKeyVault(settings: KeyVaultSettings = {}): KeyVault {
       return match ?? saved[0] ?? null;
     },
     async setDefaultProvider(provider) {
-      await environment().store.set('prefs', DEFAULT_PROVIDER, assertProviderId(provider));
+      await environment().store.set('prefs', DEFAULT_PROVIDER, check(provider));
     },
     async preferredModel(provider) {
-      return (await environment().store.get<string>('prefs', modelPref(assertProviderId(provider)))) ?? null;
+      return (await environment().store.get<string>('prefs', modelPref(check(provider)))) ?? null;
     },
     async setPreferredModel(provider, model) {
-      const key = modelPref(assertProviderId(provider));
+      const key = modelPref(check(provider));
       const clean = model?.trim() ?? '';
       if (clean === '') await environment().store.remove('prefs', key);
       else await environment().store.set('prefs', key, clean);
