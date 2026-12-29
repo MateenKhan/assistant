@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { ModelListError, type ModelChoice } from './model-list';
+import { ModelDetails } from './ModelDetails';
 import { provider, validRoute } from './catalogue';
 import type { DevicePool, DeviceRow } from './device';
 
@@ -6,8 +8,63 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
   const form = useRef<HTMLFormElement>(null);
   const [problem, message] = useState('');
   const [busy, wait] = useState(false);
+  const [model, choose] = useState(row.model);
+  const [choices, setChoices] = useState<ModelChoice[]>([]);
+  const [enabled, setEnabled] = useState(row.enabled);
+  const [manual, setManual] = useState(false);
+  const [budget, setBudget] = useState<string>();
+  const [lookup, setLookup] = useState('');
+  const request = useRef<AbortController | null>(null);
   const info = provider(row.id);
   useEffect(() => { form.current?.scrollIntoView({ block: 'nearest' }); }, []);
+  useEffect(() => () => request.current?.abort(), []);
+
+  function resetLookup() {
+    request.current?.abort();
+    request.current = null;
+    setEnabled(false);
+    setBudget(undefined);
+    setChoices([]);
+    setLookup('');
+    message('');
+  }
+
+  async function discover() {
+    if (!form.current || busy) return;
+    const data = new FormData(form.current);
+    const key = String(data.get('secret') ?? '').trim();
+    const account = String(data.get('account') ?? '').trim();
+    const control = new AbortController();
+    request.current = control;
+    const timeout = setTimeout(() => control.abort(), 12000);
+    message('');
+    setBudget(undefined);
+    setChoices([]);
+    setLookup('Retrieving details…');
+    wait(true);
+    try {
+      const { choices: items, account: summary } = await pool.discover(row.id, key, account, control.signal);
+      if (request.current !== control) return;
+      setChoices(items);
+      setBudget(summary);
+      setManual(!items.length);
+      setLookup(items.length ? items.length + ' models found. Confirm the price and limits for your account.' : 'No compatible models returned. Enter the ID manually.');
+    } catch (error) {
+      if (request.current !== control) return;
+      setManual(true);
+      setLookup('');
+      message(error instanceof ModelListError ? error.message : control.signal.aborted
+        ? 'The provider took longer than 12 seconds. Retry or enter the model ID manually.'
+        : 'Could not reach the model list. Check your connection. If the provider blocks browser access, enter the ID manually.');
+    } finally {
+      clearTimeout(timeout);
+      if (request.current === control) {
+        request.current = null;
+        wait(false);
+      }
+    }
+  }
+
   async function save(remove = false) {
     if (busy || !form.current) return;
     const data = new FormData(form.current);
@@ -36,10 +93,29 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
       </header>
       <div>{info.terms}</div>
       <div><a href={info.keys} target="_blank" rel="noreferrer">Get key ↗</a> · <a href={info.limits} target="_blank" rel="noreferrer">Check limits ↗</a></div>
-      <label>API key<input name="secret" type="password" autoComplete="off" data-testid="provider-secret" required={!row.saved} placeholder={row.saved ? 'Saved · leave blank to keep' : 'Paste your key here'} /></label>
-      {row.id === 'cloudflare' && <label>Account ID<input name="account" data-testid="provider-account" defaultValue={row.account} /></label>}
-      <label>Model ID<input name="model" data-testid="provider-model" defaultValue={row.model} placeholder="Copy the model ID from the provider" /></label>
-      <label><input type="checkbox" name="enabled" data-testid="enable-provider" defaultChecked={row.enabled} /> I verified the price and allowance and permit this provider to receive requests.</label>
+      <label>API key<input name="secret" type="password" autoComplete="off" data-testid="provider-secret" readOnly={busy} onChange={resetLookup} required={!row.saved} placeholder={row.saved ? 'Saved · leave blank to keep' : 'Paste your key here'} /></label>
+      {row.id === 'cloudflare' && <label>Account ID<input name="account" data-testid="provider-account" readOnly={busy} onChange={resetLookup} defaultValue={row.account} /></label>}
+      <div className="ap-model">
+        <header>
+          <strong>Model</strong>
+          <button type="button" className="ap-retrieve" data-testid="load-models" disabled={busy} onClick={() => void discover()}>↻ Retrieve details</button>
+        </header>
+        {choices.length && !manual ? (
+          <select name="model" data-testid="provider-model" aria-label="Model" value={model} disabled={busy}
+            onChange={event => {
+              if (event.target.value === '*') setManual(true);
+              else { choose(event.target.value); setEnabled(false); }
+            }}>
+            {!model && <option value="">Choose a model</option>}
+            {model && !choices.some(item => item.id === model) && <option value={model}>{model} · not listed</option>}
+            {choices.map(item => <option key={item.id} value={item.id}>{item.label === item.id ? item.id : item.label + ' · ' + item.id}</option>)}
+            <option value="*">Enter a model ID manually…</option>
+          </select>
+        ) : <input name="model" aria-label="Model ID" data-testid="provider-model" readOnly={busy} value={model} onChange={event => { choose(event.target.value); setEnabled(false); setManual(true); }} placeholder="Retrieve details or enter an ID" />}
+        <small role="status">{lookup || 'Use the key to list models without sending a chat prompt.'}</small>
+        {choices.length > 0 && <ModelDetails id={row.id} choice={choices.find(item => item.id === model)} budget={budget} />}
+      </div>
+      <label><input type="checkbox" name="enabled" data-testid="enable-provider" checked={enabled} onChange={event => setEnabled(event.target.checked)} disabled={busy} /> I've checked the price and usage limits. Allow this provider to receive requests.</label>
       {problem && <div role="alert">{problem}</div>}
       <header>
         <small>Saved on this device</small>

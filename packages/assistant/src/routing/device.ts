@@ -1,3 +1,4 @@
+import { retrieveDetails } from './model-list';
 import { createScopedVault, type KeyVaultSettings } from '../browser/keys/key-vault';
 import { createOwnKeyTransport, type OwnKeyTransportSettings } from '../browser/keys/own-key-transport';
 import { PAID_PROVIDERS, PROVIDERS, type Provider, provider, validRoute, type ProviderId, type Route } from './catalogue';
@@ -132,6 +133,11 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     };
   }
 
+  async function discover(id: ProviderId, key: string, account: string | undefined, signal: AbortSignal) {
+    if (!entries.some(entry => entry.id === id)) throw new Error('Invalid tier');
+    return retrieveDetails(id, key.trim() || await vault.readKey(id) || '', account, signal, options.fetch);
+  }
+
   function probe(row: Route, instructions: string, prompt: string, signal: AbortSignal) {
     return probeModel(router, { ...options, device: true, readKey: vault.readKey }, row, instructions, prompt, signal);
   }
@@ -143,5 +149,5 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     persist([...sorted, ...list.filter(item => !sorted.includes(item))]);
   }
 
-  return { tier, storage, name, probe, prioritize, router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
+  return { tier, storage, name, discover, probe, prioritize, router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
 }
