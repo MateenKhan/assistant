@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { readSelection, type ChatSelection, type SelectionInput } from '../../actions/selection';
 import { Chip } from '../../ui/Chip';
 import { IconButton } from '../../ui/IconButton';
 import { appendWords } from './append-words';
@@ -15,6 +16,7 @@ import {
 import { kindsTaken } from './file-check';
 import { MentionList } from './MentionList';
 import { mentionAt, searchMentions } from './mention-query';
+import { ProviderControl, type ProviderControlInput } from './ProviderControl';
 import { ModelLine } from './ModelLine';
 import type { AttachmentsApi } from './use-attachments';
 import { useChatWords } from '../../chat-language/use-chat-words';
@@ -26,11 +28,13 @@ import './composer.css';
 import '../window/window-tokens.css';
 import './composer-window.css';
 
-export type ComposerMessage = { text: string; attachments: readonly Attachment[]; mentions: readonly MentionItem[] };
+export type ComposerMessage = { selection?: ChatSelection; text: string; attachments: readonly Attachment[]; mentions: readonly MentionItem[] };
 
 export type LastAnswer = { id: string; text: string; done: boolean };
 
 export type ComposerProps = {
+  selection?: SelectionInput;
+  providerControl?: ProviderControlInput;
   settings: ComposerSettings;
   busy: boolean;
   attachments: AttachmentsApi;
@@ -66,6 +70,8 @@ type KeyAction = (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
 
 export function Composer({
   settings: given,
+  selection,
+  providerControl,
   busy,
   attachments,
   onSend,
@@ -156,7 +162,9 @@ export function Composer({
 
   const sendText = (text: string): void => {
     if (busy || (text === '' && attachments.attachments.length === 0)) return;
-    onSend({ text, attachments: attachments.attachments, mentions: chosen });
+    const item = readSelection(selection?.item);
+    if (selection && !item) throw new Error('Invalid chat selection');
+    onSend({ text, ...(item ? { selection: item } : {}), attachments: attachments.attachments, mentions: chosen });
     setDraft(EMPTY_DRAFT);
     setChosen([]);
     attachments.clear();
@@ -351,6 +359,14 @@ export function Composer({
           />
         ) : null}
         {listening ? <VoiceBox voice={voice} barEveryMs={settings.barEveryMs} data-testid={`${testId}-voice`} /> : null}
+        {selection ? (
+            <div className="assistant-composer-selection" role="status" title={selection.item.name}>
+              <Chip label={selection.item.name} data-testid={testId + '-selection'} onRemove={() => {
+                selection.onClear(selection.item);
+                field.current?.focus();
+              }} />
+            </div>
+        ) : null}
         <div className="assistant-composer-field" hidden={listening}>
           {listOpen ? (
             <MentionList id={listId} items={shown} active={active} onChoose={choose} data-testid={`${testId}-mentions`} />
@@ -410,6 +426,7 @@ export function Composer({
             <IconButton icon={windowLook ? 'arrow-up' : 'send'} tone="accent" aria-label={settings.sendLabel} data-testid={`${testId}-send`} onPress={send} />
           )}
         </div>
+        {providerControl ? <ProviderControl value={providerControl} data-testid={testId + '-provider'} /> : null}
       </div>
       {model && !windowLook ? <ModelLine model={model} creditWord={settings.creditWord} data-testid={`${testId}-model`} /> : null}
     </div>

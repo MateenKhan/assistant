@@ -1,4 +1,5 @@
 import { createOpenAI } from '@ai-sdk/openai';
+import { planHeaders } from '../provider-usage';
 import { RESOURCE } from './oauth';
 
 type Item = { type?: string; role?: string; content?: string | Array<{ text?: string }> };
@@ -59,7 +60,9 @@ function checkedStream(response: Response): Response {
       if (!complete) throw new Error('ChatGPT stream closed before completion');
     },
   }));
-  return new Response(stream, { headers: { 'content-type': 'text/event-stream' } });
+  const headers = planHeaders(response.headers);
+  headers.set('content-type', 'text/event-stream');
+  return new Response(stream, { headers });
 }
 
 export type PlanModel = { slug: string; displayName: string };
@@ -97,7 +100,7 @@ export function planApi(access: (clientId: string) => Promise<string>) {
         const response = await request(clientId, 'responses', { method: 'POST', body: JSON.stringify(body), signal: init.signal });
         if (response.ok) return checkedStream(response);
         await response.body?.cancel();
-        return Response.json({ error: { message: 'ChatGPT plan request failed', type: 'plan_error' } }, { status: response.status });
+        return Response.json({ error: { message: 'ChatGPT plan request failed', type: 'plan_error' } }, { status: response.status, headers: planHeaders(response.headers) });
       },
     }).responses(modelId);
   }

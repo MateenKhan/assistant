@@ -1,4 +1,5 @@
 import { isStepCount, streamText, type ModelMessage, type SystemModelMessage, type ToolSet } from 'ai';
+import { errorReset, providerLimits, type ProviderLimit } from '../../provider-usage';
 import type { ToolCall } from '../../actions/action-types';
 import type { CallUsage } from '../call-gate';
 import { classifyProviderError, type ClassifiedError } from '../errors/classify';
@@ -8,6 +9,7 @@ import { safeLine, type ChatLogger } from './safe-log';
 
 export type ChainRequest = {
   links: readonly ReadyLink[];
+  exposeProviderLimits?: boolean;
   system: string | SystemModelMessage;
   messages: ModelMessage[];
   tools?: ToolSet;
@@ -19,17 +21,18 @@ export type ChainRequest = {
 };
 
 export type ChainOutcome =
-  | { kind: 'ok'; link: ReadyLink; usage: CallUsage; toolCalls: ToolCall[] }
-  | { kind: 'failed'; error: ClassifiedError }
+  | { kind: 'ok'; link: ReadyLink; usage: CallUsage; limits?: ProviderLimit[]; toolCalls: ToolCall[] }
+  | { kind: 'failed'; error: ClassifiedError; resetsAt?: string }
   | { kind: 'aborted' };
 
-type Attempt = { failure?: unknown; sentText: boolean; usage: CallUsage; toolCalls: ToolCall[] };
+type Attempt = { failure?: unknown; sentText: boolean; usage: CallUsage; limits?: ProviderLimit[]; toolCalls: ToolCall[] };
 
 type StreamPart = {
   type: string;
   text?: unknown;
   error?: unknown;
   totalUsage?: unknown;
+  response?: { headers?: Record<string, string> };
   toolCallId?: unknown;
   toolName?: unknown;
   input?: unknown;
@@ -78,6 +81,9 @@ async function* attemptLink(link: ReadyLink, request: ChainRequest): AsyncGenera
       } else if (part.type === 'tool-call') {
         const call = toolCallOf(part);
         if (call) attempt.toolCalls.push(call);
+      } else if (part.type === 'finish-step' && request.exposeProviderLimits) {
+        const limits = providerLimits(part.response?.headers);
+        if (limits.length) attempt.limits = limits;
       } else if (part.type === 'finish') {
         attempt.usage = readUsage(part.totalUsage);
       }
@@ -100,11 +106,14 @@ export async function* streamAlongChain(request: ChainRequest): AsyncGenerator<C
     yield { type: 'model', provider: link.row.id, model: link.modelId };
     const attempt = yield* attemptLink(link, request);
     if (request.signal.aborted) return { kind: 'aborted' };
-    if (attempt.failure === undefined) return { kind: 'ok', link, usage: attempt.usage, toolCalls: attempt.toolCalls };
+    if (attempt.failure === undefined) return { kind: 'ok', link, usage: attempt.usage, ...(attempt.limits && { limits: attempt.limits }), toolCalls: attempt.toolCalls };
     const classified = classifyProviderError(attempt.failure);
     request.log(safeLine(describeFailure(link, classified, attempt.failure), secrets));
     const next = request.links[index + 1];
-    if (attempt.sentText || !classified.retryable || !next) return { kind: 'failed', error: classified };
+    if (attempt.sentText || !classified.retryable || !next) {
+      const resetsAt = request.exposeProviderLimits ? errorReset(attempt.failure) : undefined;
+      return { kind: 'failed', error: classified, ...(resetsAt && { resetsAt }) };
+    }
     yield { type: 'failover', from: link.row.id, to: next.row.id, reason: classified.code };
   }
   return { kind: 'failed', error: { code: 'provider_down', retryable: false } };

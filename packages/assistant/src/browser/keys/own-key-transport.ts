@@ -1,5 +1,7 @@
 import type { LanguageModel, ModelMessage, ToolSet } from 'ai';
 import { eventForCalls } from '../../actions/action-event';
+import { errorReset, providerLimits, type ProviderLimit } from '../../provider-usage';
+import { bindSelection, readSelection, selectedRows, selectionPrompt } from '../../actions/selection';
 import { resolveActionSettings } from '../../actions/action-rows';
 import type { ActionRow, ActionSettings, ToolCall } from '../../actions/action-types';
 import { renderActionsPrompt } from '../../actions/prompt-section';
@@ -21,7 +23,7 @@ import { assertProviderId, type ProviderId } from './providers';
 
 export type StreamPart =
   | { type: 'text'; delta: string }
-  | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | { type: 'usage'; inputTokens: number; outputTokens: number; limits?: ProviderLimit[] }
   | { type: 'tool-call'; call: ToolCall }
   | { type: 'length' }
   | { type: 'error'; error: unknown };
@@ -84,13 +86,16 @@ async function* streamWithAiSdk(request: StreamRequest): AsyncIterable<StreamPar
     maxRetries: 0,
     onError: () => undefined,
   });
+  let limits: ProviderLimit[] = [];
   for await (const part of result.fullStream) {
     if (part.type === 'text-delta') yield { type: 'text', delta: part.text };
     else if (part.type === 'tool-call') yield { type: 'tool-call', call: { toolCallId: part.toolCallId, toolName: part.toolName, input: part.input } };
+    else if (part.type === 'finish-step') limits = providerLimits(part.response.headers);
     else if (part.type === 'finish') {
       if (part.finishReason === 'length') yield { type: 'length' };
       yield {
         type: 'usage',
+        ...(limits.length && { limits }),
         inputTokens: part.totalUsage.inputTokens ?? 0,
         outputTokens: part.totalUsage.outputTokens ?? 0,
       };
@@ -184,8 +189,8 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
   const run = settings.run ?? streamWithAiSdk;
   const device = settings.device ?? deviceByPointer;
   const earlierFiles = settings.earlierFiles ?? EARLIER_FILES;
-  const actions = resolveActions(settings.actions);
-  const makeCards = settings.makeCards ? makeCardsSettings(settings.makeCards, actions?.names) : null;
+  const registered = resolveActions(settings.actions);
+  const makeCards = settings.makeCards ? makeCardsSettings(settings.makeCards, registered?.names) : null;
   const systemNow = (): string | undefined => (typeof settings.system === 'function' ? settings.system() : settings.system);
 
   async function* cardsWithoutKey(ground: Ground, messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
@@ -212,6 +217,10 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
 
   async function* answer(messages: ChatMessage[], options: SendOptions): AsyncIterable<ChatEvent> {
     try {
+      const item = readSelection(options.selection);
+      if (options.selection !== undefined && !item) throw new Error('Invalid chat selection');
+      const rows = selectedRows(registered?.rows ?? [], item);
+      const actions = rows.length === registered?.rows.length ? registered : resolveActions({ rows, settings: registered?.settings });
       const wanted = mediaWanted(messages, earlierFiles);
       const chosen = await models.fromVault(chosenProvider(options), options.model, wanted);
       if (!chosen) {
@@ -241,7 +250,7 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       if (reply) yield { type: 'sources', sources: reply.sources };
       if (reply?.answerCards) yield { type: 'cards', cards: reply.answerCards };
       yield { type: 'model', provider: chosen.provider, model: chosen.modelId };
-      const system = joinSystem(options.system ?? systemNow(), reply?.system, actions?.prompt, makeCards ? makeCardsPrompt(makeCards) : undefined);
+      const system = joinSystem(options.system ?? systemNow(), reply?.system, actions?.prompt, selectionPrompt(item, rows), makeCards ? makeCardsPrompt(makeCards) : undefined);
       const maker = await cardMakerFor(makeCards);
       const tools = actions || maker ? { ...(await toolsFor(actions)), ...maker?.tools } : undefined;
       const cap = reply ? reply.maxOutputTokens : settings.maxOutputTokens;
@@ -270,7 +279,8 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       });
       for await (const part of parts) {
         if (part.type === 'error') {
-          yield { type: 'error', code: codeFor(part.error, options.signal) };
+          const resetsAt = errorReset(part.error);
+          yield { type: 'error', code: codeFor(part.error, options.signal), ...(resetsAt && { resetsAt }) };
           return;
         }
         if (part.type === 'length') continue;
@@ -285,7 +295,10 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
       }
       yield* cardsMade();
       const proposed = actions ? eventForCalls(actions.rows, actions.settings, calls) : null;
-      if (proposed) yield proposed;
+      if (proposed?.type === 'proposal' && item) {
+        const proposal = bindSelection(proposed.proposal, item);
+        yield proposal ? { type: 'proposal', proposal } : { type: 'refused', refusals: ['Action unavailable for this selection.'] };
+      } else if (proposed) yield proposed;
     } catch (error) {
       yield { type: 'error', code: codeFor(error, options.signal) };
     }
@@ -296,5 +309,5 @@ export function createOwnKeyTransport(models: BrowserModelFactory, settings: Own
     yield { type: 'done' };
   }
 
-  return { reads: { blobs: true, changes: actions !== null }, send };
+  return { reads: { blobs: true, changes: registered !== null }, send };
 }

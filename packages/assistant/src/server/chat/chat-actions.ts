@@ -1,3 +1,4 @@
+import { bindSelection, type ChatSelection } from '../../actions/selection';
 import type { ToolSet } from 'ai';
 import { eventForCalls } from '../../actions/action-event';
 import { resolveActionSettings } from '../../actions/action-rows';
@@ -14,6 +15,7 @@ export type ChatActions = {
 };
 
 export type ResolvedChatActions = {
+  selection?: ChatSelection;
   rows: readonly ActionRow[];
   settings: ActionSettings;
   tools: ToolSet;
@@ -37,5 +39,8 @@ export function actionEvent(
   hostTools: ToolSet | undefined,
 ): ChatEvent | null {
   const mine = calls.filter((call) => !(hostTools && Object.hasOwn(hostTools, call.toolName)));
-  return eventForCalls(actions.rows, actions.settings, mine);
+  const event = eventForCalls(actions.rows, actions.settings, mine);
+  if (event?.type !== 'proposal' || !actions.selection) return event;
+  const proposal = bindSelection(event.proposal, actions.selection);
+  return proposal ? { type: 'proposal', proposal } : { type: 'refused', refusals: ['Action unavailable for this selection.'] };
 }

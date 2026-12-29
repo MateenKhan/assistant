@@ -38,6 +38,7 @@ export type ChatAbout = 'yes' | 'no' | 'unsure';
 export type ChatHistorySent = 'none' | 'whole' | 'notes';
 
 export type ChatUsageDetails = {
+  limits?: readonly import('./provider-usage').ProviderLimit[];
   provider?: string;
   model?: string;
   cacheReadTokens?: number;

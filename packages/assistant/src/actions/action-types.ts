@@ -1,3 +1,5 @@
+import type { ChatSelection } from './selection';
+
 export type JsonType = 'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array' | 'null';
 
 export type JsonSchema = {
@@ -27,6 +29,8 @@ export type JsonSchema = {
 export type ActionArgs = Record<string, unknown>;
 
 export type ActionRow = {
+  /* keep: Omit this action until the host attaches an item that allows it. */
+  requiresSelection?: boolean;
   name: string;
   description: string;
   parameters: JsonSchema;
@@ -36,6 +40,7 @@ export type ActionRow = {
 };
 
 export type Change = {
+  selection?: ChatSelection;
   id: string;
   action: string;
   args: ActionArgs;

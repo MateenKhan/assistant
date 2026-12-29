@@ -1,3 +1,4 @@
+import { readSelection, type ChatSelection } from '../../actions/selection';
 import type { ModelMessage } from 'ai';
 import type { ChatNotePage } from '../../chat-events';
 import type { ChatAbout } from '../../chat-events';
@@ -14,6 +15,7 @@ export type ChatTurn = {
 };
 
 export type ChatBody = {
+  selection?: ChatSelection;
   messages: ChatTurn[];
   context?: string;
   query?: string;
@@ -50,6 +52,11 @@ export function parseChatBody(value: unknown, maxTurns: number): ChatBody | null
   if (body.context !== undefined && typeof body.context !== 'string') return null;
   const query = givenQuery(body.query);
   const parsed: ChatBody = { messages: body.messages.map(plainTurn), context: body.context };
+  if (body.selection !== undefined) {
+    const item = readSelection(body.selection);
+    if (!item || body.summary === true) return null;
+    parsed.selection = item;
+  }
   if (query !== null) parsed.query = query;
   if (Array.isArray(body.notes)) parsed.notes = body.notes.slice(-MAX_RAW_NOTES);
   if (typeof body.lastAnswerAt === 'number' && Number.isFinite(body.lastAnswerAt)) parsed.lastAnswerAt = body.lastAnswerAt;

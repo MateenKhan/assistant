@@ -1,4 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import { bindSelection, readSelection, type ChatSelection } from '../../actions/selection';
 import type { Proposal } from '../../actions/action-types';
 import type { AnswerCard } from '../../card-data/answer-card';
 import type { ChatErrorCode, ChatEvent, ChatNoticeReason, ChatSource } from '../../chat-events';
@@ -33,7 +34,7 @@ export type PanelMessage = {
 
 export type PanelNotice = { reason: ChatNoticeReason; text: string; suggestions?: readonly string[] };
 
-export type ParseWithoutAI = (text: string) => Proposal | null;
+export type ParseWithoutAI = (text: string, selection?: ChatSelection) => Proposal | null;
 
 export type AskReason = 'send' | 'retry' | 'edit';
 
@@ -53,6 +54,7 @@ export type ConversationOptions = {
 export type ConversationProblem = { code: ChatErrorCode; resetsAt?: string };
 
 export type OutgoingMessage = {
+  selection?: ChatSelection;
   text: string;
   attachments?: readonly string[];
   mentions?: readonly string[];
@@ -66,6 +68,7 @@ export type ConversationState = {
   status: ConversationStatus;
   problem: ConversationProblem | null;
   model: { provider: string; model: string } | null;
+  usage?: Extract<ChatEvent, { type: 'usage' }> | null;
   send: (message: OutgoingMessage) => Promise<void>;
   stop: () => void;
   retryLast: () => Promise<void>;
@@ -197,14 +200,22 @@ type EventHandler = (event: never, set: Setter, get: Getter, at: number) => void
 const EVENT_HANDLERS: {
   [K in ChatEvent['type']]: (event: Extract<ChatEvent, { type: K }>, set: Setter, get: Getter, at: number) => void;
 } = {
-  model: (event, set) => set({ model: { provider: event.provider, model: event.model } }),
+  model: (event, set, get) => {
+    const last = get().model;
+    set({ model: { provider: event.provider, model: event.model },
+      ...(last?.provider === event.provider && last.model === event.model ? {} : { usage: null }) });
+  },
   text: (event, set, get) => {
     const streaming = get().streaming;
     if (!streaming) return;
     set({ status: 'streaming', streaming: { ...streaming, content: streaming.content + event.delta } });
   },
   failover: () => undefined,
-  usage: () => undefined,
+  usage: (event, set, get) => {
+    const last = get().model;
+    const model = event.provider && event.model ? { provider: event.provider, model: event.model } : last;
+    set({ usage: event, model });
+  },
   error: (event, set, get) => {
     if (event.code === 'aborted') return settle(set, get, { status: 'idle' });
     const problem = event.resetsAt === undefined ? { code: event.code } : { code: event.code, resetsAt: event.resetsAt };
@@ -260,6 +271,8 @@ type Running = { controller: AbortController; questionId: string };
 export function createConversationStore(transport: ChatTransport, options: ConversationOptions = {}): StoreApi<ConversationState> {
   let running: Running | null = null;
   const now = options.now ?? Date.now;
+  // keep: Only live turns can retry with the original reference. Do not inject it into later turns.
+  const selections = new WeakMap<PanelMessage, ChatSelection>();
 
   function settled(questionId: string, stopped: boolean, withoutModel = false): void {
     options.observe?.({ kind: 'settled', questionId, stopped, withoutModel, at: now() });
@@ -288,13 +301,19 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       set({ messages: history, status: 'sending', problem: null, streaming: { id: nextId(), role: 'assistant', content: '', at: now() } });
       const report = (event: ChatEvent): void => options.observe?.({ kind: 'event', questionId: question.id, event, at: now() });
       try {
-        const sendOptions = { ...options.sendExtras?.(), signal: mine.controller.signal };
+        const item = selections.get(question);
+        const sendOptions = { ...options.sendExtras?.(), ...(item ? { selection: item } : {}), signal: mine.controller.signal };
         const extras = filesToSend(question).length > 0 ? await withFiles(question, transport.reads) : question.pages?.length ? { pages: question.pages } : {};
         if (running !== mine) return;
         for await (const event of transport.send(toWire(history, extras, transport.reads), sendOptions)) {
           if (running !== mine) return;
-          handle(event, set, get, now());
-          report(event);
+          let checked = event;
+          if (event.type === 'proposal' && item) {
+            const proposal = bindSelection(event.proposal, item);
+            checked = proposal ? { type: 'proposal', proposal } : { type: 'refused', refusals: ['Action unavailable for this selection.'] };
+          }
+          handle(checked, set, get, now());
+          report(checked);
           if (event.type === 'done' || event.type === 'error') break;
         }
         if (running === mine && get().streaming) settle(set, get, { status: 'idle' });
@@ -312,7 +331,9 @@ export function createConversationStore(transport: ChatTransport, options: Conve
     }
 
     function ask(history: readonly PanelMessage[], message: PanelMessage, reason: AskReason): Promise<void> {
-      const understood = options.parseWithoutAI?.(message.content) ?? null;
+      const item = selections.get(message);
+      const local = options.parseWithoutAI?.(message.content, item);
+      const understood = local && bindSelection(local, item);
       if (!understood) return run([...history, message], reason);
       halt();
       options.observe?.({ kind: 'asked', question: message, reason, at: now() });
@@ -348,6 +369,11 @@ export function createConversationStore(transport: ChatTransport, options: Conve
           ...(outgoing.mentions?.length ? { mentions: outgoing.mentions } : {}),
           ...(outgoing.pages?.length ? { pages: outgoing.pages } : {}),
         };
+        if (outgoing.selection !== undefined) {
+          const item = readSelection(outgoing.selection);
+          if (!item) throw new Error('Invalid chat selection');
+          selections.set(message, item);
+        }
         return ask(get().messages, message, 'send');
       },
       stop: () => {
@@ -362,7 +388,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       retryLast: () => again(get().messages.length - 1),
       clear: () => {
         halt();
-        set({ messages: [], streaming: null, status: 'idle', problem: null });
+        set({ messages: [], streaming: null, status: 'idle', problem: null, model: null, usage: null });
       },
       editQuestion: (messageId, text) => {
         const messages = get().messages;
@@ -370,6 +396,8 @@ export function createConversationStore(transport: ChatTransport, options: Conve
         if (index < 0) return Promise.resolve();
         const original = messages[index]!;
         const message: PanelMessage = { ...original, id: nextId(), content: text, at: now(), editedFrom: original.id };
+        const item = selections.get(original);
+        if (item) selections.set(message, item);
         return ask(messages.slice(0, index), message, 'edit');
       },
       answerAgain: (messageId) => again(get().messages.findIndex((message) => message.id === messageId)),

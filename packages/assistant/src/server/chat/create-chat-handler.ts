@@ -10,6 +10,7 @@ import { readyLinks, type ChainLink, type ChatProvider, type ReadyLink } from '.
 import { PROVIDER_ROWS } from '../providers/registry';
 import { admitChatRequest, type Authorize, type ChatAccess, type ChatIdentity } from './access';
 import { contextBlock, toModelMessages, type ChatBody } from './body';
+import { selectedRows, selectionPrompt } from '../../actions/selection';
 import { actionEvent, resolveChatActions, type ChatActions, type ResolvedChatActions } from './chat-actions';
 import { CHAT_FILE_DEFAULTS, readFiles, withFiles, type ChatFile, type ChatFileLimits } from './chat-files';
 import { SSE_HEADERS, type ChatEvent } from './events';
@@ -57,6 +58,8 @@ export type ChatHandlerOptions = {
   tools?: ToolSet;
   actions?: ChatActions;
   providers?: readonly ChatProvider[];
+  /* keep: Only enable for a private provider account. Shared platform limits stay server-side by default. */
+  exposeProviderLimits?: boolean;
   offTopicRule?: boolean;
   fenceUserText?: boolean;
   maxRetriesPerProvider?: number;
@@ -82,6 +85,7 @@ const DEFAULTS = {
   chatAccess: 'signed-in',
   gate: OPEN_GATE,
   providers: PROVIDER_ROWS,
+  exposeProviderLimits: false,
   offTopicRule: true,
   fenceUserText: true,
   maxRetriesPerProvider: 0,
@@ -96,7 +100,7 @@ async function buildSystem(settings: Settings, parts: Parts, identity: ChatIdent
   const source = settings.systemPrompt;
   const base = typeof source === 'function' ? await source({ identity, context: body.context }) : source;
   const ruled = settings.offTopicRule ? withOffTopicRule(base) : base;
-  const withActions = [ruled, actions?.prompt, maker?.prompt].filter((section) => section !== undefined).join('\n\n');
+  const withActions = [ruled, actions?.prompt, selectionPrompt(body.selection, actions?.rows ?? []), maker?.prompt].filter((section) => section !== undefined).join('\n\n');
   if (!memory) return withActions + contextBlock(body.context);
   return `${withActions}\n\n${memoryRules(grounding?.appName ?? null, ANSWER_RULES, grounding?.scopeRule ?? null)}`.trim();
 }
@@ -239,7 +243,7 @@ async function* finishEvents(
     const usage = totalOf(outcome.usage, meter);
     if (meter) meter.settled = true;
     const credits = await chargeCall(settings, identity, outcome.link, usage, secrets);
-    yield { type: 'usage', ...usage, credits, ...usageDetails(outcome.link, timing, started.firstWordAt, closing, now) };
+    yield { type: 'usage', ...usage, ...(outcome.limits && { limits: outcome.limits }), credits, ...usageDetails(outcome.link, timing, started.firstWordAt, closing, now) };
     yield { type: 'done' };
   } finally {
     await settle(settings, identity, meter, secrets);
@@ -345,7 +349,7 @@ async function summarise(settings: Settings, memory: ChatMemory, asked: Omit<Ask
 async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<Response> {
   const { actions, grounding, memory, maker } = parts;
   const { identity, body, links, first, secrets, question, meter, startedAt, files } = asked;
-  const plain = files.length === 0;
+  const plain = files.length === 0 && !body.selection;
   const reads = meter ? readOptionsOf(grounding, memory, parts.files !== null) : undefined;
   const controller = linkAbort(asked.request);
   const name = linkName(first);
@@ -382,6 +386,7 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
     messages: withFiles(turn ? turn.messages : toModelMessages(body, settings.fenceUserText), files),
     tools: actions || maker ? { ...settings.tools, ...actions?.tools, ...maker?.tools } : settings.tools,
     signal: controller.signal,
+    exposeProviderLimits: settings.exposeProviderLimits,
     maxRetriesPerProvider: settings.maxRetriesPerProvider,
     maxSteps: settings.maxSteps,
     maxOutputTokens,
@@ -390,7 +395,10 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
   const started = await startChain(chain);
   if (finding?.kind === 'answer') started.buffered.unshift({ type: 'sources', sources: turn ? turn.sources : finding.sources }, ...cards);
   if (started.outcome?.kind === 'failed' || started.outcome?.kind === 'aborted') await settle(settings, identity, meter, secrets);
-  if (started.outcome?.kind === 'failed') return jsonResponse(502, { code: 'provider_error' });
+  if (started.outcome?.kind === 'failed') {
+    const { resetsAt } = started.outcome;
+    return resetsAt ? jsonResponse(429, { code: 'rate_limited', resetsAt }) : jsonResponse(502, { code: 'provider_error' });
+  }
   if (started.outcome?.kind === 'aborted') return jsonResponse(499, { code: 'client_closed' });
   const timing: Timing = maxOutputTokens === undefined ? { startedAt } : { startedAt, maxOutputTokens };
   const known = finding?.kind === 'answer' ? { pages: finding.pages, picked: finding.answerCards } : { pages: [], picked: [] };
@@ -406,6 +414,13 @@ async function handle(settings: Settings, parts: Parts, request: Request): Promi
   const admission = await admitChatRequest(settings, request);
   if (admission.kind === 'refused') return admission.response;
   const { identity, body } = admission;
+  if (parts.actions) {
+    const rows = selectedRows(parts.actions.rows, body.selection);
+    if (body.selection || rows.length !== parts.actions.rows.length) {
+      const scoped = rows.length ? resolveChatActions({ rows, settings: parts.actions.settings }) : null;
+      parts = { ...parts, actions: scoped ? { ...scoped, selection: body.selection } : null };
+    }
+  }
   const links = readyLinks(settings.chain, settings.providers);
   const first = links[0];
   if (!first) return jsonResponse(503, { code: 'not_configured' });

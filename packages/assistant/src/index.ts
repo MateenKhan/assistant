@@ -184,6 +184,9 @@ export { PANEL_DEFAULTS, PANEL_LABELS, resolvePanelSettings } from './chat/panel
 export type { PanelChangesInput, RenderChanges } from './chat/panel/PanelChanges';
 
 export { ChatResizeHandle, type ChatResizeOptions } from './chat/window/ChatResizeHandle';
+export { ProviderLogo, ProviderControl, type ProviderControlInput } from './chat/composer/ProviderControl';
+export { providerLimits, type ProviderLimit, type ProviderUsage } from './provider-usage';
+export { readSelection, selectionAllows, type ChatSelection, type SelectionInput } from './actions/selection';
 export { usePaneSize, type PaneSizeOptions, type PaneHandle, type PaneAxis } from './use-pane-size';
 export type { ChatWindowProps, UndoAction } from './chat/window/ChatWindow';
 export { ChatWindow } from './chat/window/ChatWindow';

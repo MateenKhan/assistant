@@ -51,10 +51,11 @@ function failureCode(signal: AbortSignal | undefined): ChatErrorCode {
   return online ? 'network' : 'offline';
 }
 
-type BodyFields = Pick<SendOptions, 'notes' | 'lastAnswerAt' | 'summary' | 'language' | 'files' | 'pinned'>;
+type BodyFields = Pick<SendOptions, 'selection' | 'notes' | 'lastAnswerAt' | 'summary' | 'language' | 'files' | 'pinned'>;
 
 function memoryFields(options: SendOptions): BodyFields {
   const fields: BodyFields = {};
+  if (options.selection && !options.summary) fields.selection = options.selection;
   if (options.files !== undefined) fields.files = options.files;
   if (options.pinned !== undefined) fields.pinned = options.pinned;
   if (options.notes !== undefined) fields.notes = options.notes;

@@ -1,0 +1,97 @@
+.assistant-provider-control {
+  grid-column: 1 / -1;
+  flex: 1 0 100%;
+  min-width: 0;
+  color: var(--assistant-text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.assistant-provider-row,
+.assistant-provider-summary,
+.assistant-provider-avatar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.assistant-provider-row {
+  margin: 0.2rem 0.45rem 0;
+  padding-top: 0.25rem;
+}
+
+.assistant-provider-row > svg {
+  flex: none;
+}
+
+.assistant-provider-control :is(button, select) {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.15rem;
+  min-height: 2rem;
+}
+
+.assistant-provider-control select {
+  max-width: 48%;
+  min-width: 0;
+}
+
+.assistant-provider-control option {
+  background: var(--assistant-page);
+  color: var(--assistant-text);
+}
+
+.assistant-provider-control :is(button, select):focus-visible {
+  outline: 2px solid var(--assistant-accent);
+  border-radius: 0.5rem;
+}
+
+.assistant-provider-summary {
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.assistant-provider-summary > span:first-child,
+.assistant-provider-model {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assistant-provider-model {
+  max-width: 48%;
+}
+
+.assistant-provider-summary > span:first-child,
+.assistant-provider-details {
+  color: var(--assistant-quiet-text);
+}
+
+.assistant-provider-avatar {
+  flex: none;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--assistant-text);
+  background: color-mix(in srgb, var(--assistant-accent) 24%, var(--assistant-page));
+}
+
+.assistant-provider-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.assistant-provider-details {
+  line-height: 1.65;
+  padding: 0.35rem 0.5rem;
+  max-height: 9rem;
+  overflow-y: auto;
+}

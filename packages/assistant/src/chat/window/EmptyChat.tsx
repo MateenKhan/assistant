@@ -38,6 +38,7 @@ export function EmptyChat({ settings, onAsk, 'data-testid': testId }: EmptyChatP
               data-testid={`${testId}-example-${index}`}
               onClick={onAsk ? () => onAsk(question) : undefined}
             >
+              {settings.exampleIcon ? <span aria-hidden="true">{settings.exampleIcon(question, index)}</span> : null}
               <span className="assistant-window-example-text">{question}</span>
               {onAsk ? (
                 <IconButton
