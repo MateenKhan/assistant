@@ -4,6 +4,27 @@ An AI chat for React 18 and 19 apps, with a Node server part. You choose how it 
 
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
+## Finding actions by meaning
+
+Use `commandActions` from `@jugaaadi/assistant/actions` for a host that already has a command parser and a review screen. Define the catalogue once, then share it between client and server.
+
+```ts
+const catalogue = commandActions([{
+  name: 'move_document',
+  description: 'Move the selected document into a folder.',
+  requiresSelection: true,
+  template: 'move selection into {folder}',
+  fields: {
+    folder: { description: 'Destination folder', choices: { personal: 'private', work: 'team' } },
+  },
+}]);
+```
+
+1. Include `actionDocuments(catalogue.rows)` from the server entry point in the same vector sync as your help documents. Reserve IDs beginning with `assistant:action:` for those rows. Keep the help search entries separate. Both searches use the same question vector. The optional `sqliteVectors(db, entries, hash)` adapter accepts a synchronous SQLite connection and a hash function matching your sync.
+2. Set `grounding.actionSearch` to `actionSearch(catalogue.rows, sync.vectors(), 3)`, provide the query embedder and enable `recognizeActions: true` in `readQuestion`. Pass `actions: catalogue` to the chat handler. For browser keys, use the same read settings and actions with server grounding. A normal question continues to use the answer and card settings. An explicit request can use the retrieved tools allowed by the selection. Without a usable vector, no retrieved tools are offered.
+3. Wrap the host transport with `reviewCommands`. Supply `commands: catalogue.commands`, a synchronous `turn` callback returning the chat ID and a validity check, `snapshot`, `unchanged`, `available`, `selectionRef`, the host's `parse` callback and an `accept` callback for the rebuilt proposal. Include both the registered tool and the host proposal action in the selection permissions.
+4. The adapter accepts one change at a time. Choices map to configured values. Numeric fields must match the quantities in the source text in order. Literal fields require a full pattern match and the original text, unless mapped through an explicit alias. Keep authorization, final validation, confirmation, execution and result reporting with the host. Use `parseWithoutAI` for optional local shortcuts or omit it to route all requests through the model.
+
 ## Configuring local action inputs
 
 Pass `actionInputs` alongside `parseWithoutAI` on `AssistantPanel` or `createConversationStore`. When a window uses a shared chats store, pass both options to `createChatsStore` when you create it.

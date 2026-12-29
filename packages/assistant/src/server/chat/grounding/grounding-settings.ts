@@ -48,6 +48,7 @@ export interface GroundingMiss {
 }
 
 export interface GroundingOptions {
+  actionSearch?: (query: Float32Array) => string[];
   search: KnowledgeSearch;
   embedder?: Embedder;
   appName: string;

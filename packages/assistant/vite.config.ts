@@ -11,6 +11,7 @@ const ENTRIES: Record<string, string> = {
   'server/embed-bin': 'src/server/knowledge/embed-bin.ts',
   'files/index': 'src/files/index.ts',
   'compare/index': 'src/compare/index.ts',
+  'actions/command-actions': 'src/actions/command-actions.ts',
   'cards/index': 'src/cards/index.ts',
   'pictures/index': 'src/pictures/index.ts',
 };

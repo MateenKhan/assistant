@@ -52,6 +52,10 @@
       "types": "./dist/compare/index.d.ts",
       "import": "./dist/compare/index.js"
     },
+    "./actions": {
+      "types": "./dist/actions/command-actions.d.ts",
+      "import": "./dist/actions/command-actions.js"
+    },
     "./cards": {
       "types": "./dist/cards/index.d.ts",
       "import": "./dist/cards/index.js"

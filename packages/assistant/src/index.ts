@@ -18,6 +18,7 @@ export type {
   Refusal,
   ToolCall,
 } from './actions/action-types';
+export { commandActions, reviewCommands } from './actions/command-actions';
 export { ACTION_DEFAULTS } from './actions/action-types';
 export { ActionSetupError, checkActionRows } from './actions/action-rows';
 export type { ActionHost, ApplyReport, ApplySession, ChangeStatus, UndoToken } from './actions/apply-session';

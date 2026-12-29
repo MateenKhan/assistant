@@ -73,6 +73,8 @@ export type {
   KnowledgeSyncStatus,
   SyncTimers,
 } from './knowledge/sync';
+export { actionDocuments, actionSearch } from './knowledge/action-search';
+export { sqliteVectors } from './knowledge/sqlite-vectors';
 export { startKnowledgeSync } from './knowledge/sync';
 
 export type { ChatCard, ChatNoticeReason, ChatSource } from '../chat-events';

@@ -347,7 +347,7 @@ async function summarise(settings: Settings, memory: ChatMemory, asked: Omit<Ask
 }
 
 async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<Response> {
-  const { actions, grounding, memory, maker } = parts;
+  const { grounding, memory } = parts;
   const { identity, body, links, first, secrets, question, meter, startedAt, files } = asked;
   const plain = files.length === 0 && !body.selection;
   const reads = meter ? readOptionsOf(grounding, memory, parts.files !== null) : undefined;
@@ -373,9 +373,19 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
     const refused = await gateRefusal(settings, callContext(settings, identity, first), secrets);
     if (refused) return refused;
   }
-  const system = await buildSystem(settings, parts, identity, body);
+  const planning = finding?.kind === 'answer' ? finding.actionNames : undefined;
+  let { actions, maker } = parts;
+  if (grounding?.readQuestion?.recognizeActions && actions) {
+    const rows = actions.rows.filter(row => planning?.includes(row.name));
+    const scoped = rows.length ? resolveChatActions({ rows, settings: actions.settings }) : null;
+    actions = scoped ? { ...scoped, selection: body.selection } : null;
+  }
+  if (planning) maker = null;
+  const system = planning
+    ? [actions?.prompt, selectionPrompt(body.selection, actions?.rows ?? [])].filter(Boolean).join('\n')
+    : await buildSystem(settings, { ...parts, actions }, identity, body);
   const found = finding?.kind === 'answer' ? finding.found : [];
-  const turn = memory ? await prepareTurn({ memory, body, notes, reading, found, fixed: system, question, link: name, now: startedAt, repeatable: plain }) : null;
+  const turn = memory && !planning ? await prepareTurn({ memory, body, notes, reading, found, fixed: system, question, link: name, now: startedAt, repeatable: plain }) : null;
   const closing: Closing | null = memory && turn ? { memory, turn, notes, reading, question, readingKey: recalled ? null : key } : null;
   const cards: ChatEvent[] = finding?.kind === 'answer' && finding.answerCards.length > 0 ? [{ type: 'cards', cards: finding.answerCards }] : [];
   if (closing && turn?.saved) return savedResponse(settings, asked, closing, turn.saved, cards);
@@ -383,7 +393,7 @@ async function answer(settings: Settings, parts: Parts, asked: Asked): Promise<R
   const chain = streamAlongChain({
     links,
     system: turn ? turn.system : [withGrounding(system, finding), assumedLine(reading?.assumed)].filter(Boolean).join('\n\n'),
-    messages: withFiles(turn ? turn.messages : toModelMessages(body, settings.fenceUserText), files),
+    messages: withFiles(turn ? turn.messages : toModelMessages(planning ? { ...body, messages: body.messages.slice(-1) } : body, settings.fenceUserText), files),
     tools: actions || maker ? { ...settings.tools, ...actions?.tools, ...maker?.tools } : settings.tools,
     signal: controller.signal,
     exposeProviderLimits: settings.exposeProviderLimits,
