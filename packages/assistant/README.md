@@ -99,6 +99,17 @@ Register action rows with the same names as the actions allowed on each item. Se
 
 Without an override the panel follows the current provider and model. In a chat window, the logo and model share the bottom toolbar. Open the chat menu and choose AI settings for the account, usage, available reset times and sign-out. The settings menu works even without a key vault. Use `providerControl={false}` to hide provider controls. The built-in logos cover ChatGPT, OpenAI, Google, Anthropic and DeepSeek. Supply `logo` for other providers. Usage shows the latest request and any reported limits. Custom integrations can pass `limits` with a label and optional `usedPercent`, `remaining` and `resetsAt` in Unix milliseconds. Missing quota data is left unknown. Browser keys and the local ChatGPT plan read supported headers. Only enable `exposeProviderLimits` on a private server where the user owns the quota. Shared server keys keep it off by default.
 
+## Feedback and retries
+
+Pass these optional settings in the `window` prop of `AssistantPanel`. The host decides whether votes leave the browser.
+
+- `onResponseFeedback` receives the message ID, original request, response, source, vote and optional reason. A positive vote is `true`, a negative vote is `false` and withdrawing the vote sends `null`. Callbacks run in order. Handle withdrawals in the host's storage.
+- `feedbackText` supplies the visible answer for a custom card. Include only text the user has agreed to share. Attachments and other turns are excluded from the callback.
+- `feedbackReasons` lists choices for a negative vote. Updating the reason does not send another model request.
+- `retryOnDownvote` defaults to `false`. Enabling it sends a new model request on a negative vote, even for locally recognised commands. This can use credits. The chat keeps the original reply and later turns. The retry uses the rejected turn and its preceding context. Review any new proposal before applying it.
+
+When rendering custom action cards, pass the message and the panel's actions to `AnswerActions` with `feedbackOnly` to show voting controls without copy and regenerate buttons.
+
 ## Install
 
 ```sh

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useChatWords } from '../../chat-language/use-chat-words';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { DraftKeeper } from '../composer/composer-settings';
@@ -10,7 +11,6 @@ import type { WindowLabels } from '../window/window-settings';
 import type { ConversationState, PanelMessage } from './conversation-store';
 import type { PanelChatInfo, PanelChatsState, PanelSaving } from './panel-chats';
 
-/** Sent only on explicit votes. No attachments, selection payloads or unrelated turns. */
 export type ResponseFeedback = Readonly<{
   messageId: string;
   request: string;
@@ -22,11 +22,8 @@ export type ResponseFeedback = Readonly<{
 
 export type FeedbackOptions = {
   onFeedback?: MessageActions['onFeedback'];
-  /** Opt in to receiving the rated question and answer, including vote changes and withdrawals. */
   onResponseFeedback?: (feedback: ResponseFeedback) => void | Promise<void>;
-  /** Supply the text of custom cards which are rendered by the host. */
   feedbackText?: (message: PanelMessage) => string | undefined;
-  /** A negative vote starts a fresh model turn. Off by default. */
   retryOnDownvote?: boolean;
   feedbackReasons?: readonly string[];
 };
@@ -86,6 +83,7 @@ export function usePanelWindow(
   labels: InfoLabels,
   { onFeedback, retryOnDownvote = false, feedbackReasons, onResponseFeedback, feedbackText }: FeedbackOptions = {},
 ): PanelWindowParts {
+  const retryLabel = useChatWords().say('feedback.retry');
   const chats = chatsStore ?? NO_CHATS;
   const list = useStore(chats, (state) => state.chats);
   const activeId = useStore(chats, (state) => state.activeId);
@@ -144,7 +142,6 @@ export function usePanelWindow(
     return { key: activeId, get: (key) => state.getDraft?.(key) ?? '', set: (key, text) => state.setDraft?.(key, text) };
   }, [chats, activeId]);
 
-  // Preserve ordering when a vote is quickly changed, removed or followed by a reason.
   const delivery = useRef(Promise.resolve());
   const [feedbackFailedId, setFeedbackFailedId] = useState<string>();
   const actions = useMemo<MessageActions>(
@@ -161,7 +158,7 @@ export function usePanelWindow(
         const retry = retryOnDownvote && helpful === false && answer.helpful !== false;
         if (retry && state.streaming) return;
         state.rate(id, helpful, note);
-        if (retry) void state.send({ retryFeedbackFor: id, text: 'Try again with AI' });
+        if (retry) void state.send({ retryFeedbackFor: id, text: retryLabel });
         if (onResponseFeedback) {
           const question = state.messages.slice(0, index).reverse().find(m => m.role === 'user');
           if (question) {
@@ -189,7 +186,7 @@ export function usePanelWindow(
       onAnswerAgain: (id) => void store.getState().answerAgain(id),
       onEditQuestion: (id, text) => void store.getState().editQuestion(id, text),
     }),
-    [store, onFeedback, retryOnDownvote, feedbackReasons, status, onResponseFeedback, feedbackText, feedbackFailedId],
+    [store, onFeedback, retryOnDownvote, feedbackReasons, status, onResponseFeedback, feedbackText, feedbackFailedId, retryLabel],
   );
 
   const context = info && info.id === activeId ? info.info.context?.share : undefined;

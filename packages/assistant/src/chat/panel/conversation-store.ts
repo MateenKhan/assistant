@@ -58,7 +58,6 @@ export type ConversationOptions = {
 export type ConversationProblem = { code: ChatErrorCode; resetsAt?: string };
 
 export type OutgoingMessage = {
-  /** Request another answer to this downvoted message, bypassing local recognition. */
   retryFeedbackFor?: string;
   selection?: ChatSelection;
   text: string;
@@ -358,7 +357,6 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       const source = messages[at];
       if (running || !source) return Promise.resolve();
 
-      // Keep the vote and later turns on screen. Only send context from the rejected turn.
       const prefix = label + ' · ';
       const request = source.content.startsWith(prefix) ? source.content.slice(prefix.length) : source.content;
       const question: PanelMessage = { ...source, id: nextId(), at: now(), content: prefix + request };

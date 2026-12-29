@@ -1,3 +1,4 @@
+import { useChatWords } from '../../chat-language/use-chat-words';
 import { IconButton } from '../../ui/IconButton';
 import { CopyButton } from './CopyButton';
 import { type MessageActions, useMessageActions } from './message-actions';
@@ -13,6 +14,7 @@ export type AnswerActionsProps = {
 };
 
 export function AnswerActions({ message, actions, feedbackOnly, 'data-testid': testId = 'message-actions' }: AnswerActionsProps) {
+  const { say } = useChatWords();
   const { labels, showModelLine } = useMessageSettings();
   const shared = useMessageActions();
   const { onFeedback, onAnswerAgain, feedbackBusy, retryOnDownvote, feedbackReasons, feedbackFailedId } = actions ?? shared;
@@ -20,7 +22,7 @@ export function AnswerActions({ message, actions, feedbackOnly, 'data-testid': t
   const rate = (helpful: boolean): void => onFeedback?.(message.id, message.helpful === helpful ? null : helpful);
   return (
     <div className="assistant-actions" data-testid={testId}>
-      {feedbackOnly ? <small>Was this what you wanted?</small> : (
+      {feedbackOnly ? <small>{say('feedback.prompt')}</small> : (
         <CopyButton aria-label={labels.copyMessage} data-testid="message-copy" text={() => message.text} />
       )}
       {!feedbackOnly && onAnswerAgain ? (
@@ -46,20 +48,20 @@ export function AnswerActions({ message, actions, feedbackOnly, 'data-testid': t
             icon="thumb-down"
             size="small"
             pressed={message.helpful === false}
-            aria-label={retryOnDownvote && message.helpful !== false ? labels.notHelpful + ' — try again with AI' : labels.notHelpful}
-            disabledReason={feedbackBusy && message.helpful !== false ? 'Wait for the current answer' : undefined}
+            aria-label={retryOnDownvote && message.helpful !== false ? say('feedback.retryLabel', { vote: labels.notHelpful }) : labels.notHelpful}
+            disabledReason={feedbackBusy && message.helpful !== false ? say('feedback.wait') : undefined}
             data-testid="message-not-helpful"
             onPress={() => rate(false)}
           />
-          {feedbackFailedId === message.id ? <small role="status">Feedback kept locally. Could not sync.</small> : null}
+          {feedbackFailedId === message.id ? <small role="status">{say('feedback.local')}</small> : null}
           {message.helpful === false && feedbackReasons?.length ? (
             <select
-              aria-label="Feedback reason"
+              aria-label={say('feedback.reason')}
               data-testid="message-feedback-reason"
               value={message.helpfulNote ?? ''}
               onChange={event => onFeedback(message.id, false, event.currentTarget.value)}
             >
-              <option value="">Reason (optional)</option>
+              <option value="">{say('feedback.optional')}</option>
               {feedbackReasons.map(reason => <option key={reason} value={reason}>{reason}</option>)}
             </select>
           ) : null}

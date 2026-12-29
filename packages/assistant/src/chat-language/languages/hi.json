@@ -2,6 +2,13 @@
   "version": 1,
   "language": "hi",
   "strings": {
+    "feedback.prompt": "क्या आप यही चाहते थे?",
+    "feedback.retryLabel": "{vote} — एआई से फिर पूछें",
+    "feedback.wait": "मौजूदा जवाब पूरा होने तक इंतज़ार करें",
+    "feedback.local": "प्रतिक्रिया इस डिवाइस पर रखी गई। सर्वर पर नहीं भेज सके।",
+    "feedback.reason": "प्रतिक्रिया का कारण",
+    "feedback.optional": "कारण (वैकल्पिक)",
+    "feedback.retry": "एआई से फिर पूछें",
     "provider.model": "मॉडल",
     "provider.local": "इस ऐप में दर्ज उपयोग",
     "provider.requests": "अनुरोध",

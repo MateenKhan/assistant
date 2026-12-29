@@ -7,12 +7,9 @@ export type ActionRecognition = {
   readonly protectedPatterns?: readonly RegExp[];
   readonly getProtectedWords?: (selection?: ChatSelection) => readonly string[];
   readonly fuzzy?: {
-    /** Extra vocabulary for commands that the host parser reads directly. */
     readonly vocabulary?: readonly string[];
-    /** Slot labels that may be matched as written but never serve as spelling suggestions. */
     readonly exactSlots?: readonly string[];
     readonly minLength?: number;
-    /** Permit one omitted letter from a word at the configured minimum length. */
     readonly recoverMissingLetter?: boolean;
     readonly maxEdits?: 1 | 2;
     readonly maxCorrections?: number;
@@ -46,7 +43,6 @@ function protections(config: ActionRecognition) {
       ...(config.getProtectedWords?.(selection) ?? []),
     ]);
     const all = [...patterns, fixed, live];
-    // Compare the actual substrings, including case and punctuation, across rewrites.
     return (text: string) => all.flatMap(pattern => pattern ? [...text.matchAll(pattern)]
       .filter(match => match[0].length > 0)
       .map(match => ({ at: match.index, value: match[0] })) : [])
@@ -58,8 +54,6 @@ type Token = { at: number; raw: string; key: string };
 
 const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
 
-// A visible letter may include combining marks. Only allow an intact swap or omission
-// here, not substitution of an entire syllable. Keep the usual letter-level checks too.
 function missingOrSwapped(input: string, target: string) {
   if (!segmenter || !/\p{M}/u.test(input + target)) return false;
   if (/^[a-z]+$/.test(input) !== /^[a-z]+$/.test(target)) return false;
@@ -138,8 +132,6 @@ export function localRecognizer<T>(
     if (!fuzzy || text.length > 512 || /[\r\n]/u.test(text)) return parse(text, selection);
     const question = /[?？؟]/u.test(text);
     const normalized = text.trim().replace(/\s+/g, ' ').toLowerCase();
-    // A host may answer a polite question with a generic clarification before
-    // seeing the repaired request. Try only its explicitly opted-in rules first.
     const polite = rules.filter(rule => rule.opening?.test(normalized));
     if (!polite.length) {
       const original = parse(text, selection);
@@ -168,8 +160,6 @@ export function localRecognizer<T>(
       for (const token of unknown) {
         const hit = nearest(token, terms, fuzzy);
         if (!hit || cost + hit.distance > lowest) return;
-        // Let the complete grammar resolve equal spellings. Never pick the first
-        // spelling arbitrarily, or try a partial set of a large number of ties.
         if (variants.length * hit.matches.length > 32) return;
         cost += hit.distance;
         const gap = text.slice(start, token.at);

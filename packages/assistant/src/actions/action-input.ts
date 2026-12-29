@@ -5,13 +5,10 @@ import type { ChatSelection } from './selection';
  */
 export type ActionInput = {
   readonly phrases: readonly string[];
-  /** Optional, literal courtesy words around a complete request. */
   readonly prefixes?: readonly string[];
   readonly suffixes?: readonly string[];
-  /** Only these explicit request openings can also end in a question mark. */
   readonly requestOpenings?: readonly string[];
   readonly command: string;
-  /** Copy these unsigned decimal slots verbatim. The host still checks range and units. */
   readonly numbers?: readonly string[];
   readonly values?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /* keep: Restrict these phrases to a live selection that permits this action. */
