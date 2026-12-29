@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1 (2026-12-30)
+
+- Added numbered troubleshooting steps to all 15 provider settings. The steps open automatically when model lookup, key testing or saving fails.
+- Added guidance for blocked browser requests, model permissions, account limits and timeouts, including Z.ai and Groq examples.
+
 ## 0.11.0 (2026-12-30)
 
 - Added configurable local commands, typo correction and protected values. Hosts can retrieve multilingual actions and validate model proposals against the selected item.
