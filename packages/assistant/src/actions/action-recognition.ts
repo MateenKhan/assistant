@@ -1,5 +1,5 @@
 import { editDistance, editsAllowed } from '../search/rank';
-import { actionInputFor, actionInputMatcher, type ActionInput } from './action-input';
+import { actionInputFor, actionInputMatcher, requestOpening, type ActionInput } from './action-input';
 import type { ChatSelection } from './selection';
 
 export type ActionRecognition = {
@@ -12,6 +12,8 @@ export type ActionRecognition = {
     /** Slot labels that may be matched as written but never serve as spelling suggestions. */
     readonly exactSlots?: readonly string[];
     readonly minLength?: number;
+    /** Permit one omitted letter from a word at the configured minimum length. */
+    readonly recoverMissingLetter?: boolean;
     readonly maxEdits?: 1 | 2;
     readonly maxCorrections?: number;
   };
@@ -54,19 +56,42 @@ function protections(config: ActionRecognition) {
 
 type Token = { at: number; raw: string; key: string };
 
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
+
+// A visible letter may include combining marks. Only allow an intact swap or omission
+// here, not substitution of an entire syllable. Keep the usual letter-level checks too.
+function missingOrSwapped(input: string, target: string) {
+  if (!segmenter || !/\p{M}/u.test(input + target)) return false;
+  if (/^[a-z]+$/.test(input) !== /^[a-z]+$/.test(target)) return false;
+  const a = Array.from(segmenter.segment(input), part => part.segment);
+  const b = Array.from(segmenter.segment(target), part => part.segment);
+  if (a.length < 2) return false;
+  const i = b.findIndex((part, at) => part !== a[at]);
+  if (i < 0) return false;
+  if (b.length === a.length + 1) return a.slice(i).every((part, j) => part === b[i + j + 1]);
+  return a.length === b.length && a[i] === b[i + 1] && a[i + 1] === b[i]
+    && a.slice(i + 2).every((part, j) => part === b[i + j + 2]);
+}
+
 function nearest(token: Token, candidates: Set<string>, options: NonNullable<ActionRecognition['fuzzy']>) {
-  const limit = Math.min(options.maxEdits ?? 1, editsAllowed(token.key, options.minLength));
-  if (!limit || !letters.test(token.key) || token.key.length > 64) return;
+  if (!letters.test(token.key) || token.key.length > 64) return;
+  const allowed = editsAllowed(token.key, options.minLength);
+  const dropped = !allowed && options.recoverMissingLetter && token.key.length >= 3;
+  if (!allowed && !dropped) return;
+  const limit = dropped ? 1 : Math.min(options.maxEdits ?? 1, allowed);
   let best = limit + 1;
-  let word: string | undefined;
+  const matches: string[] = [];
   for (const candidate of candidates) {
-    if (!letters.test(candidate)) continue;
-    const distance = editDistance(token.key, candidate, limit);
+    if (!letters.test(candidate) || candidate.length > 64) continue;
+    if (dropped && (candidate.length <= token.key.length || !editsAllowed(candidate, options.minLength))) continue;
+    let distance = editDistance(token.key, candidate, limit);
+    if (distance > limit && missingOrSwapped(token.key, candidate)) distance = 1;
     if (distance > limit || distance > best) continue;
-    word = distance === best ? undefined : candidate;
+    if (distance < best) matches.length = 0;
     best = distance;
+    matches.push(candidate);
   }
-  return word && { word, distance: best };
+  return matches.length ? { matches, distance: best } : undefined;
 }
 
 export function localRecognizer<T>(
@@ -84,7 +109,7 @@ export function localRecognizer<T>(
   const known = new Set(native);
   const rules = inputs.map(input => {
     const terms = vocabulary([
-      ...(input.prefixes ?? []), ...(input.suffixes ?? []),
+      ...(input.requestOpenings ?? []), ...(input.prefixes ?? []), ...(input.suffixes ?? []),
       ...input.phrases.map(phrase => phrase.replace(/\{\w+\}/g, ' ')),
     ]);
     for (const [name, entries] of Object.entries(input.values ?? {})) {
@@ -96,7 +121,7 @@ export function localRecognizer<T>(
       }
     }
     for (const term of terms) known.add(term);
-    return { match: actionInputMatcher([input]), terms };
+    return { match: actionInputMatcher([input]), terms, opening: requestOpening(input.requestOpenings) };
   });
 
   return (text: string, selection?: ChatSelection): T | null => {
@@ -110,8 +135,17 @@ export function localRecognizer<T>(
       const exact = rule.match(text, selection);
       if (exact !== undefined) return parse(preserves(exact) ? exact : text, selection);
     }
-    const original = parse(text, selection);
-    if (original !== null || !fuzzy || text.length > 512 || /[\r\n?？؟]/u.test(text)) return original;
+    if (!fuzzy || text.length > 512 || /[\r\n]/u.test(text)) return parse(text, selection);
+    const question = /[?？؟]/u.test(text);
+    const normalized = text.trim().replace(/\s+/g, ' ').toLowerCase();
+    // A host may answer a polite question with a generic clarification before
+    // seeing the repaired request. Try only its explicitly opted-in rules first.
+    const polite = rules.filter(rule => rule.opening?.test(normalized));
+    if (!polite.length) {
+      const original = parse(text, selection);
+      if (original !== null || question) return original;
+    }
+    const fallback = () => polite.length ? parse(text, selection) : null;
 
     const unknown: Token[] = [];
     let nativeOnly = true;
@@ -123,32 +157,38 @@ export function localRecognizer<T>(
       if (!known.has(key)) unknown.push({ at, raw, key });
       else if (!native.has(key)) nativeOnly = false;
     }
-    if (!unknown.length || unknown.length > (fuzzy.maxCorrections ?? 2)) return null;
+    if (!unknown.length || unknown.length > (fuzzy.maxCorrections ?? 2)) return fallback();
 
     let lowest = Infinity;
     const commands = new Set<string>();
     const consider = (terms: Set<string>, match?: ReturnType<typeof actionInputMatcher>) => {
-      let corrected = '';
+      let variants = [''];
       let start = 0;
       let cost = 0;
       for (const token of unknown) {
         const hit = nearest(token, terms, fuzzy);
-        if (!hit) return;
+        if (!hit || cost + hit.distance > lowest) return;
+        // Let the complete grammar resolve equal spellings. Never pick the first
+        // spelling arbitrarily, or try a partial set of a large number of ties.
+        if (variants.length * hit.matches.length > 32) return;
         cost += hit.distance;
-        corrected += text.slice(start, token.at) + hit.word;
+        const gap = text.slice(start, token.at);
+        variants = variants.flatMap(prefix => hit.matches.map(word => prefix + gap + word));
         start = token.at + token.raw.length;
       }
-      corrected += text.slice(start);
-      if (cost > lowest || !preserves(corrected)) return;
-      const command = match ? match(corrected, selection) : corrected;
-      if (command === undefined || !preserves(command)) return;
-      if (cost < lowest) commands.clear();
-      lowest = cost;
-      commands.add(command);
+      for (const prefix of variants) {
+        const corrected = prefix + text.slice(start);
+        if (!preserves(corrected)) continue;
+        const command = match ? match(corrected, selection) : corrected;
+        if (command === undefined || !preserves(command)) continue;
+        if (cost < lowest) commands.clear();
+        lowest = cost;
+        commands.add(command);
+      }
     };
-    for (const rule of rules) consider(rule.terms, rule.match);
-    if (nativeOnly && native.size && commands.size === 0) consider(native);
+    for (const rule of polite.length ? polite : rules) consider(rule.terms, rule.match);
+    if (!polite.length && nativeOnly && native.size && commands.size === 0) consider(native);
     const [candidate] = commands;
-    return commands.size === 1 && candidate ? parse(candidate, selection) : null;
+    return commands.size === 1 && candidate ? parse(candidate, selection) ?? fallback() : fallback();
   };
 }

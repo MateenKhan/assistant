@@ -49,6 +49,31 @@ describe('host action inputs', () => {
     expect(read('Please move this to personal?', selection)).toBeNull();
     expect(read('Please move this to personal')).toBeNull();
   });
+  it('accepts only registered request openings for polite questions', () => {
+    const read = localRecognizer(text => text.startsWith('move selection') ? text : null, [{
+      ...rules[0]!, requestOpenings: ['could you'], prefixes: ['please'],
+    }], { fuzzy: { recoverMissingLetter: true, minLength: 4, exactSlots: ['folder'] } });
+    expect(read('Could you please mve this to personal?', selection)).toBe('move selection into private');
+    expect(read('Could you please move this to personal?', selection)).toBe('move selection into private');
+    expect(read('Could you move this to personal?', undefined)).toBeNull();
+    for (const text of ['move this to personal?', 'Could you not move this to personal?',
+      'How do I move this to personal?', 'Could you move this to personl?', 'Could you? move this to personal?']) {
+      expect(read(text, selection)).toBeNull();
+    }
+  });
+
+  it('matches swapped clusters and omitted letters, rejecting ambiguous destinations', () => {
+    const read = localRecognizer(text => text.startsWith('done ') ? text : null, [{
+      phrases: ['{verb} {target}', '{verb} to {target}'],
+      values: { verb: { भेजिए: 'send', share: 'send', spare: 'send' }, target: { home: 'home', made: 'made', mate: 'mate' } },
+      command: 'done {target}',
+    }], { fuzzy: { minLength: 4, recoverMissingLetter: true } });
+    expect(read('जिभेए home')).toBe('done home');
+    expect(read('भेए home')).toBe('done home');
+    expect(read('sare home')).toBe('done home');
+    expect(read('share mae')).toBeNull();
+  });
+
   it('rejects missing slot declarations', () => {
     expect(() => actionInputFor([{ phrases: ['pin {item}'], command: 'pin' }])).toThrow();
     expect(() => actionInputFor([{ phrases: ['pin'], command: 'pin {item}' }])).toThrow();

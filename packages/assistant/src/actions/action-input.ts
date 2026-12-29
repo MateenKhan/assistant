@@ -8,6 +8,8 @@ export type ActionInput = {
   /** Optional, literal courtesy words around a complete request. */
   readonly prefixes?: readonly string[];
   readonly suffixes?: readonly string[];
+  /** Only these explicit request openings can also end in a question mark. */
+  readonly requestOpenings?: readonly string[];
   readonly command: string;
   /** Copy these unsigned decimal slots verbatim. The host still checks range and units. */
   readonly numbers?: readonly string[];
@@ -27,13 +29,19 @@ function affix(terms: readonly string[] | undefined, leading: boolean) {
   return leading ? '(?:' + choice + ',? )?' : '(?:,? ' + choice + ')?';
 }
 
+export function requestOpening(terms: readonly string[] | undefined) {
+  const options = terms?.map(fold).filter(Boolean).sort((a, b) => b.length - a.length).map(literal);
+  return options?.length ? new RegExp('^(?:' + options.join('|') + '),? ', 'u') : undefined;
+}
+
 export function actionInputFor(rules: readonly ActionInput[]) {
   const match = actionInputMatcher(rules);
   return (text: string, selection?: ChatSelection) => match(text, selection) ?? text;
 }
 
 export function actionInputMatcher(rules: readonly ActionInput[]) {
-  const patterns = rules.flatMap(({ phrases, command, values, numbers = [], requiresAction, prefixes, suffixes }) => {
+  const patterns = rules.flatMap(({ phrases, command, values, numbers = [], requiresAction, prefixes, suffixes, requestOpenings }) => {
+    const opening = requestOpening(requestOpenings);
     const start = affix(prefixes, true);
     const end = affix(suffixes, false);
     const choices = new Map(Object.entries(values ?? {}).map(([key, entries]) => {
@@ -56,14 +64,16 @@ export function actionInputMatcher(rules: readonly ActionInput[]) {
       if (!source || !command.trim() || [...command.matchAll(slot)].some(([, key]) => !names.includes(key!))) {
         throw new Error('Invalid action input template: ' + phrase);
       }
-      return { pattern: new RegExp('^' + start + source + end + '$', 'u'), names, choices, command, requiresAction };
+      return { pattern: new RegExp('^' + start + source + end + '$', 'u'), names, choices, command, requiresAction, opening };
     });
   });
   return (text: string, selection?: ChatSelection): string | undefined => {
     const input = fold(text).replace(/[.!।]$/, '').trimEnd();
-    for (const { pattern, names, choices, command, requiresAction } of patterns) {
+    for (const { pattern, names, choices, command, requiresAction, opening } of patterns) {
       if (requiresAction !== undefined && !selection?.actions.includes(requiresAction)) continue;
-      const match = pattern.exec(input);
+      const request = opening?.exec(input);
+      const body = request ? input.slice(request[0].length).replace(/[?？؟]$/, '').trimEnd() : input;
+      const match = pattern.exec(body);
       if (!match) continue;
       const values = new Map(names.map((name, index) => [name, choices.get(name)?.get(match[index + 1]!) ?? match[index + 1]!]));
       return command.replace(slot, (_, name: string) => values.get(name)!);
