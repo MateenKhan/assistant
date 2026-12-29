@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createConversationStore } from '../chat/panel/conversation-store';
 import { actionInputFor } from './action-input';
+import { localRecognizer } from './action-recognition';
 
 const selection = { ref: '42', kind: 'document', name: 'Notes', actions: ['move'] };
 const rules = [{
@@ -36,6 +37,17 @@ describe('host action inputs', () => {
       expect(count(text)).toBe(text);
     }
     expect(() => actionInputFor([{ ...rules[0]!, numbers: ['item'] }])).toThrow();
+  });
+  it('accepts configured wrappers and keeps exact values out of spelling corrections', () => {
+    const read = localRecognizer(text => text.startsWith('move selection') ? text : null, [{
+      ...rules[0]!, prefixes: ['please', 'if possible'], suffixes: ['thanks'],
+    }], { fuzzy: { exactSlots: ['folder'] } });
+    expect(read('Please, move this to personal, thanks!', selection)).toBe('move selection into private');
+    expect(read('If possible moev this to personal', selection)).toBe('move selection into private');
+    expect(read('Please move this to personla', selection)).toBeNull();
+    expect(read('Please do not move this to personal', selection)).toBeNull();
+    expect(read('Please move this to personal?', selection)).toBeNull();
+    expect(read('Please move this to personal')).toBeNull();
   });
   it('rejects missing slot declarations', () => {
     expect(() => actionInputFor([{ phrases: ['pin {item}'], command: 'pin' }])).toThrow();

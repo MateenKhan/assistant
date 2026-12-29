@@ -9,6 +9,8 @@ export type ActionRecognition = {
   readonly fuzzy?: {
     /** Extra vocabulary for commands that the host parser reads directly. */
     readonly vocabulary?: readonly string[];
+    /** Slot labels that may be matched as written but never serve as spelling suggestions. */
+    readonly exactSlots?: readonly string[];
     readonly minLength?: number;
     readonly maxEdits?: 1 | 2;
     readonly maxCorrections?: number;
@@ -78,15 +80,24 @@ export function localRecognizer<T>(
   }
   const { fuzzy } = config;
   const protect = protections(config);
-  const rules = inputs.map(input => ({
-    match: actionInputMatcher([input]),
-    terms: vocabulary([
-      ...input.phrases.map(phrase => phrase.replace(/\{\w+\}/g, ' ')),
-      ...Object.values(input.values ?? {}).flatMap(entries => Object.keys(entries)),
-    ]),
-  }));
   const native = vocabulary(fuzzy?.vocabulary ?? []);
-  const known = new Set([...native, ...rules.flatMap(rule => [...rule.terms])]);
+  const known = new Set(native);
+  const rules = inputs.map(input => {
+    const terms = vocabulary([
+      ...(input.prefixes ?? []), ...(input.suffixes ?? []),
+      ...input.phrases.map(phrase => phrase.replace(/\{\w+\}/g, ' ')),
+    ]);
+    for (const [name, entries] of Object.entries(input.values ?? {})) {
+      const labels = vocabulary(Object.keys(entries));
+      const exact = fuzzy?.exactSlots?.includes(name);
+      for (const label of labels) {
+        known.add(label);
+        if (!exact) terms.add(label);
+      }
+    }
+    for (const term of terms) known.add(term);
+    return { match: actionInputMatcher([input]), terms };
+  });
 
   return (text: string, selection?: ChatSelection): T | null => {
     const read = protect(selection);

@@ -5,6 +5,9 @@ import type { ChatSelection } from './selection';
  */
 export type ActionInput = {
   readonly phrases: readonly string[];
+  /** Optional, literal courtesy words around a complete request. */
+  readonly prefixes?: readonly string[];
+  readonly suffixes?: readonly string[];
   readonly command: string;
   /** Copy these unsigned decimal slots verbatim. The host still checks range and units. */
   readonly numbers?: readonly string[];
@@ -17,13 +20,22 @@ const slot = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
 const fold = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
 const literal = (text: string) => text.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
 
+function affix(terms: readonly string[] | undefined, leading: boolean) {
+  const options = terms?.map(fold).filter(Boolean).map(literal);
+  if (!options?.length) return '';
+  const choice = '(?:' + options.join('|') + ')';
+  return leading ? '(?:' + choice + ',? )?' : '(?:,? ' + choice + ')?';
+}
+
 export function actionInputFor(rules: readonly ActionInput[]) {
   const match = actionInputMatcher(rules);
   return (text: string, selection?: ChatSelection) => match(text, selection) ?? text;
 }
 
 export function actionInputMatcher(rules: readonly ActionInput[]) {
-  const patterns = rules.flatMap(({ phrases, command, values, numbers = [], requiresAction }) => {
+  const patterns = rules.flatMap(({ phrases, command, values, numbers = [], requiresAction, prefixes, suffixes }) => {
+    const start = affix(prefixes, true);
+    const end = affix(suffixes, false);
     const choices = new Map(Object.entries(values ?? {}).map(([key, entries]) => {
       const options = new Map(Object.entries(entries).map(([label, value]) => [fold(label), value] as const));
       if (!options.size || options.has('')) throw new Error('Empty action input options for ' + key);
@@ -44,7 +56,7 @@ export function actionInputMatcher(rules: readonly ActionInput[]) {
       if (!source || !command.trim() || [...command.matchAll(slot)].some(([, key]) => !names.includes(key!))) {
         throw new Error('Invalid action input template: ' + phrase);
       }
-      return { pattern: new RegExp('^' + source + '$', 'u'), names, choices, command, requiresAction };
+      return { pattern: new RegExp('^' + start + source + end + '$', 'u'), names, choices, command, requiresAction };
     });
   });
   return (text: string, selection?: ChatSelection): string | undefined => {
