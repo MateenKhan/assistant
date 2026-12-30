@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 (2026-12-30)
+
+- Added optional action permissions to the composer. Host applications register the actions that can run automatically, need full access or must always be confirmed.
+- Each chat starts in Ask for approval. Approve for me, Full access and Custom apply to new messages only. A retry or restored conversation cannot reuse an earlier approval.
+
 ## 0.11.1 (2026-12-30)
 
 - Added numbered troubleshooting steps to all 15 provider settings. The steps open automatically when model lookup, key testing or saving fails.
