@@ -4,6 +4,33 @@ An AI chat for React 18 and 19 apps, with a Node server part. You choose how it 
 
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
+## Action approvals
+
+Pass a stable `approvals` object to `AssistantPanel` to add a permission picker in the composer. Each open conversation starts in Ask for approval. Switching conversations, replacing the policy or remounting the panel resets it. To reset permissions on a resource or account change, replace the policy when its scope changes.
+
+```tsx
+const approvals: ActionApprovals = {
+  rules: [
+    { id: 'format', label: 'Format text', level: 'auto' },
+    { id: 'publish', label: 'Publish a draft', level: 'full' },
+    { id: 'erase', label: 'Erase a document', level: 'always' },
+  ],
+  resolve(proposal, request) {
+    const pending = editor.lookupValidatedRequest(proposal, request);
+    if (!pending) return null;
+    return {
+      id: pending.operation,
+      confirm: signal => editor.confirmOnce(pending, signal),
+    };
+  },
+};
+```
+
+- Approve for me includes `auto`. Full access includes `auto` and `full`. Custom includes only explicitly checked actions. The picker disables `always` rules. Unknown actions get no automatic approval.
+- The host resolves a single, validated proposal to an operation and its normal confirmation function. Resolve against a pending request owned by the active user and target. Never trust a model-supplied operation ID, permission level or argument without validation.
+- Keep normal review, results and undo in the host UI. Enforce account rights, target identity, current revision and mandatory confirmations in the operation itself, including server-side checks. Check the abort signal before committing. Automatic approval does not grant access to disabled operations.
+- Only fresh, plain composer sends can use the one-use approval. Calls from history, retries, attachments, ambiguous proposals and incomplete streams stay manual. For a custom composer, create an approval session and pass a fresh `session.ticket()` as `approval` to each eligible send. Invalidate outstanding tickets when leaving the current context.
+
 ## Provider routing
 
 Use the optional routing add-on for device keys or a shared server pool. See the [provider directory, setup guide and TODO](../../docs/provider-routing.md). The local demo is at `/providers.html`.

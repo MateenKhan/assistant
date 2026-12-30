@@ -18,6 +18,8 @@ export type {
   Refusal,
   ToolCall,
 } from './actions/action-types';
+export type { ActionApprovals, ApprovalMode, ApprovalRule, ApprovalSession, ApprovalTicket } from './actions/action-approvals';
+export { createApprovalSession } from './actions/action-approvals';
 export { commandActions, reviewCommands } from './actions/command-actions';
 export { ACTION_DEFAULTS } from './actions/action-types';
 export { ActionSetupError, checkActionRows } from './actions/action-rows';

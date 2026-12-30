@@ -1,0 +1,27 @@
+.assistant-approval {
+  box-sizing: border-box;
+  width: min(25rem, calc(100vw - 2rem));
+  max-height: min(85dvh, 42rem);
+  padding: 1rem;
+  background: var(--assistant-page);
+  color: var(--assistant-text);
+  border: 1px solid var(--assistant-line);
+  border-radius: 1rem;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+  white-space: normal;
+  font: inherit;
+  line-height: 1.4;
+}
+.assistant-approval::backdrop { background: color-mix(in srgb, var(--assistant-text) 25%, transparent); }
+.assistant-approval :is(header, footer, label) { display: flex; align-items: center; gap: .75rem; }
+.assistant-approval :is(header, footer) { justify-content: space-between; }
+.assistant-approval label { padding: .65rem; border-radius: .7rem; cursor: pointer; margin-block: .2rem; }
+.assistant-approval label:hover, .assistant-approval [data-selected="true"] { background: var(--assistant-panel); }
+.assistant-approval input { flex: none; accent-color: var(--assistant-accent); margin: 0; width: 1rem; height: 1rem; }
+.assistant-approval label span { overflow-wrap: anywhere; }
+.assistant-approval small, .assistant-approval p { display: block; font-size: .825rem; color: var(--assistant-quiet-text); }
+.assistant-approval [data-mode="full"] span { color: var(--assistant-danger); }
+.assistant-approval footer { border-top: 1px solid var(--assistant-line); padding-top: .75rem; }

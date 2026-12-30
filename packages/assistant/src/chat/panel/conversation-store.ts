@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { bindSelection, readSelection, type ChatSelection } from '../../actions/selection';
+import type { ApprovalTicket } from '../../actions/action-approvals';
 import type { Proposal } from '../../actions/action-types';
 import type { ActionInput } from '../../actions/action-input';
 import { localRecognizer, type ActionRecognition } from '../../actions/action-recognition';
@@ -58,6 +59,7 @@ export type ConversationOptions = {
 export type ConversationProblem = { code: ChatErrorCode; resetsAt?: string };
 
 export type OutgoingMessage = {
+  approval?: ApprovalTicket;
   retryFeedbackFor?: string;
   selection?: ChatSelection;
   text: string;
@@ -292,7 +294,7 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       if (active) settled(active.questionId, true);
     }
 
-    async function run(history: readonly PanelMessage[], reason: AskReason, context = history): Promise<void> {
+    async function run(history: readonly PanelMessage[], reason: AskReason, context = history, approval?: ApprovalTicket): Promise<void> {
       const question = history[history.length - 1]!;
       halt();
       if (onlyShows(question)) {
@@ -311,12 +313,29 @@ export function createConversationStore(transport: ChatTransport, options: Conve
         const sendOptions = { ...options.sendExtras?.(), ...(item ? { selection: item } : {}), signal: mine.controller.signal };
         const extras = filesToSend(question).length > 0 ? await withFiles(question, transport.reads) : question.pages?.length ? { pages: question.pages } : {};
         if (running !== mine) return;
+        let pending: Proposal | undefined;
+        let ambiguous = false;
         for await (const event of transport.send(toWire(context, extras, transport.reads), sendOptions)) {
           if (running !== mine) return;
           let checked = event;
           if (event.type === 'proposal' && item) {
             const proposal = bindSelection(event.proposal, item);
             checked = proposal ? { type: 'proposal', proposal } : { type: 'refused', refusals: ['Action unavailable for this selection.'] };
+          }
+          if (approval && (checked.type === 'refused' || checked.type === 'notice')) ambiguous = true;
+          if (approval && checked.type === 'proposal') {
+            if (pending) {
+              ambiguous = true;
+              handle({ type: 'proposal', proposal: pending }, set, get, now());
+            }
+            pending = checked.proposal;
+            report(checked);
+            continue;
+          }
+          if (pending && checked.type === 'done') {
+            if (!ambiguous) await approval?.(pending, question.content, mine.controller.signal);
+            if (running !== mine) return;
+            handle({ type: 'proposal', proposal: pending }, set, get, now());
           }
           handle(checked, set, get, now());
           report(checked);
@@ -336,14 +355,31 @@ export function createConversationStore(transport: ChatTransport, options: Conve
       }
     }
 
-    function ask(history: readonly PanelMessage[], message: PanelMessage, reason: AskReason): Promise<void> {
+    async function ask(history: readonly PanelMessage[], message: PanelMessage, reason: AskReason, approval?: ApprovalTicket): Promise<void> {
       const item = selections.get(message);
       const local = recognise?.(message.content, item);
       const understood = local && bindSelection(local, item);
-      if (!understood) return run([...history, message], reason);
+      if (!understood) return run([...history, message], reason, undefined, approval);
       halt();
       options.observe?.({ kind: 'asked', question: message, reason, at: now() });
       const proposal: Proposal = { ...understood, understoodWithoutAI: true };
+      if (approval) {
+        const mine: Running = { controller: new AbortController(), questionId: message.id };
+        running = mine;
+        set({ messages: [...history, message], status: 'sending', problem: null, streaming: null });
+        try {
+          await approval(proposal, message.content, mine.controller.signal);
+        } catch {
+          if (running === mine) {
+            running = null;
+            set({ status: 'failed', problem: { code: 'failed' } });
+            settled(message.id, false, true);
+          }
+          return;
+        }
+        if (running !== mine) return;
+        running = null;
+      }
       const answer: PanelMessage = { id: nextId(), role: 'assistant', content: '', proposal, at: now() };
       set({ messages: [...history, message, answer], streaming: null, status: 'idle', problem: null });
       settled(message.id, false, true);
@@ -405,7 +441,8 @@ export function createConversationStore(transport: ChatTransport, options: Conve
           if (!item) throw new Error('Invalid chat selection');
           selections.set(message, item);
         }
-        return ask(get().messages, message, 'send');
+        const plain = !names?.length && !outgoing.mentions?.length && !outgoing.pages?.length && !outgoing.files?.length;
+        return ask(get().messages, message, 'send', plain ? outgoing.approval : undefined);
       },
       stop: () => {
         const active = running;

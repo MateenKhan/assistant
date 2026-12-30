@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import type { ProviderControlInput } from '../composer/ProviderControl';
+import { createApprovalSession, type ActionApprovals } from '../../actions/action-approvals';
+import { ApprovalPicker } from '../composer/ApprovalPicker';
 import type { SelectionInput } from '../../actions/selection';
 import type { ActionHost } from '../../actions/apply-session';
 import { useStore } from 'zustand';
@@ -70,6 +72,7 @@ const SAVING_LABEL: Readonly<Record<string, 'storageFull' | 'storageUnavailable'
 const WINDOW_COMPOSER: Partial<ComposerSettings> = { look: 'window', showAttach: true, showMention: true, enterOnTouch: 'newline' };
 
 export type AssistantPanelProps = {
+  approvals?: ActionApprovals;
   selection?: SelectionInput;
   providerControl?: ProviderControlInput | false;
   transport: ChatTransport;
@@ -142,6 +145,7 @@ function PanelInLanguage({
   transport,
   renderMessages,
   selection,
+  approvals,
   providerControl,
   settings,
   mentions,
@@ -172,6 +176,9 @@ function PanelInLanguage({
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);
   const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput);
   const store = windowed.store;
+  const approvalSession = useMemo(() => approvals && createApprovalSession(approvals), [store, approvals]);
+  useEffect(() => () => approvalSession?.invalidate(), [approvalSession]);
+  const approvalTool = approvalSession ? <ApprovalPicker session={approvalSession} testId={testId + '-approvals'} /> : null;
   const renderChanges = usePanelChanges({ selection: selection?.item, actionHost, onFocusChange, changeCards, labels });
   const [sheetOpen, setSheetOpen] = useState(false);
   const settingsButton = useRef<HTMLSpanElement>(null);
@@ -277,7 +284,8 @@ function PanelInLanguage({
       return;
     }
     finder?.forget();
-    void store.getState().send(describe(message));
+    const approval = !message.attachments.length && !message.mentions.length ? approvalSession?.ticket() : undefined;
+    void store.getState().send({ ...describe(message), ...(approval && { approval }) });
   };
 
   const showSettings = panelSettings.showSettings && (aiSettings !== undefined || (inWindow && !!provider));
@@ -367,7 +375,7 @@ function PanelInLanguage({
             lastAnswer={lastAnswer}
             modelChoice={modelChoice}
             note={modelNote}
-            tools={<ContextRing value={windowInput.context ?? windowed.context} />}
+            tools={<>{approvalTool}<ContextRing value={windowInput.context ?? windowed.context} /></>}
             drafts={windowed.drafts}
             lastQuestion={lastQuestion}
             session={store}
@@ -459,6 +467,7 @@ function PanelInLanguage({
           lastAnswer={lastAnswer}
           modelChoice={modelChoice}
           note={modelNote}
+          tools={approvalTool}
           session={store}
           onSend={onSend}
           onStop={() => store.getState().stop()}
