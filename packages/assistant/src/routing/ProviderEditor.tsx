@@ -141,9 +141,11 @@ export function ProviderEditor({ row, pool, close }: { row: DeviceRow; pool: Dev
         <button type="button" aria-label="Close editor" data-testid="close-editor" onClick={close}>×</button>
       </header>
       <div>{info.terms}</div>
+      {row.excluded && <small>Excluded from routing while the free-tier filter is on. Retrieve details and Test key still contact this provider directly.</small>}
       <div><a href={info.keys} target="_blank" rel="noreferrer">Get key ↗</a> · <a href={info.limits} target="_blank" rel="noreferrer">Check limits ↗</a></div>
       <SavedKey row={row} />
       <label>API key<input name="secret" type="password" autoComplete="off" data-testid="provider-secret" readOnly={busy} onChange={resetLookup} required={!row.saved} placeholder={row.saved ? 'Saved · leave blank to keep' : 'Paste your key here'} /></label>
+      <small>Save encrypts this key in your browser. Looking up models, testing or sending a prompt uses the key directly with {info.label}.</small>
       {row.id === 'cloudflare' && <label>Account ID<input name="account" data-testid="provider-account" readOnly={busy} onChange={resetLookup} defaultValue={row.account} /></label>}
       <div className="ap-model">
         <header>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Update existing forms concept</title>
+  <desc id="desc">An address form highlights the two proposed fields and preserves a personal note.</desc>
+  <rect x="0" y="0" width="720" height="430" rx="18" fill="#24292f" stroke="none"/>
+  <rect x="10" y="10" width="700" height="410" rx="11" fill="#ffffff" stroke="none"/>
+  <g transform="translate(26 21)">
+  <rect x="0" y="0" width="34" height="34" rx="10" fill="#2156ce" stroke="none"/>
+  <path d="M16 6Q17 16 27 17Q17 18 16 28Q15 18 5 17Q15 16 16 6M25 4Q25 9 30 9Q25 9 25 14Q25 9 20 9Q25 9 25 4" fill="#fff"/></g>
+  <text x="72" y="44" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Assistant</text>
+  <path d="M179 28l-5 20" fill="none" stroke="#dce3ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="196" y="44" font-size="19" font-weight="600" fill="#586981" text-anchor="start">Update existing forms</text>
+  <circle cx="650" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="660" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="670" cy="38" r="2.4" fill="#586981"/>
+  <path d="M11 65H709" fill="none" stroke="#dce3ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="258" y="78" width="426" height="46" rx="15" fill="#edf3ff" stroke="none"/>
+  <text x="276" y="107" font-size="18" font-weight="500" fill="#182235" text-anchor="start">Change the city to Pune and PIN to 411001.</text>
+  <rect x="36" y="144" width="648" height="253" rx="15" fill="#ffffff" stroke="#dce3ed"/>
+  <text x="56" y="178" font-size="20" font-weight="700" fill="#182235" text-anchor="start">Delivery address</text>
+  <rect x="482" y="155" width="182" height="32" rx="16" fill="#edf3ff" stroke="none"/>
+  <text x="573" y="177" font-size="16" font-weight="600" fill="#2156ce" text-anchor="middle">2 changes to review</text>
+  <text x="56" y="210" font-size="16" font-weight="600" fill="#586981" text-anchor="start">City</text>
+  <rect x="56" y="221" width="288" height="48" rx="9" fill="#edf3ff" stroke="#a6bfff"/>
+  <text x="71" y="251" font-size="17" font-weight="400" fill="#586981" text-anchor="start">Mumbai</text>
+  <path d="M159 245h23l-7-7m7 7-7 7" fill="none" stroke="#2156ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="204" y="251" font-size="19" font-weight="700" fill="#2156ce" text-anchor="start">Pune</text>
+  <text x="366" y="210" font-size="16" font-weight="600" fill="#586981" text-anchor="start">PIN code</text>
+  <rect x="366" y="221" width="288" height="48" rx="9" fill="#edf3ff" stroke="#a6bfff"/>
+  <text x="381" y="251" font-size="17" font-weight="400" fill="#586981" text-anchor="start">400001</text>
+  <path d="M469 245h23l-7-7m7 7-7 7" fill="none" stroke="#2156ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="514" y="251" font-size="19" font-weight="700" fill="#2156ce" text-anchor="start">411001</text>
+  <text x="56" y="301" font-size="16" font-weight="600" fill="#586981" text-anchor="start">Note</text>
+  <text x="114" y="302" font-size="18" font-weight="400" fill="#182235" text-anchor="start">Call before delivery</text>
+  <rect x="541" y="280" width="114" height="32" rx="16" fill="#e0f5ea" stroke="none"/>
+  <text x="598" y="302" font-size="16" font-weight="600" fill="#087552" text-anchor="middle">Unchanged</text>
+  <path d="M56 328H658" fill="none" stroke="#dce3ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="388" y="342" width="116" height="40" rx="9" fill="#ffffff" stroke="#dce3ed"/>
+  <text x="446" y="368" font-size="17" font-weight="600" fill="#182235" text-anchor="middle">Discard</text>
+  <rect x="516" y="342" width="140" height="40" rx="9" fill="#2156ce" stroke="#2156ce"/>
+  <text x="586" y="368" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">Apply both</text>
+</svg>

@@ -27,9 +27,9 @@ function byCost(pool: DevicePool, suite: Suite) {
 
 export function reports(pool: DevicePool, suite: Suite) {
   const saved = load(pool, suite);
-  const scores: Report[] = pool.rows().flatMap(row => {
+  const scores: Report[] = pool.routes().flatMap(row => {
     const result = saved.find(item => same(row, item));
-    if (!result || !row.enabled || !row.saved) return [];
+    if (!result) return [];
     const grades = grade(suite, result.outcomes);
     const value = byCost(pool, suite) && suite.project
       ? valueScore(grades.score, costReport(suite, result.outcomes, rates(pool, row)).project, suite.project.budgetUsd)
@@ -74,7 +74,7 @@ export function BenchmarkPanel({ pool, suite }: { pool: DevicePool; suite: Suite
   const [running, setRunning] = useState(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), [pool, suite]);
-  const rows = pool.rows().filter(row => row.enabled && row.saved);
+  const rows = pool.routes();
   const ready = rows.filter(row => {
     const health = pool.router.status(row.id);
     return !health.busy && !health.reason;

@@ -1,4 +1,14 @@
-# Provider routing and setup TODO
+# Set up AI providers and automatic fallback
+
+[Open the provider playground](https://assistant.jugaaadi.com/providers.html) · [Use your keys on a website](#shared-server)
+
+1. In **Free & trials**, choose a provider, open **Get key** and create a restricted key.
+2. Paste it, select **Retrieve details**, choose a model and check its price and limits.
+3. Allow requests and select **Save**. Repeat for a second provider and drag your first choice to the top.
+
+The playground starts with the free-tier filter on. Trials and development accounts are skipped in chat, benchmarks and exported routes. Turning the filter off makes previously enabled trials eligible again. It never adds Paid API entries to a free pool. A provider may still bill your account. Confirm the model is free and set a hard spending limit where available.
+
+If a provider reports a limit before answering, the router tries the next eligible provider. It honours reported retry times and otherwise backs off. If none are ready, the request stops. A partial reply is never replayed. **Test key** and individual benchmark cases stay on the selected provider.
 
 This add-on is opt-in. Start with one key and a non-sensitive prompt. Add a second provider only when the host permits sending the same prompt, history, retrieved documents and action descriptions to either service. Enabling fallback can change who processes that data. Prices, model IDs and availability can change. A free allowance does not guarantee a free deployment.
 
@@ -39,7 +49,7 @@ import '@jugaaadi/assistant/styles.css';
 import { createDevicePool } from '@jugaaadi/assistant/routing/device';
 import { ProviderSettings } from '@jugaaadi/assistant/routing/settings';
 
-const pool = await createDevicePool({ namespace: 'private-demo' });
+const pool = await createDevicePool({ namespace: 'private-demo', defaultFreeOnly: true });
 const transport = pool.transport();
 const settings = <ProviderSettings pool={pool} />;
 ```
@@ -59,6 +69,13 @@ Pass a host-owned `Suite` to `<ProviderSettings pool={pool} suite={suite} />`. F
 - Review scores and apply the ranked order explicitly. Other enabled providers remain fallbacks after ranked ones. Disable any you do not trust. Drag to override priority. Re-run after changing a model, account or conditions.
 
 ## Shared server
+
+Saving in the playground configures that browser and site only. To share your free-tier routes with your own website:
+
+1. Check the priority list. Leave the free-tier filter on. Use the pencil to review the export privately.
+2. Keep `ASSISTANT_ROUTES` and just the keys named by your enabled providers. Remove unused keys and paid settings from the draft. The original export includes disabled keys from both tabs.
+3. Download `assistant.env` and load those values into your backend’s secret settings. The file is plain text. Never commit it or expose it in frontend code. Delete the local copy once imported.
+4. Connect the pool below to your chat handler and restart the backend. Use a test prompt without private data. Changing the browser list later requires updating your server settings too.
 
 ```ts
 import { createServerPool, sqliteHealth } from '@jugaaadi/assistant/routing/server';
@@ -86,7 +103,7 @@ Supply your synchronous SQLite connection, authentication, metrics, status and e
 1. Choose a multilingual embedder such as Harrier and a persistent SQLite file for a single server. The HTTP service should expose `GET /info` and `POST /v1/embeddings`. Put `EMBEDDINGS_BASE_URL` and `EMBEDDINGS_API_KEY` on the server. Chat credentials and embedding credentials are independent.
 2. Use `createHttpEmbedder` with the deployed model ID, the model-specific query prefix (`HARRIER_QUERY_PROMPT` for Harrier) and the service variable names. Pin revision, dimensions, prefixes and normalisation. Re-embed on any change to that identity. The gateway computes vectors. The application must sync the content into its vector store.
 3. Combine help entries and `actionDocuments(catalogue.rows)` for `startKnowledgeSync`. Use `sqliteVectors(db, entries, hash)` with a stable content hash. Keep the vector database on a persistent volume. On deploy inspect sync status and counts before enabling retrieval. Filter documents by access scope.
-4. Follow [action setup](../packages/assistant/README.md#finding-actions-by-meaning) for selection, retrieval and confirmation. The chat model reads the question, the embedder retrieves relevant tools and knowledge, and the chat model proposes an answer or action. The application validates, applies and reads the result back.
+4. Follow [action setup](integration.md#finding-actions-by-meaning) for selection, retrieval and confirmation. The chat model reads the question, the embedder retrieves relevant tools and knowledge, and the chat model proposes an answer or action. The application validates, applies and reads the result back.
 
 ## TODO
 

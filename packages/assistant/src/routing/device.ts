@@ -9,11 +9,12 @@ import type { Health } from './failure';
 export type DeviceOptions = Omit<RouterSettings, 'routes'> & Omit<ModelOptions, 'readKey'> & {
   tier?: 'free' | 'paid';
   namespace?: string;
+  defaultFreeOnly?: boolean;
   vault?: KeyVaultSettings;
   storage?: Storage;
 };
 
-export type DeviceRow = Route & { enabled: boolean; saved: boolean; keyInfo?: MaskedKey<ProviderId> };
+export type DeviceRow = Route & { excluded?: boolean; enabled: boolean; saved: boolean; keyInfo?: MaskedKey<ProviderId> };
 export type DevicePool = Awaited<ReturnType<typeof createDevicePool>>;
 
 function baseRows(entries: readonly Provider[]): DeviceRow[] {
@@ -50,8 +51,24 @@ export async function createDevicePool(options: DeviceOptions = {}) {
     return new Map(masked.map(item => [item.provider, item]));
   }
   let saved = await savedKeys();
-  const rows = (): DeviceRow[] => rowsFrom(storage.getItem(name), entries).map(row => ({ ...row, saved: saved.has(row.id), keyInfo: saved.get(row.id) }));
-  const routes = () => rows().filter(row => row.enabled && row.saved);
+  function freeOnly() {
+    if (tier !== 'free') return false;
+    const value = storage.getItem(name + '.freeOnly');
+    return value === null ? options.defaultFreeOnly === true : value !== 'off';
+  }
+  function setFreeOnly(value: boolean) {
+    if (tier !== 'free') return;
+    storage.setItem(name + '.freeOnly', value ? 'on' : 'off');
+    router.refresh();
+  }
+  function rows(): DeviceRow[] {
+    const restrict = freeOnly();
+    return rowsFrom(storage.getItem(name), entries).map(row => ({
+      ...row, saved: saved.has(row.id), keyInfo: saved.get(row.id),
+      ...(restrict && provider(row.id).access !== 'free' && { excluded: true }),
+    }));
+  }
+  const routes = () => rows().filter(row => row.enabled && row.saved && !row.excluded);
   const state = options.state ?? {
     read(id: ProviderId): Health | undefined {
       const raw = storage.getItem(name + '.health.' + id);
@@ -98,7 +115,8 @@ export async function createDevicePool(options: DeviceOptions = {}) {
       else await write();
       saved = await savedKeys();
     }
-    if (router.status(id).reason === 'credentials') router.reset(id);
+    const health = router.status(id);
+    if (health.reason === 'credentials' || (health.reason === 'quota' && !health.until && enabled)) router.reset(id);
     if (enabled && !saved.has(id)) throw new Error('Missing key');
     persist(rows().map(row => row.id === id ? { ...row, model, account, enabled } : row));
   }
@@ -157,10 +175,10 @@ export async function createDevicePool(options: DeviceOptions = {}) {
 
   function prioritize(ids: ProviderId[]) {
     const list = rows();
-    const sorted = [...new Set(ids)].map(id => list.find(item => item.id === id && item.saved && item.enabled))
+    const sorted = [...new Set(ids)].map(id => list.find(item => item.id === id && item.saved && item.enabled && !item.excluded))
       .filter((item): item is DeviceRow => !!item);
     persist([...sorted, ...list.filter(item => !sorted.includes(item))]);
   }
 
-  return { tier, storage, name, discover, testKey, probe, prioritize, router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
+  return { tier, storage, name, freeOnly, setFreeOnly, routes, discover, testKey, probe, prioritize, router, model, transport, rows, move, configure, remove, exportEnv, subscribe };
 }

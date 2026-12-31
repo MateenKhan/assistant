@@ -1,7 +1,12 @@
+import type { IconName } from '@jugaaadi/assistant';
+
 export const ZELVA_URL = 'https://zelva.jugaaadi.com';
+export const ZELVA_CHAT_URL = ZELVA_URL + '/design?chat=1';
+export const ZELVA_SETUP_URL = ZELVA_URL + '/assistant-setup/';
 export const ZELVA_EDITOR_URL = 'https://zelva.jugaaadi.com/video-editor/';
 export const GITHUB_URL = 'https://github.com/MateenKhan/assistant';
 export const NPM_URL = 'https://www.npmjs.com/package/@jugaaadi/assistant';
+export const FEEDBACK_URL = 'https://platform.jugaaadi.com/feedback?app=assistant&page=';
 export const SUPPORT_URL = 'https://platform.jugaaadi.com/support?app=assistant';
 export const SUPPORT_TEXT = 'This library is free and MIT licensed. If it helps you, you can support the work with any amount:';
 export const INSTALL_LINE = 'npm install @jugaaadi/assistant';
@@ -25,37 +30,23 @@ export const USE_CASES: readonly UseCase[] = [
   { where: 'Guides', what: "Answers from Zelva's own help and guide pages, in the person's language, and links the page it used." },
 ];
 
-export type Feature = { title: string; text: string };
+export type Feature = { title: string; text: string; icon?: IconName };
 
-export const NEW_FEATURES: readonly Feature[] = [
-  {
-    title: 'Cards under an answer',
-    text: 'Products with pictures and prices, guides with steps, warnings and changes with Undo. Plain JSON, picked by the search, in any language.',
-  },
-  {
-    title: 'In any language',
-    text: 'Every text of the chat comes from a plain JSON file. English and Hindi are included, and Urdu or Arabic turn the chat round.',
-  },
-  {
-    title: 'Many chats, kept on the device',
-    text: 'New, open, rename, pin, delete with Undo and search. Chats stay in the browser, with a size limit, and export to .md or .json.',
-  },
-  {
-    title: 'The chat window',
-    text: 'A full window: header, tabs, a list of chats, files, pages chosen with @, voice, and a ring that shows how full the context is.',
-  },
-  {
-    title: 'Chat memory',
-    text: 'The server keeps no conversation. Short notes stand in for old turns, and a repeated first question gets the saved answer with no model call.',
-  },
-  {
-    title: 'Staying on the subject',
-    text: 'A question that is not about your subject gets a short note with no answer call. When a question has two meanings, the chat asks back.',
-  },
+export const CHAT_FEATURES: readonly Feature[] = [
+  { icon: 'thumb-up', title: 'Like or dislike', text: 'Rate a reply, give a reason or take back a vote.' },
+  { icon: 'attach', title: 'Attachments', text: 'Attach files and check them before sending.' },
+  { icon: 'mic', title: 'Microphone', text: 'Dictate a message or listen to a reply.' },
+  { icon: 'chat-list', title: 'Multiple chats', text: 'Switch tabs, pin a chat or pick up where you left off.' },
+  { icon: 'image', title: 'Photos and videos', text: 'Ask a compatible model about an image or clip. Video analysis needs your own key.' },
+  { icon: 'search', title: 'Answers from your site', text: 'Find public pages by words or meaning, even across languages.' },
+  { icon: 'open-link', title: 'Answer cards', text: 'Follow links or run an action right from a reply.' },
+  { icon: 'show-me', title: 'Show me', text: 'Point to the exact button a visitor needs.' },
+  { icon: 'undo', title: 'Approvals and undo', text: 'Review changes before applying them. Undo actions your site can reverse.' },
+  { icon: 'lock', title: 'Your access rules', text: 'Open your sign-up, sign-in or upgrade screen when a feature requires it.' },
 ];
 
 export const PARTS: readonly Feature[] = [
-  { title: 'A chat panel', text: 'React 18 components where almost everything is a setting, colours included, in light and dark.' },
+  { title: 'A chat panel', text: 'Customise the chat window, buttons and colours in React 18 or 19.' },
   { title: 'A server part', text: 'A Node handler that talks to Claude, OpenAI, Gemini and DeepSeek, with limits and failover.' },
   { title: 'Answers from your own pages', text: 'The chat answers only from your entries and shows the pages it used as sources.' },
   { title: 'Their own key', text: "A person can chat with their own key, sealed in the browser and sent to the provider directly." },
@@ -64,7 +55,17 @@ export const PARTS: readonly Feature[] = [
 
 export type DemoLink = { path: string; name: string; text: string };
 
+export const FREE_PLUGINS: readonly DemoLink[] = [
+  { path: 'https://www.npmjs.com/package/@jugaaadi/social-manager', name: 'Social Manager', text: 'Plan posts, preview each network and schedule a week. Bring your own server to publish.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/table', name: 'Table', text: 'Edit cells, write formulas and share views.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/folder-tree', name: 'Folder Tree', text: 'Search, select and drag files and folders.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/advance-scroll-input', name: 'Advance Scroll Input', text: 'Adjust numbers by touch or type a measurement.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/joystick', name: 'Joystick', text: 'Control movement with a touch joystick.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/view-cube', name: 'View Cube', text: 'Choose a 3D view by dragging or tapping a cube.' },
+];
+
 export const DEMO_PAGES: readonly DemoLink[] = [
+  { path: '/providers.html', name: 'Provider playground', text: 'Connect your keys and try free and paid models' },
   { path: '/cards', name: 'Cards', text: 'Products, guides, warnings and changes, in English, Hindi and Urdu' },
   { path: '/chat-window', name: 'Chat window', text: 'The full window with tabs and a list of chats' },
   { path: '/chat-panel', name: 'Chat panel', text: 'The panel on its own' },
@@ -75,8 +76,9 @@ export const DEMO_PAGES: readonly DemoLink[] = [
   { path: '/search', name: 'Search', text: 'Search without AI' },
   { path: '/voice', name: 'Voice', text: 'Speak a question, hear the answer' },
   { path: '/settings', name: 'AI settings', text: 'Own keys and credit' },
-  { path: '/own-key', name: 'Own key', text: "A chat paid by the person's own key" },
-  { path: '/compare', name: 'Compare', text: 'Several models side by side' },
+  { path: '/own-key', name: 'Own key', text: 'Chat with your own key. Requires a grounding server' },
+  { path: '/own-key-files', name: 'File questions', text: 'Use a compatible model with your own key' },
+  { path: '/compare', name: 'Compare', text: 'Compare sample answers side by side' },
   { path: '/video-editor', name: 'Video editor', text: 'The editor add-on' },
   { path: '/music-composer', name: 'Music composer', text: 'The music maker of the editor' },
   { path: '/primitives', name: 'Controls', text: 'Buttons, chips and pickers in light and dark' },

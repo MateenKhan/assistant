@@ -2,6 +2,8 @@
 
 This is the plan for Jugaaadi Assistant. It can change. Nothing here is a promise or a date.
 
+[Six new chat designs](#future-chat-features) · [Done in the library](#done-in-the-library) · [Workspace plans](#future-workspace-features)
+
 ## In short
 
 Assistant becomes an open-source AI workspace in a chat, with free and paid levels. You give one big task, a lead AI splits it, sub AIs do the parts, and you approve the result.
@@ -44,7 +46,8 @@ The step numbers match the build steps below.
 
 | Feature | Step |
 | --- | --- |
-| Connections to AIs and routing rules | 1 |
+| Provider setup and automatic fallback | ✅ Done in the library |
+| Choose a provider for each type of workspace task | 1 |
 | Ready app: open a folder or import a project | 2 |
 | Task list in the chat, which can open as a full board | 3 |
 | AI team: roles, rights, questions to you, limits for each task and day | 3 |
@@ -54,30 +57,83 @@ The step numbers match the build steps below.
 | Files and code editor | 5 |
 | Live preview, inspect, draw on a screenshot | 6 |
 | Build from templates, map of the app | 7 |
-| Pictures and videos: add, open large and play | Ready in 0.7.0 |
-| Cards made by the AI | Ready in 0.7.0 |
+| Pictures and videos: add, open large and play | ✅ Done in 0.7.0 |
+| Cards made by the AI | ✅ Done in 0.7.0 |
 | Pictures: create | 8 |
 | Git panel, optional Docker box for commands | 9 |
 | Tools for the AI (MCP), cost, database screen, alerts, help | 10 |
 | Account, chats on every device, Pro | 11 |
 
-The design in this folder shows most of these with example data. Its "All features" screen lists each one and says if it is on screen, partly shown or not yet.
+Filter [Workspace designs](https://assistant.jugaaadi.com/design/index.html?screen=all) by **Done**, **Preview**, **Partial** or **Pending**. Done means available in the library. Preview and Partial describe the sample workspace.
 
-## Screens still to draw
+## Future chat features
 
-Nine screens are not in the design yet.
+**Planned** · These six designs use sample data. Open an image to see it full size.
 
-| Screen | What it must show | Step |
+### Resume interrupted replies
+
+Reconnect after a refresh or a lost connection. Continue the same reply without repeating an approved action.
+
+[![A shipping update resumes at the last saved line after the connection returns.](previews/resume.svg)](previews/resume.svg)
+
+### Conversation branches
+
+Edit a question or try another answer. Switch between versions and keep the messages that followed each one.
+
+[![A launch email splits into two versions, one friendly and one formal.](previews/branches.svg)](previews/branches.svg)
+
+### Live app state
+
+Keep chat and the current selection in sync. Check the latest version before applying a change.
+
+[![A selected task and the chat show the same due date and owner.](previews/sync.svg)](previews/sync.svg)
+
+### Interactive React components
+
+Let AI pick an approved component from your website, such as a calendar or a chart, and fill it with validated data.
+
+[![A booking request displays a date and time picker inside the answer.](previews/components.svg)](previews/components.svg)
+
+### Update existing forms
+
+Preview suggested changes in a form that is already open. Keep unsaved edits and let the user apply or discard the changes.
+
+[![An address form highlights the two proposed fields and preserves a personal note.](previews/forms.svg)](previews/forms.svg)
+
+### AG-UI agent connections
+
+Connect a compatible agent. Show its progress, messages and tool requests, with your usual permission checks.
+
+[![A connected agent searches a catalogue and waits for approval to add items.](previews/ag-ui.svg)](previews/ag-ui.svg)
+
+## Future workspace features
+
+[Try the workspace preview](https://assistant.jugaaadi.com/#previews) or [search all designs](https://assistant.jugaaadi.com/design/index.html?screen=all).
+
+### Done in the library
+
+- ✅ Chat tabs, file drops, media previews and video playback
+- ✅ Photo and video questions with a compatible model and key
+- ✅ Answer cards, links to public pages, likes and dislikes
+- ✅ Local commands, typo correction, change proposals and approval modes
+- ✅ Provider setup, fallback and benchmarks
+
+| ✅ Done in the library | Pending in the workspace |
+| --- | --- |
+| [Provider playground](https://assistant.jugaaadi.com/providers.html) | Connect keys, model selection and troubleshooting to workspace settings |
+| [Compare sample answers](https://assistant.jugaaadi.com/compare) | Send a question to two models and keep a favourite |
+| [Voice chat](https://assistant.jugaaadi.com/voice) | Show live microphone levels and transcripts |
+| [Video editor](https://assistant.jugaaadi.com/video-editor) | Open a clip from a conversation |
+
+### Sample screens only
+
+| Idea | Still to build | Step |
 | --- | --- | --- |
-| Connect an AI | Paste a key, test it, and say clearly when it is wrong or used up | 1 |
-| Compare two AIs | One question, two answers side by side. The library has this today | 1 |
-| No internet, or a limit is reached | What stopped, what is saved, and what to press | 2 |
-| Talk by voice | A mic button with a live sound line. The library has this today | 2 |
-| Video editor | Not in the chat. AI video editing is done by the Zelva video editor, and it is joined later only if it is needed | 5 |
-| Report a problem | A message with a picture, and the log only if the person agrees | 10 |
-| Pay for Pro | Pay by UPI or card on the platform, GST bill, payment failed, stop Pro | 11 |
-| Share with a team | Invite people, set their rights, remove them | 11 |
-| Your data | Download everything, delete the account, privacy and terms | 11 |
+| Offline and limits | Save drafts and show when requests can resume | 2 |
+| Report a problem | Send a screenshot with optional logs after consent | 10 |
+| Pro billing | Support UPI, cards, GST invoices, failed payments and cancellation | 11 |
+| Team sharing | Invite members, edit permissions and remove access | 11 |
+| Your data | Download data, delete accounts and review privacy terms | 11 |
 
 ## Three ways to connect an AI
 
@@ -246,10 +302,10 @@ An embedding model finds the few files, pages or notes that fit the question, so
 
 | Way to save | State |
 | --- | --- |
-| Search picks the help pages for an answer | Ready |
-| The same search picks the cards, with no extra AI call | Ready |
-| Short notes stand in for old messages | Ready |
-| A repeated question gets its saved answer, with no AI call | Ready |
+| Search picks the help pages for an answer | ✅ Done |
+| The same search picks the cards, with no extra AI call | ✅ Done |
+| Short notes stand in for old messages | ✅ Done |
+| A repeated question gets its saved answer, with no AI call | ✅ Done |
 | Search picks the project files for each sub AI | Step 4 |
 | Quick questions go to the cheapest AI | Step 1 |
 
@@ -257,8 +313,8 @@ An embedding model finds the few files, pages or notes that fit the question, so
 
 - **View:** press any picture to see it large, zoom, move to the next one or download it. Pictures in answers show as pictures, not links.
 - **Create:** done with an OpenAI or Google key. The ChatGPT plan [does not allow creating pictures](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) in other apps during the preview.
-- **Videos:** upload, preview and normal play only. A video stays on the person's device, and the AI cannot watch it.
-- **Video editing by AI:** done by the Zelva video editor, not here. It is joined later only if it is needed.
+- **Videos · Done.** Attach, preview and play clips. Asking a model about a video requires your own key and sends the clip to a compatible provider.
+- **Video editor · Done.** The [editor add-on](https://assistant.jugaaadi.com/video-editor) can trim and split clips. Opening it from workspace chat is still planned.
 
 ## Safety rules
 
@@ -274,7 +330,7 @@ Nothing changes on the computer until the person approves it.
 
 Each step ends with something you can open and try.
 
-1. **Connections and routing.** Add the OpenAI-format address, the rules and the settings screen. You can try: two kinds of work go to two different AIs.
+1. **Connections and routing.** Provider setup and fallback are done in the library. The workspace still needs rules to send different tasks to different models.
 2. **Ready app with the ChatGPT and Claude plans.** Start it with one command, open a folder and sign in. You can try: chat without any API key.
 3. **Lead and sub tasks.** Add the task list, board, logs, workflow, team settings, questions and limits. You can try: one big task finishes in parts.
 4. **Context screen.** You can try: see and change what each AI knows.

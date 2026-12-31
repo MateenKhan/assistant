@@ -27,7 +27,7 @@ function ProviderLine({ pool, row, index, edit, suite }: {
   const health = pool.router.status(row.id);
   const next = pool.router.next()?.id === row.id;
   const reason = health.reason === 'credentials' ? 'Check key or model' : health.reason?.replace('_', ' ');
-  const status = !row.saved ? 'No key' : !row.enabled ? 'Off' : reason ?? (health.busy ? 'In use' : next ? 'Next' : 'Ready');
+  const status = !row.saved ? 'No key' : !row.enabled ? 'Off' : row.excluded ? 'Excluded' : reason ?? (health.busy ? 'In use' : next ? 'Next' : 'Ready');
   const label = 'Configure ' + info.label;
   return (
     <div className="ap-row" data-route-id={row.id} data-next={next}>
@@ -67,6 +67,7 @@ function ProviderLine({ pool, row, index, edit, suite }: {
       </div>
       <span className="ap-status">
         {status}
+        {health.reason === 'quota' && !health.until && <small>Check your allowance, then save again to retry.</small>}
         {health.until && <small>Retry {new Date(health.until).toLocaleString()}</small>}
         {row.saved && health.limits?.map(item => (
           <small key={item.label}>
@@ -99,12 +100,31 @@ export function ProviderSettings({ pool, suite, exportPools, theme = 'light' }: 
   const next = pool.router.next();
   const retry = pool.router.nextTime();
   const rows = pool.rows();
+  const order = pool.routes().map(row => provider(row.id).label);
+  const [storageError, setStorageError] = useState(false);
   return (
     <section className="assistant-root ap-pool" data-assistant-theme={theme} aria-label="AI providers">
       <EnvironmentExport pools={exportPools ?? [pool]}>
         <div><h2>AI providers</h2><small aria-live="polite">{next ? 'Next · ' + provider(next.id).label : retry ? 'Next retry ' + new Date(retry).toLocaleString() : 'No provider ready'}</small></div>
       </EnvironmentExport>
-      <p>Drag a handle or use its arrow keys. Open a provider to get its key. Only enabled providers receive prompts. Check billing caps and data terms first.</p>
+      <div className="ap-order">
+        {pool.tier === 'free' && <>
+          <label><input type="checkbox" checked={pool.freeOnly()} data-testid="free-only" onChange={event => {
+            try {
+              pool.setFreeOnly(event.target.checked);
+              setStorageError(false);
+            } catch {
+              setStorageError(true);
+            }
+          }} /> Route only to providers with a free tier</label>
+          <small>{pool.freeOnly() ? 'Trial and development accounts are excluded.' : 'Enabled trials and development accounts can receive prompts.'}
+            {' '}Verify prices and set spending limits. Your provider can still charge you.</small>
+          {storageError && <small role="alert">Could not save this choice. Allow browser storage and try again.</small>}
+        </>}
+        <strong>Priority</strong> · {order.length ? order.join(' → ') : 'No providers enabled'}
+        <small>{order.length < 2 ? 'Enable two providers for automatic fallback.' : 'When a provider hits a limit before replying, the next available provider may receive the same request.'}
+          {' '}Drag or use the arrow keys to reorder.{pool.tier === 'free' && ' Fallback never switches to the Paid API tab.'}</small>
+      </div>
       {suite && <BenchmarkPanel pool={pool} suite={suite} />}
       {editing && <ProviderEditor key={editing.id} row={rows.find(row => row.id === editing.id) ?? editing} pool={pool} close={() => edit(undefined)} />}
       <ListTable
