@@ -92,6 +92,28 @@ Free and open source under the MIT licence. To show a small credit in your own c
 
 [Give guests free credits and reward signups](https://github.com/MateenKhan/assistant/blob/main/docs/usage.md)
 
+## Save new messages in the background
+
+Connect a chat store to your own storage. Tell users where their chats go and who can read them. Sync stays off until you enable it.
+
+```ts
+import { connectChatSync } from '@jugaaadi/assistant'
+
+const disconnect = connectChatSync(chats, {
+  enabled: true,
+  batchSize: 8,
+  delayMs: 100,
+  roles: ['user', 'assistant'],
+  includeText: true,
+  files: 'originals',
+  send: (batch, signal) => saveToYourServer(batch, signal),
+})
+```
+
+Call `disconnect()` when the account changes. Your callback receives a chat ID and messages with stable IDs. Use those IDs to handle retries. Upload file blobs with multipart requests or a private storage adapter. Check the session on the server.
+
+Use `files: 'none'` (default), `'names'` or `'originals'`. Use `filter` to exclude messages. Drafts and old conversations stay local. Failed batches retry in memory while connected. Add a persistent queue in your callback for offline delivery after refresh.
+
 ## More free Jugaaadi plugins
 
 [Social Manager](https://www.npmjs.com/package/@jugaaadi/social-manager) · Plan and preview posts. Publishing needs your own server.

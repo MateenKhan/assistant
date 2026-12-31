@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0
+
+Added optional background chat sync with configurable batching, role and content filters, file handling, retries and cancellation.
+
 ## 0.13.0
 
 - Add opt-in guest identification, conditional credit grants and model pricing in the currency your app selects.
