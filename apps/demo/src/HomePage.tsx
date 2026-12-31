@@ -8,6 +8,8 @@ import {
   NPM_URL, SUPPORT_TEXT, SUPPORT_URL,
   PARTS,
   USE_CASES,
+  ZELVA_CHAT_URL,
+  ZELVA_SETUP_URL,
   ZELVA_EDITOR_URL,
   ZELVA_URL,
   type Feature,
@@ -69,8 +71,8 @@ export function HomePage() {
         <section className="home-hero" data-testid="home-hero">
           <h1>An AI assistant inside your React app</h1>
           <p className="home-lead">
-            A chat panel, a Node server part that talks to AI providers, and add-ons that load only when you import them. Almost
-            everything is a setting, colours included.
+            Let visitors ask questions in their own language and take action on your website. Try the live chat
+            we built for Zelva or follow the walkthrough with sample data and no API key.
           </p>
           <div className="home-install" data-testid="home-install">
             <code>{INSTALL_LINE}</code>
@@ -82,9 +84,12 @@ export function HomePage() {
             />
           </div>
           <div className="home-actions">
-            <a className="home-main-button" href={ZELVA_URL} data-testid="home-try-zelva">
-              <span>Try it in Zelva</span>
+            <a className="home-main-button" href={ZELVA_CHAT_URL} data-testid="home-try-zelva">
+              <span>Open chat in Zelva</span>
               <Icon name="open-link" />
+            </a>
+            <a className="home-second-button" href={ZELVA_SETUP_URL} data-testid="home-setup">
+              Try the six-step walkthrough
             </a>
             <a className="home-second-button" href={GITHUB_URL} data-testid="home-read-docs">
               Read the docs
@@ -118,7 +123,7 @@ export function HomePage() {
             </tbody>
           </table>
           <p className="home-quiet">
-            Try it: open <a href={ZELVA_URL}>zelva.jugaaadi.com</a> and press the chat button. The video editor runs at{' '}
+            <a href={ZELVA_CHAT_URL}>Open the designer with chat</a> and try “Create a wardrobe”. The video editor runs at{' '}
             <a href={ZELVA_EDITOR_URL}>zelva.jugaaadi.com/video-editor</a>.
           </p>
         </section>

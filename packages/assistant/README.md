@@ -1,10 +1,100 @@
 # @jugaaadi/assistant
 
-An AI chat for React 18 and 19 apps, with a Node server part. You choose how it looks and works with JSON settings.
+**Want a chat assistant on your website?** Let people ask questions in their own language and get things done without leaving the page.
 
-**Originally built for Zelva.** Assistant powers the chat at [zelva.jugaaadi.com](https://zelva.jugaaadi.com), where people can ask questions and edit a design without leaving the 3D editor.
+**[Open chat in Zelva →](https://zelva.jugaaadi.com/design?chat=1)**
 
-[Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
+We built Assistant for [zelva.jugaaadi.com](https://zelva.jugaaadi.com). Try “Create a wardrobe” or “एक अलमारी बनाओ” in the 3D designer. Once you have a wardrobe selected, try “Make it blue”. This is the live app, so use a practice design.
+
+**[Try the six-step walkthrough with sample data →](https://zelva.jugaaadi.com/assistant-setup/)**
+
+No key, account or installation needed for the walkthrough. It remembers your progress in this browser. Try a spelling mistake, switch languages or cancel a proposed change.
+
+## How would this work on my website?
+
+1. **Choose a model.** Save a sample choice in the walkthrough. To try real replies, open the [provider playground](https://assistant.jugaaadi.com/providers.html), add your key, choose a model and press **Save**. This saves it in your browser. Real requests may cost money.
+2. **Add your public pages.** Start with one question people often ask. Give Assistant the title, answer and link from your help page. You control what it can read.
+3. **Help it find answers.** Start with word search. To match questions by meaning, an embedding model turns the text into numbers that your app saves in a database.
+4. **Welcome people in any language.** A multilingual model can answer a Hindi question using an English help page. Add translations for buttons and local commands. [How languages work](https://github.com/MateenKhan/assistant/blob/main/docs/languages.md)
+5. **Choose what chat can do.** Connect actions your website already has. Decide what needs approval and what should always stay in the user’s hands.
+6. **Follow a request.** Try “Make it bleu” in the walkthrough. See how a spelling check can find a local command without calling a chat model. Then ask about shelves to see how search works.
+
+## When does it call AI?
+
+Here is one way to set it up. Your app chooses which steps to use.
+
+| When someone asks | What your app can do |
+| --- | --- |
+| “Make it blue” | Check the selected item and permissions, then use a local action. |
+| “Make it bleu” | Correct a known typo while preserving names and measurements. |
+| “Where can I put another shelf?” | Search your public pages by wording or meaning. Show a saved answer or ask a model to explain it. |
+| “Suggest a colour” | Ask your chosen chat model for a suggestion. Let the person decide whether to apply it. |
+
+Local commands and word search can run without a model. Searching by meaning uses an embedding service. Writing a new reply can use a separate chat model. You choose which services to pay for.
+
+**[Connect your own website, step by step](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md)** · [More demos](https://assistant.jugaaadi.com) · [Settings](https://github.com/MateenKhan/assistant/blob/main/docs/options.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
+
+## Install
+
+```sh
+npm install @jugaaadi/assistant react react-dom
+```
+
+React and React DOM 18 or 19 are peer dependencies. The server part needs Node 18 or later.
+
+## Use
+
+JSON holds the settings only. A React component and a Node server read it, and you write that code once. [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) has all of it. That page is written for version 0.5.0.
+
+### 1. The chat
+
+`assistant.json` holds props of `<AssistantPanel>`.
+
+```json
+{
+  "colours": { "accent": "#0a7d5a" },
+  "settings": { "placeholder": "Ask about your order", "allowFiles": false, "voiceOn": false },
+  "window": { "settings": { "examples": ["Where is my order?"], "wider": false, "taller": false } }
+}
+```
+
+You get a chat window with green buttons, your own hint in the question box and one example question to tap. There is no mic and no file button. The size buttons are off because your app has to do the resizing.
+
+### 2. Voice typing
+
+**This needs version 0.4.2 or later.** The mic is on by default, because `voiceOn` starts as `true`. It also sends by itself after 1.5 seconds of silence, because `dictationOnly` starts as `false`. Version 0.4.1 ignores `dictationOnly` and always sends by itself, so keep `"voiceOn": false` there.
+
+To let people check their words before they send them, remove `voiceOn` from `settings` and add this to `assistant.json`.
+
+```json
+{
+  "aiSettings": {
+    "settings": {
+      "allowCredits": false,
+      "allowOwnKey": false,
+      "voice": { "dictationOnly": true, "voiceLanguage": "en-IN" }
+    }
+  }
+}
+```
+
+The mic now only types, and nothing is sent until the person presses Send. Listening starts in Indian English, and the person can pick another language in AI settings. A `voiceLanguage` in `settings` would win and lock the language.
+
+### 3. The server
+
+`assistant.server.json` holds options of `createChatHandler`.
+
+```json
+{
+  "chain": [{ "provider": "anthropic" }],
+  "systemPrompt": "You help customers of My Shop.",
+  "chatAccess": "signed-in"
+}
+```
+
+Claude answers people who are signed in. Your code tells the server who is signed in, and until then everyone is refused. Keep the provider key in an environment variable such as `ANTHROPIC_API_KEY`, never in JSON.
+
+`"chatAccess": "everyone"` lets anyone chat at your cost, and there are no limits until you add them. Read [public access](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md#public-access) first.
 
 ## Action approvals
 
@@ -35,7 +125,7 @@ const approvals: ActionApprovals = {
 
 ## Provider routing
 
-Use the optional routing add-on for device keys or a shared server pool. See the [provider directory, setup guide and TODO](../../docs/provider-routing.md). The local demo is at `/providers.html`.
+Use the optional routing add-on for device keys or a shared server pool. See the [provider directory, setup guide and TODO](https://github.com/MateenKhan/assistant/blob/main/docs/provider-routing.md). The local demo is at `/providers.html`.
 
 ## Finding actions by meaning
 
@@ -139,68 +229,6 @@ Pass these optional settings in the `window` prop of `AssistantPanel`. The host 
 
 When rendering custom action cards, pass the message and the panel's actions to `AnswerActions` with `feedbackOnly` to show voting controls without copy and regenerate buttons.
 
-## Install
-
-```sh
-npm install @jugaaadi/assistant react react-dom
-```
-
-React and React DOM 18 or 19 are peer dependencies. The server part needs Node 18 or later.
-
-## Use
-
-JSON holds the settings only. A React component and a Node server read it, and you write that code once. [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) has all of it. That page is written for version 0.5.0.
-
-### 1. The chat
-
-`assistant.json` holds props of `<AssistantPanel>`.
-
-```json
-{
-  "colours": { "accent": "#0a7d5a" },
-  "settings": { "placeholder": "Ask about your order", "allowFiles": false, "voiceOn": false },
-  "window": { "settings": { "examples": ["Where is my order?"], "wider": false, "taller": false } }
-}
-```
-
-You get a chat window with green buttons, your own hint in the question box and one example question to tap. There is no mic and no file button. The size buttons are off because your app has to do the resizing.
-
-### 2. Voice typing
-
-**This needs version 0.4.2 or later.** The mic is on by default, because `voiceOn` starts as `true`. It also sends by itself after 1.5 seconds of silence, because `dictationOnly` starts as `false`. Version 0.4.1 ignores `dictationOnly` and always sends by itself, so keep `"voiceOn": false` there.
-
-To let people check their words before they send them, remove `voiceOn` from `settings` and add this to `assistant.json`.
-
-```json
-{
-  "aiSettings": {
-    "settings": {
-      "allowCredits": false,
-      "allowOwnKey": false,
-      "voice": { "dictationOnly": true, "voiceLanguage": "en-IN" }
-    }
-  }
-}
-```
-
-The mic now only types, and nothing is sent until the person presses Send. Listening starts in Indian English, and the person can pick another language in AI settings. A `voiceLanguage` in `settings` would win and lock the language.
-
-### 3. The server
-
-`assistant.server.json` holds options of `createChatHandler`.
-
-```json
-{
-  "chain": [{ "provider": "anthropic" }],
-  "systemPrompt": "You help customers of My Shop.",
-  "chatAccess": "signed-in"
-}
-```
-
-Claude answers people who are signed in. Your code tells the server who is signed in, and until then everyone is refused. Keep the provider key in an environment variable such as `ANTHROPIC_API_KEY`, never in JSON.
-
-`"chatAccess": "everyone"` lets anyone chat at your cost, and there are no limits until you add them. Read [public access](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md#public-access) first.
-
 ## Common settings
 
 | Key | Default | What happens |
@@ -230,10 +258,20 @@ Claude answers people who are signed in. Your code tells the server who is signe
 
 - [Design previews](https://assistant.jugaaadi.com/#previews) · Explore the proposed workspace using sample data and see the planned screens.
 - [Provider playground](https://assistant.jugaaadi.com/providers.html) · Connect your own API keys and try a prompt. Requests may use provider credits.
-- [Zelva](https://zelva.jugaaadi.com) · Open the chat in the designer to see how an app connects its own guides and actions.
+- [Zelva](https://zelva.jugaaadi.com/design?chat=1) · Open the chat in the designer to see how an app connects its own guides and actions.
 
 ## Support and licence
 
 The library is free. You can [support the work](https://platform.jugaaadi.com/support?app=assistant) with any amount, or [report a problem](https://github.com/MateenKhan/assistant/issues).
 
 [MIT licence](https://github.com/MateenKhan/assistant/blob/main/LICENSE) and [third-party licences](https://github.com/MateenKhan/assistant/blob/main/packages/assistant/licenses/THIRD-PARTY.md).
+
+## How do I improve an answer?
+
+Ask one question you already know the answer to. Check the public page that came back.
+
+- **Missing or outdated information?** Update the public page, include the words people actually use and refresh your saved entries.
+- **Wrong page?** Assistant can combine exact words with similar meanings. Its default search returns up to three matches and uses 0.35 as the minimum similarity score for meaning. Raise it to filter weak matches or lower it if helpful pages are missed. This score measures similarity, not the chance that an answer is correct.
+- **Right page, wrong reply?** Check the instructions and compare the same question with another chat model. For a missed command, check the phrases you registered in that language.
+
+Assistant connects your public pages, action rules and models. The accuracy you see depends on all of them. Change one thing at a time and ask the same question again.

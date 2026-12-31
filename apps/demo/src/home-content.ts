@@ -1,4 +1,6 @@
 export const ZELVA_URL = 'https://zelva.jugaaadi.com';
+export const ZELVA_CHAT_URL = ZELVA_URL + '/design?chat=1';
+export const ZELVA_SETUP_URL = ZELVA_URL + '/assistant-setup/';
 export const ZELVA_EDITOR_URL = 'https://zelva.jugaaadi.com/video-editor/';
 export const GITHUB_URL = 'https://github.com/MateenKhan/assistant';
 export const NPM_URL = 'https://www.npmjs.com/package/@jugaaadi/assistant';
