@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Live app state concept</title>
+  <desc id="desc">A selected task and the chat show the same due date and owner.</desc>
+  <rect x="0" y="0" width="720" height="430" rx="18" fill="#24292f" stroke="none"/>
+  <rect x="10" y="10" width="700" height="410" rx="11" fill="#ffffff" stroke="none"/>
+  <g transform="translate(26 21)">
+  <rect x="0" y="0" width="34" height="34" rx="10" fill="#2156ce" stroke="none"/>
+  <path d="M16 6Q17 16 27 17Q17 18 16 28Q15 18 5 17Q15 16 16 6M25 4Q25 9 30 9Q25 9 25 14Q25 9 20 9Q25 9 25 4" fill="#fff"/></g>
+  <text x="72" y="44" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Assistant</text>
+  <path d="M179 28l-5 20" fill="none" stroke="#dce3ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="196" y="44" font-size="19" font-weight="600" fill="#586981" text-anchor="start">Live app state</text>
+  <circle cx="650" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="660" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="670" cy="38" r="2.4" fill="#586981"/>
+  <path d="M11 65H709" fill="none" stroke="#dce3ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="32" y="88" width="285" height="302" rx="14" fill="#f5f7fb" stroke="none"/>
+  <text x="53" y="122" font-size="21" font-weight="700" fill="#182235" text-anchor="start">Task board</text>
+  <rect x="49" y="141" width="251" height="53" rx="9" fill="#ffffff" stroke="#dce3ed"/>
+  <circle cx="70" cy="167" r="6" fill="#a3afc1"/>
+  <text x="88" y="174" font-size="18" font-weight="400" fill="#586981" text-anchor="start">Update photos</text>
+  <rect x="49" y="207" width="251" height="103" rx="10" fill="#edf3ff" stroke="#2156ce"/>
+  <circle cx="70" cy="234" r="6" fill="#2156ce"/>
+  <text x="88" y="240" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Review copy</text>
+  <rect x="64" y="261" width="82" height="32" rx="16" fill="#ffffff" stroke="none"/>
+  <text x="105" y="283" font-size="16" font-weight="600" fill="#2156ce" text-anchor="middle">Friday</text>
+  <circle cx="182" cy="277" r="16" fill="#d4caf7"/>
+  <text x="182" y="282" font-size="15" font-weight="700" fill="#182235" text-anchor="middle">M</text>
+  <text x="206" y="283" font-size="16" font-weight="400" fill="#182235" text-anchor="start">Maya</text>
+  <rect x="49" y="324" width="251" height="48" rx="9" fill="#ffffff" stroke="#dce3ed"/>
+  <circle cx="70" cy="348" r="6" fill="#a3afc1"/>
+  <text x="88" y="355" font-size="18" font-weight="400" fill="#586981" text-anchor="start">Publish page</text>
+  <path d="M330 232h57l-10-10M389 252h-57l10 10" fill="none" stroke="#2156ce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="403" y="88" width="285" height="302" rx="14" fill="#ffffff" stroke="#dce3ed"/>
+  <text x="424" y="122" font-size="21" font-weight="700" fill="#182235" text-anchor="start">Chat</text>
+  <rect x="424" y="140" width="210" height="32" rx="16" fill="#edf3ff" stroke="none"/>
+  <text x="529" y="162" font-size="16" font-weight="600" fill="#2156ce" text-anchor="middle">Selected · Review copy</text>
+  <rect x="437" y="192" width="233" height="44" rx="12" fill="#f5f7fb" stroke="none"/>
+  <text x="451" y="220" font-size="18" font-weight="400" fill="#182235" text-anchor="start">When is this due?</text>
+  <text x="425" y="276" font-size="19" font-weight="600" fill="#182235" text-anchor="start">Maya is reviewing</text>
+  <text x="425" y="301" font-size="19" font-weight="600" fill="#182235" text-anchor="start">the copy on Friday.</text>
+  <circle cx="438" cy="353" r="11" fill="#087552"/>
+  <path d="M433 353l4 4 7-8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="459" y="359" font-size="17" font-weight="600" fill="#087552" text-anchor="start">In sync</text>
+</svg>

@@ -5,6 +5,7 @@ type Idea = {
   title: string;
   icon: IconName;
   available?: string;
+  done?: string;
   pending: string;
   prompt: string;
   options: readonly [string, string][];
@@ -12,25 +13,25 @@ type Idea = {
 
 const IDEAS: readonly [Idea, ...Idea[]] = [
   {
-    title: 'Connect an AI', icon: 'key', available: '/providers.html',
+    title: 'Connect an AI', icon: 'key', available: '/providers.html', done: 'Provider setup and key testing',
     pending: 'Connect the provider playground to workspace settings.',
     prompt: 'Choose a sample key to check.',
     options: [['Active key', 'Connected. Choose a model to start.'], ['Expired key', 'Create a new key in your provider account, then test it here.']],
   },
   {
-    title: 'Compare replies', icon: 'conversations', available: '/compare',
+    title: 'Compare replies', icon: 'conversations', available: '/compare', done: 'Side-by-side replies',
     pending: 'Send one workspace question to two models and keep a favourite.',
     prompt: 'Which answer to “How can I save space?” do you prefer?',
     options: [['A · Use sliding doors', 'Kept the first idea in this sample.'], ['B · Add a corner shelf', 'Kept the second idea in this sample.']],
   },
   {
-    title: 'Voice chat', icon: 'mic', available: '/voice',
+    title: 'Voice chat', icon: 'mic', available: '/voice', done: 'Voice input and playback',
     pending: 'Show the microphone level and transcript inside the workspace.',
     prompt: '▂▅▇▃▅▂  ·  Sample transcript “Find my last project”',
     options: [['Use transcript', 'Draft ready to review.'], ['Discard', 'Draft cleared.']],
   },
   {
-    title: 'Video editing', icon: 'video', available: '/video-editor',
+    title: 'Video editing', icon: 'video', available: '/video-editor', done: 'Video editor',
     pending: 'Open the editor from a workspace conversation.',
     prompt: 'Walkthrough.mp4  ·  00:12',
     options: [['Split at 5s', 'Clip 1 · 5 seconds     Clip 2 · 7 seconds'], ['Trim last 2s', 'New length · 10 seconds']],
@@ -94,13 +95,15 @@ export function WorkspaceIdeas() {
         <div className="home-options" role="group" aria-label="Choose a design">
           {IDEAS.map(item => (
             <button type="button" key={item.title} aria-pressed={item === idea} data-testid={'idea-' + item.icon}
-              onClick={() => select(item)}><Icon name={item.icon} size={16} />{item.title}</button>
+              onClick={() => select(item)}><Icon name={item.icon} size={16} />{item.title}
+              {item.done && <span className="home-done">✓ Done</span>}
+            </button>
           ))}
         </div>
         <div aria-live="polite">
           <IdeaPreview key={idea.title} idea={idea} />
-          <p><strong>Still to build</strong> · {idea.pending}</p>
-          {idea.available && <a href={idea.available}>Try this in the library demo ↗</a>}
+          {idea.done && <p><strong className="home-done">✓ Done in the library</strong> · <a href={idea.available}>{idea.done} ↗</a></p>}
+          <p><strong>Pending in the workspace</strong> · {idea.pending}</p>
         </div>
       </div>
     </section>

@@ -12,6 +12,9 @@ export function designAssets(): Plugin {
   register('index.html', 'text/html');
   register('app.html', 'text/html');
   register('design.png', 'image/png');
+  for (const file of readdirSync(resolve(DESIGN, 'previews'))) {
+    if (file.endsWith('.svg')) register('previews/' + file, 'image/svg+xml');
+  }
   register('lib/htm.js', 'text/javascript');
   register('licences/htm.txt', 'text/plain');
   for (const dir of ['css', 'js']) {

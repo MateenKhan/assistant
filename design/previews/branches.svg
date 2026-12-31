@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Conversation branches concept</title>
+  <desc id="desc">A launch email splits into two versions, one friendly and one formal.</desc>
+  <rect x="0" y="0" width="720" height="430" rx="18" fill="#24292f" stroke="none"/>
+  <rect x="10" y="10" width="700" height="410" rx="11" fill="#ffffff" stroke="none"/>
+  <g transform="translate(26 21)">
+  <rect x="0" y="0" width="34" height="34" rx="10" fill="#2156ce" stroke="none"/>
+  <path d="M16 6Q17 16 27 17Q17 18 16 28Q15 18 5 17Q15 16 16 6M25 4Q25 9 30 9Q25 9 25 14Q25 9 20 9Q25 9 25 4" fill="#fff"/></g>
+  <text x="72" y="44" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Assistant</text>
+  <path d="M179 28l-5 20" fill="none" stroke="#dce3ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="196" y="44" font-size="19" font-weight="600" fill="#586981" text-anchor="start">Conversation branches</text>
+  <circle cx="650" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="660" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="670" cy="38" r="2.4" fill="#586981"/>
+  <path d="M11 65H709" fill="none" stroke="#dce3ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="189" y="86" width="342" height="48" rx="14" fill="#182235" stroke="none"/>
+  <text x="360" y="116" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Write a launch email.</text>
+  <path d="M360 134V150Q360 164 346 164H211Q195 164 195 180V192" fill="none" stroke="#2156ce" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M360 150Q360 164 374 164H509Q525 164 525 180V192" fill="none" stroke="#a2aec1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="360" cy="151" r="5" fill="#ffffff"/>
+  <circle cx="360" cy="151" r="3" fill="#2156ce"/>
+  <rect x="36" y="192" width="312" height="143" rx="14" fill="#edf3ff" stroke="#2156ce"/>
+  <rect x="53" y="208" width="124" height="32" rx="16" fill="#2156ce" stroke="none"/>
+  <text x="115" y="230" font-size="16" font-weight="600" fill="#ffffff" text-anchor="middle">A · Friendly</text>
+  <text x="55" y="272" font-size="19" font-weight="600" fill="#182235" text-anchor="start">We’re live! Take a look</text>
+  <text x="55" y="298" font-size="19" font-weight="600" fill="#182235" text-anchor="start">at what we’ve built.</text>
+  <rect x="372" y="192" width="312" height="143" rx="14" fill="#ffffff" stroke="#dce3ed"/>
+  <rect x="389" y="208" width="124" height="32" rx="16" fill="#edf0f5" stroke="none"/>
+  <text x="451" y="230" font-size="16" font-weight="600" fill="#586981" text-anchor="middle">B · Formal</text>
+  <text x="391" y="272" font-size="19" font-weight="400" fill="#182235" text-anchor="start">We are pleased to share</text>
+  <text x="391" y="298" font-size="19" font-weight="400" fill="#182235" text-anchor="start">our latest release.</text>
+  <path d="M287 362l-8 8 8 8M433 362l8 8-8 8" fill="none" stroke="#2156ce" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="360" y="376" font-size="18" font-weight="700" fill="#182235" text-anchor="middle">1 of 2</text>
+  <text x="48" y="376" font-size="16" font-weight="400" fill="#586981" text-anchor="start">Both saved</text>
+</svg>

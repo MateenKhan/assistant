@@ -1,5 +1,6 @@
 import { Icon } from '@jugaaadi/assistant';
 
+import { ChatRoadmap } from './ChatRoadmap';
 import { WorkspaceIdeas } from './WorkspaceIdeas';
 
 const SCREENS = [
@@ -13,9 +14,12 @@ export function DemoShowcase() {
   return (
     <>
       <section className="home-section" id="previews" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Future features</h2>
+        <p className="home-quiet">Six chat designs we’re planning. Open any image to see it full size.</p>
+        <ChatRoadmap />
         <div className="home-preview">
           <div>
-            <h2 id="preview-heading">Future features</h2>
+            <h3>Workspace preview</h3>
             <p className="home-quiet">
               Explore the proposed Assistant workspace on mobile, tablet or desktop.
               The prototype uses sample data. Sign-in and AI responses are simulated.
@@ -23,7 +27,7 @@ export function DemoShowcase() {
             <a className="home-main-button" href="/design/index.html" data-testid="preview-workspace">
               Open workspace preview <Icon name="open-link" />
             </a>
-            <p><a href="/design/index.html?screen=all">Search designs and see what’s pending →</a></p>
+            <p><a href="/design/index.html?screen=all">Search designs by status →</a></p>
           </div>
           <img src="/design/design.png" width="1500" height="960" loading="lazy"
             alt="Workspace prototype showing a task board above the activity log" />

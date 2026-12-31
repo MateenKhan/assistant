@@ -394,3 +394,45 @@
   .home-ideas { grid-template-columns: minmax(0, 1fr); }
   .home-ideas > .home-options button { flex-basis: 8.25rem; padding: .35rem; }
 }
+
+.home-roadmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.75rem 1.25rem;
+  margin-block: 1.5rem 2.5rem;
+}
+
+.home-roadmap article {
+  scroll-margin-block-start: 1.5rem;
+}
+
+.home-roadmap a, .home-roadmap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .75rem;
+}
+
+.home-roadmap a {
+  cursor: zoom-in;
+}
+
+.home-roadmap a:is(:hover, :focus-visible) {
+  outline: 2px solid var(--assistant-accent);
+  outline-offset: 3px;
+}
+
+.home-roadmap h3 {
+  margin: .85rem 0 .35rem;
+  font-size: 1.12rem;
+}
+
+.home-roadmap p {
+  margin: 0;
+}
+
+.home-done {
+  font-size: .8rem;
+  font-weight: 650;
+  color: color-mix(in srgb, #12a376 65%, var(--assistant-text));
+}

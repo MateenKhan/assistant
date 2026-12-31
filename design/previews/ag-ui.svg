@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">AG-UI agent connections concept</title>
+  <desc id="desc">A connected agent searches a catalogue and waits for approval to add items.</desc>
+  <rect x="0" y="0" width="720" height="430" rx="18" fill="#24292f" stroke="none"/>
+  <rect x="10" y="10" width="700" height="410" rx="11" fill="#ffffff" stroke="none"/>
+  <g transform="translate(26 21)">
+  <rect x="0" y="0" width="34" height="34" rx="10" fill="#2156ce" stroke="none"/>
+  <path d="M16 6Q17 16 27 17Q17 18 16 28Q15 18 5 17Q15 16 16 6M25 4Q25 9 30 9Q25 9 25 14Q25 9 20 9Q25 9 25 4" fill="#fff"/></g>
+  <text x="72" y="44" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Assistant</text>
+  <path d="M179 28l-5 20" fill="none" stroke="#dce3ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="196" y="44" font-size="19" font-weight="600" fill="#586981" text-anchor="start">AG-UI agent connections</text>
+  <circle cx="650" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="660" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="670" cy="38" r="2.4" fill="#586981"/>
+  <path d="M11 65H709" fill="none" stroke="#dce3ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="36" y="85" width="648" height="60" rx="12" fill="#f5f7fb" stroke="none"/>
+  <circle cx="68" cy="115" r="17" fill="#182235"/>
+  <path d="M64 109l-6 6 6 6m8-12 6 6-6 6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="99" y="121" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Catalogue agent</text>
+  <rect x="483" y="99" width="181" height="32" rx="16" fill="#e0f5ea" stroke="none"/>
+  <text x="573.5" y="121" font-size="16" font-weight="600" fill="#087552" text-anchor="middle">AG-UI connected</text>
+  <path d="M68 186V309" fill="none" stroke="#dce3ed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="68" cy="183" r="11" fill="#087552"/>
+  <path d="M63 183l4 4 7-8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="190" font-size="18" font-weight="600" fill="#182235" text-anchor="start">Received your shopping list</text>
+  <text x="652" y="190" font-size="16" font-weight="400" fill="#586981" text-anchor="end">10:42</text>
+  <circle cx="68" cy="234" r="11" fill="#087552"/>
+  <path d="M63 234l4 4 7-8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="241" font-size="18" font-weight="600" fill="#182235" text-anchor="start">Found 3 matching items</text>
+  <text x="652" y="241" font-size="16" font-weight="400" fill="#586981" text-anchor="end">10:43</text>
+  <circle cx="68" cy="294" r="11" fill="#ffdfad"/>
+  <circle cx="68" cy="294" r="5" fill="#97500a"/>
+  <rect x="94" y="271" width="590" height="122" rx="12" fill="#fff8ec" stroke="#f2dbad"/>
+  <text x="112" y="301" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Add all three items to the basket?</text>
+  <text x="112" y="362" font-size="17" font-weight="600" fill="#97500a" text-anchor="start">Waiting for approval</text>
+  <rect x="420" y="336" width="110" height="40" rx="9" fill="#ffffff" stroke="#dce3ed"/>
+  <text x="475" y="362" font-size="17" font-weight="600" fill="#182235" text-anchor="middle">Decline</text>
+  <rect x="541" y="336" width="124" height="40" rx="9" fill="#2156ce" stroke="#2156ce"/>
+  <text x="603" y="362" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">Approve</text>
+</svg>

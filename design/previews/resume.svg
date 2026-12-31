@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Resume interrupted replies concept</title>
+  <desc id="desc">A shipping update resumes at the last saved line after the connection returns.</desc>
+  <rect x="0" y="0" width="720" height="430" rx="18" fill="#24292f" stroke="none"/>
+  <rect x="10" y="10" width="700" height="410" rx="11" fill="#ffffff" stroke="none"/>
+  <g transform="translate(26 21)">
+  <rect x="0" y="0" width="34" height="34" rx="10" fill="#2156ce" stroke="none"/>
+  <path d="M16 6Q17 16 27 17Q17 18 16 28Q15 18 5 17Q15 16 16 6M25 4Q25 9 30 9Q25 9 25 14Q25 9 20 9Q25 9 25 4" fill="#fff"/></g>
+  <text x="72" y="44" font-size="19" font-weight="700" fill="#182235" text-anchor="start">Assistant</text>
+  <path d="M179 28l-5 20" fill="none" stroke="#dce3ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="196" y="44" font-size="19" font-weight="600" fill="#586981" text-anchor="start">Resume interrupted replies</text>
+  <circle cx="650" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="660" cy="38" r="2.4" fill="#586981"/>
+  <circle cx="670" cy="38" r="2.4" fill="#586981"/>
+  <path d="M11 65H709" fill="none" stroke="#dce3ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="287" y="78" width="397" height="46" rx="15" fill="#edf3ff" stroke="none"/>
+  <text x="305" y="107" font-size="18" font-weight="500" fill="#182235" text-anchor="start">What happened to my replacement order?</text>
+  <text x="42" y="164" font-size="21" font-weight="700" fill="#182235" text-anchor="start">Your replacement has shipped.</text>
+  <text x="42" y="194" font-size="18" font-weight="400" fill="#182235" text-anchor="start">The parcel left the warehouse this morning.</text>
+  <path d="M42 236H238 M482 236H678" fill="none" stroke="#dce3ed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="246" y="220" width="228" height="32" rx="16" fill="#e0f5ea" stroke="none"/>
+  <text x="360" y="242" font-size="16" font-weight="600" fill="#087552" text-anchor="middle">Connection restored</text>
+  <text x="42" y="293" font-size="20" font-weight="600" fill="#2156ce" text-anchor="start">It should arrive by Friday.</text>
+  <rect x="289" y="275" width="3" height="22" rx="1" fill="#2156ce" stroke="none"/>
+  <rect x="36" y="333" width="648" height="64" rx="12" fill="#f5f7fb" stroke="none"/>
+  <circle cx="63" cy="365" r="11" fill="#087552"/>
+  <path d="M58 365l4 4 7-8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="85" y="371" font-size="17" font-weight="600" fill="#182235" text-anchor="start">Resumed from your last line</text>
+  <rect x="483" y="360.5" width="4" height="9" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="491" y="355.5" width="4" height="19" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="499" y="352" width="4" height="26" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="507" y="359" width="4" height="12" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="515" y="353.5" width="4" height="23" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="523" y="349" width="4" height="32" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="531" y="357.5" width="4" height="15" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="539" y="354" width="4" height="22" rx="2" fill="#2156ce" stroke="none"/>
+  <rect x="547" y="361" width="4" height="8" rx="2" fill="#2156ce" stroke="none"/>
+  <text x="570" y="371" font-size="17" font-weight="400" fill="#586981" text-anchor="start">Receiving</text>
+  <circle cx="660" cy="365" r="4" fill="#087552"/>
+</svg>

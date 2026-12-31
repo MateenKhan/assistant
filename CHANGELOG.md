@@ -3,6 +3,7 @@
 ## 0.12.1 (2026-12-31)
 
 - Added a link to Zelva and the origin of the library to the GitHub and npm introductions.
+- Added six illustrated chat plans and a Done filter for features already in the library.
 - Added the workspace design previews, planned screens and provider playground to the demo site.
 
 ## 0.12.0 (2026-12-30)
