@@ -62,6 +62,21 @@
   border-bottom: 1px solid var(--assistant-line);
 }
 
+.home-origin {
+  margin: 0 0 1rem;
+}
+
+.home-origin a {
+  display: block;
+  width: fit-content;
+  font-size: 1.15em;
+}
+
+.home-origin strong {
+  font-size: 1.12em;
+  font-weight: 800;
+}
+
 .home-license, .home-card h3 {
   display: flex;
   align-items: center;

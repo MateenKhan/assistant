@@ -1,3 +1,4 @@
+import { FEEDBACK_URL } from './home-content';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createDevicePool } from '@jugaaadi/assistant/routing/device';
@@ -49,7 +50,8 @@ function ProviderDemo({ pools, suite }: { pools: Awaited<ReturnType<typeof playg
   }
   return (
     <main className="assistant-root" data-assistant-theme="light">
-      <a href="/#playground" data-testid="providers-back">← Assistant demos</a>
+      <a href="/#playground" data-testid="providers-back">← Assistant demos</a>{' · '}
+      <a href={FEEDBACK_URL + 'providers'} data-testid="providers-feedback">Send feedback</a>
       <h1>Provider playground</h1>
       <aside className="key-privacy" aria-label="Key privacy">
         <strong>🔒 Saved keys are encrypted in this browser</strong>

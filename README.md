@@ -1,10 +1,14 @@
 # @jugaaadi/assistant
 
+### Built by Jugaaadi, used by Jugaaadi, free for all Jugaaadis in the world.
+
+### [zelva.**jugaaadi**.com](https://zelva.jugaaadi.com) · [Try live chat ↗](https://zelva.jugaaadi.com/design?chat=1)
+
 **Free and open source · [MIT licence](https://github.com/MateenKhan/assistant/blob/main/LICENSE)**
 
 Add AI chat to React. Answer questions, highlight buttons and make changes with approval.
 
-**[Try chat in Zelva ↗](https://zelva.jugaaadi.com/design?chat=1)** · We built it for [zelva.jugaaadi.com](https://zelva.jugaaadi.com).
+💬 [Send feedback or suggest a feature](https://platform.jugaaadi.com/feedback?app=assistant&page=github)
 
 [![Zelva previews a blue wardrobe and asks before applying the change](https://raw.githubusercontent.com/MateenKhan/assistant/6e9b00f9d8c4b8e3067955ed2dd0bd1633745999/apps/demo/public/zelva-chat.png)](https://zelva.jugaaadi.com/design?chat=1)
 
@@ -42,5 +46,11 @@ npm install @jugaaadi/assistant react react-dom
 ```
 
 [Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com) · [Support](https://platform.jugaaadi.com/support?app=assistant)
+
+## More free Jugaaadi plugins
+
+[Social Manager](https://www.npmjs.com/package/@jugaaadi/social-manager) · Plan and preview posts. Publishing needs your own server.
+
+[Table](https://www.npmjs.com/package/@jugaaadi/table) · [Folder Tree](https://www.npmjs.com/package/@jugaaadi/folder-tree) · [Advance Scroll Input](https://www.npmjs.com/package/@jugaaadi/advance-scroll-input) · [Joystick](https://www.npmjs.com/package/@jugaaadi/joystick) · [View Cube](https://www.npmjs.com/package/@jugaaadi/view-cube)
 
 AI and hosting may cost extra. [Improve answer accuracy →](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md#improve-an-answer)

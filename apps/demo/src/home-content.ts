@@ -6,6 +6,7 @@ export const ZELVA_SETUP_URL = ZELVA_URL + '/assistant-setup/';
 export const ZELVA_EDITOR_URL = 'https://zelva.jugaaadi.com/video-editor/';
 export const GITHUB_URL = 'https://github.com/MateenKhan/assistant';
 export const NPM_URL = 'https://www.npmjs.com/package/@jugaaadi/assistant';
+export const FEEDBACK_URL = 'https://platform.jugaaadi.com/feedback?app=assistant&page=';
 export const SUPPORT_URL = 'https://platform.jugaaadi.com/support?app=assistant';
 export const SUPPORT_TEXT = 'This library is free and MIT licensed. If it helps you, you can support the work with any amount:';
 export const INSTALL_LINE = 'npm install @jugaaadi/assistant';
@@ -53,6 +54,15 @@ export const PARTS: readonly Feature[] = [
 ];
 
 export type DemoLink = { path: string; name: string; text: string };
+
+export const FREE_PLUGINS: readonly DemoLink[] = [
+  { path: 'https://www.npmjs.com/package/@jugaaadi/social-manager', name: 'Social Manager', text: 'Plan posts, preview each network and schedule a week. Bring your own server to publish.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/table', name: 'Table', text: 'Edit cells, write formulas and share views.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/folder-tree', name: 'Folder Tree', text: 'Search, select and drag files and folders.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/advance-scroll-input', name: 'Advance Scroll Input', text: 'Adjust numbers by touch or type a measurement.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/joystick', name: 'Joystick', text: 'Control movement with a touch joystick.' },
+  { path: 'https://www.npmjs.com/package/@jugaaadi/view-cube', name: 'View Cube', text: 'Choose a 3D view by dragging or tapping a cube.' },
+];
 
 export const DEMO_PAGES: readonly DemoLink[] = [
   { path: '/providers.html', name: 'Provider playground', text: 'Connect your keys and try free and paid models' },

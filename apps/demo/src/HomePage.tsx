@@ -2,6 +2,8 @@ import { Icon, IconButton, ThemeScope, Toggle } from '@jugaaadi/assistant';
 import { useEffect, useState } from 'react';
 import {
   DEMO_PAGES,
+  FEEDBACK_URL,
+  FREE_PLUGINS,
   GITHUB_URL,
   INSTALL_LINE,
   CHAT_FEATURES,
@@ -66,6 +68,7 @@ export function HomePage() {
           <a href={NPM_URL} data-testid="home-npm">
             npm
           </a>
+          <a href={FEEDBACK_URL + 'demo'} data-testid="home-feedback">Feedback</a>
           <label className="home-theme">
             <span>Dark</span>
             <Toggle aria-label="Dark theme" data-testid="home-dark" checked={dark} onChange={setDark} />
@@ -76,6 +79,9 @@ export function HomePage() {
       <main className="home-main">
         <section className="home-hero" data-testid="home-hero">
           <div>
+            <p className="home-origin">Built by Jugaaadi, used by Jugaaadi, free for all Jugaaadis in the world.
+              <a href={ZELVA_URL}>zelva.<strong>jugaaadi</strong>.com</a>
+            </p>
             <a className="home-license" href={GITHUB_URL + '/blob/main/LICENSE'} data-testid="home-license">
               <Icon name="check" size={16} /> Free and open source · MIT
             </a>
@@ -173,6 +179,17 @@ export function HomePage() {
           <Cards items={PARTS} testId="home-parts-list" />
         </section>
 
+        <section className="home-section" aria-labelledby="home-plugins">
+          <h2 id="home-plugins">More free Jugaaadi plugins</h2>
+          <ul className="home-demos" data-testid="home-plugins">
+            {FREE_PLUGINS.map(({ path, name, text }) => (
+              <li key={path}>
+                <a href={path}><strong>{name} ↗</strong><span>{text}</span></a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="home-section" aria-labelledby="home-support" data-testid="home-support">
           <h2 id="home-support">Support Jugaaadi</h2>
           <p>
@@ -186,6 +203,7 @@ export function HomePage() {
         <a href={GITHUB_URL}>GitHub</a>
         <a href={NPM_URL}>npm</a>
         <a href={ZELVA_URL}>Zelva</a>
+        <a href={FEEDBACK_URL + 'demo'}>Send feedback</a>
       </footer>
     </ThemeScope>
   );
