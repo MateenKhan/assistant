@@ -10,7 +10,7 @@ Add AI chat to React. Answer questions, highlight buttons and make changes with 
 
 ## Add chat to your website in 6 steps
 
-1. 🤖 Choose and save a model.
+1. 🤖 [Set up free AI models](https://assistant.jugaaadi.com/providers.html). Get a key, choose a model and save.
 2. 📄 Add your public pages.
 3. 🔎 Search by words or meaning.
 4. 🌍 Support any language.
@@ -18,6 +18,8 @@ Add AI chat to React. Answer questions, highlight buttons and make changes with 
 6. 💬 Try a question or command.
 
 **[Try all 6 steps free →](https://zelva.jugaaadi.com/assistant-setup/)** · No sign-up or key needed.
+
+**Automatic fallback** · Enable two free-tier providers. If one hits a limit before replying, Assistant tries the next. [Use your keys on your website →](https://github.com/MateenKhan/assistant/blob/main/docs/provider-routing.md#shared-server)
 
 ## Top 10 chat features
 
@@ -39,6 +41,6 @@ Add AI chat to React. Answer questions, highlight buttons and make changes with 
 npm install @jugaaadi/assistant react react-dom
 ```
 
-[Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com) · [Provider playground](https://assistant.jugaaadi.com/providers.html) · [Support](https://platform.jugaaadi.com/support?app=assistant)
+[Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com) · [Support](https://platform.jugaaadi.com/support?app=assistant)
 
 AI and hosting may cost extra. [Improve answer accuracy →](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md#improve-an-answer)

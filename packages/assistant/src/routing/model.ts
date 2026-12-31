@@ -28,7 +28,10 @@ async function client(route: Route, options: ModelOptions, router?: Router): Pro
   if (!apiKey) throw { statusCode: 401 };
   const send = options.fetch ?? globalThis.fetch;
   const request: typeof globalThis.fetch = async (input, init) => {
-    const response = await send(input, { ...init, redirect: 'error' });
+    const response = await send(input, {
+      ...init, redirect: 'error',
+      ...(options.device && { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' } as const),
+    });
     if (response.ok && !init?.signal?.aborted) router?.observe(route.id, response.headers);
     return response;
   };

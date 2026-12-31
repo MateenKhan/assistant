@@ -8,14 +8,16 @@ We built Assistant so someone designing a room could ask a question or make a ch
 
 Try the walkthrough first. It saves a sample choice in your browser. It never needs a key.
 
-To try a real model, open the [provider playground](https://assistant.jugaaadi.com/providers.html).
+To configure free-tier models, open the [provider playground](https://assistant.jugaaadi.com/providers.html).
 
 1. Choose **Free & trials** or **Paid API**. Open a provider and follow **Get key**.
 2. Paste your key into that provider’s field. Select **Retrieve details** to find available models where supported.
 3. Pick a model. Check its price, limits and data terms before allowing requests. **Test key** sends a real request.
 4. Select **Save**. Drag the provider into your preferred order and send a short prompt.
 
-The playground remembers settings on that browser and site only. It does not configure your production server. For your website, choose [browser keys or a server pool](provider-routing.md). Keep shared keys on your server and set access and spending limits before opening chat to visitors.
+Repeat for a backup. Leave the free-tier filter on to skip trials and development accounts. When a provider reaches its limit before replying, Assistant tries the next eligible provider in your order. The same prompt may go to both. The Paid API list stays separate. Check your provider’s spending limits to avoid charges.
+
+Saved keys are encrypted in this browser. The playground sends each key directly to its provider. Zelva and Jugaaadi servers do not receive it. To serve visitors, [set up your server](provider-routing.md#shared-server) or [let visitors connect their own keys](provider-routing.md#device-setup).
 
 ## 2. Start with a public page
 

@@ -44,11 +44,11 @@ export function DemoShowcase() {
       <section className="home-section" id="playground" aria-labelledby="playground-heading">
         <h2 id="playground-heading">Provider playground</h2>
         <p className="home-quiet">
-          Connect your own API keys, choose a model and set the order for fallback.
-          Sending a prompt makes a real request and may use provider credits.
+          Get and save keys for two free-tier providers. If one hits a limit before replying, Assistant tries the next.
+          Check prices and set spending limits before sending a real prompt.
         </p>
         <a className="home-main-button" href="/providers.html" data-testid="playground-open">
-          Open provider playground <Icon name="open-link" />
+          Set up free AI models <Icon name="open-link" />
         </a>
       </section>
     </>

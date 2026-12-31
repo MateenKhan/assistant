@@ -7,6 +7,11 @@
 }
 .ap-pool h2, .ap-pool p { margin: 0; }
 .ap-pool p { margin-block: 12px 20px; color: var(--assistant-quiet-text); }
+.ap-order { margin: 14px 0; padding: 12px; background: var(--assistant-panel); border-radius: 10px; }
+.ap-order label { display: block; font-weight: 600; }
+.ap-order input { accent-color: var(--assistant-accent); }
+.ap-order small { margin-top: 4px; font-size: 13px; }
+.ap-order small:not(:last-child) { margin-bottom: 12px; }
 .ap-pool header, .ap-row { display: flex; gap: 10px; align-items: center; }
 .ap-pool header > :first-child, .ap-name { flex: 1; min-width: 0; }
 .ap-row { padding-block: 5px; white-space: normal; overflow-wrap: anywhere; text-align: start; }
