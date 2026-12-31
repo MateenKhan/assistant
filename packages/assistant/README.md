@@ -63,7 +63,7 @@ Free and open source under the MIT licence. To show a small credit in your own c
 
 ## Add chat to your website in 6 steps
 
-1. 🤖 [Set up free AI models](https://assistant.jugaaadi.com/providers.html). Get a key, choose a model and save.
+1. 🤖 [Set up free AI models](https://assistant.jugaaadi.com/providers.html). Choose a model. [Recognise guest devices](https://assistant.jugaaadi.com/settings/#device) for one-time credits or [search all settings](https://assistant.jugaaadi.com/settings/).
 2. 📄 Add your public pages.
 3. 🔎 Search by words or meaning.
 4. 🌍 Support any language.
@@ -88,7 +88,9 @@ Free and open source under the MIT licence. To show a small credit in your own c
 
 ¹ Requires a compatible model. Video analysis needs your own key.
 
-[Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com) · [Support](https://platform.jugaaadi.com/support?app=assistant)
+[Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com)
+
+[Give guests free credits and reward signups](https://github.com/MateenKhan/assistant/blob/main/docs/usage.md)
 
 ## More free Jugaaadi plugins
 
@@ -97,3 +99,7 @@ Free and open source under the MIT licence. To show a small credit in your own c
 [Table](https://www.npmjs.com/package/@jugaaadi/table) · [Folder Tree](https://www.npmjs.com/package/@jugaaadi/folder-tree) · [Advance Scroll Input](https://www.npmjs.com/package/@jugaaadi/advance-scroll-input) · [Joystick](https://www.npmjs.com/package/@jugaaadi/joystick) · [View Cube](https://www.npmjs.com/package/@jugaaadi/view-cube)
 
 AI and hosting may cost extra. [Improve answer accuracy →](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md#improve-an-answer)
+
+## 💛 [Support Zelva for amazing features](https://platform.jugaaadi.com/support?app=zelva&page=%2Fassistant%2Fnpm)
+
+Assistant started in [Zelva](https://zelva.jugaaadi.com). Your support helps us build new features and keep Assistant free for everyone.

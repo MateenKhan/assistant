@@ -6,6 +6,10 @@ We built Assistant so someone designing a room could ask a question or make a ch
 
 ## 1. Choose who writes replies
 
+[Search all settings](https://assistant.jugaaadi.com/settings/) or [see how a device fingerprint works](https://assistant.jugaaadi.com/settings/#device).
+
+To give guests a one-time allowance, you can opt in to device recognition. Zelva uses a saved browser ID and a hash of device details paired with the public IP. A browser cannot read the MAC address. This is a best guess, so use your server to check eligibility.
+
 Try the walkthrough first. It saves a sample choice in your browser. It never needs a key.
 
 To configure free-tier models, open the [provider playground](https://assistant.jugaaadi.com/providers.html).

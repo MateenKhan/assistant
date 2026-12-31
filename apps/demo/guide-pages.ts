@@ -35,7 +35,8 @@ function html(recipe?: Recipe) {
 <body class="assistant-root"><header><a href="/">Jugaaadi Assistant</a><nav><a href="/guides/">Guides</a><a href="/try/">Try chat ↗</a></nav></header>
 <main><small>MIT LICENCE &nbsp; / &nbsp; REACT 18 + 19</small><h1>${escape(title)}</h1><p class="intro">${escape(description)}</p>
 ${recipe ? `<a class="primary" href="${escape(recipe.example)}" data-testid="guide-example">${escape(recipe.label)} ↗</a>
-<h2>How to set it up</h2><ol>${recipe.steps.map(step => '<li>'+escape(step)+'</li>').join('')}</ol>
+<h2>How to set it up</h2>
+${recipe.path === 'build-your-own-ai-assistant' ? '<p>For guest credits, an optional fingerprint helps recognise returning browsers. <a href="/settings/#device">How it works</a> · <a href="/settings/">Search all settings</a></p>' : ''}<ol>${recipe.steps.map(step => '<li>'+escape(step)+'</li>').join('')}</ol>
 ${recipe.path === 'guides/react-19-ai-chat' ? '' : code(recipe.path === 'guides/express-node-ai-assistant' ? INSTALL + ' express\nnpm install -D @types/express' : INSTALL,'install')}
 ${code(recipe.code,'example')}<span role="status"></span>
 <aside>${escape(recipe.note)}</aside><h2>More guides</h2><div class="cards">${cards(others)}</div>`
@@ -45,7 +46,7 @@ ${code(recipe.code,'example')}<span role="status"></span>
 
 function assets() {
   const files = new Map<string,string>();
-  const links = ['/', '/guides/', '/try/', '/providers.html', ...pages];
+  const links = ['/', '/guides/', '/try/', '/providers.html', '/settings/', ...pages];
   files.set('/guide.css', read('../../packages/assistant/src/styles.css') + read('./src/guide.css'));
   files.set('/guides/index.html', html());
   for (const recipe of RECIPES) files.set('/' + recipe.path + '/index.html', html(recipe));

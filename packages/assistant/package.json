@@ -1,6 +1,6 @@
 {
   "name": "@jugaaadi/assistant",
-  "version": "0.12.2",
+  "version": "0.13.0",
   "description": "Open-source AI chat for React 18 and 19 with tool approvals, voice input, multilingual search and provider fallback. Try a local example without an API key.",
   "keywords": [
     "react",
@@ -22,7 +22,7 @@
     "multilingual-search"
   ],
   "license": "MIT",
-  "funding": "https://platform.jugaaadi.com/support?app=assistant",
+  "funding": "https://platform.jugaaadi.com/support?app=zelva",
   "author": "jugaaadi",
   "homepage": "https://assistant.jugaaadi.com",
   "bugs": {
@@ -84,6 +84,10 @@
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json",
     "./video-editor.css": "./dist/video-editor.css",
+    "./usage": {
+      "types": "./dist/usage/index.d.ts",
+      "import": "./dist/usage/index.js"
+    },
     "./routing": {
       "types": "./dist/routing/index.d.ts",
       "import": "./dist/routing/index.js"

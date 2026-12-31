@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+- Add opt-in guest identification, conditional credit grants and model pricing in the currency your app selects.
+- Search settings by name or description, including common typos. Load the full reference on demand.
+- Link directly to Zelva support from GitHub and npm.
+
 ## 0.12.2 (2026-12-31)
 
 - Generate a standalone React or Next.js starter with `npx @jugaaadi/assistant init`.

@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 
 const ENTRIES: Record<string, string> = {
   index: 'src/index.ts',
+  'usage/index': 'src/usage/index.ts',
   'routing/index': 'src/routing/index.ts',
   'routing/device': 'src/routing/device.ts',
   'routing/settings': 'src/routing/settings.ts',

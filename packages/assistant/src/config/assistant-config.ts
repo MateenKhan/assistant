@@ -1,3 +1,8 @@
+import type { Pricing } from '../usage/pricing';
+import type { VisitorOptions } from '../usage/visitor-options';
+
+type UsageSettings = { visitor?: VisitorOptions; pricing?: Pricing };
+
 export type ChatAccess = 'everyone' | 'signed-in' | 'nobody';
 
 export type FeatureName = 'files' | 'compare' | 'pictures' | 'videoEditor' | 'chatGPTPlan';
@@ -25,6 +30,7 @@ export type ShapeRole = 'radius' | 'font';
 
 export type AssistantConfig = {
   chatAccess?: ChatAccess;
+  usage?: UsageSettings;
   features?: Partial<Record<FeatureName, boolean>>;
   colours?: Partial<Record<ColourRole, string>>;
   themeMode?: ThemeMode;
@@ -32,6 +38,7 @@ export type AssistantConfig = {
 
 export type ResolvedAssistantConfig = {
   chatAccess: ChatAccess;
+  usage?: UsageSettings;
   features: Record<FeatureName, boolean>;
   colours: Partial<Record<ColourRole, string>>;
   themeMode: ThemeMode;
@@ -75,6 +82,7 @@ export const DEFAULT_ASSISTANT_CONFIG: Readonly<ResolvedAssistantConfig> = {
 
 export function resolveAssistantConfig(config: AssistantConfig = {}): ResolvedAssistantConfig {
   return {
+    ...(config.usage ? { usage: structuredClone(config.usage) } : {}),
     chatAccess: config.chatAccess ?? DEFAULT_ASSISTANT_CONFIG.chatAccess,
     features: { ...DEFAULT_ASSISTANT_CONFIG.features, ...config.features },
     colours: { ...DEFAULT_ASSISTANT_CONFIG.colours, ...config.colours },

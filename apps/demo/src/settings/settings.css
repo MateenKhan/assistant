@@ -1,0 +1,13 @@
+.settings-page .home-main { padding-block: 2rem 4rem; }
+.settings-page label, .settings-brands, .settings-page button { display: flex; align-items: center; gap: 1rem; }
+.settings-page label, .settings-page button { border: 1px solid var(--assistant-line); border-radius: .9rem; padding: .9rem 1rem; background: var(--assistant-panel); color: var(--assistant-text); }
+.settings-page label:focus-within { outline: 2px solid var(--assistant-accent); }
+.settings-page input { width: 100%; font: inherit; color: inherit; background: transparent; border: none; outline: none; }
+.settings-page .home-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+.settings-page .home-card { min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 1rem; }
+.settings-page .home-card:target { outline: 2px solid var(--assistant-accent); }
+.settings-page small, .settings-page [role=status] { color: var(--assistant-quiet-text); }
+.settings-page h3 a { text-decoration: none; }
+.settings-page h3 a:hover { text-decoration: underline; }
+.settings-brands { margin-top: 1rem; }
+.settings-page button { margin: 1rem auto; cursor: pointer; }
