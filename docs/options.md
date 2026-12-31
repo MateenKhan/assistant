@@ -392,6 +392,23 @@ A `chain` looks like this. OpenAI is tried when Claude is down or over its limit
 
 The question box takes files up to 10 MB and the server up to 4 MB. Lower `maxFileBytes` or set `shrinkPicturesToPx` in the browser so that they match.
 
+## Guest credits
+
+[Examples](usage.md)
+
+| Key | Default | What happens |
+| --- | --- | --- |
+| `enabled` | false | Send a random browser ID to your own server with createVisitor |
+| `fingerprint` | false | Add a digest of device signals when enabled |
+| `storageKey` | assistant-browser | Keep the same key to recognise returning browsers |
+| `browserHeader` | x-assistant-browser | Header for the random ID |
+| `deviceHeader` | x-assistant-device | Header for the device digest |
+| `rates` | required | Match provider and model to inputUsdPerMillion and outputUsdPerMillion |
+| `currencies` | required | Currency units per US dollar for each currency code |
+| `inputSharePercent` | required | Expected share of input in a typical exchange |
+| `tokensPerCredit` | required | Number of tokens represented by one credit |
+| `grantOnce` | off | Give an amount once per rule id and scope when your server condition succeeds |
+
 ## Limits and credits
 
 There are no limits by default. Pass `gate: createLimits(options)` to `createChatHandler` to add them.
@@ -566,6 +583,9 @@ Its server is `createCompareHandler`. It takes `models`, a list like `chain`, an
 | `features.files` | `false` | Nothing to load yet. `@jugaaadi/assistant/files` is empty |
 | `features.compare` | `false` | Import `@jugaaadi/assistant/compare` when `true` |
 | `features.pictures` | `false` | Nothing to load yet. `@jugaaadi/assistant/pictures` is empty |
+| `usage.visitor` | off | Browser ID, fingerprint and custom headers for createVisitor and createVisitorReader |
+| `usage.pricing` | none | Rates, currencies and credits used by estimateAllowance |
+| `features.chatGPTPlan` | `false` | Enable a local plan integration on your development machine |
 | `features.videoEditor` | `false` | Import `@jugaaadi/assistant/video-editor` when `true` |
 | `colours` | `{}` | Pass it to the panel as `colours` |
 | `themeMode` | `"auto"` | Pass it to the panel as `mode` |
@@ -576,6 +596,10 @@ JSON cannot hold functions and objects. Pass these in code.
 
 | Where | Key | What it does |
 | --- | --- | --- |
+| `<AssistantPanel>` | `approvals` | Apply your confirmation rules before making changes |
+| | `providerControl` | Show the selected AI provider and model |
+| | `window.onResponseFeedback` | Receive a like or dislike for a reply in your app |
+| | `window.retryOnDownvote` | Offer another answer after a dislike |
 | `<AssistantPanel>` | `transport` | Required. Sends questions. Made by `createServerTransport` or `createOwnKeyTransport` |
 | | `renderMessages` | Required. Draws the messages |
 | | `onSignIn` | Called when the person presses Sign in |

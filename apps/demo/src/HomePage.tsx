@@ -60,6 +60,7 @@ export function HomePage() {
         <span className="home-brand">@jugaaadi/assistant</span>
         <nav className="home-links" aria-label="Project links">
           <a href="#features">Features</a>
+          <a href="/settings/" data-testid="home-settings">Settings</a>
           <a href="/guides/" data-testid="home-guides">Guides</a>
           <a href="#previews" data-testid="home-previews">Design previews</a>
           <a href="/providers.html" data-testid="home-providers">Provider playground</a>

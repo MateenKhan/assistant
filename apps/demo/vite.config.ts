@@ -11,7 +11,7 @@ export default defineConfig({
   plugins: [react(), designAssets(), guidePages()],
   build: {
     rolldownOptions: {
-      input: ['index.html', 'providers.html', 'try/index.html'].map(page => resolve(import.meta.dirname, page)),
+      input: ['index.html', 'providers.html', 'settings/index.html', 'try/index.html'].map(page => resolve(import.meta.dirname, page)),
     },
   },
   server: { port, strictPort: true },

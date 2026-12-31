@@ -1,1 +1,1 @@
-export const LIBRARY_VERSION = '0.12.2';
+export const LIBRARY_VERSION = '0.13.0';

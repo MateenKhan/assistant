@@ -53,6 +53,7 @@ function ProviderDemo({ pools, suite }: { pools: Awaited<ReturnType<typeof playg
       <a href="/#playground" data-testid="providers-back">← Assistant demos</a>{' · '}
       <a href={FEEDBACK_URL + 'providers'} data-testid="providers-feedback">Send feedback</a>
       <h1>Provider playground</h1>
+      <p><a href="/settings/" data-testid="provider-settings">Browse all settings</a> · <a href="/settings/#device">How guest devices are recognised</a></p>
       <aside className="key-privacy" aria-label="Key privacy">
         <strong>🔒 Saved keys are encrypted in this browser</strong>
         <p>This playground never sends your keys to Zelva or Jugaaadi servers. Your browser sends each key directly to its AI provider when you look up models, test a key or make a request.</p>
