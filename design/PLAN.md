@@ -61,23 +61,28 @@ The step numbers match the build steps below.
 | Tools for the AI (MCP), cost, database screen, alerts, help | 10 |
 | Account, chats on every device, Pro | 11 |
 
-The design in this folder shows most of these with example data. Its "All features" screen lists each one and says if it is on screen, partly shown or not yet.
+The design in this folder shows most of these with example data. Its "Workspace designs" screen lists each one and says if it is on screen, partly shown or not yet.
 
-## Screens still to draw
+## Future workspace features
 
-Nine screens are not in the design yet.
+[Try the nine sample screens](https://assistant.jugaaadi.com/#previews) or [search the workspace designs](https://assistant.jugaaadi.com/design/index.html?screen=all). Preview, partial and pending describe the prototype only.
 
-| Screen | What it must show | Step |
+| Available separately | Still to build in the workspace |
+| --- | --- |
+| [Provider playground](https://assistant.jugaaadi.com/providers.html) | Connect keys, model selection and troubleshooting to workspace settings |
+| [Compare sample answers](https://assistant.jugaaadi.com/compare) | Send a question to two models and keep a favourite |
+| [Voice chat](https://assistant.jugaaadi.com/voice) | Show live microphone levels and transcripts |
+| [Video editor](https://assistant.jugaaadi.com/video-editor) | Open a clip from a conversation |
+
+### Sample screens only
+
+| Idea | Still to build | Step |
 | --- | --- | --- |
-| Connect an AI | Paste a key, test it, and say clearly when it is wrong or used up | 1 |
-| Compare two AIs | One question, two answers side by side. The library has this today | 1 |
-| No internet, or a limit is reached | What stopped, what is saved, and what to press | 2 |
-| Talk by voice | A mic button with a live sound line. The library has this today | 2 |
-| Video editor | Not in the chat. AI video editing is done by the Zelva video editor, and it is joined later only if it is needed | 5 |
-| Report a problem | A message with a picture, and the log only if the person agrees | 10 |
-| Pay for Pro | Pay by UPI or card on the platform, GST bill, payment failed, stop Pro | 11 |
-| Share with a team | Invite people, set their rights, remove them | 11 |
-| Your data | Download everything, delete the account, privacy and terms | 11 |
+| Offline and limits | Save drafts and show when requests can resume | 2 |
+| Report a problem | Send a screenshot with optional logs after consent | 10 |
+| Pro billing | Support UPI, cards, GST invoices, failed payments and cancellation | 11 |
+| Team sharing | Invite members, edit permissions and remove access | 11 |
+| Your data | Download data, delete accounts and review privacy terms | 11 |
 
 ## Three ways to connect an AI
 

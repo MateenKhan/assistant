@@ -31,17 +31,21 @@ export const USE_CASES: readonly UseCase[] = [
 
 export type Feature = { title: string; text: string; icon?: IconName };
 
-export const NEW_FEATURES: readonly Feature[] = [
-  { icon: 'image', title: 'Images and video', text: 'Ask about a photo or clip with a compatible model. Video analysis needs your own key.' },
-  { icon: 'open-link', title: 'Linked cards', text: 'Show products, steps or choices with links to your public pages.' },
-  { icon: 'show-me', title: 'Show me', text: 'Point to the right icon or control on your site. You choose the target.' },
-  { icon: 'check', title: 'Actions', text: 'Ask by text or voice. Your site checks access and approves changes.' },
-  { icon: 'conversations', title: 'Any language', text: 'Use multilingual replies and translate the chat controls.' },
-  { icon: 'lock', title: 'Your rules', text: 'Connect chat to your existing sign-up, sign-in and upgrade screens for each feature.' },
+export const CHAT_FEATURES: readonly Feature[] = [
+  { icon: 'thumb-up', title: 'Like or dislike', text: 'Rate a reply, give a reason or take back a vote.' },
+  { icon: 'attach', title: 'Attachments', text: 'Attach files and check them before sending.' },
+  { icon: 'mic', title: 'Microphone', text: 'Dictate a message or listen to a reply.' },
+  { icon: 'chat-list', title: 'Multiple chats', text: 'Switch tabs, pin a chat or pick up where you left off.' },
+  { icon: 'image', title: 'Photos and videos', text: 'Ask a compatible model about an image or clip. Video analysis needs your own key.' },
+  { icon: 'search', title: 'Answers from your site', text: 'Find public pages by words or meaning, even across languages.' },
+  { icon: 'open-link', title: 'Answer cards', text: 'Follow links or run an action right from a reply.' },
+  { icon: 'show-me', title: 'Show me', text: 'Point to the exact button a visitor needs.' },
+  { icon: 'undo', title: 'Approvals and undo', text: 'Review changes before applying them. Undo actions your site can reverse.' },
+  { icon: 'lock', title: 'Your access rules', text: 'Open your sign-up, sign-in or upgrade screen when a feature requires it.' },
 ];
 
 export const PARTS: readonly Feature[] = [
-  { title: 'A chat panel', text: 'React 18 components where almost everything is a setting, colours included, in light and dark.' },
+  { title: 'A chat panel', text: 'Customise the chat window, buttons and colours in React 18 or 19.' },
   { title: 'A server part', text: 'A Node handler that talks to Claude, OpenAI, Gemini and DeepSeek, with limits and failover.' },
   { title: 'Answers from your own pages', text: 'The chat answers only from your entries and shows the pages it used as sources.' },
   { title: 'Their own key', text: "A person can chat with their own key, sealed in the browser and sent to the provider directly." },
@@ -63,6 +67,7 @@ export const DEMO_PAGES: readonly DemoLink[] = [
   { path: '/voice', name: 'Voice', text: 'Speak a question, hear the answer' },
   { path: '/settings', name: 'AI settings', text: 'Own keys and credit' },
   { path: '/own-key', name: 'Own key', text: 'Chat with your own key. Requires a grounding server' },
+  { path: '/own-key-files', name: 'File questions', text: 'Use a compatible model with your own key' },
   { path: '/compare', name: 'Compare', text: 'Compare sample answers side by side' },
   { path: '/video-editor', name: 'Video editor', text: 'The editor add-on' },
   { path: '/music-composer', name: 'Music composer', text: 'The music maker of the editor' },

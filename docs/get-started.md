@@ -110,7 +110,16 @@ Add [language files](languages.md) for buttons and notices. English and Hindi ar
 
 Start with a reversible change. Your website tells Assistant what is selected, which operations are allowed and how to apply them. Keep “How do I change the colour?” as a question. For “Make it blue”, validate the target, show the proposed change and call your existing edit function only after the required approval.
 
-Use [local command settings](../packages/assistant/README.md#configuring-local-action-inputs) to correct common spelling mistakes and protect measurements and names. Configure [approval rules](../packages/assistant/README.md#action-approvals) separately. Require explicit confirmation for destructive changes. Check permissions again when the change is applied.
+Use [local command settings](integration.md#configuring-local-action-inputs) to correct common spelling mistakes and protect measurements and names. Configure [approval rules](integration.md#action-approvals) separately. Require explicit confirmation for destructive changes. Check permissions again when the change is applied.
+
+### Use your website’s own screens
+
+A visitor asks to export a file. Call the same access check your export button uses. If the visitor needs an account, open your sign-up or sign-in screen. If export is paid, show your upgrade screen. Otherwise, show any required approval and run the export. Recheck access on the server before acting. Signing in or buying a plan should never silently approve an earlier request.
+
+- **Sign in.** Pass your existing sign-in function to `AssistantPanel` as `onSignIn` for sign-in notices.
+- **Links and buttons.** Add an [answer card](cards.md) with a link to a public page. Connect its other actions through `onPress` to the same functions your website uses.
+- **Show me.** Map a known action to a control in your interface. Open its panel, scroll to the control and highlight it. Leave the click to the visitor.
+- **Photos and clips.** Enable the [file types](connect.md#files) you need and choose a model that can read them. Local playback alone does not send a video for analysis. Video analysis needs the visitor’s own key and a supported video type.
 
 ## 6. Follow the whole request
 

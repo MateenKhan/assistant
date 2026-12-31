@@ -6,6 +6,8 @@ A clickable design of the coming ready app: an open-source AI workspace in a cha
 
 **This is a design, not the finished app.** All names, numbers and prices are examples. No AI is called, nothing is sent, and the sign-in page does not let you type. It is not part of the npm package, and its pages do not follow the rules for library code.
 
+[Browse library features](https://assistant.jugaaadi.com/#features) · [Try future screens](https://assistant.jugaaadi.com/#previews) · [See what remains](PLAN.md#future-workspace-features)
+
 ## Open it
 
 Download the repository and open `design/index.html` in a browser. Nothing has to be installed or built. It needs the internet, for React and the fonts.

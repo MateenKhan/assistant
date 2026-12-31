@@ -86,7 +86,7 @@ Supply your synchronous SQLite connection, authentication, metrics, status and e
 1. Choose a multilingual embedder such as Harrier and a persistent SQLite file for a single server. The HTTP service should expose `GET /info` and `POST /v1/embeddings`. Put `EMBEDDINGS_BASE_URL` and `EMBEDDINGS_API_KEY` on the server. Chat credentials and embedding credentials are independent.
 2. Use `createHttpEmbedder` with the deployed model ID, the model-specific query prefix (`HARRIER_QUERY_PROMPT` for Harrier) and the service variable names. Pin revision, dimensions, prefixes and normalisation. Re-embed on any change to that identity. The gateway computes vectors. The application must sync the content into its vector store.
 3. Combine help entries and `actionDocuments(catalogue.rows)` for `startKnowledgeSync`. Use `sqliteVectors(db, entries, hash)` with a stable content hash. Keep the vector database on a persistent volume. On deploy inspect sync status and counts before enabling retrieval. Filter documents by access scope.
-4. Follow [action setup](../packages/assistant/README.md#finding-actions-by-meaning) for selection, retrieval and confirmation. The chat model reads the question, the embedder retrieves relevant tools and knowledge, and the chat model proposes an answer or action. The application validates, applies and reads the result back.
+4. Follow [action setup](integration.md#finding-actions-by-meaning) for selection, retrieval and confirmation. The chat model reads the question, the embedder retrieves relevant tools and knowledge, and the chat model proposes an answer or action. The application validates, applies and reads the result back.
 
 ## TODO
 

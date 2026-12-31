@@ -1,10 +1,10 @@
 import { Icon, IconButton, ThemeScope, Toggle } from '@jugaaadi/assistant';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   DEMO_PAGES,
   GITHUB_URL,
   INSTALL_LINE,
-  NEW_FEATURES,
+  CHAT_FEATURES,
   NPM_URL, SUPPORT_TEXT, SUPPORT_URL,
   PARTS,
   USE_CASES,
@@ -40,6 +40,11 @@ export function HomePage() {
   const [dark, setDark] = useState(prefersDark);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    const anchor = window.location.hash.slice(1);
+    if (anchor) document.getElementById(anchor)?.scrollIntoView();
+  }, []);
+
   const copyInstall = (): void => {
     void navigator.clipboard?.writeText(INSTALL_LINE).then(() => {
       setCopied(true);
@@ -52,6 +57,7 @@ export function HomePage() {
       <header className="home-bar">
         <span className="home-brand">@jugaaadi/assistant</span>
         <nav className="home-links" aria-label="Project links">
+          <a href="#features">Features</a>
           <a href="#previews" data-testid="home-previews">Design previews</a>
           <a href="/providers.html" data-testid="home-providers">Provider playground</a>
           <a href={GITHUB_URL} data-testid="home-github">
@@ -103,8 +109,32 @@ export function HomePage() {
         </section>
 
         <section className="home-section" aria-labelledby="home-new">
-          <h2 id="home-new">What visitors can do</h2>
-          <Cards items={NEW_FEATURES} testId="home-new-features" />
+          <h2 id="home-new">Top 10 chat features</h2>
+          <Cards items={CHAT_FEATURES} testId="home-new-features" />
+          <div className="home-actions">
+            <a className="home-second-button" href="#features">See all features →</a>
+            <a className="home-second-button" href="#previews">Preview future features →</a>
+          </div>
+        </section>
+
+        <section className="home-section" id="features" aria-labelledby="home-demos">
+          <h2 id="home-demos">All features</h2>
+          <p className="home-quiet">Explore the library demos. For feedback, attachments and tabs, open Chat window.</p>
+          <ul className="home-demos" data-testid="home-demo-pages">
+            {DEMO_PAGES.map((page) => (
+              <li key={page.path}>
+                <a href={page.path}>
+                  <strong>{page.name}</strong>
+                  <span>{page.text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="home-actions">
+            <a href={GITHUB_URL + '/blob/main/docs/integration.md#all-settings'}>All settings and add-ons</a>
+            <a href={ZELVA_SETUP_URL}>Try site permissions and Show me</a>
+            <a href="#previews">Future features ↓</a>
+          </div>
         </section>
 
         <DemoShowcase />
@@ -141,20 +171,6 @@ export function HomePage() {
         <section className="home-section" aria-labelledby="home-parts">
           <h2 id="home-parts">What you get</h2>
           <Cards items={PARTS} testId="home-parts-list" />
-        </section>
-
-        <section className="home-section" aria-labelledby="home-demos">
-          <h2 id="home-demos">Demo pages</h2>
-          <ul className="home-demos" data-testid="home-demo-pages">
-            {DEMO_PAGES.map((page) => (
-              <li key={page.path}>
-                <a href={page.path}>
-                  <strong>{page.name}</strong>
-                  <span>{page.text}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section className="home-section" aria-labelledby="home-support" data-testid="home-support">
