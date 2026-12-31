@@ -63,3 +63,19 @@ it('retries the same IDs after failure without blocking and cancels on teardown'
   end();
   expect(send.mock.calls[1]?.[1].aborted).toBe(true);
 });
+
+it('saves readable local card labels without action arguments', async () => {
+  const chats = createChatsStore({ async *send() { throw new Error('unexpected AI call'); } }, {
+    backend: 'memory',
+    parseWithoutAI: () => ({
+      understoodWithoutAI: true, assumptions: [], openQuestions: [],
+      changes: [{ action: 'add', id: 'one', label: 'Review the addition', args: { hidden: 'private-value' } }],
+    }),
+  });
+  await vi.waitFor(() => expect(chats.getState().ready).toBe(true));
+  const batches: ChatBatch[] = [];
+  cleanups.push(connectChatSync(chats, { enabled: true, delayMs: 5, send: async batch => { batches.push(batch); } }), chats.getState().close);
+  await chats.getState().active!.getState().send({ text: 'add item' });
+  await vi.waitFor(() => expect(batches[0]?.messages[1]?.text).toBe('Review the addition'));
+  expect(JSON.stringify(batches)).not.toContain('private-value');
+});

@@ -81,7 +81,7 @@ export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () 
       }
     }
     const pending = queue.get(chatId) ?? new Map<string, SyncMessage>();
-    pending.set(message.id, { id: message.id, role: message.role, text: options.includeText === false ? '' : message.content, at: message.at ?? Date.now(), files });
+    pending.set(message.id, { id: message.id, role: message.role, text: options.includeText === false ? '' : syncText(message), at: message.at ?? Date.now(), files });
     queue.set(chatId, pending);
     schedule();
     options.onStatus?.('pending');
@@ -121,6 +121,16 @@ export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () 
     watching.clear();
     queue.clear();
   };
+}
+
+function syncText(message: PanelMessage): string {
+  if (message.content || message.role !== 'assistant') return message.content;
+  // Local actions often render a card instead of prose. Never export executable arguments.
+  return [
+    ...(message.proposal?.changes.map(change => change.label) ?? []),
+    ...(message.proposal?.openQuestions ?? []),
+    ...(message.cards?.map(card => typeof card.title === 'string' ? card.title : '') ?? []),
+  ].filter(Boolean).join('\n');
 }
 
 function positive(value: number | undefined, fallback: number) {
