@@ -2,6 +2,12 @@
 
 The demo is a static site. It needs no provider secrets, service credentials or database.
 
+## Release checklist
+
+- [ ] Before merging, open **Build and package Assistant** in the pull request checks. It builds the site and library, checks the repository rules, previews the npm package and prepares four downloads. Pull requests have no deployment or publishing step.
+- [ ] Merge once. In [Actions](https://github.com/MateenKhan/assistant/actions), check **Publish to npm** for the new version. That workflow runs the unit suite before publishing. If it fails for a temporary network issue, re-run the failed job.
+- [ ] Deploy the static site below. The plugin directories are optional.
+
 ## Coolify with Railpack
 
 1. Create an application from this repository on the main branch. Choose Railpack and static output.
@@ -12,7 +18,7 @@ The demo is a static site. It needs no provider secrets, service credentials or 
 
 ## Use prebuilt files
 
-The GitHub Actions demo build also produces an Assistant site archive. Publish only the contents of that archive. Keep the source repository and all environment files outside the web root. The old SSH deployment is available only through an explicit manual run.
+Open **Build demo and plugin** in Actions and select the merged commit. Under **Artifacts**, download `assistant-site` for hosting. Publish only the contents of that ZIP. The other three downloads are `react-chat`, `next-chat` and `jugaaadi-assistant-plugin`. Each starter runs with `npm install` and `npm run dev` in its extracted folder. Keep the source repository and all environment files outside the web root. The old SSH deployment is available only through an explicit manual run.
 
 ## Plugin distribution
 

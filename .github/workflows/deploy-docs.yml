@@ -1,6 +1,11 @@
 name: Build demo and plugin
 
+permissions:
+  contents: read
+
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -18,21 +23,25 @@ on:
         default: false
 
 concurrency:
-  group: deploy-docs
+  group: deploy-docs-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-and-deploy:
+    name: Build and package Assistant
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: pnpm
 
       - name: Install dependencies
@@ -40,6 +49,30 @@ jobs:
 
       - name: Build library and demo
         run: pnpm build
+
+      - name: Check repository rules
+        run: pnpm check
+
+      - name: Prepare npm package and standalone starters
+        run: |
+          (cd packages/assistant && npm pack --dry-run --ignore-scripts --silent)
+          mkdir "$RUNNER_TEMP/react" "$RUNNER_TEMP/next"
+          (cd "$RUNNER_TEMP/react" && node "$GITHUB_WORKSPACE/packages/assistant/init.mjs" init --react)
+          (cd "$RUNNER_TEMP/next" && node "$GITHUB_WORKSPACE/packages/assistant/init.mjs" init --next)
+
+      - name: Save React starter
+        uses: actions/upload-artifact@v4
+        with:
+          name: react-chat
+          path: ${{ runner.temp }}/react/jugaaadi-chat/
+          if-no-files-found: error
+
+      - name: Save Next.js starter
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-chat
+          path: ${{ runner.temp }}/next/jugaaadi-chat/
+          if-no-files-found: error
 
       - name: Save static site
         uses: actions/upload-artifact@v4
