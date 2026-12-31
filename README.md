@@ -114,6 +114,8 @@ Call `disconnect()` when the account changes. Your callback receives a chat ID a
 
 Use `files: 'none'` (default), `'names'` or `'originals'`. Use `filter` to exclude messages. Drafts and old conversations stay local. Failed batches retry in memory while connected. Add a persistent queue in your callback for offline delivery after refresh.
 
+**Storing chat attachments in R2?** [Set file sizes, monthly request limits and guest allowances](docs/storage.md). Storage stays off until you enable it on your server.
+
 ## More free Jugaaadi plugins
 
 [Social Manager](https://www.npmjs.com/package/@jugaaadi/social-manager) · Plan and preview posts. Publishing needs your own server.

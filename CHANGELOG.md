@@ -2,6 +2,8 @@
 
 ## 0.14.0
 
+Added optional server-side R2 quotas with PostgreSQL reservations, usage alerts and guest retention settings.
+
 Added optional background chat sync with configurable batching, role and content filters, file handling, retries and cancellation.
 
 ## 0.13.0
