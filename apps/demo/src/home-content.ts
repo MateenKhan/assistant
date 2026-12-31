@@ -1,3 +1,5 @@
+import type { IconName } from '@jugaaadi/assistant';
+
 export const ZELVA_URL = 'https://zelva.jugaaadi.com';
 export const ZELVA_CHAT_URL = ZELVA_URL + '/design?chat=1';
 export const ZELVA_SETUP_URL = ZELVA_URL + '/assistant-setup/';
@@ -27,33 +29,15 @@ export const USE_CASES: readonly UseCase[] = [
   { where: 'Guides', what: "Answers from Zelva's own help and guide pages, in the person's language, and links the page it used." },
 ];
 
-export type Feature = { title: string; text: string };
+export type Feature = { title: string; text: string; icon?: IconName };
 
 export const NEW_FEATURES: readonly Feature[] = [
-  {
-    title: 'Cards under an answer',
-    text: 'Products with pictures and prices, guides with steps, warnings and changes with Undo. Plain JSON, picked by the search, in any language.',
-  },
-  {
-    title: 'In any language',
-    text: 'Every text of the chat comes from a plain JSON file. English and Hindi are included, and Urdu or Arabic turn the chat round.',
-  },
-  {
-    title: 'Many chats, kept on the device',
-    text: 'New, open, rename, pin, delete with Undo and search. Chats stay in the browser, with a size limit, and export to .md or .json.',
-  },
-  {
-    title: 'The chat window',
-    text: 'A full window: header, tabs, a list of chats, files, pages chosen with @, voice, and a ring that shows how full the context is.',
-  },
-  {
-    title: 'Chat memory',
-    text: 'The server keeps no conversation. Short notes stand in for old turns, and a repeated first question gets the saved answer with no model call.',
-  },
-  {
-    title: 'Staying on the subject',
-    text: 'A question that is not about your subject gets a short note with no answer call. When a question has two meanings, the chat asks back.',
-  },
+  { icon: 'image', title: 'Images and video', text: 'Ask about a photo or clip with a compatible model. Video analysis needs your own key.' },
+  { icon: 'open-link', title: 'Linked cards', text: 'Show products, steps or choices with links to your public pages.' },
+  { icon: 'show-me', title: 'Show me', text: 'Point to the right icon or control on your site. You choose the target.' },
+  { icon: 'check', title: 'Actions', text: 'Ask by text or voice. Your site checks access and approves changes.' },
+  { icon: 'conversations', title: 'Any language', text: 'Use multilingual replies and translate the chat controls.' },
+  { icon: 'lock', title: 'Your rules', text: 'Connect chat to your existing sign-up, sign-in and upgrade screens for each feature.' },
 ];
 
 export const PARTS: readonly Feature[] = [

@@ -28,7 +28,7 @@ function Cards({ items, testId }: { items: readonly Feature[]; testId: string })
     <ul className="home-cards" data-testid={testId}>
       {items.map((item) => (
         <li key={item.title} className="home-card">
-          <h3>{item.title}</h3>
+          <h3>{item.icon && <Icon name={item.icon} />}{item.title}</h3>
           <p>{item.text}</p>
         </li>
       ))}
@@ -69,32 +69,42 @@ export function HomePage() {
 
       <main className="home-main">
         <section className="home-hero" data-testid="home-hero">
-          <h1>An AI assistant inside your React app</h1>
-          <p className="home-lead">
-            Let visitors ask questions in their own language and take action on your website. Try the live chat
-            we built for Zelva or follow the walkthrough with sample data and no API key.
-          </p>
-          <div className="home-install" data-testid="home-install">
-            <code>{INSTALL_LINE}</code>
-            <IconButton
-              icon={copied ? 'check' : 'copy'}
-              aria-label={copied ? 'Copied' : 'Copy the install line'}
-              data-testid="home-copy-install"
-              onPress={copyInstall}
-            />
+          <div>
+            <a className="home-license" href={GITHUB_URL + '/blob/main/LICENSE'} data-testid="home-license">
+              <Icon name="check" size={16} /> Free and open source · MIT
+            </a>
+            <h1>Add chat to your website</h1>
+            <p className="home-lead">Answer questions in any language. Show visitors where to click or do it for them with approval.</p>
+            <div className="home-install" data-testid="home-install">
+              <code>{INSTALL_LINE}</code>
+              <IconButton
+                icon={copied ? 'check' : 'copy'}
+                aria-label={copied ? 'Copied' : 'Copy the install line'}
+                data-testid="home-copy-install"
+                onPress={copyInstall}
+              />
+            </div>
+            <div className="home-actions">
+              <a className="home-main-button" href={ZELVA_CHAT_URL} data-testid="home-try-zelva">
+                <span>Open chat in Zelva</span>
+                <Icon name="open-link" />
+              </a>
+              <a className="home-second-button" href={ZELVA_SETUP_URL} data-testid="home-setup">
+                Add chat in 6 steps
+              </a>
+              <a className="home-second-button" href={GITHUB_URL + '/blob/main/docs/get-started.md'} data-testid="home-read-docs">
+                Read the guide
+              </a>
+            </div>
+            <p className="home-quiet">Free to use and change, even for business. AI and hosting may cost extra.</p>
           </div>
-          <div className="home-actions">
-            <a className="home-main-button" href={ZELVA_CHAT_URL} data-testid="home-try-zelva">
-              <span>Open chat in Zelva</span>
-              <Icon name="open-link" />
-            </a>
-            <a className="home-second-button" href={ZELVA_SETUP_URL} data-testid="home-setup">
-              Try the six-step walkthrough
-            </a>
-            <a className="home-second-button" href={GITHUB_URL} data-testid="home-read-docs">
-              Read the docs
-            </a>
-          </div>
+          <img className="home-illustration" src="/zelva-chat.png" width="1520" height="740"
+            alt="Zelva shows a blue wardrobe and asks before applying the colour" />
+        </section>
+
+        <section className="home-section" aria-labelledby="home-new">
+          <h2 id="home-new">What visitors can do</h2>
+          <Cards items={NEW_FEATURES} testId="home-new-features" />
         </section>
 
         <DemoShowcase />
@@ -126,12 +136,6 @@ export function HomePage() {
             <a href={ZELVA_CHAT_URL}>Open the designer with chat</a> and try “Create a wardrobe”. The video editor runs at{' '}
             <a href={ZELVA_EDITOR_URL}>zelva.jugaaadi.com/video-editor</a>.
           </p>
-        </section>
-
-        <section className="home-section" aria-labelledby="home-new">
-          <h2 id="home-new">What is new</h2>
-          <p className="home-quiet">Each part is off until you switch it on, so an app that changes nothing keeps the chat it has.</p>
-          <Cards items={NEW_FEATURES} testId="home-new-features" />
         </section>
 
         <section className="home-section" aria-labelledby="home-parts">

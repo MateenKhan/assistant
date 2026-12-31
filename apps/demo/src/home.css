@@ -54,14 +54,45 @@
 }
 
 .home-hero {
-  padding-block: clamp(2.5rem, 8vw, 5.5rem) clamp(2rem, 5vw, 3.5rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 2rem;
+  align-items: center;
+  padding-block: clamp(1.5rem, 5vw, 3rem);
   border-bottom: 1px solid var(--assistant-line);
+}
+
+.home-license, .home-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.home-license {
+  width: fit-content;
+  margin-bottom: 1rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.home-illustration {
+  width: 100%;
+  height: auto;
+}
+
+.home-hero .home-quiet {
+  font-size: .875rem;
+  margin-bottom: 0;
+}
+
+.home-card .assistant-icon {
+  color: var(--assistant-accent);
 }
 
 .home-hero h1 {
   max-width: 18ch;
   margin: 0;
-  font-size: clamp(2.1rem, 6.2vw, 3.9rem);
+  font-size: clamp(2rem, 5vw, 3.4rem);
   line-height: 1.06;
   letter-spacing: -0.03em;
 }
