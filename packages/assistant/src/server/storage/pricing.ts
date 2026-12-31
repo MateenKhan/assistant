@@ -24,7 +24,6 @@ export function storagePrices(input: string | undefined) {
   };
 }
 
-// A full month at the current size, plus counted requests so far. This is not a supplier invoice.
 export function estimatedCost(prices: NonNullable<ReturnType<typeof storagePrices>>, used: StorageLimits) {
   const storage = Math.ceil(Math.max(0, used.bytes / 1e9 - prices.freeGB)) * prices.gbMonth;
   const uploads = Math.ceil(Math.max(0, used.uploads - prices.freeUploads) / 1e6) * prices.millionUploads;

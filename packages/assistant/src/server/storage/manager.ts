@@ -22,7 +22,6 @@ export class StorageProviderError extends Error {
   }
 }
 
-// The host supplies its database pool and MinIO constructor. Only the server reads R2 credentials.
 export function createStorageQuotaManager({ pool, Client, onAlert }: StorageDependencies) {
   const config = storageSettings();
   if (!config) return null;
@@ -34,7 +33,6 @@ export function createStorageQuotaManager({ pool, Client, onAlert }: StorageDepe
   function notify(alerts: StorageAlert[]) {
     if (!onAlert) return;
     for (const alert of alerts) {
-      // A mail or monitoring outage must not undo a committed reservation.
       void Promise.resolve().then(() => onAlert(alert)).catch(() => undefined);
     }
   }
@@ -59,13 +57,10 @@ export function createStorageQuotaManager({ pool, Client, onAlert }: StorageDepe
     try {
       await client.putObject(bucket, key, bytes, bytes.length, { 'Content-Type': contentType });
     } catch {
-      // A timeout may have happened after the write. Reclaim bytes only after a confirmed removal.
       try {
         await client.removeObject(bucket, key);
         await ledger.apply(owner, { type: 'release', key, pending: true });
-      } catch {
-        // Keep the reservation for reconciliation. Failed attempts still count towards the monthly limit.
-      }
+      } catch {}
       throw new StorageProviderError('upload', key);
     }
     try {

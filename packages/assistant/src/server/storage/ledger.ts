@@ -100,7 +100,6 @@ export function storageLedger(pool: StoragePool, config: StorageSettings) {
     let discard = false;
     try {
       await db.query('BEGIN ISOLATION LEVEL READ COMMITTED');
-      // Serialize reservations across all replicas and buckets. Never wait for R2 under this lock.
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['assistant-storage:' + account]);
       const result = await run(db);
       await db.query('COMMIT');

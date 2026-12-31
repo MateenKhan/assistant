@@ -27,7 +27,6 @@ export type ChatSyncOptions = {
   onStatus?: (state: 'pending' | 'saved' | 'retrying') => void;
 };
 
-// Only new messages enter the queue. Opening a chat must not publish local history or drafts.
 export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () => void {
   if (!options.enabled) return () => undefined;
   const size = positive(options.batchSize, 10);
@@ -90,7 +89,6 @@ export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () 
   function watch({ active, activeId, busyIds }: ChatsState) {
     for (const [id, release] of watching) {
       if (id !== activeId && !busyIds.includes(id)) {
-        // The store can mark a background chat idle before its final message listener runs.
         queueMicrotask(() => {
           const now = store.getState();
           if (now.activeId !== id && !now.busyIds.includes(id) && watching.get(id) === release) {
@@ -125,7 +123,6 @@ export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () 
 
 function syncText(message: PanelMessage): string {
   if (message.content || message.role !== 'assistant') return message.content;
-  // Local actions often render a card instead of prose. Never export executable arguments.
   return [
     ...(message.proposal?.changes.map(change => change.label) ?? []),
     ...(message.proposal?.openQuestions ?? []),
