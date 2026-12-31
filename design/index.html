@@ -14,6 +14,7 @@ html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:#26292e;color:#fff;font:400 15px/1.4 'Instrument Sans',Arial,sans-serif;overflow:hidden}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 16px;background:#17191c}
 h1{margin:0;font-size:16px;font-weight:600;white-space:nowrap}
+#back{color:inherit;padding:6px}
 .sizes{display:flex;padding:3px;border-radius:12px;background:#2f3339}
 button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#d5dae1;font:inherit;font-weight:500;cursor:pointer}
 button:hover{color:#fff;background:#3a3f47}
@@ -36,6 +37,8 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 <body>
 <header>
 <h1>Jugaaadi Assistant design</h1>
+<a id="back" href="/#previews" data-testid="design-back" hidden>← Demos</a>
+<span>Sample data</span>
 <div class="sizes" role="group" aria-label="Screen size">
 <button type="button" id="mobile" aria-label="Mobile" title="Mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg><span>Mobile</span></button>
 <button type="button" id="tablet" aria-label="Tablet" title="Tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM11 17h2"/></svg><span>Tablet</span></button>
@@ -55,15 +58,21 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 <optgroup label="Control"><option value="cost">Speed and cost</option><option value="knows">What the AI knows</option><option value="safety">Safety and limits</option><option value="alerts">Alerts</option></optgroup>
 </select>
 </header>
-<main id="stage"><div id="device"><iframe id="app" src="app.html" title="Jugaaadi Assistant, example data"></iframe></div></main>
+<main id="stage"><div id="device"><iframe id="app" title="Jugaaadi Assistant, example data"></iframe></div></main>
 <script>
 {
   const sizes = { mobile: [390, 844], tablet: [820, 1180], pc: [1440, 900] };
   const at = (id) => document.getElementById(id);
   const stage = at('stage'); const device = at('device'); const frame = at('app');
   const kept = () => { try { return localStorage.getItem('preview-size'); } catch { return null; } };
+  at('back').hidden = location.protocol === 'file:';
+  const screen = new URLSearchParams(location.search).get('screen');
+  if (location.protocol !== 'file:' && screen && Array.from(at('open').options).some(option => option.value === screen)) {
+    frame.addEventListener('load', () => frame.contentWindow.postMessage({ show: screen }, location.origin));
+  }
+  frame.src = 'app.html';
   const wanted = location.hash.slice(1);
-  let kind = sizes[wanted] ? wanted : sizes[kept()] ? kept() : innerWidth < 1000 ? 'mobile' : 'pc';
+  let kind = Object.hasOwn(sizes, wanted) ? wanted : Object.hasOwn(sizes, kept()) ? kept() : innerWidth < 1000 ? 'mobile' : 'pc';
   let turned = false;
   const draw = () => {
     const room = [stage.clientWidth, stage.clientHeight]; const small = innerWidth <= 760;

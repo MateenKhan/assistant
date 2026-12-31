@@ -12,6 +12,7 @@ import {
   ZELVA_URL,
   type Feature,
 } from './home-content';
+import { DemoShowcase } from './DemoShowcase';
 import './home.css';
 
 const COPIED_MS = 1500;
@@ -49,6 +50,8 @@ export function HomePage() {
       <header className="home-bar">
         <span className="home-brand">@jugaaadi/assistant</span>
         <nav className="home-links" aria-label="Project links">
+          <a href="#previews" data-testid="home-previews">Design previews</a>
+          <a href="/providers.html" data-testid="home-providers">Provider playground</a>
           <a href={GITHUB_URL} data-testid="home-github">
             GitHub
           </a>
@@ -89,12 +92,14 @@ export function HomePage() {
           </div>
         </section>
 
+        <DemoShowcase />
+
         <section className="home-section" aria-labelledby="home-zelva" data-testid="home-used-in">
           <h2 id="home-zelva">Used in Zelva</h2>
           <p>
-            <a href={ZELVA_URL}>Zelva</a> is an interior design site with a 3D designer. This assistant is its chat, on the site and
-            in the designer. It answers from Zelva's own help and guide pages, in the person's language, with the steps for the
-            screen they are on, a link to the page, and a button that points to the control.
+            We built Assistant for <a href={ZELVA_URL} data-testid="home-origin">zelva.jugaaadi.com</a>.
+            People designing a room needed a way to ask questions and change their design without leaving the 3D editor.
+            Today, the same library powers Zelva’s chat and can connect to your own app’s guides and actions.
           </p>
           <table className="home-table">
             <thead>

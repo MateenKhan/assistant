@@ -2,6 +2,8 @@
 
 An AI chat for React 18 and 19 apps, with a Node server part. You choose how it looks and works with JSON settings.
 
+**Originally built for Zelva.** Assistant powers the chat at [zelva.jugaaadi.com](https://zelva.jugaaadi.com), where people can ask questions and edit a design without leaving the 3D editor.
+
 [Live demo](https://assistant.jugaaadi.com) · [All options](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/options.md) · [Connect it to your app](https://github.com/MateenKhan/assistant/blob/45965b2d1b087c1ed1c70068fda20631db4d50f6/docs/connect.md) · [Changelog](https://github.com/MateenKhan/assistant/blob/main/CHANGELOG.md)
 
 ## Action approvals
@@ -224,9 +226,11 @@ Claude answers people who are signed in. Your code tells the server who is signe
 - **From version 0.7.0** [pictures and videos](https://github.com/MateenKhan/assistant/blob/main/docs/connect.md#files), [cards made by the AI](https://github.com/MateenKhan/assistant/blob/main/docs/cards.md#cards-the-ai-makes)
 - **From version 0.8.0** [ChatGPT plan sign-in for local apps](https://github.com/MateenKhan/assistant/blob/main/docs/chatgpt-plan.md)
 
-## Used in
+## Try Assistant
 
-[Zelva](https://zelva.jugaaadi.com), an interior design site with a 3D designer, uses this assistant as its chat. Press the chat button there to try it.
+- [Design previews](https://assistant.jugaaadi.com/#previews) · Explore the proposed workspace using sample data and see the planned screens.
+- [Provider playground](https://assistant.jugaaadi.com/providers.html) · Connect your own API keys and try a prompt. Requests may use provider credits.
+- [Zelva](https://zelva.jugaaadi.com) · Open the chat in the designer to see how an app connects its own guides and actions.
 
 ## Support and licence
 

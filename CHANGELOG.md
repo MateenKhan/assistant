@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.1 (2026-12-31)
+
+- Added a link to Zelva and the origin of the library to the GitHub and npm introductions.
+- Added the workspace design previews, planned screens and provider playground to the demo site.
+
 ## 0.12.0 (2026-12-30)
 
 - Added optional action permissions to the composer. Host applications register the actions that can run automatically, need full access or must always be confirmed.

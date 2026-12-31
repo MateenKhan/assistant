@@ -26,6 +26,10 @@ function ProviderDemo({ pools, suite }: { pools: DevicePool[]; suite?: Suite }) 
   }
   return (
     <main className="assistant-root" data-assistant-theme="light">
+      <a href="/#playground" data-testid="providers-back">← Assistant demos</a>
+      <h1>Provider playground</h1>
+      <p>Use your own keys on a private device. Saved keys stay in this browser. Requests go directly to the
+        providers you enable and can use credits. Some providers block browser requests.</p>
       <nav aria-label="Provider billing">
         {pools.map((item, i) => <label key={item.tier}>
           <input type="radio" name="tier" data-testid={'tier-' + item.tier} checked={index === i} disabled={busy}
@@ -47,9 +51,11 @@ function ProviderDemo({ pools, suite }: { pools: DevicePool[]; suite?: Suite }) 
 }
 
 const root = createRoot(document.getElementById('root')!);
-const config = fetch('/.tmp/benchmark.json', { cache: 'no-store' })
-  .then(response => response.json() as Promise<Suite>).catch(() => undefined);
+const config = import.meta.env.DEV
+  ? fetch('/.tmp/benchmark.json', { cache: 'no-store' })
+      .then(response => response.json() as Promise<Suite>).catch(() => undefined)
+  : undefined;
 void Promise.all([Promise.all([createDevicePool(), createDevicePool({ tier: 'paid' })]), config])
   .then(([pools, suite]) => root.render(<ProviderDemo pools={pools} suite={suite} />)).catch(() => {
-  root.render(<p>Allow storage and open this page on localhost or HTTPS.</p>);
+undefined
 });

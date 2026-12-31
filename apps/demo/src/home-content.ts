@@ -65,6 +65,7 @@ export const PARTS: readonly Feature[] = [
 export type DemoLink = { path: string; name: string; text: string };
 
 export const DEMO_PAGES: readonly DemoLink[] = [
+  { path: '/providers.html', name: 'Provider playground', text: 'Connect your keys and try free and paid models' },
   { path: '/cards', name: 'Cards', text: 'Products, guides, warnings and changes, in English, Hindi and Urdu' },
   { path: '/chat-window', name: 'Chat window', text: 'The full window with tabs and a list of chats' },
   { path: '/chat-panel', name: 'Chat panel', text: 'The panel on its own' },
@@ -75,8 +76,8 @@ export const DEMO_PAGES: readonly DemoLink[] = [
   { path: '/search', name: 'Search', text: 'Search without AI' },
   { path: '/voice', name: 'Voice', text: 'Speak a question, hear the answer' },
   { path: '/settings', name: 'AI settings', text: 'Own keys and credit' },
-  { path: '/own-key', name: 'Own key', text: "A chat paid by the person's own key" },
-  { path: '/compare', name: 'Compare', text: 'Several models side by side' },
+  { path: '/own-key', name: 'Own key', text: 'Chat with your own key. Requires a grounding server' },
+  { path: '/compare', name: 'Compare', text: 'Compare sample answers side by side' },
   { path: '/video-editor', name: 'Video editor', text: 'The editor add-on' },
   { path: '/music-composer', name: 'Music composer', text: 'The music maker of the editor' },
   { path: '/primitives', name: 'Controls', text: 'Buttons, chips and pickers in light and dark' },
