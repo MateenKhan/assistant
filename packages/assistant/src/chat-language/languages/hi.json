@@ -273,6 +273,7 @@
     "notice.signIn": "साइन इन करें",
     "notice.signedOut.body": "असिस्टेंट साइन इन किए हुए लोगों को जवाब देता है। साइन इन करें, फिर संदेश दोबारा भेजें।",
     "notice.signedOut.title": "पूछने के लिए साइन इन करें",
+    "branding.poweredBy": "Jugaaadi Assistant द्वारा संचालित",
     "panel.changeList": "सुझाए गए बदलाव",
     "panel.closeSettings": "AI सेटिंग बंद करें",
     "panel.openSettings": "AI सेटिंग",

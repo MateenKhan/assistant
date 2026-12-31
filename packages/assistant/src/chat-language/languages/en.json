@@ -273,6 +273,7 @@
     "notice.signIn": "Sign in",
     "notice.signedOut.body": "The assistant answers signed-in people. Sign in, then send your message again.",
     "notice.signedOut.title": "Sign in to ask the assistant",
+    "branding.poweredBy": "Powered by Jugaaadi Assistant",
     "panel.changeList": "Proposed changes",
     "panel.closeSettings": "Close AI settings",
     "panel.openSettings": "AI settings",

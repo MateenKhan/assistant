@@ -17,4 +17,6 @@ For older clients that support marketplaces, run
 
 Try asking “Add Jugaaadi Assistant to my React app. Start with a local answer about business hours. Ask before publishing a draft.”
 
+The [portable ZIP](../../docs/hosting.md#plugin-distribution) includes the same skill for the OpenAI plugin portal.
+
 Read the [skill](skills/jugaaadi-assistant/SKILL.md) and [working starters](https://github.com/MateenKhan/assistant/tree/main/examples). Installing this from GitHub is independent of an official directory listing.

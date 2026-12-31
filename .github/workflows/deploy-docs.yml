@@ -1,14 +1,21 @@
-name: Deploy docs site
+name: Build demo and plugin
 
 on:
   push:
     branches: [main]
     paths:
       - 'apps/demo/**'
+      - 'examples/**'
+      - 'plugins/jugaaadi-assistant/**'
       - 'packages/assistant/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
+    inputs:
+      deploy_ssh:
+        description: Deploy to the legacy SSH host after building
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-docs
@@ -34,7 +41,29 @@ jobs:
       - name: Build library and demo
         run: pnpm build
 
+      - name: Save static site
+        uses: actions/upload-artifact@v4
+        with:
+          name: assistant-site
+          path: apps/demo/dist/
+          if-no-files-found: error
+
+      - name: Package skills-only plugin
+        run: |
+          mkdir -p "$RUNNER_TEMP/agent/assets" "$RUNNER_TEMP/agent/skills/jugaaadi-assistant"
+          cp plugins/jugaaadi-assistant/plugin.json LICENSE "$RUNNER_TEMP/agent/"
+          cp plugins/jugaaadi-assistant/.claude-plugin/icon.png "$RUNNER_TEMP/agent/assets/icon.png"
+          cp plugins/jugaaadi-assistant/skills/jugaaadi-assistant/SKILL.md "$RUNNER_TEMP/agent/skills/jugaaadi-assistant/"
+
+      - name: Save plugin ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: jugaaadi-assistant-plugin
+          path: ${{ runner.temp }}/agent/
+          if-no-files-found: error
+
       - name: Configure SSH
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_ssh
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -63,6 +92,7 @@ jobs:
           fi
 
       - name: Deploy to VPS
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_ssh
         env:
           SITE_DOMAIN: assistant.jugaaadi.com
         run: |
@@ -75,4 +105,5 @@ jobs:
           rsync -az --delete -e "$SSH" apps/demo/dist/ "$TARGET:$WEB_ROOT/"
 
       - name: Summary
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_ssh
         run: echo "Deployed to https://assistant.jugaaadi.com" >> "$GITHUB_STEP_SUMMARY"
