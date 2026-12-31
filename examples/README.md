@@ -1,6 +1,8 @@
 # Run a starter
 
-Use Node 22.12+ and npm. Copy either folder outside this workspace, then run `npm install` and `npm run dev` in that copy. Open the local URL printed by the dev server.
+Use Node 22.12+ and npm. With Assistant 0.12.2 or later, run `npx @jugaaadi/assistant@latest init --react` or `npx @jugaaadi/assistant@latest init --next`. The new `jugaaadi-chat` directory contains only example files.
+
+Prefer a manual setup? Copy either folder outside this workspace, then run `npm install` and `npm run dev` in that copy. Open the local URL printed by the dev server.
 
 | Starter | Try it |
 | --- | --- |

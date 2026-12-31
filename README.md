@@ -8,7 +8,15 @@
 
 [![Illustration of approving and undoing a draft in Jugaaadi Assistant](https://raw.githubusercontent.com/MateenKhan/assistant/main/apps/demo/public/approval.gif)](https://assistant.jugaaadi.com/try/)
 
-## Run your first chat
+## Start a new example
+
+```sh
+npx @jugaaadi/assistant@latest init
+```
+
+Creates a new `jugaaadi-chat` folder and prints how to run it. Use `--react` for Vite or `--next` for Next.js. Existing files stay untouched.
+
+## Add chat to an existing app
 
 ```sh
 npm install @jugaaadi/assistant
@@ -80,7 +88,7 @@ Free and open source under the MIT licence. To show a small credit in your own c
 
 ¹ Requires a compatible model. Video analysis needs your own key.
 
-[Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com) · [Support](https://platform.jugaaadi.com/support?app=assistant)
+[Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com) · [Host the demo](docs/hosting.md) · [Support](https://platform.jugaaadi.com/support?app=assistant)
 
 ## More free Jugaaadi plugins
 

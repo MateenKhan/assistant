@@ -2,6 +2,9 @@
 
 ## 0.12.2 (2026-12-31)
 
+- Generate a standalone React or Next.js starter with `npx @jugaaadi/assistant init`.
+- Translate the optional credit in English and Hindi.
+
 - Add an optional Powered by Jugaaadi Assistant link with panel.branding. Existing chat panels keep it off.
 - Add a key-free demo, React and Next.js starters, integration guides and Claude Code setup instructions.
 

@@ -173,7 +173,7 @@ function PanelInLanguage({
   );
   const panelSettings = useMemo(() => resolvePanelSettings(panel, words), [panel, words]);
   const badge = panelSettings.branding === true ? (
-    <a className="assistant-brand-link" data-testid={testId + '-branding'} href="https://assistant.jugaaadi.com/" rel="nofollow noopener noreferrer" target="_blank">Powered by Jugaaadi Assistant</a>
+    <a className="assistant-brand-link" data-testid={testId + '-branding'} href="https://assistant.jugaaadi.com/" rel="nofollow noopener noreferrer" target="_blank">{words.say('branding.poweredBy')}</a>
   ) : null;
   const { labels } = panelSettings;
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);

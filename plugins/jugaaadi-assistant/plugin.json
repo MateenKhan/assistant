@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jugaaadi-assistant",
+  "version": "1.0.0",
+  "description": "Add a React chat panel with local replies, approval rules and server-side model routing.",
+  "author": {
+    "name": "Jugaaadi"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/MateenKhan/assistant",
+  "keywords": [
+    "react",
+    "chat",
+    "approvals"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Jugaaadi Assistant",
+        "shortDescription": "Add AI chat to React apps",
+        "longDescription": "Set up Jugaaadi Assistant in React or Next.js. Start with a local question and answer, then connect a model or add an action that the user can review and undo.",
+        "developerName": "Jugaaadi",
+        "category": "Developer Tools",
+        "websiteURL": "https://github.com/MateenKhan/assistant",
+        "defaultPrompt": [
+          "Add a key-free chat panel to my React app.",
+          "Help me ask for approval before publishing a draft."
+        ],
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}
