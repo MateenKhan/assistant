@@ -1,16 +1,57 @@
 # @jugaaadi/assistant
 
+**AI chat for React 18 and 19. Answer questions, show people where to click and ask before making changes.**
+
+[![MIT licence](https://img.shields.io/badge/license-MIT-276749)](https://github.com/MateenKhan/assistant/blob/main/LICENSE) [![TypeScript](https://img.shields.io/badge/TypeScript-types%20included-2563eb)](https://github.com/MateenKhan/assistant/blob/main/packages/assistant/src/index.ts) [![npm](https://img.shields.io/npm/v/@jugaaadi/assistant)](https://www.npmjs.com/package/@jugaaadi/assistant)
+
+**[Try without a key](https://assistant.jugaaadi.com/try/)** · [Open React in StackBlitz](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/react-chat?file=Chat.tsx) · [Open Next.js](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/next-chat?file=app/page.js) · [14 guides](https://assistant.jugaaadi.com/guides/) · [Starter files on GitHub](https://github.com/MateenKhan/assistant/tree/main/examples)
+
+[![Illustration of approving and undoing a draft in Jugaaadi Assistant](https://raw.githubusercontent.com/MateenKhan/assistant/main/apps/demo/public/approval.gif)](https://assistant.jugaaadi.com/try/)
+
+## Run your first chat
+
+```sh
+npm install @jugaaadi/assistant
+```
+
+Save as `Chat.tsx`, render `<Chat />` and ask **When are you open?** This first reply runs locally.
+
+```tsx
+import { AssistantPanel, type ChatTransport } from '@jugaaadi/assistant';
+import '@jugaaadi/assistant/styles.css';
+
+const transport: ChatTransport = {
+  async *send(messages) {
+    const question = messages.at(-1)?.content ?? '';
+    const reply = /hours|open/i.test(question) ? 'Open weekdays, 9 to 5.' : 'Ask about opening hours.';
+    yield { type: 'text', delta: reply };
+    yield { type: 'done' };
+  },
+};
+
+export default function Chat() {
+  return <AssistantPanel transport={transport} settings={{ voiceOn: false }}
+    renderMessages={({ messages }) => messages.map(m => <p key={m.id}>{m.role} · {m.content}</p>)} />;
+}
+```
+
+**Ready for AI?** [Connect Express and Node](https://assistant.jugaaadi.com/guides/express-node-ai-assistant/) or [use Next.js](https://assistant.jugaaadi.com/guides/nextjs-ai-chat-panel/). Keep site credentials on your server.
+
+**Using Claude Code?** Install the [integration skill](https://github.com/MateenKhan/assistant/tree/main/plugins/jugaaadi-assistant).
+
+```text
+/plugin install jugaaadi-assistant --marketplace MateenKhan/assistant
+```
+
+[Using shadcn? Add the starter component →](https://github.com/MateenKhan/assistant/blob/main/examples/README.md#shadcn)
+
 ### Built by Jugaaadi, used by Jugaaadi, free for all Jugaaadis in the world.
 
 ### [zelva.**jugaaadi**.com](https://zelva.jugaaadi.com) · [Try live chat ↗](https://zelva.jugaaadi.com/design?chat=1)
 
-**Free and open source · [MIT licence](https://github.com/MateenKhan/assistant/blob/main/LICENSE)**
+Free and open source under the MIT licence. To show a small credit in your own chat, pass `panel={{ branding: true }}` to `AssistantPanel`. It’s off by default.
 
-Add AI chat to React. Answer questions, highlight buttons and make changes with approval.
-
-💬 [Send feedback or suggest a feature](https://platform.jugaaadi.com/feedback?app=assistant&page=npm)
-
-[![Zelva previews a blue wardrobe and asks before applying the change](https://raw.githubusercontent.com/MateenKhan/assistant/6e9b00f9d8c4b8e3067955ed2dd0bd1633745999/apps/demo/public/zelva-chat.png)](https://zelva.jugaaadi.com/design?chat=1)
+💬 [Send feedback or suggest a feature](https://platform.jugaaadi.com/feedback?app=assistant&page=npm) · [GitHub issues](https://github.com/MateenKhan/assistant/issues)
 
 ## Add chat to your website in 6 steps
 
@@ -21,7 +62,7 @@ Add AI chat to React. Answer questions, highlight buttons and make changes with 
 5. 🔐 Connect actions and set permissions.
 6. 💬 Try a question or command.
 
-**[Try all 6 steps free →](https://zelva.jugaaadi.com/assistant-setup/)** · No sign-up or key needed.
+**[See the setup guide →](https://assistant.jugaaadi.com/build-your-own-ai-assistant/)** · No sign-up or key needed.
 
 **Automatic fallback** · Enable two free-tier providers. If one hits a limit before replying, Assistant tries the next. [Use your keys on your website →](https://github.com/MateenKhan/assistant/blob/main/docs/provider-routing.md#shared-server)
 
@@ -38,12 +79,6 @@ Add AI chat to React. Answer questions, highlight buttons and make changes with 
 **[See all features →](https://assistant.jugaaadi.com/#features)** · **[Preview future features →](https://assistant.jugaaadi.com/#previews)**
 
 ¹ Requires a compatible model. Video analysis needs your own key.
-
-## Install
-
-```sh
-npm install @jugaaadi/assistant react react-dom
-```
 
 [Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com) · [Support](https://platform.jugaaadi.com/support?app=assistant)
 

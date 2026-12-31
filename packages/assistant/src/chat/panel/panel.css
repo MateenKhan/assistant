@@ -149,3 +149,11 @@
   color: var(--assistant-waiting);
   overflow-wrap: anywhere;
 }
+
+.assistant-brand-link {
+  display: block;
+  color: var(--assistant-quiet-text);
+  text-align: center;
+  font-size: 0.75rem;
+  text-underline-offset: 0.2em;
+}

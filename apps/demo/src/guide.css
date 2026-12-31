@@ -1,0 +1,26 @@
+* { box-sizing: border-box }
+body { color: var(--assistant-text); background: var(--assistant-page); margin: auto; padding-inline: 1.25rem; max-width: 60rem; font: 1rem/1.65 system-ui,sans-serif }
+header,footer,nav { display: flex; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap }
+header,footer { padding-block: 1.3rem; border-bottom: 1px solid var(--assistant-line); justify-content: space-between }
+footer { margin-top: 3rem; border-top: 1px solid var(--assistant-line) }
+header>a { color: inherit; font-weight: 750 }
+main { padding-top: clamp(2rem,6vw,4.5rem) }
+small { letter-spacing: .12em; color: var(--assistant-assistant); font-weight: 700 }
+h1 { line-height: 1.06; font-size: clamp(2.25rem,6vw,3.6rem); max-width: 21ch; letter-spacing: -.045em; margin: .8rem 0 }
+h2 { margin: 2.5rem 0 1rem; letter-spacing: -.03em }
+.intro { font-size: 1.16rem; max-width: 60ch }
+.intro,aside,span { color: var(--assistant-quiet-text) }
+a { color: var(--assistant-accent); text-decoration: none }
+a:hover { text-decoration: underline }
+.primary { display: inline-block; padding:.7rem 1.05rem; font-weight: 650; background: var(--assistant-accent); color: var(--assistant-page); border-radius:.65rem }
+li { padding: .22rem .4rem }
+li::marker { font-weight: 700; color: var(--assistant-accent) }
+.code { position:relative }
+pre, .cards a,button { border:1px solid var(--assistant-line); border-radius:.9rem; background:var(--assistant-panel); color: inherit }
+pre { padding: 1.1rem 3.3rem 1.1rem 1rem; font-size:.94rem; white-space:pre-wrap; overflow-wrap:anywhere }
+button { position:absolute; top:.5rem; right:.5rem; padding:.65rem; cursor:pointer; background: var(--assistant-page); border-radius:.6rem }
+button:hover,.cards a:hover { border-color:var(--assistant-accent) }
+aside { border-left: 3px solid var(--assistant-assistant); padding: .4rem 1rem; margin-top:1.4rem }
+.cards { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.9rem }
+.cards a { display:block; padding:1.15rem; text-decoration:none }
+.cards span { display:block; margin-top:.55rem; font-size:.94rem }

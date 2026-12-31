@@ -15,6 +15,7 @@ export type PanelLabels = {
 };
 
 export type PanelSettings = {
+  readonly branding?: boolean;
   readonly showSettings: boolean;
   readonly labels: PanelLabels;
 };

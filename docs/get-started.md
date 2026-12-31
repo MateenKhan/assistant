@@ -56,7 +56,7 @@ An embedding model converts text into numbers. Your app stores them alongside ea
 
 Zelva uses [Microsoft Harrier 0.6B](https://huggingface.co/microsoft/harrier-oss-v1-0.6b). You can use this pretrained model without training one yourself.
 
-1. Follow the [gateway setup](https://github.com/MateenKhan/embed-gateway#readme) to run Harrier behind the gateway, or reuse a compatible service. The gateway manages requests. Your website owns its database.
+1. Choose a compatible embedding service. Your website owns its database.
 2. Set `EMBEDDINGS_BASE_URL` on the server to the gateway address without `/v1/embeddings`. Put a dedicated client key in `EMBEDDINGS_API_KEY`. Keep both out of browser code.
 3. Choose a database. For one server, use a persistent SQLite file. For shared storage, use PostgreSQL with the vector extension available. Keep each site’s collection separate.
 4. Use the same model for public pages and questions. Send the full list of entries on each refresh. Start one sync per collection on the server, outside the request handler.

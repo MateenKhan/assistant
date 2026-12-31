@@ -1,14 +1,25 @@
 {
   "name": "@jugaaadi/assistant",
-  "version": "0.12.1",
-  "description": "An in-app AI assistant for React apps: a chat panel, a Node server part, and add-ons that load only when imported.",
+  "version": "0.12.2",
+  "description": "Open-source AI chat for React 18 and 19 with tool approvals, voice input, multilingual search and provider fallback. Try a local example without an API key.",
   "keywords": [
     "react",
     "assistant",
     "chat",
     "ai",
     "llm",
-    "copilot"
+    "copilot",
+    "react-ai-chat",
+    "react-19",
+    "ai-assistant-ui",
+    "human-in-the-loop",
+    "action-approvals",
+    "tool-approval",
+    "llm-ui",
+    "chatbot-component",
+    "voice-input",
+    "provider-routing",
+    "multilingual-search"
   ],
   "license": "MIT",
   "funding": "https://platform.jugaaadi.com/support?app=assistant",

@@ -1,0 +1,9 @@
+{
+  "name": "jugaaadi-assistant",
+  "description": "Add a React chat panel with local replies, approval rules and server-side model routing.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Jugaaadi"
+  },
+  "license": "MIT"
+}

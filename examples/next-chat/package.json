@@ -1,0 +1,15 @@
+{
+  "name": "jugaaadi-next-chat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build"
+  },
+  "dependencies": {
+    "@jugaaadi/assistant": "^0.12.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "next": "^16.0.0"
+  }
+}
