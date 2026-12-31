@@ -60,6 +60,7 @@ export function HomePage() {
         <span className="home-brand">@jugaaadi/assistant</span>
         <nav className="home-links" aria-label="Project links">
           <a href="#features">Features</a>
+          <a href="/guides/" data-testid="home-guides">Guides</a>
           <a href="#previews" data-testid="home-previews">Design previews</a>
           <a href="/providers.html" data-testid="home-providers">Provider playground</a>
           <a href={GITHUB_URL} data-testid="home-github">
@@ -85,7 +86,7 @@ export function HomePage() {
             <a className="home-license" href={GITHUB_URL + '/blob/main/LICENSE'} data-testid="home-license">
               <Icon name="check" size={16} /> Free and open source · MIT
             </a>
-            <h1>Add chat to your website</h1>
+            <h1>Add AI chat to your React app</h1>
             <p className="home-lead">Answer questions in any language. Show visitors where to click or do it for them with approval.</p>
             <div className="home-install" data-testid="home-install">
               <code>{INSTALL_LINE}</code>
@@ -97,12 +98,13 @@ export function HomePage() {
               />
             </div>
             <div className="home-actions">
-              <a className="home-main-button" href={ZELVA_CHAT_URL} data-testid="home-try-zelva">
+              <a className="home-main-button" href="/try/" data-testid="home-local">Try without a key <Icon name="open-link" /></a>
+              <a className="home-second-button" href={ZELVA_CHAT_URL} data-testid="home-try-zelva">
                 <span>Open chat in Zelva</span>
                 <Icon name="open-link" />
               </a>
-              <a className="home-second-button" href={ZELVA_SETUP_URL} data-testid="home-setup">
-                Add chat in 6 steps
+              <a className="home-second-button" href="/build-your-own-ai-assistant/" data-testid="home-setup">
+                Plan your integration
               </a>
               <a className="home-second-button" href={GITHUB_URL + '/blob/main/docs/get-started.md'} data-testid="home-read-docs">
                 Read the guide
@@ -143,10 +145,24 @@ export function HomePage() {
           </div>
         </section>
 
+        <section className="home-section" aria-labelledby="recipes">
+          <h2 id="recipes">Start with a working example</h2>
+          <ul className="home-demos">
+            <li><a href="/guides/react-19-ai-chat/"><strong>React 19 + Vite</strong><span>Answer an opening hours question locally.</span></a></li>
+            <li><a href="/guides/nextjs-ai-chat-panel/"><strong>Next.js App Router</strong><span>Approve a draft and undo the change.</span></a></li>
+            <li><a href="/guides/express-node-ai-assistant/"><strong>Express + Node</strong><span>Connect a signed-in chat to your server.</span></a></li>
+          </ul>
+          <div className="home-actions">
+            <a href="/guides/">All integration guides →</a>
+            <a href="/llms.txt">Agent reference</a>
+            <a href={GITHUB_URL + '/tree/main/plugins/jugaaadi-assistant'}>Claude Code plugin</a>
+          </div>
+        </section>
+
         <DemoShowcase />
 
         <section className="home-section" aria-labelledby="home-zelva" data-testid="home-used-in">
-          <h2 id="home-zelva">Used in Zelva</h2>
+          <h2 id="home-zelva">Built with Jugaaadi Assistant</h2>
           <p>
             We built Assistant for <a href={ZELVA_URL} data-testid="home-origin">zelva.jugaaadi.com</a>.
             People designing a room needed a way to ask questions and change their design without leaving the 3D editor.

@@ -1,0 +1,16 @@
+{
+  "name": "jugaaadi",
+  "owner": {
+    "name": "Jugaaadi"
+  },
+  "plugins": [
+    {
+      "name": "jugaaadi-assistant",
+      "description": "Add a React chat panel with local replies, approval rules and server-side model routing.",
+      "source": "./plugins/jugaaadi-assistant"
+    }
+  ],
+  "metadata": {
+    "description": "Add Jugaaadi Assistant to React apps with local replies and human approval."
+  }
+}

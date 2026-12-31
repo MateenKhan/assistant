@@ -16,7 +16,7 @@ JSON holds the settings only. A React component and a Node server read it, and y
 
 ### 1. The chat
 
-`assistant.json` holds props of `<AssistantPanel>`.
+`assistant.json` holds props of `<AssistantPanel>`. Set `panel.branding` to `true` to show the optional Powered by Jugaaadi Assistant link below the composer. Omitting it leaves the link off.
 
 ```json
 {

@@ -172,6 +172,9 @@ function PanelInLanguage({
     [transport, parseWithoutAI, actionInputs, actionRecognition],
   );
   const panelSettings = useMemo(() => resolvePanelSettings(panel, words), [panel, words]);
+  const badge = panelSettings.branding === true ? (
+    <a className="assistant-brand-link" data-testid={testId + '-branding'} href="https://assistant.jugaaadi.com/" rel="nofollow noopener noreferrer" target="_blank">Powered by Jugaaadi Assistant</a>
+  ) : null;
   const { labels } = panelSettings;
   const windowSettings = useMemo(() => resolveWindowSettings(windowInput?.settings, words), [windowInput?.settings, words]);
   const windowed = usePanelWindow(windowInput?.chats, ownStore, windowSettings.labels, windowInput);
@@ -362,7 +365,7 @@ function PanelInLanguage({
         onSize={windowInput.onSize}
         resize={windowInput.resize}
         onAsk={ask}
-        composer={
+        composer={<>
           <Composer
             settings={composerSettings}
             busy={BUSY.has(status)}
@@ -383,7 +386,8 @@ function PanelInLanguage({
             onStop={() => store.getState().stop()}
             data-testid={`${testId}-composer`}
           />
-        }
+          {badge}
+        </>}
       >
         <div
           className="assistant-panel-messages assistant-panel-window-messages"
@@ -473,6 +477,7 @@ function PanelInLanguage({
           onStop={() => store.getState().stop()}
           data-testid={`${testId}-composer`}
         />
+        {badge}
       </div>
       {showSettings && sheetOpen && sheetSettings ? (
         <SettingsSheet settings={sheetSettings} labels={labels} onClose={closeSheet} data-testid={`${testId}-sheet`} />

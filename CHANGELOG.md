@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.2 (2026-12-31)
+
+- Add an optional Powered by Jugaaadi Assistant link with panel.branding. Existing chat panels keep it off.
+- Add a key-free demo, React and Next.js starters, integration guides and Claude Code setup instructions.
+
 ## 0.12.1 (2026-12-31)
 
 - Added a link to Zelva and the origin of the library to the GitHub and npm introductions.
