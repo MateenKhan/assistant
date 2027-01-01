@@ -3,6 +3,10 @@ export { PROVIDER_KEY_NAMES, providerKeysSet } from './env';
 export type { CallCharge, CallContext, CallGate, CallUsage, LimitDecision, RefusalCode } from './call-gate';
 export { OPEN_GATE } from './call-gate';
 export * from './limits/index';
+export { createStorageQuotaManager, StorageCleanupError, StorageProviderError, type StorageDependencies, type StorageQuotaManager } from './storage/manager';
+export { STORAGE_SCHEMA, type StoragePool } from './storage/ledger';
+export { StorageQuotaError, type StorageRefusal, type StorageUsage } from './storage/quota';
+export type { StorageOwner, StorageAlert, StorageLimits, StorageScope, StorageMetric } from './storage/config';
 export type {
   ChatAccess,
   ChatHandler,

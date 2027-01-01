@@ -152,6 +152,7 @@ export function HomePage() {
             <li><a href="/guides/react-19-ai-chat/"><strong>React 19 + Vite</strong><span>Answer an opening hours question locally.</span></a></li>
             <li><a href="/guides/nextjs-ai-chat-panel/"><strong>Next.js App Router</strong><span>Approve a draft and undo the change.</span></a></li>
             <li><a href="/guides/express-node-ai-assistant/"><strong>Express + Node</strong><span>Connect a signed-in chat to your server.</span></a></li>
+            <li><a href="/guides/save-react-chat-history/"><strong>Save chat history</strong><span>Save messages in the background and limit file uploads.</span></a></li>
           </ul>
           <div className="home-actions">
             <a href="/guides/">All integration guides →</a>

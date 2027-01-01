@@ -1,6 +1,6 @@
 {
   "name": "@jugaaadi/assistant",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Open-source AI chat for React 18 and 19 with tool approvals, voice input, multilingual search and provider fallback. Try a local example without an API key.",
   "keywords": [
     "react",
@@ -159,6 +159,7 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

@@ -4,7 +4,7 @@
 
 [![MIT licence](https://img.shields.io/badge/license-MIT-276749)](https://github.com/MateenKhan/assistant/blob/main/LICENSE) [![TypeScript](https://img.shields.io/badge/TypeScript-types%20included-2563eb)](https://github.com/MateenKhan/assistant/blob/main/packages/assistant/src/index.ts) [![npm](https://img.shields.io/npm/v/@jugaaadi/assistant)](https://www.npmjs.com/package/@jugaaadi/assistant)
 
-**[Try without a key](https://assistant.jugaaadi.com/try/)** · [Open React in StackBlitz](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/react-chat?file=Chat.tsx) · [Open Next.js](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/next-chat?file=app/page.js) · [14 guides](https://assistant.jugaaadi.com/guides/) · [Starter files on GitHub](https://github.com/MateenKhan/assistant/tree/main/examples)
+**[Try without a key](https://assistant.jugaaadi.com/try/)** · [Open React in StackBlitz](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/react-chat?file=Chat.tsx) · [Open Next.js](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/next-chat?file=app/page.js) · [Integration guides](https://assistant.jugaaadi.com/guides/) · [Starter files on GitHub](https://github.com/MateenKhan/assistant/tree/main/examples)
 
 [![Illustration of approving and undoing a draft in Jugaaadi Assistant](https://raw.githubusercontent.com/MateenKhan/assistant/main/apps/demo/public/approval.gif)](https://assistant.jugaaadi.com/try/)
 
@@ -91,6 +91,32 @@ Free and open source under the MIT licence. To show a small credit in your own c
 [Setup guide](https://github.com/MateenKhan/assistant/blob/main/docs/get-started.md) · [Code examples](https://github.com/MateenKhan/assistant/blob/main/docs/integration.md) · [Demos](https://assistant.jugaaadi.com)
 
 [Give guests free credits and reward signups](https://github.com/MateenKhan/assistant/blob/main/docs/usage.md)
+
+## Save new messages in the background
+
+[Save chats on your server](https://assistant.jugaaadi.com/guides/save-react-chat-history/) with Assistant 0.14.0 or later. Sync is off by default. Tell people who can read their chats before you turn it on.
+
+```ts
+import { connectChatSync } from '@jugaaadi/assistant'
+
+const disconnect = connectChatSync(chats, {
+  enabled: true,
+  batchSize: 8,
+  delayMs: 100,
+  roles: ['user', 'assistant'],
+  includeText: true,
+  files: 'none',
+  send: (batch, signal) => saveToYourServer(batch, signal),
+})
+```
+
+Call `disconnect()` when the account changes. Your callback receives a chat ID and messages with stable IDs. Use those IDs to handle retries. Upload file blobs with multipart requests or a private storage adapter. Check the session on the server.
+
+Use `files: 'none'` (default), `'names'` or `'originals'`. Use `filter` to exclude messages. Drafts and old conversations stay local. Failed batches retry in memory while connected.
+
+For offline delivery, use `subscribeChatBatches(chats, { enabled: true, enqueue: saveToLocalQueue })`. It passes changes to your queue immediately with the same file and text filters. Keep each account’s queue separate. Your app handles batching, retries and delivery. Call the returned function on sign-out.
+
+**Storing chat attachments in R2?** [Set file sizes, monthly request limits and guest allowances](https://github.com/MateenKhan/assistant/blob/main/docs/storage.md). Storage stays off until you enable it on your server.
 
 ## More free Jugaaadi plugins
 

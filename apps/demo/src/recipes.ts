@@ -198,6 +198,37 @@ export function createApp(authorize: NonNullable<ChatHandlerOptions['authorize']
     note: 'The route reads the request stream. Limit request size and usage before forwarding it. Never accept a client-supplied account ID as proof of identity.',
   },
   {
+    path: 'guides/save-react-chat-history', title: 'Save chat history in React',
+    intro: 'Save new questions and answers to your server in the background. You choose which messages and files to keep.',
+    steps: [
+      'Tell people who can read their chats. Start with text only. Sync is off by default.',
+      'Create POST /api/chat-history on your server. Check the session and chat ownership. Save each message once per account, chatId and message id. Return success only after saving.',
+      'Use the same chat store as your panel. Call const disconnect = saveChats(chats) once per session. Call disconnect() before switching accounts or leaving the page.',
+    ],
+    code: `import { connectChatSync, type createChatsStore } from '@jugaaadi/assistant';
+
+export function saveChats(chats: ReturnType<typeof createChatsStore>) {
+  return connectChatSync(chats, {
+    enabled: true,
+    batchSize: 8,
+    roles: ['user', 'assistant'],
+    files: 'none',
+    async send(batch, signal) {
+      const response = await fetch('/api/chat-history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(batch),
+        redirect: 'error',
+        signal,
+      });
+      if (!response.ok) throw new Error('Chat was not saved');
+    },
+  });
+}`,
+    example: PROJECT + '/blob/main/docs/storage.md', label: 'Set private file limits',
+    note: 'Retries stay in memory. To survive a reload, use subscribeChatBatches with a separate local queue for each account. For images and PDFs, upload originals separately and enforce size and storage limits on the server. Keep bucket credentials there.',
+  },
+  {
     path: 'guides/nextjs-ai-chat-panel', title: 'Use an AI chat panel in Next.js',
     intro: 'Keep browser controls in a client component and server secrets outside the React bundle.',
     steps: ['Start with the App Router example. Import the stylesheet in app/layout.js.', 'Keep the client directive first in app/page.js. Create a stable transport.', 'For live replies, replace the sample transport with the code below and supply an authenticated server route at /chat.'],
