@@ -81,6 +81,17 @@ afterEach(() => {
 });
 
 describe('shared storage capacity', () => {
+  it('reports shared limits without looking up or exposing a particular user', async () => {
+    const store = manager();
+    await store.put(user, file, mime);
+    await store.put(guest, file, mime);
+    const report = await store.status();
+    expect(report.usage.map(row => row.scope)).toEqual(['account', 'bucket', 'app']);
+    for (const row of report.usage) expect(row.used).toEqual({ bytes: 8, uploads: 2, reads: 0 });
+    expect(report).toMatchObject({ warning: 70, critical: 90 });
+    expect(getObject).not.toHaveBeenCalled();
+  });
+
   it('fills exactly 2 GB across apps, prefixes and owners, then releases only the deleted bytes', async () => {
     const first = manager({ STORAGE_USER_OVERRIDES: JSON.stringify({ existing: bucketLimit }) });
     const config = storageSettings();
@@ -256,6 +267,22 @@ describe('storage controls', () => {
     await expect(store.put(user, Buffer.alloc(0), mime)).rejects.toMatchObject({ code: 'file_size' });
     await store.put(user, file, mime);
     expect(await usage(store)).toEqual({ bytes: file.length, uploads: 1, reads: 0 });
+  });
+
+  it('continues guest expiry past a failed delete and retries only the remaining file', async () => {
+    const store = manager({ STORAGE_GUEST_RETENTION_DAYS: '30' });
+    const old = [await store.put(guest, file, mime), await store.put(guest, file, mime)];
+    await db.exec("UPDATE assistant_storage_files SET created_at = now() - interval '60 days'");
+    removeObject.mockRejectedValueOnce(new Error('unavailable'));
+    await expect(store.purgeExpiredGuests()).rejects.toMatchObject({
+      name: 'StorageCleanupError', removed: [expect.any(String)], failed: 1,
+    });
+    expect(removeObject).toHaveBeenCalledTimes(2);
+    expect((await usage(store)).bytes).toBe(file.length);
+    const retry = await store.purgeExpiredGuests();
+    expect(retry).toEqual([removeObject.mock.calls[0]?.at(1)]);
+    expect(old).toContain(retry[0]);
+    expect((await usage(store)).bytes).toBe(0);
   });
 
   it('expires only old guest files within the configured batch size', async () => {

@@ -121,7 +121,7 @@ export type { Saving } from './browser/chats/save-queue';
 export type { ChatHit, SearchOptions } from './browser/chats/chat-search';
 export type { ChatsState, ChatUndo, ImportReport } from './browser/chats/chats-store';
 export { createChatsStore } from './browser/chats/chats-store';
-export { connectChatSync, type ChatBatch, type ChatSyncOptions, type SyncMessage } from './browser/chats/chat-sync';
+export { connectChatSync, subscribeChatBatches, type ChatBatch, type ChatBatchOptions, type ChatSyncOptions, type SyncMessage } from './browser/chats/chat-sync';
 export { LIBRARY_VERSION } from './library-version';
 export type { ComposerMessage, ComposerProps } from './chat/composer/Composer';
 export { Composer } from './chat/composer/Composer';

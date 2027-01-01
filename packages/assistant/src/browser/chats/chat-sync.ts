@@ -27,13 +27,16 @@ export type ChatSyncOptions = {
   onStatus?: (state: 'pending' | 'saved' | 'retrying') => void;
 };
 
+export type ChatBatchOptions = Pick<ChatSyncOptions, 'enabled' | 'roles' | 'includeText' | 'files' | 'filter'> & {
+  enqueue(batch: ChatBatch): void;
+};
+
 export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () => void {
   if (!options.enabled) return () => undefined;
   const size = positive(options.batchSize, 10);
   const delay = positive(options.delayMs, 300);
   const stop = new AbortController();
   const queue = new Map<string, Map<string, SyncMessage>>();
-  const watching = new Map<string, () => void>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running = false;
   let failures = 0;
@@ -70,7 +73,30 @@ export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () 
     }
   }
 
-  function enqueue(chatId: string, message: PanelMessage) {
+  const release = subscribeChatBatches(store, {
+    ...options,
+    enqueue({ chatId, messages }) {
+      const pending = queue.get(chatId) ?? new Map<string, SyncMessage>();
+      for (const message of messages) pending.set(message.id, message);
+      queue.set(chatId, pending);
+      schedule();
+      options.onStatus?.('pending');
+    },
+  });
+  return () => {
+    stop.abort();
+    clearTimeout(timer);
+    release();
+    queue.clear();
+  };
+}
+
+export function subscribeChatBatches(store: ChatStore, options: ChatBatchOptions): () => void {
+  if (!options.enabled) return () => undefined;
+  const watching = new Map<string, () => void>();
+  let closed = false;
+
+  function capture(message: PanelMessage): SyncMessage | undefined {
     if (options.roles && !options.roles.includes(message.role)) return;
     if (options.filter && !options.filter(message)) return;
     const files: SyncMessage['files'] = [];
@@ -79,11 +105,7 @@ export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () 
         files.push({ name: file.name, size: file.size, ...(options.files === 'originals' && file.file ? { blob: file.file } : {}) });
       }
     }
-    const pending = queue.get(chatId) ?? new Map<string, SyncMessage>();
-    pending.set(message.id, { id: message.id, role: message.role, text: options.includeText === false ? '' : syncText(message), at: message.at ?? Date.now(), files });
-    queue.set(chatId, pending);
-    schedule();
-    options.onStatus?.('pending');
+    return { id: message.id, role: message.role, text: options.includeText === false ? '' : syncText(message), at: message.at ?? Date.now(), files };
   }
 
   function watch({ active, activeId, busyIds }: ChatsState) {
@@ -100,24 +122,26 @@ export function connectChatSync(store: ChatStore, options: ChatSyncOptions): () 
     }
     if (!active || !activeId || watching.has(activeId)) return;
     watching.set(activeId, active.subscribe((now, before) => {
-      if (now.messages === before.messages || stop.signal.aborted) return;
+      if (now.messages === before.messages || closed) return;
+      const messages: SyncMessage[] = [];
       const previous = new Map(before.messages.map(message => [message.id, message]));
       for (const message of now.messages) {
         const old = previous.get(message.id);
-        if (!old || old.content !== message.content) enqueue(activeId, message);
+        if (old && old.content === message.content) continue;
+        const item = capture(message);
+        if (item) messages.push(item);
       }
+      if (messages.length) options.enqueue({ chatId: activeId, messages });
     }));
   }
 
   watch(store.getState());
   const unsubscribe = store.subscribe(watch);
   return () => {
-    stop.abort();
-    clearTimeout(timer);
+    closed = true;
     unsubscribe();
     for (const release of watching.values()) release();
     watching.clear();
-    queue.clear();
   };
 }
 

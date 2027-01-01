@@ -66,13 +66,15 @@ Save the text independently and show the attachment status. Avoid retrying quota
 
 ## 4. Monitor usage
 
-- Call `storage.status(owner)` from an authorised admin route to see the current UTC month, counters, limits and optional estimate. Upload and read counts reset each calendar month. Reserved and stored bytes carry over. A deletion releases bytes after R2 confirms it.
+- Call `storage.status()` from an authorised admin route for the current UTC month, shared counters, limits, warning thresholds and optional estimate. Pass an owner to `storage.status(owner)` to include their usage. Upload and read counts reset each calendar month. Reserved and stored bytes carry over. A deletion releases bytes after R2 confirms it.
 - Put pricing in `ASSISTANT_STORAGE_PRICING` as JSON. Leave it empty to omit estimates. Example units are GB per month and millions of operations. Replace these illustrative figures with your rates in one currency.
 
   ```json
   {"currency":"INR","freeGB":10,"freeUploads":1000000,"freeReads":10000000,"gbMonth":1.67,"millionUploads":405,"millionReads":32.4}
   ```
 - Guest cleanup is off when `ASSISTANT_STORAGE_GUEST_RETENTION_DAYS=0`. To opt in, set a positive number of days and schedule `storage.purgeExpiredGuests()` in your server job runner. Each call removes at most `ASSISTANT_STORAGE_CLEANUP_BATCH` expired guest files. Use the returned keys to update references in your app. Registered users' files are excluded.
+
+If a deletion fails, cleanup still attempts the remaining files in the batch. Catch `StorageCleanupError` and update references for the keys in `error.removed`. The next run retries failed files. Keep these keys on the server.
 
 ## What the limits cover
 

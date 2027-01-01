@@ -22,6 +22,13 @@ export class StorageProviderError extends Error {
   }
 }
 
+export class StorageCleanupError extends Error {
+  constructor(readonly removed: string[], readonly failed: number) {
+    super('Could not remove ' + failed + ' expired guest attachment(s)');
+    this.name = 'StorageCleanupError';
+  }
+}
+
 export function createStorageQuotaManager({ pool, Client, onAlert }: StorageDependencies) {
   const config = storageSettings();
   if (!config) return null;
@@ -85,16 +92,27 @@ export function createStorageQuotaManager({ pool, Client, onAlert }: StorageDepe
     put,
     get,
     remove: (actor: StorageOwner, key: string) => remove(ledger.identity(actor), key),
-    async status(actor: StorageOwner) {
-      const { period, usage } = await ledger.apply(ledger.identity(actor), { type: 'status' });
+    async status(actor?: StorageOwner) {
+      const { period, usage } = await ledger.status(actor === undefined ? undefined : ledger.identity(actor));
       const account = usage.find(row => row.scope === 'account');
       const estimate = config.prices && account ? estimatedCost(config.prices, account.used) : null;
-      return { period, usage, estimate, quotasEnabled: config.enforce, uploadsEnabled: config.uploads };
+      return { period, usage, estimate, quotasEnabled: config.enforce, uploadsEnabled: config.uploads,
+        warning: config.warning, critical: config.critical };
     },
     async purgeExpiredGuests() {
       const expired = await ledger.expired();
-      for (const { owner, key } of expired) await remove(owner, key);
-      return expired.map(file => file.key);
+      const removed: string[] = [];
+      let failed = 0;
+      for (const { owner, key } of expired) {
+        try {
+          await remove(owner, key);
+          removed.push(key);
+        } catch {
+          failed++;
+        }
+      }
+      if (failed) throw new StorageCleanupError(removed, failed);
+      return removed;
     },
   };
 }

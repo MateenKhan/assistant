@@ -31,7 +31,6 @@ CREATE INDEX IF NOT EXISTS assistant_storage_retention
 type Connection = Awaited<ReturnType<StoragePool['connect']>>;
 type Identity = { id: string; guest: boolean; limit: number };
 type FileOp =
-  | { type: 'status' }
   | { type: 'put'; key: string; bytes: number }
   | { type: 'get' | 'check' | 'release'; key: string; pending?: boolean };
 
@@ -45,24 +44,28 @@ function count(input: unknown) {
   return n;
 }
 
-function scopeIds({ account, bucket, app }: StorageSettings, owner: Identity): Record<StorageScope, string> {
+function scopeIds({ account, bucket, app }: StorageSettings, owner?: Identity): Record<StorageScope, string> {
   return {
     account: digest('account', account),
     bucket: digest('bucket', account, bucket),
     app: digest('app', account, app),
-    owner: owner.id,
+    owner: owner?.id ?? '',
   };
 }
 
-async function usageFor(db: Connection, config: StorageSettings, owner: Identity, period: string) {
+async function usageFor(db: Connection, config: StorageSettings, owner?: Identity) {
+  const date = await db.query("SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM') AS period");
+  const period = String(date.rows[0]?.period);
+  if (!/^\d{4}-\d{2}$/.test(period)) throw new Error('Storage clock unavailable');
   const ids = scopeIds(config, owner);
-  const { rows } = await db.query('SELECT * FROM assistant_storage_usage WHERE scope_id = ANY($1::text[])', [Object.values(ids)]);
-  const scopes: StorageScope[] = ['account', 'bucket', 'app', 'owner'];
+  const scopes: StorageScope[] = ['account', 'bucket', 'app'];
+  if (owner) scopes.push('owner');
+  const { rows } = await db.query('SELECT * FROM assistant_storage_usage WHERE scope_id = ANY($1::text[])', [scopes.map(scope => ids[scope])]);
   const usage: StorageUsage[] = scopes.map(scope => {
     const row = rows.find(item => item.scope_id === ids[scope]);
     return {
       scope,
-      limits: scope === 'owner' ? { bytes: owner.limit } : { ...config.limits[scope] },
+      limits: scope === 'owner' ? { bytes: owner?.limit } : { ...config.limits[scope] },
       used: {
         bytes: row ? count(row.bytes) : 0,
         uploads: row?.period === period ? count(row.uploads) : 0,
@@ -70,7 +73,7 @@ async function usageFor(db: Connection, config: StorageSettings, owner: Identity
       },
     };
   });
-  return { ids, usage };
+  return { ids, usage, period };
 }
 
 async function saveUsage(db: Connection, period: string, ids: Record<StorageScope, string>, usage: StorageUsage[]) {
@@ -116,10 +119,7 @@ export function storageLedger(pool: StoragePool, config: StorageSettings) {
 
   function apply(owner: Identity, op: FileOp) {
     return transaction(async db => {
-      const date = await db.query("SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM') AS period");
-      const period = String(date.rows[0]?.period);
-      if (!/^\d{4}-\d{2}$/.test(period)) throw new Error('Storage clock unavailable');
-      const { ids, usage } = await usageFor(db, config, owner, period);
+      const { ids, usage, period } = await usageFor(db, config, owner);
       const change = { bytes: 0, uploads: 0, reads: 0 };
       if (op.type === 'put') {
         change.bytes = op.bytes;
@@ -127,7 +127,7 @@ export function storageLedger(pool: StoragePool, config: StorageSettings) {
         await db.query(`INSERT INTO assistant_storage_files
           (account,bucket,app,owner_id,object_key,bytes,guest) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
           [...context, owner.id, op.key, op.bytes, owner.guest]);
-      } else if (op.type !== 'status') {
+      } else {
         const params = [...context, owner.id, op.key];
         const row = (await db.query('SELECT bytes, ready FROM assistant_storage_files WHERE ' + match, params)).rows[0];
         const expectedReady = !op.pending;
@@ -139,7 +139,7 @@ export function storageLedger(pool: StoragePool, config: StorageSettings) {
         }
       }
       const alerts = reserve(config, usage, change);
-      if (op.type !== 'status' && op.type !== 'check') await saveUsage(db, period, ids, usage);
+      if (op.type !== 'check') await saveUsage(db, period, ids, usage);
       return { period, usage, alerts };
     });
   }
@@ -166,5 +166,9 @@ export function storageLedger(pool: StoragePool, config: StorageSettings) {
     });
   }
 
-  return { identity, apply, confirm, expired };
+  function status(owner?: Identity) {
+    return transaction(db => usageFor(db, config, owner));
+  }
+
+  return { identity, apply, confirm, expired, status };
 }

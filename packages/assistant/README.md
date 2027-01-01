@@ -112,7 +112,9 @@ const disconnect = connectChatSync(chats, {
 
 Call `disconnect()` when the account changes. Your callback receives a chat ID and messages with stable IDs. Use those IDs to handle retries. Upload file blobs with multipart requests or a private storage adapter. Check the session on the server.
 
-Use `files: 'none'` (default), `'names'` or `'originals'`. Use `filter` to exclude messages. Drafts and old conversations stay local. Failed batches retry in memory while connected. Add a persistent queue in your callback for offline delivery after refresh.
+Use `files: 'none'` (default), `'names'` or `'originals'`. Use `filter` to exclude messages. Drafts and old conversations stay local. Failed batches retry in memory while connected.
+
+For offline delivery, use `subscribeChatBatches(chats, { enabled: true, enqueue: saveToLocalQueue })`. It passes changes to your queue immediately with the same file and text filters. Keep each account’s queue separate. Your app handles batching, retries and delivery. Call the returned function on sign-out.
 
 **Storing chat attachments in R2?** [Set file sizes, monthly request limits and guest allowances](https://github.com/MateenKhan/assistant/blob/main/docs/storage.md). Storage stays off until you enable it on your server.
 
