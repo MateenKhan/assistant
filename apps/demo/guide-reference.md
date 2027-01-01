@@ -21,6 +21,10 @@ Pass {"themeMode":"auto","chatAccess":"signed-in","features":{"files":false}} to
 
 Pass stable rules with id, label and level (auto, full or always). resolve(proposal, request) must return null or a validated { id, confirm(signal) } target. Keep sensitive operations on always, even in Full access. Recheck authorization and resource state before applying. Invalidate on scope changes. Use actionHost.apply(change) and actionHost.undo(token) for reversible changes.
 
+## Save chats (0.14.0+)
+
+Use connectChatSync with the panel’s chat store and an authenticated send callback. It defaults to no attachments. Use subscribeChatBatches to supply your own durable queue instead. Disconnect on sign-out and isolate accounts. Enforce ownership and deduplicate message IDs on the server. [Private R2 storage and quotas](https://github.com/MateenKhan/assistant/blob/main/docs/storage.md) are optional.
+
 ## Server
 
 Use createChatHandler from @jugaaadi/assistant/server and createServerTransport from @jugaaadi/assistant. Keep site credentials on the server. Never send private content to a public search index.

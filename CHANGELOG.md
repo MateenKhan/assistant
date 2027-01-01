@@ -6,6 +6,8 @@ Added optional server-side R2 quotas with PostgreSQL reservations, usage alerts 
 
 Added optional background chat sync with configurable batching, role and content filters, file handling, retries and cancellation.
 
+Use `subscribeChatBatches` to hand new messages to your own offline queue. [See the chat history guide](https://assistant.jugaaadi.com/guides/save-react-chat-history/).
+
 ## 0.13.0
 
 - Add opt-in guest identification, conditional credit grants and model pricing in the currency your app selects.

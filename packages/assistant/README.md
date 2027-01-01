@@ -4,7 +4,7 @@
 
 [![MIT licence](https://img.shields.io/badge/license-MIT-276749)](https://github.com/MateenKhan/assistant/blob/main/LICENSE) [![TypeScript](https://img.shields.io/badge/TypeScript-types%20included-2563eb)](https://github.com/MateenKhan/assistant/blob/main/packages/assistant/src/index.ts) [![npm](https://img.shields.io/npm/v/@jugaaadi/assistant)](https://www.npmjs.com/package/@jugaaadi/assistant)
 
-**[Try without a key](https://assistant.jugaaadi.com/try/)** · [Open React in StackBlitz](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/react-chat?file=Chat.tsx) · [Open Next.js](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/next-chat?file=app/page.js) · [14 guides](https://assistant.jugaaadi.com/guides/) · [Starter files on GitHub](https://github.com/MateenKhan/assistant/tree/main/examples)
+**[Try without a key](https://assistant.jugaaadi.com/try/)** · [Open React in StackBlitz](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/react-chat?file=Chat.tsx) · [Open Next.js](https://stackblitz.com/github/MateenKhan/assistant/tree/main/examples/next-chat?file=app/page.js) · [Integration guides](https://assistant.jugaaadi.com/guides/) · [Starter files on GitHub](https://github.com/MateenKhan/assistant/tree/main/examples)
 
 [![Illustration of approving and undoing a draft in Jugaaadi Assistant](https://raw.githubusercontent.com/MateenKhan/assistant/main/apps/demo/public/approval.gif)](https://assistant.jugaaadi.com/try/)
 
@@ -94,7 +94,7 @@ Free and open source under the MIT licence. To show a small credit in your own c
 
 ## Save new messages in the background
 
-Connect a chat store to your own storage. Tell users where their chats go and who can read them. Sync stays off until you enable it.
+[Save chats on your server](https://assistant.jugaaadi.com/guides/save-react-chat-history/) with Assistant 0.14.0 or later. Sync is off by default. Tell people who can read their chats before you turn it on.
 
 ```ts
 import { connectChatSync } from '@jugaaadi/assistant'
@@ -105,7 +105,7 @@ const disconnect = connectChatSync(chats, {
   delayMs: 100,
   roles: ['user', 'assistant'],
   includeText: true,
-  files: 'originals',
+  files: 'none',
   send: (batch, signal) => saveToYourServer(batch, signal),
 })
 ```
